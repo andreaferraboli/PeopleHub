@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.peoplehub.core.domain.model.OutingTimes
 import com.peoplehub.core.domain.model.PeopleFilter
+import com.peoplehub.core.domain.model.isValidOutingSpan
 import com.peoplehub.core.domain.usecase.DeleteOutingUseCase
 import com.peoplehub.core.domain.usecase.GetOutingUseCase
 import com.peoplehub.core.domain.usecase.GetPeopleUseCase
@@ -51,7 +52,8 @@ data class SelectablePerson(
  * noon (the time the app records outings at) for a new one.
  * @property rangeValid `false` when the chosen dates and times do not end strictly after they start:
  * saving is refused until they do.
- * @property error a validation or persistence failure to show inline, or `null`.
+ * @property error a validation or persistence failure to show inline, or `null`: the screen turns it into
+ * text (an [com.peoplehub.core.domain.model.InvalidOutingSpanException] has its own message).
  */
 data class GroupMeetupForm(
     val startDate: LocalDate,
@@ -63,7 +65,7 @@ data class GroupMeetupForm(
     val times: OutingTimes? = null,
     val defaultStart: LocalTime = LocalTime.NOON,
     val rangeValid: Boolean = true,
-    val error: String? = null,
+    val error: Throwable? = null,
 )
 
 /**
@@ -116,7 +118,7 @@ class GroupMeetupViewModel
 
         /** The range the edited outing was loaded with, to tell an untouched range from a changed one. */
         private var seededTimes: OutingTimes? = null
-        private val error = MutableStateFlow<String?>(null)
+        private val error = MutableStateFlow<Throwable?>(null)
         private val savedSignal = MutableStateFlow(false)
 
         /** Emits `true` once the outing has been saved or deleted so the screen can navigate back. */
@@ -174,10 +176,7 @@ class GroupMeetupViewModel
             }.combine(error) { current, message -> current.copy(error = message) }
                 .combine(times) { current, range ->
                     val end = if (current.multiDay) current.endDate else current.startDate
-                    val valid =
-                        !end.isBefore(current.startDate) &&
-                            range?.daySlices(current.startDate, end, zone)?.isNotEmpty() != false
-                    current.copy(times = range, rangeValid = valid)
+                    current.copy(times = range, rangeValid = isValidOutingSpan(current.startDate, end, range, zone))
                 }
                 .combine(defaultStart) { current, start -> current.copy(defaultStart = start) }
                 .stateIn(
@@ -261,7 +260,7 @@ class GroupMeetupViewModel
             viewModelScope.launch {
                 recordMeetup(ids, start, end, note.value.ifBlank { null }, times.value).fold(
                     onSuccess = { savedSignal.value = true },
-                    onFailure = { throwable -> error.value = throwable.message ?: "Could not save the outing" },
+                    onFailure = { throwable -> error.value = throwable },
                 )
             }
         }
@@ -288,7 +287,7 @@ class GroupMeetupViewModel
                     clearEnd = range == null,
                 ).fold(
                     onSuccess = { savedSignal.value = true },
-                    onFailure = { throwable -> error.value = throwable.message ?: "Could not save the outing" },
+                    onFailure = { throwable -> error.value = throwable },
                 )
             }
         }

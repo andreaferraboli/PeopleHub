@@ -66,6 +66,7 @@ import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.feature.people.R
+import com.peoplehub.feature.people.outingSaveErrorMessage
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -300,9 +301,9 @@ private fun MeetupDetailsCard(
                 color = c.text2,
             )
         }
-        form.error?.let { message ->
+        form.error?.let { failure ->
             Text(
-                text = message,
+                text = outingSaveErrorMessage(failure),
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.err,
             )

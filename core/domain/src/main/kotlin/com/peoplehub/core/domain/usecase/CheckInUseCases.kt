@@ -3,8 +3,10 @@ package com.peoplehub.core.domain.usecase
 import com.peoplehub.core.domain.model.CheckIn
 import com.peoplehub.core.domain.model.CheckInStatus
 import com.peoplehub.core.domain.model.CheckInUrgency
+import com.peoplehub.core.domain.model.InvalidOutingSpanException
 import com.peoplehub.core.domain.model.OutingTimes
 import com.peoplehub.core.domain.model.PeopleFilter
+import com.peoplehub.core.domain.model.isValidOutingSpan
 import com.peoplehub.core.domain.model.validEndAfter
 import com.peoplehub.core.domain.repository.CheckInRepository
 import com.peoplehub.core.domain.repository.PeopleRepository
@@ -78,8 +80,8 @@ class CheckInPersonUseCase
  *   to the end time (dropped when the end is exactly 00:00). 28 Nov 13:30 -> 1 Dec 01:30 is four
  *   outings: 13:30-24:00, two whole days, 00:00-01:30.
  *
- * Fails with [IllegalArgumentException], writing nothing, when [endDate] is before [startDate] or the
- * span with [times] does not end strictly after it starts.
+ * Fails with [InvalidOutingSpanException], writing nothing, when [endDate] is before [startDate] or the
+ * span with [times] does not end strictly after it starts ([isValidOutingSpan]).
  */
 class RecordMeetupUseCase
     @Inject
@@ -97,20 +99,19 @@ class RecordMeetupUseCase
         ): Result<Unit> {
             val people = personIds.distinct()
             if (people.isEmpty()) return Result.success(Unit)
+            if (!isValidOutingSpan(startDate, endDate, times, clock.zone)) {
+                return Result.failure(InvalidOutingSpanException())
+            }
             // (start, end) of each day's outing, in day order.
             val days: List<Pair<Instant, Instant?>> =
-                when {
-                    endDate.isBefore(startDate) -> emptyList()
-                    times != null -> times.daySlices(startDate, endDate, clock.zone).map { it.start to it.end }
-                    else ->
-                        generateSequence(startDate) { it.plusDays(1) }
-                            .takeWhile { !it.isAfter(endDate) }
-                            .map { day -> day.atTime(NOON_HOUR, 0).atZone(clock.zone).toInstant() to null }
-                            .toList()
+                if (times != null) {
+                    times.daySlices(startDate, endDate, clock.zone).map { it.start to it.end }
+                } else {
+                    generateSequence(startDate) { it.plusDays(1) }
+                        .takeWhile { !it.isAfter(endDate) }
+                        .map { day -> day.atTime(NOON_HOUR, 0).atZone(clock.zone).toInstant() to null }
+                        .toList()
                 }
-            if (days.isEmpty()) {
-                return Result.failure(IllegalArgumentException("The outing must end after it starts"))
-            }
             val cleanNote = note?.takeIf(String::isNotBlank)
             val checkIns =
                 days.flatMap { (start, end) ->

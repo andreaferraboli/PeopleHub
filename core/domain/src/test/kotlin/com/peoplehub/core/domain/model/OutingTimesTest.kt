@@ -79,6 +79,24 @@ class OutingTimesTest {
     }
 
     @Test
+    fun `an outing span is valid only when it ends strictly after it starts`() {
+        val day = LocalDate.of(2026, 11, 28)
+        val night = OutingTimes(LocalTime.of(18, 0), LocalTime.of(7, 30))
+        val afternoon = OutingTimes(LocalTime.of(13, 30), LocalTime.of(1, 30))
+
+        // Without a range any date order that is not reversed is fine.
+        assertTrue(isValidOutingSpan(day, day, null, rome))
+        assertTrue(isValidOutingSpan(day, day.plusDays(2), null, rome))
+        // A single date always has a slice: an end at or before the start is the next morning.
+        assertTrue(isValidOutingSpan(day, day, night, rome))
+        // Several dates: the start time on the first, the end time on the last.
+        assertTrue(isValidOutingSpan(day, day.plusDays(3), afternoon, rome))
+        // An end date before the start date is refused, with or without a range.
+        assertFalse(isValidOutingSpan(day, day.minusDays(1), null, rome))
+        assertFalse(isValidOutingSpan(day, day.minusDays(1), afternoon, rome))
+    }
+
+    @Test
     fun `days around a DST change are cut at their real midnights`() {
         // Europe/Rome leaves summer time on 25 Oct 2026: that day lasts 25 hours.
         val first = LocalDate.of(2026, 10, 24)

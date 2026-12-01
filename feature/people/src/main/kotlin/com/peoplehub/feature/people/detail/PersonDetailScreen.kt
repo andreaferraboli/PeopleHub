@@ -99,6 +99,7 @@ import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.core.ui.theme.statusColorsFor
 import com.peoplehub.core.ui.util.RelativeTime
 import com.peoplehub.feature.people.R
+import com.peoplehub.feature.people.outingSaveErrorMessage
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -155,6 +156,8 @@ fun PersonDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
     val importMessage by viewModel.importMessage.collectAsStateWithLifecycle()
+    val checkInError by viewModel.checkInError.collectAsStateWithLifecycle()
+    val checkInErrorText = checkInError?.let { outingSaveErrorMessage(it) }
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val c = PeopleHubTheme.colors
@@ -168,6 +171,12 @@ fun PersonDetailScreen(
         if (message != null) {
             snackbarHostState.showSnackbar(message)
             viewModel.onImportMessageShown()
+        }
+    }
+    LaunchedEffect(checkInError) {
+        if (checkInErrorText != null) {
+            snackbarHostState.showSnackbar(checkInErrorText)
+            viewModel.onCheckInErrorShown()
         }
     }
 
@@ -257,6 +266,7 @@ fun PersonDetailScreen(
                     data = data,
                     modifier = Modifier.padding(innerPadding),
                     onCheckIn = viewModel::onCheckIn,
+                    isCheckInValid = viewModel::isCheckInValid,
                     onEditCheckIn = viewModel::onEditCheckIn,
                     onDeleteCheckIns = viewModel::onDeleteCheckIns,
                     onAppendNote = viewModel::onAppendNote,
@@ -318,6 +328,7 @@ fun PersonDetailScreen(
 internal fun PersonDetailContent(
     data: PersonDetailData,
     onCheckIn: (String?, LocalDate, LocalDate, OutingTimes?) -> Unit,
+    isCheckInValid: (LocalDate, LocalDate, OutingTimes?) -> Boolean,
     onEditCheckIn: (CheckIn, String?, LocalDate, OutingTimes?) -> Unit,
     onDeleteCheckIns: (List<String>) -> Unit,
     onAppendNote: (String) -> Unit,
@@ -399,6 +410,7 @@ internal fun PersonDetailContent(
                 showCheckInDialog = false
                 onCheckIn(note, start, end, times)
             },
+            isValid = isCheckInValid,
             onDismiss = { showCheckInDialog = false },
         )
     }
@@ -1002,6 +1014,7 @@ private fun ReminderRow(
 private fun CheckInDialog(
     personName: String,
     onConfirm: (String?, LocalDate, LocalDate, OutingTimes?) -> Unit,
+    isValid: (LocalDate, LocalDate, OutingTimes?) -> Boolean,
     onDismiss: () -> Unit,
 ) {
     val today = remember { LocalDate.now() }
@@ -1070,12 +1083,9 @@ private fun CheckInDialog(
         confirmButton = {
             val end = if (multiDay) endDate else startDate
             // A span that does not end after it starts is refused, as in the outing form.
-            val valid =
-                !end.isBefore(startDate) &&
-                    times?.daySlices(startDate, end, ZoneId.systemDefault())?.isNotEmpty() != false
             TextButton(
                 onClick = { onConfirm(note.ifBlank { null }, startDate, end, times) },
-                enabled = valid,
+                enabled = isValid(startDate, end, times),
             ) {
                 Text(stringResource(R.string.checkin_confirm))
             }
@@ -1340,6 +1350,7 @@ private fun PersonDetailPreview(dark: Boolean) {
             PersonDetailContent(
                 data = previewDetailData(),
                 onCheckIn = { _, _, _, _ -> },
+                isCheckInValid = { _, _, _ -> true },
                 onEditCheckIn = { _, _, _, _ -> },
                 onDeleteCheckIns = {},
                 onAppendNote = {},

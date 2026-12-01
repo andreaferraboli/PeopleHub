@@ -173,6 +173,8 @@
     <string name="outing_delete_title">Eliminare questa uscita?</string>
     <string name="outing_delete_message">Sarà rimossa dalla cronologia di tutte le persone coinvolte.</string>
     <string name="outing_attendees">Presenti: %1$s</string>
+    <string name="outing_error_invalid_span">L\'uscita deve finire dopo l\'inizio.</string>
+    <string name="outing_error_save_failed">Impossibile salvare l\'uscita.</string>
     <string name="outings_calendar_title">Calendario uscite</string>
     <string name="outings_all_title">Tutte le uscite</string>
     <string name="outings_show_all">Mostra tutte le uscite</string>

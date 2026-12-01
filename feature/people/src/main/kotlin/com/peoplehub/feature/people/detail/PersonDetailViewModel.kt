@@ -13,6 +13,7 @@ import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.model.PersonEvent
 import com.peoplehub.core.domain.model.Reminder
 import com.peoplehub.core.domain.model.UpcomingBirthday
+import com.peoplehub.core.domain.model.isValidOutingSpan
 import com.peoplehub.core.domain.usecase.CheckInPersonUseCase
 import com.peoplehub.core.domain.usecase.DeleteCheckInsUseCase
 import com.peoplehub.core.domain.usecase.DeletePersonUseCase
@@ -90,6 +91,14 @@ class PersonDetailViewModel
         /** A one-shot message describing the outcome of a JSON merge-update, shown via snackbar. */
         val importMessage: StateFlow<String?> = importMessageSignal.asStateFlow()
 
+        private val checkInErrorSignal = MutableStateFlow<Throwable?>(null)
+
+        /**
+         * A one-shot failure of a multi-day meetup recording ([onCheckIn]), shown via the same snackbar;
+         * the screen turns it into text.
+         */
+        val checkInError: StateFlow<Throwable?> = checkInErrorSignal.asStateFlow()
+
         val state: StateFlow<UiState<PersonDetailData>> =
             combine(
                 observePerson(personId),
@@ -143,7 +152,22 @@ class PersonDetailViewModel
                 viewModelScope.launch { checkInPerson(personId, note, at, endAt) }
                 return
             }
-            viewModelScope.launch { recordMeetup(listOf(personId), startDate, endDate, note, times) }
+            viewModelScope.launch {
+                recordMeetup(listOf(personId), startDate, endDate, note, times)
+                    .onFailure { throwable -> checkInErrorSignal.value = throwable }
+            }
+        }
+
+        /**
+         * Whether a meetup from [startDate] to [endDate] with the optional [times] ends after it starts,
+         * checked in the same zone [onCheckIn] records it in: the check-in dialog disables "Log it" until
+         * it does.
+         */
+        fun isCheckInValid(startDate: LocalDate, endDate: LocalDate, times: OutingTimes?): Boolean =
+            isValidOutingSpan(startDate, endDate, times, clock.zone)
+
+        fun onCheckInErrorShown() {
+            checkInErrorSignal.value = null
         }
 
         /**

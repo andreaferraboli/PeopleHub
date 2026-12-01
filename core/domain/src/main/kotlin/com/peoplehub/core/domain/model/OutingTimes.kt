@@ -94,6 +94,18 @@ data class OutingSlice(
 )
 
 /**
+ * Whether an outing recorded from [startDate] to [endDate] with the optional [times] ends strictly after it
+ * starts in [zone]: [endDate] is not before [startDate] and, with a range, [OutingTimes.daySlices] has at
+ * least one slice. The rule the record-outing use case enforces, for the forms that disable saving until it
+ * holds; check it in the same zone the outing is recorded in.
+ */
+fun isValidOutingSpan(startDate: LocalDate, endDate: LocalDate, times: OutingTimes?, zone: ZoneId): Boolean =
+    !endDate.isBefore(startDate) && (times == null || times.daySlices(startDate, endDate, zone).isNotEmpty())
+
+/** An outing refused because its span does not end strictly after it starts (see [isValidOutingSpan]). */
+class InvalidOutingSpanException : IllegalArgumentException("The outing must end after it starts")
+
+/**
  * Whether an outing starting at [start] ends exactly at the following midnight in [zone], i.e. runs to
  * the end of its own day: the cards show that end as "24:00" rather than "00:00 (+1)".
  */

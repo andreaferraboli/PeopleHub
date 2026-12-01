@@ -1,6 +1,7 @@
 package com.peoplehub.core.domain.usecase
 
 import com.peoplehub.core.domain.model.CheckIn
+import com.peoplehub.core.domain.model.InvalidOutingSpanException
 import com.peoplehub.core.domain.model.Outing
 import com.peoplehub.core.domain.model.OutingAttendee
 import com.peoplehub.core.domain.model.OutingTimes
@@ -162,6 +163,7 @@ class OutingUseCasesTest {
                 )
 
             assertTrue(result.isFailure)
+            assertTrue(result.exceptionOrNull() is InvalidOutingSpanException)
             coVerify(exactly = 0) { checkInRepository.recordCheckIns(any()) }
         }
 

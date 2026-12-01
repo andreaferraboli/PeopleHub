@@ -78,8 +78,24 @@ time zone (23 or 25 hours around a DST change), never a fixed 24 hours.
   is refused). Example in Europe/Rome: 28 Nov 13:30 -> 1 Dec 01:30 = four outings, 28 Nov 13:30-24:00,
   29 Nov 00:00-24:00, 30 Nov 00:00-24:00, 1 Dec 00:00-01:30.
 
+Local times are resolved like Java's `LocalDateTime.atZone`: a time that does not exist (the
+spring-forward gap) moves forward by the length of the gap, and an ambiguous one (the autumn overlap)
+takes the earlier offset.
+
 The app shows an `endAt` at the next midnight as "24:00" and a midnight-to-midnight outing as a whole
 day. In the app the rule is `OutingTimes.daySlices` (`core/domain`).
+
+**In the MCP** (`people_check_in`), so the TypeScript copy cannot drift from the app:
+
+- `endDate` (YYYY-MM-DD) marks the last day of the range. With `date` (start time `time`, default 00:00)
+  and an `endDate` after `date` (end time `endTime`, default the end of `endDate`, i.e. the following
+  midnight) it slices the span exactly as above: `date` + `time` is the start, `endDate` + `endTime` the
+  end. Without `time` the first day is a whole day; without `endTime` so is the last.
+- `endDate` equal to `date` is the single-date rule above (`time`/`endTime`, past midnight when the end is
+  at or before the start). An `endDate` before `date` is refused.
+- `endDate` cannot be combined with `dates`, `at` or `endAt`: the call is refused.
+- `dates` (a list of days, possibly not contiguous) keeps its own behaviour: the same `time`-`endTime`
+  range repeated on each listed day, one outing per day, with no slicing.
 
 ### `events/{id}`
 | Field | Type | Meaning |
