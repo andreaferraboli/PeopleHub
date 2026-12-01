@@ -97,7 +97,7 @@ export const checkIn = defineTool({
     personIds: z.array(docIdSchema).min(1).max(50).describe('People who were there.'),
     date: dayString.optional().describe('Day of the meeting (default: now); with endDate, the first day of the trip.'),
     dates: z.array(dayString).min(1).max(60).optional().describe('Several separate days: one outing per day, everyone on each, the same time/endTime range repeated on every day. For a continuous trip use date + endDate instead.'),
-    time: timeString.optional().describe('Time of day (default: noon when a date is given; 00:00 with endDate).'),
+    time: timeString.optional().describe('Time of day (default: noon when a date is given; 00:00 when endDate is after date; with endDate equal to date it is the single-day rule, so noon).'),
     at: instantString.optional().describe('Exact instant instead of date/time.'),
     note: z.string().max(5000).optional().describe('Shared description of the outing (the same on every day of a trip).'),
     ...endInput,
