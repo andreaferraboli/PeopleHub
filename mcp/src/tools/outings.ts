@@ -8,10 +8,14 @@
  * Un'uscita puo' avere una fine (`endAt`, epoch millis, uguale su ogni riga come `at`, sempre dopo `at`, anche
  * il giorno dopo). Si passa come endAt (istante ISO) o endTime (HH:mm: alla stessa ora o prima dell'inizio vuol
  * dire il giorno dopo, come nell'app); null la toglie. Spostare l'inizio senza una fine nuova tiene la durata.
+ *
+ * Un periodo su piu giorni (check_in con date + endDate) si salva come nell'app: un'uscita per giorno, ognuna con
+ * la sua fetta reale (splitIntoDays in domain/outings.ts). dates invece ripete lo stesso orario ogni giorno.
  */
 import { z } from 'zod';
 import { addDays, formatInstant, formatLocalDate, localDateOf, requireLocalDate, toEpochDay, zonedEpoch, type LocalDate } from '../domain/dates.js';
 import { ToolError } from '../domain/errors.js';
+import { nextMidnight, splitIntoDays } from '../domain/outings.js';
 import type { Doc } from '../store.js';
 import { clock, cleanText, dayString, defineTool, docIdSchema, hourMinute, instantString, page, pagination, parseInstant, timeOfDay, timeString, type Clock, type ToolContext } from './helpers.js';
 import { byId, checkInView, endAtMs, fullName, groupOutings, num, refreshLastCheckIn, str } from './views.js';
@@ -88,24 +92,46 @@ export const checkIn = defineTool({
   name: 'check_in',
   title: 'Record a check-in / create an outing',
   description:
-    'Creates an outing: records that you saw one or more people, one check-in per person, all sharing a new outingId (like "record an outing" in the app). When: nothing = now; date (YYYY-MM-DD, user time zone) = that day at noon, or at time (HH:mm); at = exact ISO instant; dates = several days, one outing per day (a multi-day meetup, like the app). Optional end of the outing (a time range, e.g. 09:00-11:30): endTime HH:mm (at or before the start time = the next day, e.g. 18:00 -> 07:30), or endAt ISO instant (not with dates); it must be after the start. Updates each person\'s last-seen date. Use list_people first to get ids; to add people to an existing outing use update_outing.',
+    'Creates an outing: records that you saw one or more people, one check-in per person, all sharing a new outingId (like "record an outing" in the app). When: nothing = now; date (YYYY-MM-DD, user time zone) = that day at noon, or at time (HH:mm); at = exact ISO instant. Optional end of the outing (a time range, e.g. 09:00-11:30): endTime HH:mm (at or before the start time = the next day, e.g. 18:00 -> 07:30), or endAt ISO instant; it must be after the start. A continuous trip or stay over several days (e.g. from 28 Nov 13:30 to 1 Dec 01:30): date + time for the start, endDate + endTime for the end; it is stored like the app, one outing per day (each with its own outingId) covering that day\'s real slice: first day start -> midnight, middle days whole days, last day 00:00 -> end time (nothing on the last day if the end is exactly 00:00). dates = separate days with the SAME time range repeated on each (e.g. a weekly class), not a continuous trip. Updates each person\'s last-seen date. Use list_people first to get ids; to add people to an existing outing use update_outing.',
   input: {
     personIds: z.array(docIdSchema).min(1).max(50).describe('People who were there.'),
-    date: dayString.optional().describe('Day of the meeting (default: now).'),
-    dates: z.array(dayString).min(1).max(60).optional().describe('Several days: one outing per day, everyone on each.'),
-    time: timeString.optional().describe('Time of day (default: noon when a date is given).'),
+    date: dayString.optional().describe('Day of the meeting (default: now); with endDate, the first day of the trip.'),
+    dates: z.array(dayString).min(1).max(60).optional().describe('Several separate days: one outing per day, everyone on each, the same time/endTime range repeated on every day. For a continuous trip use date + endDate instead.'),
+    time: timeString.optional().describe('Time of day (default: noon when a date is given; 00:00 when endDate is after date; with endDate equal to date it is the single-day rule, so noon).'),
     at: instantString.optional().describe('Exact instant instead of date/time.'),
-    note: z.string().max(5000).optional().describe('Shared description of the outing.'),
+    note: z.string().max(5000).optional().describe('Shared description of the outing (the same on every day of a trip).'),
     ...endInput,
+    endTime: endInput.endTime.describe(
+      'End time HH:mm (24h, user time zone). Without endDate: on the start day, at or before the start time it means the next day (e.g. start 18:00, endTime 07:30 = next morning); null = no end. With endDate: the time the trip ends on endDate (default: end of that day; 00:00 = it ended at the midnight that opens endDate).',
+    ),
+    endDate: dayString
+      .optional()
+      .describe('Last day (YYYY-MM-DD, user time zone) of a continuous trip that starts on date at time; with endTime the trip ends that day at that time, without it at the end of that day. Split into one outing per day. Same day as date = an ordinary single-day outing. Not with dates, at or endAt.'),
   },
   handler: async (args, ctx) => {
     if (args.at !== undefined && (args.date !== undefined || args.dates !== undefined || args.time !== undefined)) throw new ToolError('Pass either at or date(s)/time, not both');
     if (args.date !== undefined && args.dates !== undefined) throw new ToolError('Pass either date or dates, not both');
     if (args.dates !== undefined && args.dates.length > 1 && typeof args.endAt === 'string') throw new ToolError('With several dates use endTime (the same end on each day), not endAt');
+    if (args.endDate !== undefined) {
+      if (args.dates !== undefined || args.at !== undefined || args.endAt !== undefined) throw new ToolError('endDate is not combinable with dates, at or endAt: pass date (+ time) for the start and endDate (+ endTime) for the end');
+      if (args.date === undefined) throw new ToolError('endDate needs date (the first day of the trip)');
+      if (args.endTime === null) throw new ToolError('endTime cannot be null with endDate: omit it to end at the end of endDate');
+    }
     const ids = [...new Set(args.personIds)];
     const [people, existing, clk] = await Promise.all([requirePeople(ctx, ids), ctx.store.all('checkIns'), clock(ctx)]);
+    // periodo continuo su piu giorni: una fetta per giorno, come l'app
+    let span: { at: number; endAt: number }[] | null = null;
+    if (args.endDate !== undefined && args.date !== undefined && args.endDate !== args.date) {
+      const startDay = requireLocalDate(args.date, 'date');
+      const endDay = requireLocalDate(args.endDate, 'endDate');
+      if (toEpochDay(endDay) < toEpochDay(startDay)) throw new ToolError(`endDate (${args.endDate}) must not be before date (${args.date})`);
+      const start = zonedEpoch(startDay, ...hourMinute(args.time ?? '00:00'), clk.tz);
+      const end = typeof args.endTime === 'string' ? zonedEpoch(endDay, ...hourMinute(args.endTime), clk.tz) : nextMidnight(endDay, clk.tz);
+      span = splitIntoDays(start, end, clk.tz).map((slice) => ({ at: slice.startMs, endAt: slice.endMs }));
+    }
     let instants: number[];
-    if (args.at !== undefined) instants = [parseInstant(args.at)];
+    if (span) instants = span.map((s) => s.at);
+    else if (args.at !== undefined) instants = [parseInstant(args.at)];
     else if (args.dates !== undefined) {
       const days = [...new Set(args.dates)].sort().map((d) => requireLocalDate(d, 'dates'));
       instants = days.map((d) => atOn(clk, d, args.time));
@@ -115,7 +141,7 @@ export const checkIn = defineTool({
     const batch = ctx.store.batch();
     const created: Doc[] = [];
     const names = byId(people);
-    const ends = instants.map((at) => resolveEnd(args, at, clk) ?? null);
+    const ends = span ? span.map((s) => s.endAt) : instants.map((at) => resolveEnd(args, at, clk) ?? null);
     const outings = instants.map((at, i) => {
       const outingId = ctx.newId();
       const endAt = ends[i];

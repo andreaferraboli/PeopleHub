@@ -32,6 +32,7 @@ import {
   window,
   type RandomInt,
 } from '../src/domain/reminders.js';
+import { nextMidnight, splitIntoDays } from '../src/domain/outings.js';
 import { isEmailAllowed } from '../src/config.js';
 
 const d = (year: number, month: number, day: number): LocalDate => ({ year, month, day });
@@ -253,6 +254,66 @@ describe('stato dei check-in (CheckInStatus.of)', () => {
       { status: 'OVERDUE' as const, daysSince: 90 },
     ];
     expect(rows.sort(compareUrgency).map((r) => `${r.status}:${r.daysSince}`)).toEqual(['NEVER:null', 'OVERDUE:90', 'OVERDUE:40', 'DUE:20']);
+  });
+});
+
+describe('uscite su piu giorni (splitIntoDays, stessa regola dell app)', () => {
+  const ROME = 'Europe/Rome';
+  const at = (day: LocalDate, h: number, m: number, tz = ROME) => zonedEpoch(day, h, m, tz);
+  const view = (start: number, end: number, tz = ROME) =>
+    splitIntoDays(start, end, tz).map((s) => [iso(s.day), formatInstant(s.startMs, tz), formatInstant(s.endMs, tz)]);
+
+  it('28 nov 13:30 -> 1 dic 01:30: primo giorno fino a mezzanotte, due giorni pieni, ultimo da 00:00', () => {
+    expect(view(at(d(2026, 11, 28), 13, 30), at(d(2026, 12, 1), 1, 30))).toEqual([
+      ['2026-11-28', '2026-11-28T13:30:00+01:00', '2026-11-29T00:00:00+01:00'],
+      ['2026-11-29', '2026-11-29T00:00:00+01:00', '2026-11-30T00:00:00+01:00'],
+      ['2026-11-30', '2026-11-30T00:00:00+01:00', '2026-12-01T00:00:00+01:00'],
+      ['2026-12-01', '2026-12-01T00:00:00+01:00', '2026-12-01T01:30:00+01:00'],
+    ]);
+  });
+
+  it('fine esattamente a mezzanotte: l ultima fetta vuota si scarta', () => {
+    expect(view(at(d(2026, 11, 28), 13, 30), at(d(2026, 11, 30), 0, 0))).toEqual([
+      ['2026-11-28', '2026-11-28T13:30:00+01:00', '2026-11-29T00:00:00+01:00'],
+      ['2026-11-29', '2026-11-29T00:00:00+01:00', '2026-11-30T00:00:00+01:00'],
+    ]);
+  });
+
+  it('dentro un giorno solo: una fetta uguale al periodo; giorno intero da mezzanotte a mezzanotte', () => {
+    expect(view(at(d(2026, 11, 28), 9, 0), at(d(2026, 11, 28), 11, 30))).toEqual([['2026-11-28', '2026-11-28T09:00:00+01:00', '2026-11-28T11:30:00+01:00']]);
+    expect(view(at(d(2026, 11, 28), 0, 0), nextMidnight(d(2026, 11, 28), ROME))).toEqual([['2026-11-28', '2026-11-28T00:00:00+01:00', '2026-11-29T00:00:00+01:00']]);
+  });
+
+  it('cambio d ora: le mezzanotti sono nel fuso, il giorno dura 25 o 23 ore', () => {
+    const autumn = splitIntoDays(at(d(2026, 10, 24), 22, 0), at(d(2026, 10, 26), 1, 0), ROME);
+    expect(autumn.map((s) => formatInstant(s.startMs, ROME))).toEqual(['2026-10-24T22:00:00+02:00', '2026-10-25T00:00:00+02:00', '2026-10-26T00:00:00+01:00']);
+    expect(autumn[1].endMs - autumn[1].startMs).toBe(25 * 3_600_000);
+    const spring = splitIntoDays(at(d(2026, 3, 28), 20, 0), at(d(2026, 3, 30), 8, 0), ROME);
+    expect(spring.map((s) => formatInstant(s.endMs, ROME))).toEqual(['2026-03-29T00:00:00+01:00', '2026-03-30T00:00:00+02:00', '2026-03-30T08:00:00+02:00']);
+    expect(spring[1].endMs - spring[1].startMs).toBe(23 * 3_600_000);
+  });
+
+  it('ore del cambio d ora come java.time (atZone): inesistente avanti del salto, doppia con lo scarto di prima', () => {
+    expect(formatInstant(at(d(2026, 3, 29), 2, 30), ROME)).toBe('2026-03-29T03:30:00+02:00');
+    expect(formatInstant(at(d(2026, 10, 25), 2, 30), ROME)).toBe('2026-10-25T02:30:00+02:00');
+    expect(at(d(2026, 10, 25), 2, 30)).toBe(Date.parse('2026-10-25T00:30:00Z'));
+    expect(formatInstant(at(d(2026, 10, 25), 3, 0), ROME)).toBe('2026-10-25T03:00:00+01:00');
+    // un viaggio che parte nell'ora inesistente: la prima fetta parte alle 03:30
+    expect(view(at(d(2026, 3, 29), 2, 30), at(d(2026, 3, 30), 1, 0))[0]).toEqual(['2026-03-29', '2026-03-29T03:30:00+02:00', '2026-03-30T00:00:00+02:00']);
+  });
+
+  it('altro fuso: i giorni sono quelli locali, non UTC', () => {
+    const tz = 'America/New_York';
+    expect(view(at(d(2026, 11, 28), 22, 0, tz), at(d(2026, 11, 29), 2, 0, tz), tz)).toEqual([
+      ['2026-11-28', '2026-11-28T22:00:00-05:00', '2026-11-29T00:00:00-05:00'],
+      ['2026-11-29', '2026-11-29T00:00:00-05:00', '2026-11-29T02:00:00-05:00'],
+    ]);
+  });
+
+  it('la fine deve essere strettamente dopo l inizio', () => {
+    const start = at(d(2026, 11, 28), 13, 30);
+    expect(() => splitIntoDays(start, start, ROME)).toThrow(/must be after its start/);
+    expect(() => splitIntoDays(start, start - 60_000, ROME)).toThrow(/must be after its start/);
   });
 });
 

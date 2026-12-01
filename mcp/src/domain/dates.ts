@@ -102,13 +102,19 @@ export function localDateOf(ms: number, tz: string): LocalDate {
   return { year: p.year, month: p.month, day: p.day };
 }
 
-/** Istante dell'ora locale `hour:minute` del giorno `d` nel fuso (con l'ora legale gestita). */
+/**
+ * Istante dell'ora locale `hour:minute` del giorno `d` nel fuso, con le regole di java.time (`LocalDateTime.atZone`)
+ * usate dall'app: un'ora che non esiste (salto dell'ora legale) va avanti della durata del salto, un'ora che
+ * esiste due volte (ritorno all'ora solare) prende lo scarto di prima, cioe' l'istante piu' presto.
+ */
 export function zonedEpoch(d: LocalDate, hour: number, minute: number, tz: string): number {
   const wall = Date.UTC(d.year, d.month - 1, d.day, hour, minute);
-  let guess = wall - offsetMs(wall, tz);
-  const second = wall - offsetMs(guess, tz);
-  if (second !== guess) guess = second;
-  return guess;
+  // scarti prima e dopo un eventuale cambio d'ora vicino (al massimo uno entro un giorno)
+  const before = offsetMs(wall - DAY_MS, tz);
+  const after = offsetMs(wall + DAY_MS, tz);
+  const valid = [wall - before, wall - after].filter((ms) => wall - ms === offsetMs(ms, tz));
+  if (valid.length) return Math.min(...valid);
+  return wall - before; // ora inesistente: lo scarto di prima del salto la sposta avanti della durata del salto
 }
 
 /** Istante in ISO 8601 con lo scarto del fuso, es. 2026-11-02T12:00:00+01:00. */

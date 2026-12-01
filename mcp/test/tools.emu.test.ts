@@ -439,6 +439,48 @@ describe.skipIf(!EMULATOR)('tool MCP contro Firestore emulator', () => {
     expect((await h.call('update_check_in', { checkInId: night.checkIns[0].id, endTime: null })).checkIn.endAt).toBeNull();
   });
 
+  it('check_in con endDate: un periodo continuo diventa un uscita per giorno con la sua fetta reale', async () => {
+    const a = await person({ firstName: 'Ida' });
+    const b = await person({ firstName: 'Leo' });
+    const trip = await h.call('check_in', { personIds: [a, b], date: '2026-11-28', time: '13:30', endDate: '2026-12-01', endTime: '01:30', note: 'Viaggio' });
+    expect(trip.outings.map((o: { date: string; at: string; endAt: string }) => [o.date, o.at, o.endAt])).toEqual([
+      ['2026-11-28', '2026-11-28T13:30:00+01:00', '2026-11-29T00:00:00+01:00'],
+      ['2026-11-29', '2026-11-29T00:00:00+01:00', '2026-11-30T00:00:00+01:00'],
+      ['2026-11-30', '2026-11-30T00:00:00+01:00', '2026-12-01T00:00:00+01:00'],
+      ['2026-12-01', '2026-12-01T00:00:00+01:00', '2026-12-01T01:30:00+01:00'],
+    ]);
+    // un outingId per giorno, condiviso dai presenti; ogni riga ha la sua fetta e la nota comune
+    const ids = trip.outings.map((o: { outingId: string }) => o.outingId);
+    expect(new Set(ids).size).toBe(4);
+    for (const o of trip.outings) {
+      expect(o.checkIns.map((c: { personId: string }) => c.personId).sort()).toEqual([a, b].sort());
+      for (const c of o.checkIns) expect(await h.doc(`checkIns/${c.id}`)).toMatchObject({ outingId: o.outingId, at: Date.parse(o.at), endAt: Date.parse(o.endAt), note: 'Viaggio' });
+    }
+    expect((await h.doc(`people/${a}`))!.lastCheckInAt).toBe(Date.parse('2026-12-01T00:00:00+01:00'));
+
+    // senza time parte a 00:00, senza endTime finisce alla fine di endDate; fine a mezzanotte = ultimo giorno scartato
+    const whole = await h.call('check_in', { personIds: [a], date: '2026-10-10', endDate: '2026-10-11' });
+    expect(whole.outings.map((o: { at: string; endAt: string }) => [o.at, o.endAt])).toEqual([
+      ['2026-10-10T00:00:00+02:00', '2026-10-11T00:00:00+02:00'],
+      ['2026-10-11T00:00:00+02:00', '2026-10-12T00:00:00+02:00'],
+    ]);
+    const midnight = await h.call('check_in', { personIds: [a], date: '2026-10-14', time: '20:00', endDate: '2026-10-15', endTime: '00:00' });
+    expect(midnight).toMatchObject({ date: '2026-10-14', at: '2026-10-14T20:00:00+02:00', endAt: '2026-10-15T00:00:00+02:00' });
+    expect(midnight.outings).toBeUndefined();
+
+    // endDate uguale a date = uscita di un giorno come prima (mezzogiorno, endTime prima dell'inizio = giorno dopo)
+    expect(await h.call('check_in', { personIds: [a], date: '2026-10-16', endDate: '2026-10-16' })).toMatchObject({ at: '2026-10-16T12:00:00+02:00', endAt: null });
+    expect(await h.call('check_in', { personIds: [a], date: '2026-10-17', time: '18:00', endDate: '2026-10-17', endTime: '07:30' })).toMatchObject({ endAt: '2026-10-18T07:30:00+02:00' });
+
+    // validazione
+    expect(await h.callError('check_in', { personIds: [a], date: '2026-10-20', endDate: '2026-10-19' })).toMatch(/must not be before/);
+    expect(await h.callError('check_in', { personIds: [a], dates: ['2026-10-20'], endDate: '2026-10-21' })).toMatch(/not combinable/);
+    expect(await h.callError('check_in', { personIds: [a], at: '2026-10-20T10:00:00+02:00', endDate: '2026-10-21' })).toMatch(/not combinable/);
+    expect(await h.callError('check_in', { personIds: [a], date: '2026-10-20', endAt: '2026-10-21T10:00:00+02:00', endDate: '2026-10-21' })).toMatch(/not combinable/);
+    expect(await h.callError('check_in', { personIds: [a], endDate: '2026-10-21' })).toMatch(/needs date/);
+    expect(await h.callError('check_in', { personIds: [a], date: '2026-10-20', endDate: '2026-10-21', endTime: null })).toMatch(/cannot be null/);
+  });
+
   it('update_outing aggiunge e toglie persone senza riscrivere la lista intera', async () => {
     const a = await person({ firstName: 'Ugo' });
     const b = await person({ firstName: 'Vera' });
