@@ -40,7 +40,10 @@ Cosa si puo fare, per area:
 - **persone**: ogni campo sincronizzato si imposta o si svuota; tag e interessi per lista intera o incrementali
   (`addTags`/`removeTags`, `addInterests`/`removeInterestKeys`); una sola soglia basta se la persona ha gia le sue;
 - **uscite e check-in**: `check_in` crea un'uscita (adesso, un giorno a mezzogiorno o a un'ora, un istante esatto `at`,
-  oppure piu giorni con `dates`, un'uscita per giorno come l'app); `update_outing` cambia momento, nota e presenti
+  oppure piu giorni con `dates`, un'uscita per giorno con lo stesso orario ripetuto); un periodo continuo (viaggio,
+  vacanza) si registra con `date` + `time` e `endDate` + `endTime` e si salva come l'app, un'uscita per giorno con la
+  sua fetta reale nel fuso (primo giorno dall'inizio a mezzanotte, giorni in mezzo interi, ultimo da 00:00 alla fine,
+  scartato se la fine e' esattamente 00:00; `splitIntoDays` in `src/domain/outings.ts`); `update_outing` cambia momento, nota e presenti
   (lista intera o `addPersonIds`/`removePersonIds`); `list_check_ins` e lo storico per persona; `update_check_in`
   modifica la riga di una persona (momento, nota, persona, uscita) e, se l'uscita e' condivisa, la stacca come l'app
   (`keepOuting` per lasciarla dentro, `outingId` per spostarla); `delete_check_in` toglie una sola riga. In
