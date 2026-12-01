@@ -17,15 +17,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.peoplehub.core.domain.model.OutingTimes
+import com.peoplehub.core.domain.model.coversWholeDay
+import com.peoplehub.core.domain.model.endsAtNextMidnight
 import com.peoplehub.core.ui.R
 import com.peoplehub.core.ui.icon.VellutoIcons
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 private val TimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val SpanDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM")
 
 private enum class TimeField { START, END }
 
@@ -36,6 +40,10 @@ private enum class TimeField { START, END }
  * [times] is `null` while the outing has no range (the app's implicit noon, no end). Turning the pill
  * on seeds a two-hour range from [defaultStart]. An end at or before the start is the next morning and
  * the end button says so, so a night out (18:00 -> 07:30) needs no date of its own.
+ *
+ * For an outing over several days pass its [startDate] and [endDate]: when they differ the start time
+ * is on the start date and the end time on the end date (see [OutingTimes.daySlices]), and the buttons
+ * name those dates ("Starts: 13:30 on 28 Nov", "Ends: 01:30 on 1 Dec") instead of "next day".
  */
 @Composable
 fun OutingTimeFields(
@@ -43,7 +51,10 @@ fun OutingTimeFields(
     onTimesChange: (OutingTimes?) -> Unit,
     defaultStart: LocalTime,
     modifier: Modifier = Modifier,
+    startDate: LocalDate? = null,
+    endDate: LocalDate? = null,
 ) {
+    val span = if (startDate != null && endDate != null && startDate != endDate) startDate to endDate else null
     var picking by remember { mutableStateOf<TimeField?>(null) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PeopleHubTheme.spacing.m)) {
         ToggleChip(
@@ -54,7 +65,12 @@ fun OutingTimeFields(
         )
         if (times != null) {
             VellutoButton(
-                text = stringResource(R.string.outing_time_start, times.start.format(TimeFormat)),
+                text =
+                    if (span == null) {
+                        stringResource(R.string.outing_time_start, times.start.format(TimeFormat))
+                    } else {
+                        stringResource(R.string.outing_time_start_on, times.start.format(TimeFormat), span.first.format(SpanDateFormat))
+                    },
                 onClick = { picking = TimeField.START },
                 style = VellutoButtonStyle.Neutral,
                 icon = VellutoIcons.Clock,
@@ -62,10 +78,14 @@ fun OutingTimeFields(
             )
             VellutoButton(
                 text =
-                    stringResource(
-                        if (times.endsNextDay) R.string.outing_time_end_next_day else R.string.outing_time_end,
-                        times.end.format(TimeFormat),
-                    ),
+                    if (span == null) {
+                        stringResource(
+                            if (times.endsNextDay) R.string.outing_time_end_next_day else R.string.outing_time_end,
+                            times.end.format(TimeFormat),
+                        )
+                    } else {
+                        stringResource(R.string.outing_time_end_on, times.end.format(TimeFormat), span.second.format(SpanDateFormat))
+                    },
                 onClick = { picking = TimeField.END },
                 style = VellutoButtonStyle.Neutral,
                 icon = VellutoIcons.Clock,
@@ -88,7 +108,8 @@ fun OutingTimeFields(
 
 /**
  * "09:00 - 11:30" for an outing that runs from [start] to [end] in [zone], marked "(+1)" when it ends
- * on the next day or later.
+ * on the next day or later. An end at the following midnight reads "13:30 - 24:00", and a whole day
+ * (midnight to midnight, the middle days of a multi-day outing) reads "All day".
  */
 @Composable
 fun outingTimeRangeLabel(
@@ -96,7 +117,11 @@ fun outingTimeRangeLabel(
     end: Instant,
     zone: ZoneId = ZoneId.systemDefault(),
 ): String {
+    if (coversWholeDay(start, end, zone)) return stringResource(R.string.outing_time_whole_day)
     val from = start.atZone(zone)
+    if (endsAtNextMidnight(start, end, zone)) {
+        return stringResource(R.string.outing_time_range, from.format(TimeFormat), stringResource(R.string.outing_time_end_of_day))
+    }
     val to = end.atZone(zone)
     val nextDay = to.toLocalDate().isAfter(from.toLocalDate())
     return stringResource(

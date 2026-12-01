@@ -13,7 +13,8 @@ import java.time.temporal.ChronoUnit
  *
  * An [end] at or before [start] means the outing ran past midnight and ended the next morning
  * (18:00 -> 07:30 is a night out, not a negative duration). Outings recorded without a range keep the
- * app's implicit noon and no end at all.
+ * app's implicit noon and no end at all. Across several dates the start is on the first date and the
+ * end on the last, and [daySlices] cuts that span into one piece per day.
  */
 data class OutingTimes(
     val start: LocalTime,
@@ -29,6 +30,35 @@ data class OutingTimes(
     fun endOn(day: LocalDate, zone: ZoneId): Instant {
         val endDay = if (endsNextDay) day.plusDays(1) else day
         return endDay.atTime(end).atZone(zone).toInstant()
+    }
+
+    /**
+     * Splits an outing recorded from [startDate] to [endDate] with this range into one [OutingSlice]
+     * per calendar day in [zone] — the multi-day rule shared with the MCP (`docs/firestore-schema.md`).
+     *
+     * - A single date (`startDate == endDate`) keeps the single-day rule: one slice from [start] to
+     *   [end] on that day, the next morning when [endsNextDay].
+     * - Across several dates [start] belongs to [startDate] and [end] to [endDate], and each day gets
+     *   its own piece of that span: the first day runs from [start] to midnight, the days in between
+     *   from midnight to midnight, the last day from midnight to [end]. A last day ending exactly at
+     *   00:00 would be empty and is dropped.
+     *
+     * Midnights are each day's real start of day in [zone] (`atStartOfDay`), so days around a DST
+     * change are 23 or 25 hours long instead of drifting. Returns an empty list when the span does not
+     * end strictly after it starts (e.g. [endDate] before [startDate]): the caller must refuse it.
+     */
+    fun daySlices(startDate: LocalDate, endDate: LocalDate, zone: ZoneId): List<OutingSlice> {
+        if (startDate == endDate) return listOf(OutingSlice(startDate, startOn(startDate, zone), endOn(startDate, zone)))
+        val spanStart = startOn(startDate, zone)
+        val spanEnd = endDate.atTime(end).atZone(zone).toInstant()
+        if (!spanEnd.isAfter(spanStart)) return emptyList()
+        return generateSequence(startDate) { it.plusDays(1) }
+            .takeWhile { !it.isAfter(endDate) }
+            .mapNotNull { day ->
+                val sliceStart = maxOf(spanStart, day.atStartOfDay(zone).toInstant())
+                val sliceEnd = minOf(spanEnd, day.plusDays(1).atStartOfDay(zone).toInstant())
+                OutingSlice(day, sliceStart, sliceEnd).takeIf { sliceEnd.isAfter(sliceStart) }
+            }.toList()
     }
 
     companion object {
@@ -52,6 +82,30 @@ data class OutingTimes(
             }
     }
 }
+
+/**
+ * One calendar day of an outing: the outing recorded on [day], running from [start] to [end] (always
+ * after [start]). See [OutingTimes.daySlices].
+ */
+data class OutingSlice(
+    val day: LocalDate,
+    val start: Instant,
+    val end: Instant,
+)
+
+/**
+ * Whether an outing starting at [start] ends exactly at the following midnight in [zone], i.e. runs to
+ * the end of its own day: the cards show that end as "24:00" rather than "00:00 (+1)".
+ */
+fun endsAtNextMidnight(start: Instant, end: Instant, zone: ZoneId): Boolean =
+    end == start.atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant()
+
+/**
+ * Whether an outing from [start] to [end] covers exactly its whole day in [zone] (midnight to the next
+ * midnight): the middle days of a multi-day outing, shown as "all day".
+ */
+fun coversWholeDay(start: Instant, end: Instant, zone: ZoneId): Boolean =
+    start == start.atZone(zone).toLocalDate().atStartOfDay(zone).toInstant() && endsAtNextMidnight(start, end, zone)
 
 /** An end instant is only meaningful strictly after its start: anything else reads as "no end". */
 fun Instant?.validEndAfter(start: Instant): Instant? = this?.takeIf { it.isAfter(start) }

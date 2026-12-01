@@ -1062,14 +1062,21 @@ private fun CheckInDialog(
                     onTimesChange = { times = it },
                     defaultStart = LocalTime.NOON,
                     modifier = Modifier.fillMaxWidth(),
+                    startDate = startDate.takeIf { multiDay },
+                    endDate = endDate.takeIf { multiDay },
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val end = if (multiDay) endDate else startDate
-                onConfirm(note.ifBlank { null }, startDate, end, times)
-            }) {
+            val end = if (multiDay) endDate else startDate
+            // A span that does not end after it starts is refused, as in the outing form.
+            val valid =
+                !end.isBefore(startDate) &&
+                    times?.daySlices(startDate, end, ZoneId.systemDefault())?.isNotEmpty() != false
+            TextButton(
+                onClick = { onConfirm(note.ifBlank { null }, startDate, end, times) },
+                enabled = valid,
+            ) {
                 Text(stringResource(R.string.checkin_confirm))
             }
         },

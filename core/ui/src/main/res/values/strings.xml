@@ -36,6 +36,10 @@
     <string name="outing_time_end_next_day">Ends: %1$s (next day)</string>
     <string name="outing_time_range">%1$s - %2$s</string>
     <string name="outing_time_range_next_day">%1$s - %2$s (+1)</string>
+    <string name="outing_time_start_on">Starts: %1$s on %2$s</string>
+    <string name="outing_time_end_on">Ends: %1$s on %2$s</string>
+    <string name="outing_time_whole_day">All day</string>
+    <string name="outing_time_end_of_day">24:00</string>
     <string name="outing_time_confirm">OK</string>
     <string name="outing_time_cancel">Cancel</string>
 </resources>

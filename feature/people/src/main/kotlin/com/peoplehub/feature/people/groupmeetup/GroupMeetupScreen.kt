@@ -142,7 +142,7 @@ fun GroupMeetupScreen(
                             else -> stringResource(R.string.group_meetup_save)
                         },
                     onClick = viewModel::onSave,
-                    enabled = form.selectedCount > 0,
+                    enabled = form.selectedCount > 0 && form.rangeValid,
                     icon = VellutoIcons.Check,
                     modifier =
                         Modifier
@@ -284,6 +284,8 @@ private fun MeetupDetailsCard(
             onTimesChange = onTimesChange,
             defaultStart = form.defaultStart,
             modifier = Modifier.fillMaxWidth(),
+            startDate = form.startDate.takeIf { form.multiDay },
+            endDate = form.endDate.takeIf { form.multiDay },
         )
         OutlinedTextField(
             value = form.note,

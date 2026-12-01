@@ -60,6 +60,27 @@ and any other reader rely on them, and because a deleted id is never reused.
 | `outingId` | string (UUID) | check-ins of the same outing share it; a check-in without it is an outing of its own |
 | `endAt` | number (epoch millis) or null | when the outing ended; same value on every check-in of the outing, like `at`. Must be after `at` and may fall on the next day (18:00 -> 07:30). Missing (documents written before it existed), null, or not after `at` = no end. Both writers keep the duration when they move `at` without a new end |
 
+#### Outings over several days
+
+Both writers record an outing over a date range `startDate..endDate` (inclusive, local dates in the
+user's time zone) as **one outing per day**: each day draws its own `outingId`, shared by the attendees of
+that day, and every attendee gets one check-in per day. Midnight is each day's real start of day in the
+time zone (23 or 25 hours around a DST change), never a fixed 24 hours.
+
+- **No time range**: every day at local noon, no `endAt`.
+- **Single date** with a start and end time: `at` is the start time on that date, `endAt` the end time on
+  the same date, or on the next one when the end is at or before the start (18:00 -> 07:30).
+- **Several dates** with a start and end time: the start time is on `startDate` and the end time on
+  `endDate`, and each day stores its own slice of that span: the first day from the start time to the
+  next midnight (`endAt` = 00:00 of the following day), the days in between from midnight to midnight,
+  the last day from midnight to the end time. When the end time is exactly 00:00 the last day's slice is
+  empty and is not written. The span must end strictly after it starts (an `endDate` before `startDate`
+  is refused). Example in Europe/Rome: 28 Nov 13:30 -> 1 Dec 01:30 = four outings, 28 Nov 13:30-24:00,
+  29 Nov 00:00-24:00, 30 Nov 00:00-24:00, 1 Dec 00:00-01:30.
+
+The app shows an `endAt` at the next midnight as "24:00" and a midnight-to-midnight outing as a whole
+day. In the app the rule is `OutingTimes.daySlices` (`core/domain`).
+
 ### `events/{id}`
 | Field | Type | Meaning |
 |---|---|---|

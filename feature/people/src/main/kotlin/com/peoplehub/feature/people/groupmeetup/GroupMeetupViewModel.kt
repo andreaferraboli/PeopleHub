@@ -45,9 +45,12 @@ data class SelectablePerson(
  *
  * @property editing `true` when an existing outing is being rewritten rather than a new one recorded.
  * An edit always concerns a single day, so the multi-day range is only offered while recording.
- * @property times the optional start/end time range, `null` when the outing has none.
+ * @property times the optional start/end time range, `null` when the outing has none. Over several days
+ * the start time is on [startDate] and the end time on [endDate] (see [RecordMeetupUseCase]).
  * @property defaultStart where a freshly enabled range starts: the edited outing's own time of day, or
  * noon (the time the app records outings at) for a new one.
+ * @property rangeValid `false` when the chosen dates and times do not end strictly after they start:
+ * saving is refused until they do.
  * @property error a validation or persistence failure to show inline, or `null`.
  */
 data class GroupMeetupForm(
@@ -59,6 +62,7 @@ data class GroupMeetupForm(
     val editing: Boolean = false,
     val times: OutingTimes? = null,
     val defaultStart: LocalTime = LocalTime.NOON,
+    val rangeValid: Boolean = true,
     val error: String? = null,
 )
 
@@ -168,7 +172,13 @@ class GroupMeetupViewModel
                     editing = outingId != null,
                 )
             }.combine(error) { current, message -> current.copy(error = message) }
-                .combine(times) { current, range -> current.copy(times = range) }
+                .combine(times) { current, range ->
+                    val end = if (current.multiDay) current.endDate else current.startDate
+                    val valid =
+                        !end.isBefore(current.startDate) &&
+                            range?.daySlices(current.startDate, end, zone)?.isNotEmpty() != false
+                    current.copy(times = range, rangeValid = valid)
+                }
                 .combine(defaultStart) { current, start -> current.copy(defaultStart = start) }
                 .stateIn(
                     viewModelScope,
@@ -248,12 +258,11 @@ class GroupMeetupViewModel
             }
             val start = startDate.value
             val end = if (multiDay.value) endDate.value else start
-            val lo = minOf(start, end)
-            val hi = maxOf(start, end)
-            val days = generateSequence(lo) { it.plusDays(1) }.takeWhile { !it.isAfter(hi) }.toList()
             viewModelScope.launch {
-                recordMeetup(ids, days, note.value.ifBlank { null }, times.value)
-                savedSignal.value = true
+                recordMeetup(ids, start, end, note.value.ifBlank { null }, times.value).fold(
+                    onSuccess = { savedSignal.value = true },
+                    onFailure = { throwable -> error.value = throwable.message ?: "Could not save the outing" },
+                )
             }
         }
 
