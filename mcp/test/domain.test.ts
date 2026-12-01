@@ -293,6 +293,15 @@ describe('uscite su piu giorni (splitIntoDays, stessa regola dell app)', () => {
     expect(spring[1].endMs - spring[1].startMs).toBe(23 * 3_600_000);
   });
 
+  it('ore del cambio d ora come java.time (atZone): inesistente avanti del salto, doppia con lo scarto di prima', () => {
+    expect(formatInstant(at(d(2026, 3, 29), 2, 30), ROME)).toBe('2026-03-29T03:30:00+02:00');
+    expect(formatInstant(at(d(2026, 10, 25), 2, 30), ROME)).toBe('2026-10-25T02:30:00+02:00');
+    expect(at(d(2026, 10, 25), 2, 30)).toBe(Date.parse('2026-10-25T00:30:00Z'));
+    expect(formatInstant(at(d(2026, 10, 25), 3, 0), ROME)).toBe('2026-10-25T03:00:00+01:00');
+    // un viaggio che parte nell'ora inesistente: la prima fetta parte alle 03:30
+    expect(view(at(d(2026, 3, 29), 2, 30), at(d(2026, 3, 30), 1, 0))[0]).toEqual(['2026-03-29', '2026-03-29T03:30:00+02:00', '2026-03-30T00:00:00+02:00']);
+  });
+
   it('altro fuso: i giorni sono quelli locali, non UTC', () => {
     const tz = 'America/New_York';
     expect(view(at(d(2026, 11, 28), 22, 0, tz), at(d(2026, 11, 29), 2, 0, tz), tz)).toEqual([
