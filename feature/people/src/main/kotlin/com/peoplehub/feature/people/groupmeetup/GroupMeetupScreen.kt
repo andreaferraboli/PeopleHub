@@ -66,6 +66,7 @@ import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.feature.people.R
+import com.peoplehub.feature.people.outingSaveErrorMessage
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -142,7 +143,7 @@ fun GroupMeetupScreen(
                             else -> stringResource(R.string.group_meetup_save)
                         },
                     onClick = viewModel::onSave,
-                    enabled = form.selectedCount > 0,
+                    enabled = form.selectedCount > 0 && form.rangeValid,
                     icon = VellutoIcons.Check,
                     modifier =
                         Modifier
@@ -284,6 +285,8 @@ private fun MeetupDetailsCard(
             onTimesChange = onTimesChange,
             defaultStart = form.defaultStart,
             modifier = Modifier.fillMaxWidth(),
+            startDate = form.startDate.takeIf { form.multiDay },
+            endDate = form.endDate.takeIf { form.multiDay },
         )
         OutlinedTextField(
             value = form.note,
@@ -298,9 +301,9 @@ private fun MeetupDetailsCard(
                 color = c.text2,
             )
         }
-        form.error?.let { message ->
+        form.error?.let { failure ->
             Text(
-                text = message,
+                text = outingSaveErrorMessage(failure),
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.err,
             )

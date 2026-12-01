@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.peoplehub.core.domain.model.OutingTimes
 import com.peoplehub.core.domain.model.PeopleFilter
+import com.peoplehub.core.domain.model.isValidOutingSpan
 import com.peoplehub.core.domain.usecase.DeleteOutingUseCase
 import com.peoplehub.core.domain.usecase.GetOutingUseCase
 import com.peoplehub.core.domain.usecase.GetPeopleUseCase
@@ -45,10 +46,14 @@ data class SelectablePerson(
  *
  * @property editing `true` when an existing outing is being rewritten rather than a new one recorded.
  * An edit always concerns a single day, so the multi-day range is only offered while recording.
- * @property times the optional start/end time range, `null` when the outing has none.
+ * @property times the optional start/end time range, `null` when the outing has none. Over several days
+ * the start time is on [startDate] and the end time on [endDate] (see [RecordMeetupUseCase]).
  * @property defaultStart where a freshly enabled range starts: the edited outing's own time of day, or
  * noon (the time the app records outings at) for a new one.
- * @property error a validation or persistence failure to show inline, or `null`.
+ * @property rangeValid `false` when the chosen dates and times do not end strictly after they start:
+ * saving is refused until they do.
+ * @property error a validation or persistence failure to show inline, or `null`: the screen turns it into
+ * text (an [com.peoplehub.core.domain.model.InvalidOutingSpanException] has its own message).
  */
 data class GroupMeetupForm(
     val startDate: LocalDate,
@@ -59,7 +64,8 @@ data class GroupMeetupForm(
     val editing: Boolean = false,
     val times: OutingTimes? = null,
     val defaultStart: LocalTime = LocalTime.NOON,
-    val error: String? = null,
+    val rangeValid: Boolean = true,
+    val error: Throwable? = null,
 )
 
 /**
@@ -112,7 +118,7 @@ class GroupMeetupViewModel
 
         /** The range the edited outing was loaded with, to tell an untouched range from a changed one. */
         private var seededTimes: OutingTimes? = null
-        private val error = MutableStateFlow<String?>(null)
+        private val error = MutableStateFlow<Throwable?>(null)
         private val savedSignal = MutableStateFlow(false)
 
         /** Emits `true` once the outing has been saved or deleted so the screen can navigate back. */
@@ -168,7 +174,10 @@ class GroupMeetupViewModel
                     editing = outingId != null,
                 )
             }.combine(error) { current, message -> current.copy(error = message) }
-                .combine(times) { current, range -> current.copy(times = range) }
+                .combine(times) { current, range ->
+                    val end = if (current.multiDay) current.endDate else current.startDate
+                    current.copy(times = range, rangeValid = isValidOutingSpan(current.startDate, end, range, zone))
+                }
                 .combine(defaultStart) { current, start -> current.copy(defaultStart = start) }
                 .stateIn(
                     viewModelScope,
@@ -248,12 +257,11 @@ class GroupMeetupViewModel
             }
             val start = startDate.value
             val end = if (multiDay.value) endDate.value else start
-            val lo = minOf(start, end)
-            val hi = maxOf(start, end)
-            val days = generateSequence(lo) { it.plusDays(1) }.takeWhile { !it.isAfter(hi) }.toList()
             viewModelScope.launch {
-                recordMeetup(ids, days, note.value.ifBlank { null }, times.value)
-                savedSignal.value = true
+                recordMeetup(ids, start, end, note.value.ifBlank { null }, times.value).fold(
+                    onSuccess = { savedSignal.value = true },
+                    onFailure = { throwable -> error.value = throwable },
+                )
             }
         }
 
@@ -279,7 +287,7 @@ class GroupMeetupViewModel
                     clearEnd = range == null,
                 ).fold(
                     onSuccess = { savedSignal.value = true },
-                    onFailure = { throwable -> error.value = throwable.message ?: "Could not save the outing" },
+                    onFailure = { throwable -> error.value = throwable },
                 )
             }
         }

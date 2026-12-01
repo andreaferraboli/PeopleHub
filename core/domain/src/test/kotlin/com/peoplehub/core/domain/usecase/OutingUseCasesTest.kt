@@ -1,6 +1,7 @@
 package com.peoplehub.core.domain.usecase
 
 import com.peoplehub.core.domain.model.CheckIn
+import com.peoplehub.core.domain.model.InvalidOutingSpanException
 import com.peoplehub.core.domain.model.Outing
 import com.peoplehub.core.domain.model.OutingAttendee
 import com.peoplehub.core.domain.model.OutingTimes
@@ -21,6 +22,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 class OutingUseCasesTest {
@@ -58,7 +60,7 @@ class OutingUseCasesTest {
             coEvery { checkInRepository.recordCheckIns(capture(recorded)) } returns Unit
             val useCase = RecordMeetupUseCase(checkInRepository, peopleRepository, clock)
 
-            useCase(personIds = listOf("1", "2"), days = listOf(day.plusDays(1), day), note = "Weekend")
+            useCase(personIds = listOf("1", "2"), startDate = day, endDate = day.plusDays(1), note = "Weekend")
 
             val byOuting = recorded.captured.groupBy { it.outingId }
             assertEquals(setOf("50", "51"), byOuting.keys)
@@ -80,7 +82,7 @@ class OutingUseCasesTest {
 
             useCase(
                 personIds = listOf("1", "2"),
-                days = listOf(day),
+                startDate = day,
                 times = OutingTimes(start = LocalTime.of(18, 0), end = LocalTime.of(7, 30)),
             )
 
@@ -88,6 +90,81 @@ class OutingUseCasesTest {
             val end = day.plusDays(1).atTime(7, 30).toInstant(ZoneOffset.UTC)
             assertEquals(2, recorded.captured.size)
             assertTrue(recorded.captured.all { it.timestamp == start && it.endAt == end && it.outingId == "60" })
+        }
+
+    @Test
+    fun `a multi-day meetup with a time range gives each day its own slice of the span`() =
+        runTest {
+            val checkInRepository = mockk<CheckInRepository>(relaxed = true)
+            val peopleRepository = mockk<PeopleRepository>(relaxed = true)
+            every { checkInRepository.newOutingId() } returnsMany listOf("70", "71", "72", "73")
+            val recorded = slot<List<CheckIn>>()
+            coEvery { checkInRepository.recordCheckIns(capture(recorded)) } returns Unit
+            val rome: Clock = Clock.fixed(now, ZoneId.of("Europe/Rome"))
+            val useCase = RecordMeetupUseCase(checkInRepository, peopleRepository, rome)
+            val first = LocalDate.of(2026, 11, 28)
+            val last = LocalDate.of(2026, 12, 1)
+
+            val result =
+                useCase(
+                    personIds = listOf("1", "2"),
+                    startDate = first,
+                    endDate = last,
+                    times = OutingTimes(start = LocalTime.of(13, 30), end = LocalTime.of(1, 30)),
+                )
+
+            assertTrue(result.isSuccess)
+            fun at(date: LocalDate, hour: Int, minute: Int = 0): Instant = date.atTime(hour, minute).atZone(rome.zone).toInstant()
+            val byOuting = recorded.captured.groupBy { it.outingId }
+            assertEquals(listOf("70", "71", "72", "73"), byOuting.keys.toList())
+            assertTrue(byOuting.values.all { rows -> rows.map { it.personId }.toSet() == setOf("1", "2") })
+            assertEquals(
+                listOf(
+                    at(first, 13, 30) to at(first.plusDays(1), 0),
+                    at(first.plusDays(1), 0) to at(first.plusDays(2), 0),
+                    at(first.plusDays(2), 0) to at(last, 0),
+                    at(last, 0) to at(last, 1, 30),
+                ),
+                byOuting.values.map { rows -> rows.single { it.personId == "1" }.let { it.timestamp to it.endAt } },
+            )
+        }
+
+    @Test
+    fun `a multi-day meetup without a time range is noon on each day with no end`() =
+        runTest {
+            val checkInRepository = mockk<CheckInRepository>(relaxed = true)
+            val peopleRepository = mockk<PeopleRepository>(relaxed = true)
+            val recorded = slot<List<CheckIn>>()
+            coEvery { checkInRepository.recordCheckIns(capture(recorded)) } returns Unit
+            val useCase = RecordMeetupUseCase(checkInRepository, peopleRepository, clock)
+
+            useCase(personIds = listOf("1"), startDate = day, endDate = day.plusDays(2))
+
+            assertEquals(
+                listOf(noon, noon.plus(Duration.ofDays(1)), noon.plus(Duration.ofDays(2))),
+                recorded.captured.map { it.timestamp },
+            )
+            assertTrue(recorded.captured.all { it.endAt == null })
+        }
+
+    @Test
+    fun `a meetup whose span does not end after it starts is refused and writes nothing`() =
+        runTest {
+            val checkInRepository = mockk<CheckInRepository>(relaxed = true)
+            val peopleRepository = mockk<PeopleRepository>(relaxed = true)
+            val useCase = RecordMeetupUseCase(checkInRepository, peopleRepository, clock)
+
+            val result =
+                useCase(
+                    personIds = listOf("1"),
+                    startDate = day,
+                    endDate = day.minusDays(1),
+                    times = OutingTimes(start = LocalTime.of(9, 0), end = LocalTime.of(11, 0)),
+                )
+
+            assertTrue(result.isFailure)
+            assertTrue(result.exceptionOrNull() is InvalidOutingSpanException)
+            coVerify(exactly = 0) { checkInRepository.recordCheckIns(any()) }
         }
 
     @Test

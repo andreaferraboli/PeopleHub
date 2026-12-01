@@ -3,8 +3,10 @@ package com.peoplehub.core.domain.usecase
 import com.peoplehub.core.domain.model.CheckIn
 import com.peoplehub.core.domain.model.CheckInStatus
 import com.peoplehub.core.domain.model.CheckInUrgency
+import com.peoplehub.core.domain.model.InvalidOutingSpanException
 import com.peoplehub.core.domain.model.OutingTimes
 import com.peoplehub.core.domain.model.PeopleFilter
+import com.peoplehub.core.domain.model.isValidOutingSpan
 import com.peoplehub.core.domain.model.validEndAfter
 import com.peoplehub.core.domain.repository.CheckInRepository
 import com.peoplehub.core.domain.repository.PeopleRepository
@@ -58,18 +60,28 @@ class CheckInPersonUseCase
 
 /**
  * Records a single meetup that may span several days and/or involve several people at once — the
- * "record an outing" flow. Every combination of [personIds] and [days] becomes one [CheckIn] (a
- * weekend away with someone yields three rows; an outing with four friends on one day yields four),
- * so each person independently keeps the full history and the denormalised last-seen timestamp is
- * re-derived per attendee. Each day is anchored at noon in the clock's zone so the calendar-day math
- * is stable regardless of the exact hour.
+ * "record an outing" flow — over the inclusive date range [startDate]..[endDate]. Every combination of
+ * person and day becomes one [CheckIn] (a weekend away with someone yields three rows; an outing with
+ * four friends on one day yields four), so each person independently keeps the full history and the
+ * denormalised last-seen timestamp is re-derived per attendee.
  *
  * Every day gets its own [CheckIn.outingId], shared by all its attendees: that is what lets the
  * outings history show the meetup as one card and edit its date, description and attendees as a unit.
  * A multi-day meetup is therefore one outing per day, each editable on its own.
  *
- * With [times] every day starts at its start time instead of noon and ends at its end time (the next
- * morning when the end is at or before the start), the same range on each day.
+ * When each day starts and ends:
+ * - Without [times] every day is anchored at noon in the clock's zone, with no end, so the
+ *   calendar-day math is stable regardless of the exact hour.
+ * - With [times] on a single date the outing runs from its start to its end time, the next morning
+ *   when the end is at or before the start.
+ * - With [times] across several dates the start time is on [startDate] and the end time on [endDate],
+ *   and each day stores its own slice of that span ([OutingTimes.daySlices]): the first day from the
+ *   start time to midnight, the days in between from midnight to midnight, the last day from midnight
+ *   to the end time (dropped when the end is exactly 00:00). 28 Nov 13:30 -> 1 Dec 01:30 is four
+ *   outings: 13:30-24:00, two whole days, 00:00-01:30.
+ *
+ * Fails with [InvalidOutingSpanException], writing nothing, when [endDate] is before [startDate] or the
+ * span with [times] does not end strictly after it starts ([isValidOutingSpan]).
  */
 class RecordMeetupUseCase
     @Inject
@@ -80,19 +92,31 @@ class RecordMeetupUseCase
     ) {
         suspend operator fun invoke(
             personIds: List<String>,
-            days: List<LocalDate>,
+            startDate: LocalDate,
+            endDate: LocalDate = startDate,
             note: String? = null,
             times: OutingTimes? = null,
-        ) {
-            if (personIds.isEmpty() || days.isEmpty()) return
-            val cleanNote = note?.takeIf(String::isNotBlank)
+        ): Result<Unit> {
             val people = personIds.distinct()
+            if (people.isEmpty()) return Result.success(Unit)
+            if (!isValidOutingSpan(startDate, endDate, times, clock.zone)) {
+                return Result.failure(InvalidOutingSpanException())
+            }
+            // (start, end) of each day's outing, in day order.
+            val days: List<Pair<Instant, Instant?>> =
+                if (times != null) {
+                    times.daySlices(startDate, endDate, clock.zone).map { it.start to it.end }
+                } else {
+                    generateSequence(startDate) { it.plusDays(1) }
+                        .takeWhile { !it.isAfter(endDate) }
+                        .map { day -> day.atTime(NOON_HOUR, 0).atZone(clock.zone).toInstant() to null }
+                        .toList()
+                }
+            val cleanNote = note?.takeIf(String::isNotBlank)
             val checkIns =
-                days.distinct().sorted().flatMap { day ->
+                days.flatMap { (start, end) ->
                     // One outing per day, shared by everyone who was there that day.
                     val outingId = checkInRepository.newOutingId()
-                    val start = times?.startOn(day, clock.zone) ?: day.atTime(NOON_HOUR, 0).atZone(clock.zone).toInstant()
-                    val end = times?.endOn(day, clock.zone)
                     people.map { personId ->
                         CheckIn(
                             personId = personId,
@@ -107,6 +131,7 @@ class RecordMeetupUseCase
             people.forEach { personId ->
                 refreshLastCheckIn(checkInRepository, peopleRepository, personId)
             }
+            return Result.success(Unit)
         }
 
         private companion object {

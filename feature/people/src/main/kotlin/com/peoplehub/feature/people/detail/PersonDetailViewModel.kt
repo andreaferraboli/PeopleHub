@@ -13,6 +13,7 @@ import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.model.PersonEvent
 import com.peoplehub.core.domain.model.Reminder
 import com.peoplehub.core.domain.model.UpcomingBirthday
+import com.peoplehub.core.domain.model.isValidOutingSpan
 import com.peoplehub.core.domain.usecase.CheckInPersonUseCase
 import com.peoplehub.core.domain.usecase.DeleteCheckInsUseCase
 import com.peoplehub.core.domain.usecase.DeletePersonUseCase
@@ -90,6 +91,14 @@ class PersonDetailViewModel
         /** A one-shot message describing the outcome of a JSON merge-update, shown via snackbar. */
         val importMessage: StateFlow<String?> = importMessageSignal.asStateFlow()
 
+        private val checkInErrorSignal = MutableStateFlow<Throwable?>(null)
+
+        /**
+         * A one-shot failure of a multi-day meetup recording ([onCheckIn]), shown via the same snackbar;
+         * the screen turns it into text.
+         */
+        val checkInError: StateFlow<Throwable?> = checkInErrorSignal.asStateFlow()
+
         val state: StateFlow<UiState<PersonDetailData>> =
             combine(
                 observePerson(personId),
@@ -129,9 +138,10 @@ class PersonDetailViewModel
          * Records a meetup for this person over the inclusive day range [startDate]..[endDate]. A
          * single day (start == end) is stamped with the current instant when it is today (otherwise
          * back-dated to the start of that day), preserving the original quick "I saw them" behaviour.
-         * A range (e.g. a weekend away) records one meetup per day in one action. With [times] each
-         * day starts and ends at those times instead (the end on the next day when it is at or before the
-         * start).
+         * A range (e.g. a weekend away) records one meetup per day in one action. With [times] a single
+         * day starts and ends at those times (the end on the next day when it is at or before the start);
+         * across several days the start time is on [startDate], the end time on [endDate], and each day
+         * gets its own slice of that span (see [RecordMeetupUseCase]).
          */
         fun onCheckIn(note: String?, startDate: LocalDate, endDate: LocalDate, times: OutingTimes? = null) {
             if (startDate == endDate) {
@@ -142,10 +152,22 @@ class PersonDetailViewModel
                 viewModelScope.launch { checkInPerson(personId, note, at, endAt) }
                 return
             }
-            val start = minOf(startDate, endDate)
-            val end = maxOf(startDate, endDate)
-            val days = generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) }.toList()
-            viewModelScope.launch { recordMeetup(listOf(personId), days, note, times) }
+            viewModelScope.launch {
+                recordMeetup(listOf(personId), startDate, endDate, note, times)
+                    .onFailure { throwable -> checkInErrorSignal.value = throwable }
+            }
+        }
+
+        /**
+         * Whether a meetup from [startDate] to [endDate] with the optional [times] ends after it starts,
+         * checked in the same zone [onCheckIn] records it in: the check-in dialog disables "Log it" until
+         * it does.
+         */
+        fun isCheckInValid(startDate: LocalDate, endDate: LocalDate, times: OutingTimes?): Boolean =
+            isValidOutingSpan(startDate, endDate, times, clock.zone)
+
+        fun onCheckInErrorShown() {
+            checkInErrorSignal.value = null
         }
 
         /**
