@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Più/Meno: il turno -->
+    <string name="games_piu_meno_person_prompt">Cosa ne pensi?</string>
+    <string name="games_piu_meno_andrea_prompt">Cosa ha risposto %1$s?</string>
+    <string name="games_piu_meno_more">Più</string>
+    <string name="games_piu_meno_neutral">Indifferente</string>
+    <string name="games_piu_meno_less">Meno</string>
+    <string name="games_piu_meno_hint">Scorri la carta o scegli qui sotto</string>
+    <string name="games_piu_meno_confirm">Conferma</string>
+    <string name="games_piu_meno_spicy">Carta piccante</string>
+
+    <!-- Più/Meno: il reveal -->
+    <string name="games_piu_meno_flip">Gira la carta</string>
+    <string name="games_piu_meno_answer_a11y">%1$s: %2$s</string>
+    <string name="games_piu_meno_no_answer">nessuna risposta</string>
+</resources>

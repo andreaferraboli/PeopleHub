@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questo o quello: hand-off lines -->
+    <string name="games_questo_quello_handoff_person_one">1 pair, 5 seconds: go with your gut</string>
+    <string name="games_questo_quello_handoff_person_many">%1$d pairs, 5 seconds each: go with your gut</string>
+    <string name="games_questo_quello_handoff_andrea_one">1 pair to guess, 5 seconds</string>
+    <string name="games_questo_quello_handoff_andrea_many">%1$d pairs to guess, 5 seconds each</string>
+
+    <!-- Questo o quello: the turn -->
+    <string name="games_questo_quello_counter">%1$d / %2$d</string>
+    <string name="games_questo_quello_person_picks">%1$s chooses</string>
+    <string name="games_questo_quello_guess_pick">Guess what %1$s chose</string>
+    <string name="games_questo_quello_pick">Choose %1$s</string>
+
+    <!-- Questo o quello: the reveal -->
+    <string name="games_questo_quello_chosen_by">Chosen by %1$s</string>
+    <string name="games_questo_quello_timeout">Time\'s up</string>
+    <string name="games_questo_quello_tap_next">Tap to go on</string>
+</resources>
