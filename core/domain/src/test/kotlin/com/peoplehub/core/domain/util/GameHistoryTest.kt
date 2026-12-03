@@ -1,6 +1,7 @@
 package com.peoplehub.core.domain.util
 
 import com.peoplehub.core.domain.model.GameAnswer
+import com.peoplehub.core.domain.model.GameOutcome
 import com.peoplehub.core.domain.model.GameType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -12,6 +13,7 @@ class GameHistoryTest {
         itemId: String,
         real: String? = "a",
         game: GameType = GameType.QUESTO_QUELLO,
+        outcome: GameOutcome? = GameOutcome.MATCH,
     ) = GameAnswer(
         id = itemId,
         personId = "p",
@@ -22,12 +24,15 @@ class GameHistoryTest {
         prompt = "prompt",
         real = real,
         guess = null,
-        outcome = null,
+        outcome = outcome,
         fact = null,
         at = 1,
     )
 
     private val deck = (1..10).map { "qq-$it" }
+
+    /** Every card is guessed, except the 36 questions' activity `q36-11`. */
+    private val needsGuess: (String) -> Boolean = { it != "q36-11" }
 
     @Test
     fun `registered cards are the answered ones of the same game`() {
@@ -37,16 +42,22 @@ class GameHistoryTest {
                 answer("qq-2", real = null),
                 answer("qq-3", game = GameType.REGALI),
                 // An activity of the 36 questions done without a note is registered too.
-                answer("q36-11", real = "", game = GameType.TRENTASEI),
+                answer("q36-11", real = "", game = GameType.TRENTASEI, outcome = null),
             )
 
-        assertEquals(setOf("qq-1"), GameHistory.playedItemIds(GameType.QUESTO_QUELLO, history))
-        assertEquals(setOf("q36-11"), GameHistory.playedItemIds(GameType.TRENTASEI, history))
+        assertEquals(setOf("qq-1"), GameHistory.playedItemIds(GameType.QUESTO_QUELLO, history, needsGuess = needsGuess))
+        assertEquals(setOf("q36-11"), GameHistory.playedItemIds(GameType.TRENTASEI, history, needsGuess = needsGuess))
     }
 
     @Test
     fun `the answers of the match just saved count before their snapshot arrives`() {
-        val played = GameHistory.playedItemIds(GameType.QUESTO_QUELLO, history = listOf(answer("qq-1")), pending = listOf(answer("qq-4")))
+        val played =
+            GameHistory.playedItemIds(
+                GameType.QUESTO_QUELLO,
+                history = listOf(answer("qq-1")),
+                pending = listOf(answer("qq-4")),
+                needsGuess = needsGuess,
+            )
 
         assertEquals(setOf("qq-1", "qq-4"), played)
         val dealt = GameHistory.deal(deck, played, replay = false, rounds = 20, random = Random(1)) { it }
@@ -88,5 +99,32 @@ class GameHistoryTest {
 
         assertEquals(deck - played, GameHistory.pool(deck, played, replay = false) { it })
         assertEquals((deck - played) + listOf("qq-2", "qq-5"), GameHistory.pool(deck, played, replay = true) { it })
+    }
+
+    @Test
+    fun `an answer left without a verdict by an abandoned match does not register the card`() {
+        val history =
+            listOf(
+                // Questo o quello left after the person's turn: answered, never guessed.
+                answer("qq-1", outcome = null),
+                answer("qq-2", outcome = null).copy(guess = "a"),
+                // Andrea ran out of time: a miss, so the card was played.
+                answer("qq-3", outcome = GameOutcome.MISS),
+                // A 36 questions question answered but left before the verdict, and a done activity.
+                answer("q36-01", real = "Mia nonna", game = GameType.TRENTASEI, outcome = null),
+                answer("q36-11", real = "", game = GameType.TRENTASEI, outcome = null),
+            )
+
+        assertEquals(setOf("qq-3"), GameHistory.playedItemIds(GameType.QUESTO_QUELLO, history, needsGuess = needsGuess))
+        assertEquals(setOf("q36-11"), GameHistory.playedItemIds(GameType.TRENTASEI, history, needsGuess = needsGuess))
+        val pending = listOf(answer("qq-4", outcome = null))
+        assertEquals(setOf("qq-3"), GameHistory.playedItemIds(GameType.QUESTO_QUELLO, history, pending, needsGuess))
+    }
+
+    @Test
+    fun `a card answered again later counts once any of its answers is complete`() {
+        val history = listOf(answer("qq-1"), answer("qq-1", outcome = null))
+
+        assertEquals(setOf("qq-1"), GameHistory.playedItemIds(GameType.QUESTO_QUELLO, history, needsGuess = needsGuess))
     }
 }

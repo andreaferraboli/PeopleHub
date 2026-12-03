@@ -54,16 +54,12 @@ class TrentaseiViewModel
             played: Set<String>,
         ): List<TrentaseiQuestion> = TrentaseiPlan.cardsFrom(eligible(deck, setup), setup.startSet, played, setup.replayPlayed)
 
+        /** Every question dealt, no round limit: [pickCards] neither shuffles nor draws, so it counts too. */
         override fun availableCount(
             deck: List<TrentaseiQuestion>,
             setup: GameSetup,
             played: Set<String>,
         ): Int = pickCards(deck, setup, played).size
-
-        override fun choiceOf(
-            deck: List<TrentaseiQuestion>,
-            setup: GameSetup,
-        ): List<TrentaseiQuestion> = TrentaseiPlan.cardsFrom(eligible(deck, setup), setup.startSet)
 
         override fun notesQuestionNumbers(deck: List<TrentaseiQuestion>): Map<String, Int> = deck.associate { it.id to it.number }
     }
