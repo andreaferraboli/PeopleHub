@@ -1,0 +1,40 @@
+package com.peoplehub.core.data.repository
+
+import com.peoplehub.core.data.cloud.Cloud
+import com.peoplehub.core.data.cloud.CloudStore
+import com.peoplehub.core.data.cloud.CloudWrite
+import com.peoplehub.core.data.mapping.DocumentMapper
+import com.peoplehub.core.domain.model.GameAnswer
+import com.peoplehub.core.domain.repository.GameAnswerRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+
+/**
+ * Firestore-backed [GameAnswerRepository] over the `gameAnswers` collection. Answers are written once
+ * and never edited by the app; deleting their person tombstones them ([personCascade]).
+ */
+internal class GameAnswerRepositoryImpl
+    @Inject
+    constructor(
+        private val store: CloudStore,
+    ) : GameAnswerRepository {
+        override fun observeForPerson(personId: String): Flow<List<GameAnswer>> =
+            store
+                .observe(Cloud.GAME_ANSWERS)
+                .map { docs ->
+                    docs
+                        .mapNotNull(DocumentMapper::gameAnswerFromDoc)
+                        .filter { it.personId == personId }
+                        .sortedByDescending { it.at }
+                }.distinctUntilChanged()
+
+        override suspend fun saveAll(answers: List<GameAnswer>) =
+            store.commit(
+                answers.map { answer ->
+                    val stored = answer.copy(id = answer.id.ifEmpty { newDocumentId() })
+                    CloudWrite.Put(Cloud.GAME_ANSWERS, stored.id, DocumentMapper.gameAnswerToDoc(stored))
+                },
+            )
+    }

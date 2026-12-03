@@ -2,6 +2,7 @@ package com.peoplehub.core.dataio
 
 import com.peoplehub.core.dataio.dto.InterestDto
 import com.peoplehub.core.dataio.dto.PersonDto
+import com.peoplehub.core.dataio.mapper.genderFromJson
 import com.peoplehub.core.dataio.mapper.toDomain
 import com.peoplehub.core.domain.model.CheckIn
 import com.peoplehub.core.domain.model.CheckInThreshold
@@ -120,6 +121,8 @@ class PersonJsonImporter
                         } else {
                             existing.isFamily
                         },
+                    gender = if ("gender" in obj) genderFromJson(obj.stringOrNull("gender")) else existing.gender,
+                    spicyEnabled = obj.booleanOr("spicyEnabled", existing.spicyEnabled),
                 )
             }
 

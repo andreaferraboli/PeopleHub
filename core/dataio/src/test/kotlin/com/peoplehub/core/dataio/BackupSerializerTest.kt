@@ -3,6 +3,7 @@ package com.peoplehub.core.dataio
 import com.peoplehub.core.domain.model.BackupData
 import com.peoplehub.core.domain.model.CheckIn
 import com.peoplehub.core.domain.model.CheckInThreshold
+import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Interest
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.model.PersonEvent
@@ -35,6 +36,8 @@ class BackupSerializerTest {
                 lastCheckInAt = Instant.ofEpochMilli(1_700_000_000_000L),
                 checkInThreshold = CheckInThreshold(warningDays = 10, criticalDays = 20),
                 createdAt = Instant.ofEpochMilli(1_600_000_000_000L),
+                gender = Gender.FEMALE,
+                spicyEnabled = true,
             )
         val minimalPerson =
             Person(

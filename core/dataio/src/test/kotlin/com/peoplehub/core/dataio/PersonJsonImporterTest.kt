@@ -1,6 +1,7 @@
 package com.peoplehub.core.dataio
 
 import com.peoplehub.core.domain.model.CheckInThreshold
+import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Interest
 import com.peoplehub.core.domain.model.Person
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -29,6 +30,8 @@ class PersonJsonImporterTest {
             createdAt = Instant.ofEpochMilli(500L),
             notificationsEnabled = false,
             birthdayOnly = false,
+            gender = Gender.FEMALE,
+            spicyEnabled = true,
         )
 
     @Test
@@ -85,6 +88,25 @@ class PersonJsonImporterTest {
         assertEquals(listOf("Friend", "Mentor"), merged.tags)
         assertTrue(merged.birthdayOnly)
         assertEquals(LocalDate.of(1900, 1, 1), merged.birthday)
+    }
+
+    @Test
+    fun `merge keeps gender and the spicy flag when absent, applies them when present`() {
+        val untouched = importer.merge("""{"notes":"x"}""", existing).getOrThrow()
+        assertEquals(Gender.FEMALE, untouched.gender)
+        assertTrue(untouched.spicyEnabled)
+
+        val changed = importer.merge("""{"gender":"male","spicyEnabled":false}""", existing).getOrThrow()
+        assertEquals(Gender.MALE, changed.gender)
+        assertFalse(changed.spicyEnabled)
+
+        assertNull(importer.merge("""{"gender":null}""", existing).getOrThrow().gender)
+    }
+
+    @Test
+    fun `parse reads gender leniently`() {
+        assertEquals(Gender.MALE, importer.parse("""{"firstName":"Bo","lastName":"B","gender":"male"}""").getOrThrow().gender)
+        assertNull(importer.parse("""{"firstName":"Bo","lastName":"B","gender":"other"}""").getOrThrow().gender)
     }
 
     @Test

@@ -41,8 +41,8 @@ internal fun newDocumentId(): String = UUID.randomUUID().toString()
 
 /**
  * What deleting [personIds] writes, the same cascade the MCP server applies: tombstones for the people,
- * their check-ins, their reminders and those reminders' completions, and the events linked to them
- * unlinked (kept, `personId: null`). Children come first, so a failure part way never leaves live
+ * their check-ins, their game answers, their reminders and those reminders' completions, and the events
+ * linked to them unlinked (kept, `personId: null`). Children come first, so a failure part way never leaves live
  * documents pointing at a deleted person.
  */
 internal fun personCascade(
@@ -51,6 +51,7 @@ internal fun personCascade(
     reminders: List<CloudDoc>,
     completions: List<CloudDoc>,
     events: List<CloudDoc>,
+    gameAnswers: List<CloudDoc>,
 ): List<CloudWrite> {
     if (personIds.isEmpty()) return emptyList()
     val theirReminders = reminders.filter { it.data.string("personId") in personIds }
@@ -63,6 +64,9 @@ internal fun personCascade(
         checkIns
             .filter { it.data.string("personId") in personIds }
             .forEach { add(CloudWrite.Tombstone(Cloud.CHECK_INS, it.id)) }
+        gameAnswers
+            .filter { it.data.string("personId") in personIds }
+            .forEach { add(CloudWrite.Tombstone(Cloud.GAME_ANSWERS, it.id)) }
         events
             .filter { it.data.string("personId") in personIds }
             .forEach { add(CloudWrite.Put(Cloud.EVENTS, it.id, mapOf("personId" to null))) }
