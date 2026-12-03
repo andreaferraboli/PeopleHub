@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -203,8 +205,8 @@ private val SwipeThreshold = 104.dp
 /** How far the card travels upwards before a release answers. */
 private val SwipeThresholdUp = 96.dp
 
-/** A release faster than this answers even below the thresholds. */
-private val FlingVelocity = 900.dp
+/** A release faster than this answers even below the thresholds (the default of [SwipeAnswerCard]). */
+internal val SwipeFlingVelocity = 900.dp
 
 /** Rotation per threshold of horizontal travel, and its cap. */
 private const val TILT_DEG = 9f
@@ -258,14 +260,19 @@ internal class SwipeAnswerState internal constructor(
     internal var onAnswer: (SwipeDirection) -> Unit = {}
     private var rest: Offset = Offset.Zero
 
+    /**
+     * Where the finger has put the card during a drag, ahead of [offset] (whose snaps run on [scope]):
+     * a release decides on this, not on a position one or two events old. `null` between drags.
+     */
+    private var dragTarget: Offset? = null
+
     /** 0..1 of the way out (fades the card while it flies). */
     val exitProgress: Float get() = exit.value
 
     /** 0..1 of the way to the threshold of the direction the card leans to. */
-    fun leanStrength(): Float {
-        val o = offset.value
-        return SwipeGeometry.leanAt(o.x, o.y, thresholdX, thresholdUp)?.strength ?: 0f
-    }
+    fun leanStrength(): Float = strengthAt(offset.value)
+
+    private fun strengthAt(o: Offset): Float = SwipeGeometry.leanAt(o.x, o.y, thresholdX, thresholdUp)?.strength ?: 0f
 
     /** How visible the stamp of [direction] is now (read it in the draw phase). */
     fun stampAlpha(direction: SwipeDirection): Float {
@@ -288,7 +295,7 @@ internal class SwipeAnswerState internal constructor(
     /** Answers [direction]: the card flies off that way, then the answer is reported. Once only. */
     fun answer(direction: SwipeDirection) {
         if (flying) return
-        takeoffLean = leanStrength()
+        takeoffLean = strengthAt(dragTarget ?: offset.value)
         flying = true
         haptic?.let(GameHaptics::light)
         val report = onAnswer
@@ -309,22 +316,21 @@ internal class SwipeAnswerState internal constructor(
 
     internal fun dragBy(delta: Offset) {
         if (flying) return
-        scope.launch {
-            val o = offset.value
-            val dy = if (o.y + delta.y > 0f) delta.y * DOWN_RESISTANCE else delta.y
-            val next = Offset(o.x + delta.x, o.y + dy)
-            offset.snapTo(next)
-            val now = SwipeGeometry.armedAt(next.x, next.y, thresholdX, thresholdUp)
-            if (now != armed) {
-                if (now != null) haptic?.let(GameHaptics::light)
-                armed = now
-            }
+        val o = dragTarget ?: offset.value
+        val dy = if (o.y + delta.y > 0f) delta.y * DOWN_RESISTANCE else delta.y
+        val next = Offset(o.x + delta.x, o.y + dy)
+        dragTarget = next
+        val now = SwipeGeometry.armedAt(next.x, next.y, thresholdX, thresholdUp)
+        if (now != armed) {
+            if (now != null) haptic?.let(GameHaptics::light)
+            armed = now
         }
+        scope.launch { offset.snapTo(next) }
     }
 
     internal fun release(velocity: Offset) {
         if (flying) return
-        val o = offset.value
+        val o = dragTarget ?: offset.value
         val direction = SwipeGeometry.decide(o.x, o.y, velocity.x, velocity.y, thresholdX, thresholdUp, flingVelocity)
         if (direction != null) {
             answer(direction)
@@ -332,6 +338,15 @@ internal class SwipeAnswerState internal constructor(
             armed = null
             scope.launch { settle(velocity) }
         }
+        dragTarget = null
+    }
+
+    /** Drops a drag cut short without an answer (the card was disabled): the card goes back to rest. */
+    internal fun cancelDrag() {
+        if (flying) return
+        dragTarget = null
+        armed = null
+        scope.launch { settle(Offset.Zero) }
     }
 
     private suspend fun settle(velocity: Offset) {
@@ -354,9 +369,10 @@ internal fun rememberSwipeAnswerState(vararg keys: Any?): SwipeAnswerState {
 /**
  * An answer card that follows the finger: right, left or up (mapped to answer codes by [answers]),
  * rotating with the horizontal travel and fading in the stamp of the direction it leans to, with a
- * light haptic when it crosses the threshold. Released past the threshold, or with a fling, it flies
- * off and calls [onAnswer]; otherwise it springs back. The touch area moves with the card, and the
- * three answers are also accessibility actions. Instant when the system removes animations.
+ * light haptic when it crosses the threshold. Released past the threshold, or with a fling of at
+ * least [flingVelocity] (`0.dp` turns flings off), it flies off and calls [onAnswer]; otherwise it
+ * springs back. The touch area moves with the card, and the three answers are also accessibility
+ * actions. Instant when the system removes animations.
  *
  * Put the card's look in [content]; transforms in [modifier] (a deal-in, a stack depth) apply to
  * the touch area too.
@@ -369,6 +385,7 @@ internal fun SwipeAnswerCard(
     onAnswer: (String) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    flingVelocity: Dp = SwipeFlingVelocity,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val reduced = PeopleHubTheme.motion.reduced
@@ -376,7 +393,7 @@ internal fun SwipeAnswerCard(
     val density = LocalDensity.current
     val thresholdX = with(density) { SwipeThreshold.toPx() }
     val thresholdUp = with(density) { SwipeThresholdUp.toPx() }
-    val flingPx = with(density) { FlingVelocity.toPx() }
+    val flingPx = with(density) { flingVelocity.toPx() }
     val report by rememberUpdatedState(onAnswer)
     SideEffect {
         state.thresholdX = thresholdX
@@ -385,6 +402,10 @@ internal fun SwipeAnswerCard(
         state.reduced = reduced
         state.haptic = haptic
         state.onAnswer = { direction -> report(answers.codeOf(direction)) }
+    }
+    // Disabled mid-drag, the gesture stops without onDragCancel: put the card back and disarm it.
+    LaunchedEffect(state, enabled) {
+        if (!enabled) state.cancelDrag()
     }
     Box(
         modifier =

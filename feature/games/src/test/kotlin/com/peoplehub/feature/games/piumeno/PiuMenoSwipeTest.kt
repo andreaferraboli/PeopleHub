@@ -38,6 +38,18 @@ class PiuMenoSwipeTest {
     }
 
     @Test
+    fun `a fast flick below the threshold does not answer`() {
+        val fling = PiuMenoSwipe.flingVelocity.value
+        val decide = { dx: Float, dy: Float, vx: Float, vy: Float ->
+            SwipeGeometry.decide(dx, dy, vx, vy, threshold, threshold, fling)?.let(answers::codeOf)
+        }
+        assertNull(decide(40f, 0f, 5000f, 0f))
+        assertNull(decide(-40f, 0f, -5000f, 0f))
+        assertNull(decide(0f, -40f, 0f, -5000f))
+        assertEquals(PiuMenoRules.MORE, decide(120f, 0f, 5000f, 0f))
+    }
+
+    @Test
     fun `the dominant axis decides a diagonal`() {
         assertEquals(PiuMenoRules.MORE, answerAt(130f, -120f))
         assertEquals(PiuMenoRules.NEUTRAL, answerAt(-110f, -140f))

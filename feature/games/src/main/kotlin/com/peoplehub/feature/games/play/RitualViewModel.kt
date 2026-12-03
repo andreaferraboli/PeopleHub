@@ -201,6 +201,13 @@ abstract class RitualViewModel<C>(
     private val notices = MutableStateFlow<GameNotice?>(null)
     private val saves = SaveGate()
     private var latestPerson: Person? = null
+
+    /**
+     * The spicy flag and gender this screen last wrote to the person: ahead of [latestPerson] until its
+     * snapshot catches up, so a quick on-then-off still writes both and one write never undoes the other.
+     */
+    private var sentSpicy: Boolean? = null
+    private var sentGender: Gender? = null
     private var setupInitialised = false
     private var deckRequested = false
 
@@ -323,8 +330,13 @@ abstract class RitualViewModel<C>(
     /** Saves the person's gender (asked once, before the first game); a failure is reported. */
     fun setGender(gender: Gender) {
         val person = latestPerson ?: return
+        sentGender = gender
+        val update = withSent(person)
         viewModelScope.launch {
-            upsertPerson(person.copy(gender = gender)).onFailure { notices.value = GameNotice.PERSON_NOT_SAVED }
+            upsertPerson(update).onFailure {
+                if (sentGender == gender) sentGender = null
+                notices.value = GameNotice.PERSON_NOT_SAVED
+            }
         }
     }
 
@@ -335,15 +347,24 @@ abstract class RitualViewModel<C>(
     fun setSpicy(enabled: Boolean) {
         updateSetup { it.copy(spicy = enabled) }
         val person = latestPerson ?: return
-        if (person.spicyEnabled != enabled) {
-            viewModelScope.launch {
-                upsertPerson(person.copy(spicyEnabled = enabled)).onFailure { _ ->
+        if ((sentSpicy ?: person.spicyEnabled) == enabled) return
+        sentSpicy = enabled
+        val update = withSent(person)
+        viewModelScope.launch {
+            upsertPerson(update).onFailure { _ ->
+                // Only the latest request moves the switch back: a newer one decides what is stored.
+                if (sentSpicy == enabled) {
+                    sentSpicy = null
                     updateSetup { it.copy(spicy = person.spicyEnabled) }
-                    notices.value = GameNotice.PERSON_NOT_SAVED
                 }
+                notices.value = GameNotice.PERSON_NOT_SAVED
             }
         }
     }
+
+    /** [person] with the values already written by this screen, which its snapshot may not show yet. */
+    private fun withSent(person: Person): Person =
+        person.copy(spicyEnabled = sentSpicy ?: person.spicyEnabled, gender = sentGender ?: person.gender)
 
     /** The [notice] was shown. */
     fun onNoticeShown() {

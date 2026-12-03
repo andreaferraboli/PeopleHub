@@ -79,8 +79,8 @@ private const val DEAL_SCALE = 0.84f
  * One turn of Più/Meno. The statement is a card in the middle, dealt in with a spring. It answers
  * in two ways:
  * - a swipe on the shared [SwipeAnswerCard]: right = more, left = less, up = indifferent, the card
- *   tilting with the drag and the stamp of its direction fading in; past the threshold (or with a
- *   fling) it flies away and answers, below it springs back;
+ *   tilting with the drag and the stamp of its direction fading in; past the threshold it flies away
+ *   and answers, below it springs back (no fling, so a flick never answers by accident);
  * - the three-way selector (meno / indifferente / più): the pill slides under the choice and the
  *   card leans that way; "Conferma" or a second tap on the chosen option sends it.
  * The card also exposes the three answers as accessibility actions.
@@ -145,6 +145,7 @@ internal fun PiuMenoAnswer(
                 stamps = stamps,
                 onAnswer = onAnswer,
                 enabled = !skipped,
+                flingVelocity = PiuMenoSwipe.flingVelocity,
                 modifier =
                     Modifier
                         .padding(vertical = s.l)
