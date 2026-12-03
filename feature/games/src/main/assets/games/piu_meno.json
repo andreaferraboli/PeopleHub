@@ -1,0 +1,770 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "pm-001",
+      "category": "Carattere",
+      "emoji": "😂",
+      "forMale": "La tua fidanzata ti fa ridere fino alle lacrime",
+      "forFemale": "Il tuo fidanzato ti fa ridere fino alle lacrime",
+      "trait": "ti fa ridere fino alle lacrime",
+      "spicy": false
+    },
+    {
+      "id": "pm-002",
+      "category": "Carattere",
+      "emoji": "🧠",
+      "forMale": "La tua fidanzata è molto più intelligente di te",
+      "forFemale": "Il tuo fidanzato è molto più intelligente di te",
+      "trait": "è più intelligente di te",
+      "spicy": false
+    },
+    {
+      "id": "pm-003",
+      "category": "Carattere",
+      "emoji": "🔥",
+      "forMale": "La tua fidanzata ha un carattere forte e non ti dà mai ragione per quieto vivere",
+      "forFemale": "Il tuo fidanzato ha un carattere forte e non ti dà mai ragione per quieto vivere",
+      "trait": "ha un carattere forte",
+      "spicy": false
+    },
+    {
+      "id": "pm-004",
+      "category": "Carattere",
+      "emoji": "😇",
+      "forMale": "La tua fidanzata è troppo buona: dice sì a tutti",
+      "forFemale": "Il tuo fidanzato è troppo buono: dice sì a tutti",
+      "trait": "dice sì a tutti",
+      "spicy": false
+    },
+    {
+      "id": "pm-005",
+      "category": "Carattere",
+      "emoji": "🙈",
+      "forMale": "La tua fidanzata è timida con gli sconosciuti e si scioglie solo con chi conosce",
+      "forFemale": "Il tuo fidanzato è timido con gli sconosciuti e si scioglie solo con chi conosce",
+      "trait": "è timido con gli sconosciuti",
+      "spicy": false
+    },
+    {
+      "id": "pm-006",
+      "category": "Carattere",
+      "emoji": "🌪️",
+      "forMale": "La tua fidanzata cambia piano all'ultimo minuto, sempre",
+      "forFemale": "Il tuo fidanzato cambia piano all'ultimo minuto, sempre",
+      "trait": "cambia piano all'ultimo minuto",
+      "spicy": false
+    },
+    {
+      "id": "pm-007",
+      "category": "Carattere",
+      "emoji": "📏",
+      "forMale": "La tua fidanzata è così ordinata da sfiorare la mania",
+      "forFemale": "Il tuo fidanzato è così ordinato da sfiorare la mania",
+      "trait": "ha la fissa dell'ordine",
+      "spicy": false
+    },
+    {
+      "id": "pm-008",
+      "category": "Carattere",
+      "emoji": "😤",
+      "forMale": "La tua fidanzata è orgogliosa e fa fatica a chiedere scusa",
+      "forFemale": "Il tuo fidanzato è orgoglioso e fa fatica a chiedere scusa",
+      "trait": "fa fatica a chiedere scusa",
+      "spicy": false
+    },
+    {
+      "id": "pm-009",
+      "category": "Carattere",
+      "emoji": "🥹",
+      "forMale": "La tua fidanzata si commuove guardando un film",
+      "forFemale": "Il tuo fidanzato si commuove guardando un film",
+      "trait": "si commuove davanti a un film",
+      "spicy": false
+    },
+    {
+      "id": "pm-010",
+      "category": "Carattere",
+      "emoji": "👀",
+      "forMale": "La tua fidanzata è gelosa, ma cerca di nasconderlo",
+      "forFemale": "Il tuo fidanzato è geloso, ma cerca di nasconderlo",
+      "trait": "ha una punta di gelosia",
+      "spicy": false
+    },
+    {
+      "id": "pm-011",
+      "category": "Carattere",
+      "emoji": "🎯",
+      "forMale": "La tua fidanzata ha un'opinione su tutto e la dice",
+      "forFemale": "Il tuo fidanzato ha un'opinione su tutto e la dice",
+      "trait": "ha un'opinione su tutto",
+      "spicy": false
+    },
+    {
+      "id": "pm-012",
+      "category": "Romanticismo",
+      "emoji": "💐",
+      "forMale": "La tua fidanzata ti porta fiori senza nessun motivo",
+      "forFemale": "Il tuo fidanzato ti porta fiori senza nessun motivo",
+      "trait": "ti porta fiori senza motivo",
+      "spicy": false
+    },
+    {
+      "id": "pm-013",
+      "category": "Romanticismo",
+      "emoji": "💌",
+      "forMale": "La tua fidanzata ti scrive messaggi lunghi e romantici",
+      "forFemale": "Il tuo fidanzato ti scrive messaggi lunghi e romantici",
+      "trait": "ti scrive messaggi romantici",
+      "spicy": false
+    },
+    {
+      "id": "pm-014",
+      "category": "Romanticismo",
+      "emoji": "🕯️",
+      "forMale": "La tua fidanzata organizza cene a lume di candela a casa",
+      "forFemale": "Il tuo fidanzato organizza cene a lume di candela a casa",
+      "trait": "organizza cene a lume di candela",
+      "spicy": false
+    },
+    {
+      "id": "pm-015",
+      "category": "Romanticismo",
+      "emoji": "🎁",
+      "forMale": "La tua fidanzata ti fa regalini piccoli ma molto frequenti",
+      "forFemale": "Il tuo fidanzato ti fa regalini piccoli ma molto frequenti",
+      "trait": "ti fa regalini frequenti",
+      "spicy": false
+    },
+    {
+      "id": "pm-016",
+      "category": "Romanticismo",
+      "emoji": "📅",
+      "forMale": "La tua fidanzata ricorda ogni anniversario, mesiversari compresi",
+      "forFemale": "Il tuo fidanzato ricorda ogni anniversario, mesiversari compresi",
+      "trait": "ricorda ogni anniversario",
+      "spicy": false
+    },
+    {
+      "id": "pm-017",
+      "category": "Romanticismo",
+      "emoji": "🌅",
+      "forMale": "La tua fidanzata ti porta a vedere l'alba dopo una notte in giro",
+      "forFemale": "Il tuo fidanzato ti porta a vedere l'alba dopo una notte in giro",
+      "trait": "ti porta a vedere l'alba",
+      "spicy": false
+    },
+    {
+      "id": "pm-018",
+      "category": "Romanticismo",
+      "emoji": "🎶",
+      "forMale": "La tua fidanzata ti dedica canzoni",
+      "forFemale": "Il tuo fidanzato ti dedica canzoni",
+      "trait": "ti dedica canzoni",
+      "spicy": false
+    },
+    {
+      "id": "pm-019",
+      "category": "Romanticismo",
+      "emoji": "🤝",
+      "forMale": "La tua fidanzata ti tiene per mano anche in mezzo alla folla",
+      "forFemale": "Il tuo fidanzato ti tiene per mano anche in mezzo alla folla",
+      "trait": "ti tiene per mano ovunque",
+      "spicy": false
+    },
+    {
+      "id": "pm-020",
+      "category": "Romanticismo",
+      "emoji": "💬",
+      "forMale": "La tua fidanzata ti dice «ti amo» più volte al giorno",
+      "forFemale": "Il tuo fidanzato ti dice «ti amo» più volte al giorno",
+      "trait": "ti dice «ti amo» più volte al giorno",
+      "spicy": false
+    },
+    {
+      "id": "pm-021",
+      "category": "Romanticismo",
+      "emoji": "🎀",
+      "forMale": "La tua fidanzata ti prepara sorprese senza avvisare",
+      "forFemale": "Il tuo fidanzato ti prepara sorprese senza avvisare",
+      "trait": "ti prepara sorprese",
+      "spicy": false
+    },
+    {
+      "id": "pm-022",
+      "category": "Abitudini",
+      "emoji": "⏰",
+      "forMale": "La tua fidanzata si alza all'alba anche la domenica",
+      "forFemale": "Il tuo fidanzato si alza all'alba anche la domenica",
+      "trait": "si alza all'alba anche la domenica",
+      "spicy": false
+    },
+    {
+      "id": "pm-023",
+      "category": "Abitudini",
+      "emoji": "🌙",
+      "forMale": "La tua fidanzata è un gufo e va a letto alle tre di notte",
+      "forFemale": "Il tuo fidanzato è un gufo e va a letto alle tre di notte",
+      "trait": "va a letto alle tre di notte",
+      "spicy": false
+    },
+    {
+      "id": "pm-024",
+      "category": "Abitudini",
+      "emoji": "📱",
+      "forMale": "La tua fidanzata passa ore al telefono sui social",
+      "forFemale": "Il tuo fidanzato passa ore al telefono sui social",
+      "trait": "passa ore sui social",
+      "spicy": false
+    },
+    {
+      "id": "pm-025",
+      "category": "Abitudini",
+      "emoji": "🍹",
+      "forMale": "La tua fidanzata vuole l'aperitivo ogni sera",
+      "forFemale": "Il tuo fidanzato vuole l'aperitivo ogni sera",
+      "trait": "vuole l'aperitivo ogni sera",
+      "spicy": false
+    },
+    {
+      "id": "pm-026",
+      "category": "Abitudini",
+      "emoji": "🚬",
+      "forMale": "La tua fidanzata fuma",
+      "forFemale": "Il tuo fidanzato fuma",
+      "trait": "fuma",
+      "spicy": false
+    },
+    {
+      "id": "pm-027",
+      "category": "Abitudini",
+      "emoji": "🧹",
+      "forMale": "La tua fidanzata fa le pulizie di casa ogni weekend",
+      "forFemale": "Il tuo fidanzato fa le pulizie di casa ogni weekend",
+      "trait": "fa le pulizie ogni weekend",
+      "spicy": false
+    },
+    {
+      "id": "pm-028",
+      "category": "Abitudini",
+      "emoji": "🍳",
+      "forMale": "La tua fidanzata cucina tutti i giorni",
+      "forFemale": "Il tuo fidanzato cucina tutti i giorni",
+      "trait": "cucina tutti i giorni",
+      "spicy": false
+    },
+    {
+      "id": "pm-029",
+      "category": "Abitudini",
+      "emoji": "📦",
+      "forMale": "La tua fidanzata compra online di continuo e i pacchi arrivano ogni giorno",
+      "forFemale": "Il tuo fidanzato compra online di continuo e i pacchi arrivano ogni giorno",
+      "trait": "compra online di continuo",
+      "spicy": false
+    },
+    {
+      "id": "pm-030",
+      "category": "Abitudini",
+      "emoji": "☕",
+      "forMale": "La tua fidanzata beve caffè a litri",
+      "forFemale": "Il tuo fidanzato beve caffè a litri",
+      "trait": "beve caffè a litri",
+      "spicy": false
+    },
+    {
+      "id": "pm-031",
+      "category": "Abitudini",
+      "emoji": "🎮",
+      "forMale": "La tua fidanzata passa le serate a giocare ai videogiochi",
+      "forFemale": "Il tuo fidanzato passa le serate a giocare ai videogiochi",
+      "trait": "gioca ai videogiochi ogni sera",
+      "spicy": false
+    },
+    {
+      "id": "pm-032",
+      "category": "Vita insieme",
+      "emoji": "🏠",
+      "forMale": "La tua fidanzata vorrebbe andare a vivere insieme dopo pochi mesi",
+      "forFemale": "Il tuo fidanzato vorrebbe andare a vivere insieme dopo pochi mesi",
+      "trait": "vorrebbe convivere presto",
+      "spicy": false
+    },
+    {
+      "id": "pm-033",
+      "category": "Vita insieme",
+      "emoji": "🐶",
+      "forMale": "La tua fidanzata vorrebbe un cane in casa",
+      "forFemale": "Il tuo fidanzato vorrebbe un cane in casa",
+      "trait": "vorrebbe un cane in casa",
+      "spicy": false
+    },
+    {
+      "id": "pm-034",
+      "category": "Vita insieme",
+      "emoji": "👶",
+      "forMale": "La tua fidanzata sogna una famiglia numerosa",
+      "forFemale": "Il tuo fidanzato sogna una famiglia numerosa",
+      "trait": "sogna una famiglia numerosa",
+      "spicy": false
+    },
+    {
+      "id": "pm-035",
+      "category": "Vita insieme",
+      "emoji": "🛋️",
+      "forMale": "La tua fidanzata passa il weekend sul divano con una serie",
+      "forFemale": "Il tuo fidanzato passa il weekend sul divano con una serie",
+      "trait": "vive di weekend sul divano",
+      "spicy": false
+    },
+    {
+      "id": "pm-036",
+      "category": "Vita insieme",
+      "emoji": "🧳",
+      "forMale": "La tua fidanzata vuole partire ogni mese con lo zaino in spalla",
+      "forFemale": "Il tuo fidanzato vuole partire ogni mese con lo zaino in spalla",
+      "trait": "vuole partire ogni mese",
+      "spicy": false
+    },
+    {
+      "id": "pm-037",
+      "category": "Vita insieme",
+      "emoji": "👨‍👩‍👧",
+      "forMale": "La tua fidanzata pranza dalla famiglia ogni domenica e ti porta con sé",
+      "forFemale": "Il tuo fidanzato pranza dalla famiglia ogni domenica e ti porta con sé",
+      "trait": "pranza dalla famiglia ogni domenica",
+      "spicy": false
+    },
+    {
+      "id": "pm-038",
+      "category": "Vita insieme",
+      "emoji": "💶",
+      "forMale": "La tua fidanzata è attenta ai soldi e fa il budget mensile",
+      "forFemale": "Il tuo fidanzato è attento ai soldi e fa il budget mensile",
+      "trait": "tiene il budget mensile",
+      "spicy": false
+    },
+    {
+      "id": "pm-039",
+      "category": "Vita insieme",
+      "emoji": "🌍",
+      "forMale": "La tua fidanzata vorrebbe trasferirsi all'estero",
+      "forFemale": "Il tuo fidanzato vorrebbe trasferirsi all'estero",
+      "trait": "vorrebbe vivere all'estero",
+      "spicy": false
+    },
+    {
+      "id": "pm-040",
+      "category": "Vita insieme",
+      "emoji": "🛏️",
+      "forMale": "La tua fidanzata russa un po' la notte",
+      "forFemale": "Il tuo fidanzato russa un po' la notte",
+      "trait": "russa un po' la notte",
+      "spicy": false
+    },
+    {
+      "id": "pm-041",
+      "category": "Vita insieme",
+      "emoji": "🧺",
+      "forMale": "La tua fidanzata divide le faccende di casa a metà, precise al grammo",
+      "forFemale": "Il tuo fidanzato divide le faccende di casa a metà, precise al grammo",
+      "trait": "divide le faccende al grammo",
+      "spicy": false
+    },
+    {
+      "id": "pm-042",
+      "category": "Aspetto",
+      "emoji": "💪",
+      "forMale": "La tua fidanzata ha un fisico scolpito dalla palestra",
+      "forFemale": "Il tuo fidanzato ha un fisico scolpito dalla palestra",
+      "trait": "ha un fisico scolpito",
+      "spicy": false
+    },
+    {
+      "id": "pm-043",
+      "category": "Aspetto",
+      "emoji": "💇",
+      "forMale": "La tua fidanzata ha i capelli lunghissimi",
+      "forFemale": "Il tuo fidanzato ha i capelli lunghissimi",
+      "trait": "ha i capelli lunghissimi",
+      "spicy": false
+    },
+    {
+      "id": "pm-044",
+      "category": "Aspetto",
+      "emoji": "📐",
+      "forMale": "La tua fidanzata ti supera in altezza di una spanna",
+      "forFemale": "Il tuo fidanzato ti supera in altezza di una spanna",
+      "trait": "ti supera in altezza",
+      "spicy": false
+    },
+    {
+      "id": "pm-045",
+      "category": "Aspetto",
+      "emoji": "👗",
+      "forMale": "La tua fidanzata cura moltissimo il look e segue la moda",
+      "forFemale": "Il tuo fidanzato cura moltissimo il look e segue la moda",
+      "trait": "cura moltissimo il look",
+      "spicy": false
+    },
+    {
+      "id": "pm-046",
+      "category": "Aspetto",
+      "emoji": "👟",
+      "forMale": "La tua fidanzata gira in tuta e sneakers: comodità prima di tutto",
+      "forFemale": "Il tuo fidanzato gira in tuta e sneakers: comodità prima di tutto",
+      "trait": "va in giro in tuta e sneakers",
+      "spicy": false
+    },
+    {
+      "id": "pm-047",
+      "category": "Aspetto",
+      "emoji": "🎨",
+      "forMale": "La tua fidanzata ha tatuaggi ben visibili",
+      "forFemale": "Il tuo fidanzato ha tatuaggi ben visibili",
+      "trait": "ha tatuaggi ben visibili",
+      "spicy": false
+    },
+    {
+      "id": "pm-048",
+      "category": "Aspetto",
+      "emoji": "✂️",
+      "forMale": "La tua fidanzata cambia look o colore di capelli a ogni stagione",
+      "forFemale": "Il tuo fidanzato cambia look o colore di capelli a ogni stagione",
+      "trait": "cambia look a ogni stagione",
+      "spicy": false
+    },
+    {
+      "id": "pm-049",
+      "category": "Aspetto",
+      "emoji": "😁",
+      "forMale": "La tua fidanzata ha un sorriso che illumina la stanza",
+      "forFemale": "Il tuo fidanzato ha un sorriso che illumina la stanza",
+      "trait": "ha un sorriso che illumina",
+      "spicy": false
+    },
+    {
+      "id": "pm-050",
+      "category": "Aspetto",
+      "emoji": "🪞",
+      "forMale": "La tua fidanzata ci mette un'ora in bagno per prepararsi",
+      "forFemale": "Il tuo fidanzato ci mette un'ora in bagno per prepararsi",
+      "trait": "ci mette un'ora per prepararsi",
+      "spicy": false
+    },
+    {
+      "id": "pm-051",
+      "category": "Aspetto",
+      "emoji": "👓",
+      "forMale": "La tua fidanzata porta gli occhiali",
+      "forFemale": "Il tuo fidanzato porta gli occhiali",
+      "trait": "porta gli occhiali",
+      "spicy": false
+    },
+    {
+      "id": "pm-052",
+      "category": "Comunicazione",
+      "emoji": "🗣️",
+      "forMale": "La tua fidanzata dice sempre quello che pensa, anche se scomoda",
+      "forFemale": "Il tuo fidanzato dice sempre quello che pensa, anche se scomoda",
+      "trait": "dice sempre quello che pensa",
+      "spicy": false
+    },
+    {
+      "id": "pm-053",
+      "category": "Comunicazione",
+      "emoji": "🤐",
+      "forMale": "La tua fidanzata quando è arrabbiata si chiude nel silenzio per ore",
+      "forFemale": "Il tuo fidanzato quando è arrabbiato si chiude nel silenzio per ore",
+      "trait": "si chiude nel silenzio quando è arrabbiato",
+      "spicy": false
+    },
+    {
+      "id": "pm-054",
+      "category": "Comunicazione",
+      "emoji": "📞",
+      "forMale": "La tua fidanzata ti chiama invece di scriverti",
+      "forFemale": "Il tuo fidanzato ti chiama invece di scriverti",
+      "trait": "ti chiama invece di scriverti",
+      "spicy": false
+    },
+    {
+      "id": "pm-055",
+      "category": "Comunicazione",
+      "emoji": "🎤",
+      "forMale": "La tua fidanzata racconta ogni dettaglio della giornata, senza saltarne uno",
+      "forFemale": "Il tuo fidanzato racconta ogni dettaglio della giornata, senza saltarne uno",
+      "trait": "racconta ogni dettaglio della giornata",
+      "spicy": false
+    },
+    {
+      "id": "pm-056",
+      "category": "Comunicazione",
+      "emoji": "👂",
+      "forMale": "La tua fidanzata ti ascolta senza interrompere mai",
+      "forFemale": "Il tuo fidanzato ti ascolta senza interrompere mai",
+      "trait": "ti ascolta senza interrompere",
+      "spicy": false
+    },
+    {
+      "id": "pm-057",
+      "category": "Comunicazione",
+      "emoji": "💭",
+      "forMale": "La tua fidanzata ti chiede ogni giorno «a cosa pensi?»",
+      "forFemale": "Il tuo fidanzato ti chiede ogni giorno «a cosa pensi?»",
+      "trait": "chiede ogni giorno «a cosa pensi?»",
+      "spicy": false
+    },
+    {
+      "id": "pm-058",
+      "category": "Comunicazione",
+      "emoji": "⚖️",
+      "forMale": "La tua fidanzata litiga ad alta voce ma fa pace in cinque minuti",
+      "forFemale": "Il tuo fidanzato litiga ad alta voce ma fa pace in cinque minuti",
+      "trait": "litiga forte ma fa pace subito",
+      "spicy": false
+    },
+    {
+      "id": "pm-059",
+      "category": "Comunicazione",
+      "emoji": "🎙️",
+      "forMale": "La tua fidanzata manda vocali di cinque minuti",
+      "forFemale": "Il tuo fidanzato manda vocali di cinque minuti",
+      "trait": "manda vocali di cinque minuti",
+      "spicy": false
+    },
+    {
+      "id": "pm-060",
+      "category": "Comunicazione",
+      "emoji": "🔍",
+      "forMale": "La tua fidanzata ti dice sempre la verità, anche quando fa male",
+      "forFemale": "Il tuo fidanzato ti dice sempre la verità, anche quando fa male",
+      "trait": "dice sempre la verità, anche se fa male",
+      "spicy": false
+    },
+    {
+      "id": "pm-061",
+      "category": "Comunicazione",
+      "emoji": "😶",
+      "forMale": "La tua fidanzata ti fa il muso e aspetta che tu indovini il motivo",
+      "forFemale": "Il tuo fidanzato ti fa il muso e aspetta che tu indovini il motivo",
+      "trait": "fa il muso e aspetta che indovini",
+      "spicy": false
+    },
+    {
+      "id": "pm-062",
+      "category": "Tempo libero",
+      "emoji": "🏃",
+      "forMale": "La tua fidanzata fa sport quasi tutti i giorni",
+      "forFemale": "Il tuo fidanzato fa sport quasi tutti i giorni",
+      "trait": "fa sport quasi ogni giorno",
+      "spicy": false
+    },
+    {
+      "id": "pm-063",
+      "category": "Tempo libero",
+      "emoji": "🏔️",
+      "forMale": "La tua fidanzata ama le gite in montagna con sveglia all'alba",
+      "forFemale": "Il tuo fidanzato ama le gite in montagna con sveglia all'alba",
+      "trait": "ama le gite in montagna all'alba",
+      "spicy": false
+    },
+    {
+      "id": "pm-064",
+      "category": "Tempo libero",
+      "emoji": "🎸",
+      "forMale": "La tua fidanzata suona uno strumento e ti fa concerti privati",
+      "forFemale": "Il tuo fidanzato suona uno strumento e ti fa concerti privati",
+      "trait": "suona uno strumento",
+      "spicy": false
+    },
+    {
+      "id": "pm-065",
+      "category": "Tempo libero",
+      "emoji": "📚",
+      "forMale": "La tua fidanzata legge un libro a settimana",
+      "forFemale": "Il tuo fidanzato legge un libro a settimana",
+      "trait": "legge un libro a settimana",
+      "spicy": false
+    },
+    {
+      "id": "pm-066",
+      "category": "Tempo libero",
+      "emoji": "💃",
+      "forMale": "La tua fidanzata adora ballare fino a tardi",
+      "forFemale": "Il tuo fidanzato adora ballare fino a tardi",
+      "trait": "adora ballare fino a tardi",
+      "spicy": false
+    },
+    {
+      "id": "pm-067",
+      "category": "Tempo libero",
+      "emoji": "🍝",
+      "forMale": "La tua fidanzata vuole cenare fuori quasi ogni sera",
+      "forFemale": "Il tuo fidanzato vuole cenare fuori quasi ogni sera",
+      "trait": "vuole cenare fuori quasi ogni sera",
+      "spicy": false
+    },
+    {
+      "id": "pm-068",
+      "category": "Tempo libero",
+      "emoji": "🎲",
+      "forMale": "La tua fidanzata organizza serate di giochi da tavolo con gli amici",
+      "forFemale": "Il tuo fidanzato organizza serate di giochi da tavolo con gli amici",
+      "trait": "organizza serate di giochi da tavolo",
+      "spicy": false
+    },
+    {
+      "id": "pm-069",
+      "category": "Tempo libero",
+      "emoji": "🏖️",
+      "forMale": "La tua fidanzata vive al mare: tutto il giorno sotto l'ombrellone",
+      "forFemale": "Il tuo fidanzato vive al mare: tutto il giorno sotto l'ombrellone",
+      "trait": "vive tutto il giorno sotto l'ombrellone",
+      "spicy": false
+    },
+    {
+      "id": "pm-070",
+      "category": "Tempo libero",
+      "emoji": "🎬",
+      "forMale": "La tua fidanzata ti trascina al cinema ogni settimana",
+      "forFemale": "Il tuo fidanzato ti trascina al cinema ogni settimana",
+      "trait": "ti trascina al cinema ogni settimana",
+      "spicy": false
+    },
+    {
+      "id": "pm-071",
+      "category": "Tempo libero",
+      "emoji": "🧘",
+      "forMale": "La tua fidanzata fa yoga o meditazione ogni mattina",
+      "forFemale": "Il tuo fidanzato fa yoga o meditazione ogni mattina",
+      "trait": "fa yoga ogni mattina",
+      "spicy": false
+    },
+    {
+      "id": "pm-072",
+      "category": "Piccante",
+      "emoji": "😘",
+      "forMale": "La tua fidanzata bacia in un modo che ti fa dimenticare dove sei",
+      "forFemale": "Il tuo fidanzato bacia in un modo che ti fa dimenticare dove sei",
+      "trait": "bacia da togliere il fiato",
+      "spicy": true
+    },
+    {
+      "id": "pm-073",
+      "category": "Piccante",
+      "emoji": "🔥",
+      "forMale": "La tua fidanzata prende sempre l'iniziativa in camera da letto",
+      "forFemale": "Il tuo fidanzato prende sempre l'iniziativa in camera da letto",
+      "trait": "prende l'iniziativa in camera da letto",
+      "spicy": true
+    },
+    {
+      "id": "pm-074",
+      "category": "Piccante",
+      "emoji": "🛁",
+      "forMale": "La tua fidanzata ti propone un bagno caldo insieme, con le candele",
+      "forFemale": "Il tuo fidanzato ti propone un bagno caldo insieme, con le candele",
+      "trait": "propone bagni insieme a lume di candela",
+      "spicy": true
+    },
+    {
+      "id": "pm-075",
+      "category": "Piccante",
+      "emoji": "💋",
+      "forMale": "La tua fidanzata ti riempie di baci appena vi vedete, anche in pubblico",
+      "forFemale": "Il tuo fidanzato ti riempie di baci appena vi vedete, anche in pubblico",
+      "trait": "ti riempie di baci in pubblico",
+      "spicy": true
+    },
+    {
+      "id": "pm-076",
+      "category": "Piccante",
+      "emoji": "🌶️",
+      "forMale": "La tua fidanzata ti manda messaggi maliziosi nei momenti meno opportuni",
+      "forFemale": "Il tuo fidanzato ti manda messaggi maliziosi nei momenti meno opportuni",
+      "trait": "manda messaggi maliziosi a sorpresa",
+      "spicy": true
+    },
+    {
+      "id": "pm-077",
+      "category": "Piccante",
+      "emoji": "👁️",
+      "forMale": "La tua fidanzata ti guarda in un modo che dice tutto senza dire niente",
+      "forFemale": "Il tuo fidanzato ti guarda in un modo che dice tutto senza dire niente",
+      "trait": "ha sguardi che dicono tutto",
+      "spicy": true
+    },
+    {
+      "id": "pm-078",
+      "category": "Piccante",
+      "emoji": "🎭",
+      "forMale": "La tua fidanzata adora i giochi di ruolo e i travestimenti",
+      "forFemale": "Il tuo fidanzato adora i giochi di ruolo e i travestimenti",
+      "trait": "adora i giochi di ruolo",
+      "spicy": true
+    },
+    {
+      "id": "pm-079",
+      "category": "Piccante",
+      "emoji": "🍷",
+      "forMale": "La tua fidanzata sa trasformare una cena in una serata infuocata",
+      "forFemale": "Il tuo fidanzato sa trasformare una cena in una serata infuocata",
+      "trait": "trasforma una cena in una serata infuocata",
+      "spicy": true
+    },
+    {
+      "id": "pm-080",
+      "category": "Piccante",
+      "emoji": "🌅",
+      "forMale": "La tua fidanzata ama le coccole più intime la mattina presto",
+      "forFemale": "Il tuo fidanzato ama le coccole più intime la mattina presto",
+      "trait": "ama le coccole intime al mattino",
+      "spicy": true
+    },
+    {
+      "id": "pm-081",
+      "category": "Piccante",
+      "emoji": "💆",
+      "forMale": "La tua fidanzata ti fa massaggi che finiscono sempre in tutt'altro",
+      "forFemale": "Il tuo fidanzato ti fa massaggi che finiscono sempre in tutt'altro",
+      "trait": "fa massaggi che finiscono in tutt'altro",
+      "spicy": true
+    },
+    {
+      "id": "pm-082",
+      "category": "Piccante",
+      "emoji": "🌲",
+      "forMale": "La tua fidanzata ama osare in posti insoliti",
+      "forFemale": "Il tuo fidanzato ama osare in posti insoliti",
+      "trait": "ama osare in posti insoliti",
+      "spicy": true
+    },
+    {
+      "id": "pm-083",
+      "category": "Piccante",
+      "emoji": "🎀",
+      "forMale": "La tua fidanzata si presenta con un completo intimo nuovo, a sorpresa",
+      "forFemale": "Il tuo fidanzato si presenta con un completo intimo nuovo, a sorpresa",
+      "trait": "ti sorprende con intimo nuovo",
+      "spicy": true
+    },
+    {
+      "id": "pm-084",
+      "category": "Piccante",
+      "emoji": "🕯️",
+      "forMale": "La tua fidanzata ama le luci basse e la musica giusta",
+      "forFemale": "Il tuo fidanzato ama le luci basse e la musica giusta",
+      "trait": "ama luci basse e musica giusta",
+      "spicy": true
+    },
+    {
+      "id": "pm-085",
+      "category": "Piccante",
+      "emoji": "🥂",
+      "forMale": "La tua fidanzata ti sussurra all'orecchio cose che non si dicono ad alta voce",
+      "forFemale": "Il tuo fidanzato ti sussurra all'orecchio cose che non si dicono ad alta voce",
+      "trait": "sussurra cose che non si dicono ad alta voce",
+      "spicy": true
+    }
+  ]
+}
