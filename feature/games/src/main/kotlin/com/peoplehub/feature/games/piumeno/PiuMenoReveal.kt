@@ -185,16 +185,7 @@ internal fun PiuMenoReveal(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                AnimatedVisibility(
-                    visible = landed,
-                    enter = if (reduced) EnterTransition.None else fadeIn(tween(300)) + slideInVertically(tween(400)) { it / 2 },
-                ) {
-                    VellutoButton(
-                        text = stringResource(R.string.games_next),
-                        onClick = onNext,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                RevealNextButton(visible = landed, reduced = reduced, onNext = onNext)
             }
         }
         OutcomeCelebration(
@@ -330,3 +321,21 @@ private fun outcomeColor(outcome: GameOutcome): Color {
 
 private const val COVER_EMOJI_SIZE = 28
 private const val BACK_EMOJI_SIZE = 36
+
+/**
+ * The "next" button that rises in once the card has landed. Kept outside the column so
+ * [AnimatedVisibility] resolves to the plain overload, not the `ColumnScope` one.
+ */
+@Composable
+private fun RevealNextButton(visible: Boolean, reduced: Boolean, onNext: () -> Unit) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = if (reduced) EnterTransition.None else fadeIn(tween(300)) + slideInVertically(tween(400)) { it / 2 },
+    ) {
+        VellutoButton(
+            text = stringResource(R.string.games_next),
+            onClick = onNext,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
