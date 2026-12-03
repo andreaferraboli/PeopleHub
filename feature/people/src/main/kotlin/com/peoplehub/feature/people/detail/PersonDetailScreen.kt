@@ -3,6 +3,8 @@ package com.peoplehub.feature.people.detail
 import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -11,10 +13,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -120,6 +126,12 @@ private const val DISPLAY_NAME_MAX_LENGTH = 14
 /** Entrance cascade indices are capped here so deep list rows do not replay a long delay. */
 private const val MAX_RISE_INDEX = 6
 
+/** Cascade slot of the "play" pill: it arrives right after "I saw them today" (slot 1). */
+private const val PLAY_RISE_INDEX = 2
+
+/** Scale the "play" pill pops in from, as the accent FAB does. */
+private const val PLAY_POP_FROM = 0.8f
+
 private fun Instant.localDate(): LocalDate = atZone(ZoneId.systemDefault()).toLocalDate()
 
 private fun Instant.formatHistoryCaption(): String = atZone(ZoneId.systemDefault()).format(HistoryCaptionFormatter)
@@ -151,6 +163,7 @@ fun PersonDetailScreen(
     onEventClick: (String) -> Unit,
     onAddReminder: (String) -> Unit,
     onEditReminder: (String) -> Unit,
+    onPlayGames: (String) -> Unit,
     viewModel: PersonDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -273,6 +286,7 @@ fun PersonDetailScreen(
                     onEventClick = onEventClick,
                     onAddReminder = onAddReminder,
                     onEditReminder = onEditReminder,
+                    onPlayGames = onPlayGames,
                 )
             }
         }
@@ -321,8 +335,8 @@ fun PersonDetailScreen(
 }
 
 /**
- * The stateless body of the person detail screen: the portrait hero, the "I saw them today" action,
- * the segmented tab switch and the selected tab. Only local UI state (tab, open dialogs) lives here.
+ * The stateless body of the person detail screen: the portrait hero, the "I saw them today" and
+ * "play" actions, the segmented tab switch and the selected tab. Only local UI state (tab, open dialogs) lives here.
  */
 @Composable
 internal fun PersonDetailContent(
@@ -335,6 +349,7 @@ internal fun PersonDetailContent(
     onEventClick: (String) -> Unit,
     onAddReminder: (String) -> Unit,
     onEditReminder: (String) -> Unit,
+    onPlayGames: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -362,17 +377,29 @@ internal fun PersonDetailContent(
         ) {
             item(key = "hero") { DetailHero(data = data, modifier = Modifier.riseIn(0)) }
             item(key = "seen-today") {
-                VellutoButton(
-                    text = stringResource(R.string.detail_seen_today_button, data.person.firstName),
-                    onClick = { showCheckInDialog = true },
-                    icon = VellutoIcons.Check,
-                    breathing = data.status == CheckInStatus.OVERDUE,
+                // Both pills share the row's height, so the soft "play" one lines up with the taller
+                // primary "I saw them today" even when its label wraps.
+                Row(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = spacing.gutter, vertical = spacing.m)
-                            .riseIn(1),
-                )
+                            .height(IntrinsicSize.Min)
+                            .padding(horizontal = spacing.gutter, vertical = spacing.m),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.s),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    VellutoButton(
+                        text = stringResource(R.string.detail_seen_today_button, data.person.firstName),
+                        onClick = { showCheckInDialog = true },
+                        icon = VellutoIcons.Check,
+                        breathing = data.status == CheckInStatus.OVERDUE,
+                        modifier = Modifier.weight(1f).riseIn(1),
+                    )
+                    PlayGamesButton(
+                        onClick = { onPlayGames(data.person.id) },
+                        modifier = Modifier.fillMaxHeight().riseIn(PLAY_RISE_INDEX),
+                    )
+                }
             }
             item(key = "tabs") {
                 SegmentedPill(
@@ -457,6 +484,45 @@ internal fun PersonDetailContent(
             },
         )
     }
+}
+
+/**
+ * The "play" pill beside "I saw them today": a soft accent button (the primary gold stays with the
+ * check-in) that arrives next in the hero cascade and pops in like the accent FAB. With animations
+ * removed it renders directly at full size.
+ */
+@Composable
+private fun PlayGamesButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val motion = PeopleHubTheme.motion
+    val pop = remember { Animatable(if (motion.reduced) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!motion.reduced) {
+            pop.animateTo(
+                targetValue = 1f,
+                animationSpec =
+                    tween(
+                        durationMillis = motion.popMillis,
+                        delayMillis = PLAY_RISE_INDEX * motion.staggerMillis,
+                        easing = motion.easing,
+                    ),
+            )
+        }
+    }
+    VellutoButton(
+        text = stringResource(R.string.detail_play_games),
+        onClick = onClick,
+        style = VellutoButtonStyle.Soft,
+        icon = VellutoIcons.Sparkle,
+        modifier =
+            modifier.graphicsLayer {
+                val scale = PLAY_POP_FROM + (1f - PLAY_POP_FROM) * pop.value
+                scaleX = scale
+                scaleY = scale
+            },
+    )
 }
 
 /**
@@ -1357,6 +1423,7 @@ private fun PersonDetailPreview(dark: Boolean) {
                 onEventClick = {},
                 onAddReminder = {},
                 onEditReminder = {},
+                onPlayGames = {},
                 modifier = Modifier.statusBarsPadding().padding(top = 64.dp),
             )
         }

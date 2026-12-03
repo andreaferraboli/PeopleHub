@@ -41,6 +41,7 @@
     <string name="detail_delete_title">Eliminare la persona?</string>
     <string name="detail_delete_message">Questa azione la rimuove definitivamente insieme a tutte le sue uscite.</string>
     <string name="detail_seen_today_button">Ho visto %1$s oggi</string>
+    <string name="detail_play_games">Gioca</string>
     <string name="tab_info">Info</string>
     <string name="tab_checkin">Uscite</string>
     <string name="tab_related">Collegati</string>
@@ -77,6 +78,16 @@
     <string name="label_family">Famiglia</string>
     <string name="edit_family_title">Familiare</string>
     <string name="edit_family_hint">Nessun tracciamento uscite o promemoria — li vedi di continuo</string>
+
+    <!-- Per-person game preferences -->
+    <string name="edit_games_title">Giochi</string>
+    <string name="edit_games_hint">Valgono solo per i giochi con questa persona.</string>
+    <string name="edit_gender_label">Nelle carte è</string>
+    <string name="edit_gender_male">Lui</string>
+    <string name="edit_gender_female">Lei</string>
+    <string name="edit_gender_unset">Non indicato</string>
+    <string name="edit_spicy_title">Carte piccanti nei giochi</string>
+    <string name="edit_spicy_hint">Mostra anche le carte piccanti quando giochi con questa persona</string>
 
     <!-- Export a single profile to JSON -->
     <string name="detail_export_json">Esporta profilo</string>
