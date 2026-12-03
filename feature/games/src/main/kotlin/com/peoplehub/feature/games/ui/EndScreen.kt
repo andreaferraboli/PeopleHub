@@ -5,6 +5,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -24,12 +25,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
@@ -45,6 +50,7 @@ import com.peoplehub.core.ui.components.VellutoButton
 import com.peoplehub.core.ui.components.VellutoButtonStyle
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.feature.games.R
+import com.peoplehub.feature.games.engine.TrophyTier
 import com.peoplehub.feature.games.play.GameResult
 import com.peoplehub.feature.games.play.SaveStatus
 import kotlinx.coroutines.async
@@ -59,12 +65,18 @@ private const val CHIP_HOLD_MILLIS = 1_800L
 private const val CHIP_FLY_MILLIS = 700
 private const val MAX_FLYING_CHIPS = 8
 
+/** The beats of the end screen's intro: the cup falling, the score rolling up, then everything else. */
+private enum class EndBeat { DROP, LANDED, SCORED }
+
 /**
- * The end of a game: the trophy Lottie, the score counting up digit by digit, the new facts as
- * chips that fly into the person's avatar, the save status and the way out ("Done" and "Play again"
- * are disabled while the save runs; the back gesture waits too, see [com.peoplehub.feature.games.play.BackAction]).
+ * The end of a game, staged as a moment: the cup of the score's [TrophyTier] falls in and lands
+ * ([TrophyStage], with confetti for gold and silver), then the score rolls up digit by digit, then the
+ * recap by outcome rises in cascade ([EndRecap]) while the new facts fly into the person's avatar.
+ * Any touch during the intro skips to its end; with animations removed everything is shown at rest
+ * at once, and an intro already seen does not replay after a rotation. Below: the save status and the
+ * way out ("Done" and "Play again" are disabled while the save runs; the back gesture waits too, see
+ * [com.peoplehub.feature.games.play.BackAction]).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GameEndScreen(
     person: Person,
@@ -77,100 +89,193 @@ fun GameEndScreen(
     modifier: Modifier = Modifier,
 ) {
     val c = PeopleHubTheme.colors
+    val reduced = PeopleHubTheme.motion.reduced
+    val tier = TrophyTier.of(result.percent, result.scoredCount)
+    var introSeen by rememberSaveable { mutableStateOf(reduced) }
+    val startedSettled = remember { introSeen }
+    var skipped by remember { mutableStateOf(false) }
+    var beat by remember { mutableStateOf(if (startedSettled) EndBeat.SCORED else EndBeat.DROP) }
+    var celebrating by remember { mutableStateOf(false) }
+    val instant = startedSettled || skipped
+    val skip = {
+        skipped = true
+        beat = EndBeat.SCORED
+        introSeen = true
+    }
     var avatarCenter by remember { mutableStateOf(Offset.Unspecified) }
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            GameLottie(res = R.raw.lottie_trophy, modifier = Modifier.size(190.dp))
-        }
-        val scoreText = stringResource(R.string.games_end_percent_a11y, result.percent)
-        Row(
-            modifier = Modifier.clearAndSetSemantics { contentDescription = scoreText },
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            CountUpNumber(value = result.percent)
-            Text(text = "%", style = PeopleHubTheme.type.kpiMedium, color = accent.fill, modifier = Modifier.padding(bottom = 10.dp))
-        }
-        Text(
-            text = stringResource(R.string.games_end_title, person.firstName),
-            style = MaterialTheme.typography.headlineMedium,
-            color = c.text,
-            textAlign = TextAlign.Center,
-        )
-        if (result.scoredCount > 0) {
-            Text(
-                text = stringResource(R.string.games_end_points, formatPoints(result.score), result.scoredCount),
-                style = MaterialTheme.typography.bodyMedium,
-                color = c.text2,
-                textAlign = TextAlign.Center,
-            )
-        }
-        PersonAvatar(
-            initials = person.initials,
-            photoPath = person.photoPath,
-            size = 72.dp,
-            ringColor = accent.fill,
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
             modifier =
                 Modifier
-                    .padding(top = 8.dp)
-                    .onGloballyPositioned { avatarCenter = it.boundsInRoot().center },
-        )
-        if (result.facts.isNotEmpty()) {
-            FlyingFacts(facts = result.facts, target = avatarCenter)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            TrophyStage(
+                tier = tier,
+                accent = accent,
+                instant = instant,
+                onLanded = {
+                    if (beat == EndBeat.DROP) beat = EndBeat.LANDED
+                    celebrating = tier == TrophyTier.GOLD || tier == TrophyTier.SILVER
+                },
+                onSkip = skip,
+            )
+            val scoreText = stringResource(R.string.games_end_percent_a11y, result.percent)
+            Row(
+                modifier = Modifier.clearAndSetSemantics { contentDescription = scoreText },
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                CountUpNumber(
+                    value = result.percent,
+                    running = beat != EndBeat.DROP,
+                    instant = instant,
+                    onDone = {
+                        beat = EndBeat.SCORED
+                        introSeen = true
+                    },
+                )
+                Text(text = "%", style = PeopleHubTheme.type.kpiMedium, color = accent.fill, modifier = Modifier.padding(bottom = 10.dp))
+            }
             Text(
-                text = stringResource(R.string.games_end_facts, result.facts.size, person.firstName),
-                style = MaterialTheme.typography.bodySmall,
-                color = c.text2,
+                text = stringResource(R.string.games_end_title, person.firstName),
+                style = MaterialTheme.typography.headlineMedium,
+                color = c.text,
                 textAlign = TextAlign.Center,
             )
+            Text(
+                text = tagline(tier, result.scoredCount),
+                style = MaterialTheme.typography.bodyLarge,
+                color = accent.fill,
+                textAlign = TextAlign.Center,
+            )
+            if (result.scoredCount > 0) {
+                Text(
+                    text = stringResource(R.string.games_end_points, formatPoints(result.score), result.scoredCount),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.text2,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            PersonAvatar(
+                initials = person.initials,
+                photoPath = person.photoPath,
+                size = 72.dp,
+                ringColor = accent.fill,
+                modifier =
+                    Modifier
+                        .padding(top = 8.dp)
+                        .onGloballyPositioned { avatarCenter = it.boundsInRoot().center },
+            )
+            if (beat == EndBeat.SCORED) {
+                if (result.facts.isNotEmpty()) {
+                    FlyingFacts(facts = result.facts, target = avatarCenter)
+                    Text(
+                        text = stringResource(R.string.games_end_facts, result.facts.size, person.firstName),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.text2,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                EndRecap(recap = result.recap, name = person.firstName, accent = accent, modifier = Modifier.padding(top = 8.dp))
+            }
+            SaveLine(status = result.save, name = person.firstName, onRetry = onRetrySave, onOpenPerson = onOpenPerson)
+            // While the answers are being saved there is no way out: leaving now could lose them.
+            val saving = result.save == SaveStatus.SAVING
+            VellutoButton(
+                text = stringResource(R.string.games_end_done),
+                onClick = onDone,
+                enabled = !saving,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            )
+            VellutoButton(
+                text = stringResource(R.string.games_end_again),
+                onClick = onPlayAgain,
+                style = VellutoButtonStyle.Ghost,
+                enabled = !saving,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
-        SaveLine(status = result.save, name = person.firstName, onRetry = onRetrySave, onOpenPerson = onOpenPerson)
-        // While the answers are being saved there is no way out: leaving now could lose them.
-        val saving = result.save == SaveStatus.SAVING
-        VellutoButton(
-            text = stringResource(R.string.games_end_done),
-            onClick = onDone,
-            enabled = !saving,
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        )
-        VellutoButton(
-            text = stringResource(R.string.games_end_again),
-            onClick = onPlayAgain,
-            style = VellutoButtonStyle.Ghost,
-            enabled = !saving,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (celebrating && !skipped) {
+            GameLottie(
+                res = R.raw.lottie_confetti,
+                modifier = Modifier.fillMaxSize().clearAndSetSemantics { },
+                contentScale = ContentScale.Crop,
+                restingProgress = 0f,
+                onFinished = { celebrating = false },
+            )
+        }
+        if (beat != EndBeat.SCORED) {
+            // Tap anywhere to skip the intro: this layer takes the first touch, then goes away.
+            Box(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                awaitFirstDown().consume()
+                                skip()
+                            }
+                        },
+            )
+        }
     }
 }
+
+/** The line under the title, in the tone of the cup (a gentle tease for the consolation one). */
+@Composable
+private fun tagline(
+    tier: TrophyTier,
+    scoredCount: Int,
+): String =
+    stringResource(
+        when {
+            scoredCount == 0 -> R.string.games_end_tagline_unscored
+            tier == TrophyTier.GOLD -> R.string.games_end_tagline_gold
+            tier == TrophyTier.SILVER -> R.string.games_end_tagline_silver
+            tier == TrophyTier.BRONZE -> R.string.games_end_tagline_bronze
+            else -> R.string.games_end_tagline_consolation
+        },
+    )
 
 /** "7.5" or "7": the points of a game. */
 private fun formatPoints(points: Double): String =
     if (points % 1.0 == 0.0) points.toLong().toString() else points.toString().replace('.', ',')
 
-/** The number rolling up from 0, each digit landing a little after the previous one. */
+/**
+ * The number rolling up from 0 once [running], each digit landing a little after the previous one,
+ * then [onDone]. [instant] shows the number at once and reports [onDone] at once.
+ */
 @Composable
-private fun CountUpNumber(value: Int) {
+private fun CountUpNumber(
+    value: Int,
+    running: Boolean,
+    instant: Boolean,
+    onDone: () -> Unit,
+) {
     val c = PeopleHubTheme.colors
-    val reduced = PeopleHubTheme.motion.reduced
     val digits = value.coerceAtLeast(0).toString().map { it - '0' }
-    val rolls = remember(value) { digits.map { Animatable(if (reduced) it.toFloat() else 0f) } }
-    LaunchedEffect(value) {
-        if (reduced) return@LaunchedEffect
-        coroutineScope {
-            rolls.mapIndexed { i, a ->
-                async {
-                    delay((i * DIGIT_STAGGER_MILLIS).toLong())
-                    a.animateTo(digits[i].toFloat(), tween(DIGIT_ROLL_MILLIS + i * DIGIT_STAGGER_MILLIS, easing = FastOutSlowInEasing))
-                }
-            }.awaitAll()
+    val rolls = remember(value) { digits.map { Animatable(if (instant) it.toFloat() else 0f) } }
+    val done by rememberUpdatedState(onDone)
+    LaunchedEffect(value, running, instant) {
+        if (instant) {
+            rolls.forEachIndexed { i, a -> a.snapTo(digits[i].toFloat()) }
+            done()
+            return@LaunchedEffect
         }
+        if (!running) return@LaunchedEffect
+        coroutineScope {
+            rolls
+                .mapIndexed { i, a ->
+                    async {
+                        delay((i * DIGIT_STAGGER_MILLIS).toLong())
+                        a.animateTo(digits[i].toFloat(), tween(DIGIT_ROLL_MILLIS + i * DIGIT_STAGGER_MILLIS, easing = FastOutSlowInEasing))
+                    }
+                }.awaitAll()
+        }
+        done()
     }
     Row {
         rolls.forEach { a ->
@@ -201,21 +306,23 @@ private fun FlyingFacts(
     LaunchedEffect(facts, reduced) {
         if (reduced) return@LaunchedEffect
         coroutineScope {
-            appear.mapIndexed { i, a ->
-                async {
-                    delay(i * CHIP_STAGGER_MILLIS)
-                    a.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow))
-                }
-            }.awaitAll()
+            appear
+                .mapIndexed { i, a ->
+                    async {
+                        delay(i * CHIP_STAGGER_MILLIS)
+                        a.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow))
+                    }
+                }.awaitAll()
         }
         delay(CHIP_HOLD_MILLIS)
         coroutineScope {
-            fly.mapIndexed { i, a ->
-                async {
-                    delay(i * CHIP_STAGGER_MILLIS)
-                    a.animateTo(1f, tween(CHIP_FLY_MILLIS, easing = FastOutSlowInEasing))
-                }
-            }.awaitAll()
+            fly
+                .mapIndexed { i, a ->
+                    async {
+                        delay(i * CHIP_STAGGER_MILLIS)
+                        a.animateTo(1f, tween(CHIP_FLY_MILLIS, easing = FastOutSlowInEasing))
+                    }
+                }.awaitAll()
         }
     }
     FlowRow(

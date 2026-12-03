@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fine partita: la coppa -->
+    <string name="games_trophy_gold">Coppa d\'oro</string>
+    <string name="games_trophy_silver">Coppa d\'argento</string>
+    <string name="games_trophy_bronze">Coppa di bronzo</string>
+    <string name="games_trophy_consolation">Coppa della simpatia</string>
+    <string name="games_end_skip_intro">Salta l\'animazione</string>
+    <string name="games_end_tagline_gold">Vi leggete nel pensiero</string>
+    <string name="games_end_tagline_silver">Vi conoscete proprio bene</string>
+    <string name="games_end_tagline_bronze">Buona intesa, e c\'è ancora da scoprire</string>
+    <string name="games_end_tagline_consolation">Coppa della simpatia: la rivincita vi aspetta</string>
+    <string name="games_end_tagline_unscored">Una partita giocata insieme</string>
+
+    <!-- Fine partita: il riepilogo per esito -->
+    <string name="games_recap_eyebrow">Carta per carta</string>
+    <string name="games_recap_matched">Azzeccate</string>
+    <string name="games_recap_close">Quasi</string>
+    <string name="games_recap_missed">Sbagliate</string>
+    <plurals name="games_recap_group_a11y">
+        <item quantity="one">%1$s: %2$d carta</item>
+        <item quantity="many">%1$s: %2$d carte</item>
+        <item quantity="other">%1$s: %2$d carte</item>
+    </plurals>
+    <string name="games_recap_state_open">Aperto</string>
+    <string name="games_recap_state_closed">Chiuso</string>
+    <string name="games_recap_expand">Mostra le carte</string>
+    <string name="games_recap_collapse">Nascondi le carte</string>
+    <string name="games_recap_both">Entrambi</string>
+    <string name="games_recap_timeout">tempo scaduto</string>
+    <plurals name="games_recap_skipped">
+        <item quantity="one">%1$d carta saltata</item>
+        <item quantity="many">%1$d carte saltate</item>
+        <item quantity="other">%1$d carte saltate</item>
+    </plurals>
+</resources>
