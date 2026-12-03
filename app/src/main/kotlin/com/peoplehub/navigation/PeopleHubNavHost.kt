@@ -12,6 +12,9 @@ import com.peoplehub.feature.birthdays.navigation.birthdaysSection
 import com.peoplehub.feature.events.navigation.AddEditEventRoute
 import com.peoplehub.feature.events.navigation.EventDetailRoute
 import com.peoplehub.feature.events.navigation.eventsSection
+import com.peoplehub.feature.games.navigation.GamePlayRoute
+import com.peoplehub.feature.games.navigation.GamesRoute
+import com.peoplehub.feature.games.navigation.gamesSection
 import com.peoplehub.feature.people.navigation.AddEditPersonRoute
 import com.peoplehub.feature.people.navigation.BirthdayOnlyRoute
 import com.peoplehub.feature.people.navigation.EditOutingRoute
@@ -41,6 +44,7 @@ fun PeopleHubNavHost(navController: NavHostController, modifier: Modifier = Modi
                 onRecordMeetup = { navController.navigate(RecordMeetupRoute) },
                 onOpenOutings = { navController.navigate(OutingsCalendarRoute) },
                 onEditOuting = { navController.navigate(EditOutingRoute(it)) },
+                onOpenGames = { navController.navigate(GamesRoute()) },
             )
         }
 
@@ -53,7 +57,14 @@ fun PeopleHubNavHost(navController: NavHostController, modifier: Modifier = Modi
             onEditOuting = { navController.navigate(EditOutingRoute(it)) },
             onAddReminder = { personId -> navController.navigate(AddEditReminderRoute(personId = personId)) },
             onEditReminder = { navController.navigate(AddEditReminderRoute(reminderId = it)) },
+            onPlayGames = { navController.navigate(GamesRoute(it)) },
             onBack = { navController.popBackStack() },
+        )
+
+        gamesSection(
+            onBack = { navController.popBackStack() },
+            onPersonClick = { navController.navigate(PersonDetailRoute(it)) },
+            onPlay = { personId, game -> navController.navigate(GamePlayRoute(personId = personId, game = game.key)) },
         )
 
         eventsSection(
