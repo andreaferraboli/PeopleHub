@@ -52,6 +52,10 @@ The other network use is the GitHub Releases self-updater. No analytics. See "Cl
 :feature:reminders    Per-person relationship reminders: list (filter, pause, done, delete), add/edit
                       (every field, next occurrence by hand, editable done history), the "why
                       irregular cadence" science screen
+:feature:games        Games played together on one phone (Più/Meno, Questo o quello, 36 domande, Swipe
+                      regali): hub, shared rite (pure state machine `engine/Ritual`, per-game `GameRules`),
+                      decks in assets/games/*.json, Lottie animations in res/raw (lottie-compose), always on
+                      the dark Velluto stage (`GamesTheme`)
 :feature:widget       Three Glance widgets (birthdays, urgent check-ins, event) + config activity + updater
 ```
 

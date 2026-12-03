@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Setup -->
+    <string name="games_trentasei_start_from">Start from</string>
+    <string name="games_trentasei_set_option">Set %1$s</string>
+    <string name="games_trentasei_resume_hint">The 36 questions take time: stop whenever you like and next time pick up from the set where you left off.</string>
+    <string name="games_trentasei_count">%1$d questions in this game</string>
+
+    <!-- Chapters -->
+    <string name="games_trentasei_chapter">Chapter %1$s</string>
+    <string name="games_trentasei_chapter_1_title">Getting to know each other</string>
+    <string name="games_trentasei_chapter_1_desc">Light questions to warm up. Take your time.</string>
+    <string name="games_trentasei_chapter_2_title">Opening up</string>
+    <string name="games_trentasei_chapter_2_desc">Memories, values, what really matters.</string>
+    <string name="games_trentasei_chapter_3_title">Closeness</string>
+    <string name="games_trentasei_chapter_3_desc">Say what you feel, looking each other in the eye.</string>
+    <string name="games_trentasei_chapter_begin">Let\'s begin</string>
+
+    <!-- Question turn -->
+    <string name="games_trentasei_question_number">Question %1$d · Set %2$s</string>
+    <string name="games_trentasei_answer_hint">Write it here, nobody is watching.</string>
+    <string name="games_trentasei_answer_label">Your answer</string>
+    <string name="games_trentasei_said_aloud">I said it out loud</string>
+    <string name="games_trentasei_seal">Seal</string>
+    <string name="games_trentasei_guess_title">What did %1$s answer?</string>
+
+    <!-- Activity turn -->
+    <string name="games_trentasei_activity_label">Together · Question %1$d</string>
+    <string name="games_trentasei_timer_hint">Start the timer when you are both ready.</string>
+    <string name="games_trentasei_timer_running">Stay in the moment, no rush.</string>
+    <string name="games_trentasei_start">Start</string>
+    <string name="games_trentasei_time_up">Time\'s up</string>
+    <string name="games_trentasei_note_label">A note (optional)</string>
+    <string name="games_trentasei_done">Done</string>
+
+    <!-- Reveal -->
+    <string name="games_trentasei_sealed">Two sealed answers</string>
+    <string name="games_trentasei_spoken">Said out loud</string>
+    <string name="games_trentasei_no_guess">No guess</string>
+    <string name="games_trentasei_judge_title">%1$s, how close was it?</string>
+    <string name="games_trentasei_judge_match">Got it</string>
+    <string name="games_trentasei_judge_close">Close</string>
+    <string name="games_trentasei_judge_miss">Not at all</string>
+</resources>

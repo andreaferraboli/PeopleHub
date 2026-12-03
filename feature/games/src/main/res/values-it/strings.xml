@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hub e card della Dashboard -->
+    <string name="games_hub_title">Giochi</string>
+    <string name="games_hub_subtitle">Giocate insieme su questo telefono: risponde di nascosto, tu indovini.</string>
+    <string name="games_hub_pick_person">Con chi giochi?</string>
+    <string name="games_hub_search">Cerca persone</string>
+    <string name="games_hub_change_person">Cambia persona</string>
+    <string name="games_hub_know_percent">Tu e %1$s vi conoscete al %2$d%%</string>
+    <string name="games_hub_first_game">La vostra prima partita insieme</string>
+    <string name="games_hub_no_people_title">Ancora nessuno con cui giocare</string>
+    <string name="games_hub_no_people_desc">Aggiungi prima una persona, poi torna a giocare.</string>
+    <string name="games_hub_no_match">Nessuno corrisponde alla ricerca</string>
+    <string name="games_back">Indietro</string>
+    <string name="games_play_with">Gioca con %1$s</string>
+    <string name="games_entry_title">Giochi</string>
+    <string name="games_entry_subtitle">Quattro giochi per scoprire quanto vi conoscete</string>
+    <string name="games_entry_cta">Gioca</string>
+
+    <!-- Nomi e regole dei giochi -->
+    <string name="games_name_piu_meno">Più o meno</string>
+    <string name="games_desc_piu_meno">Un\'affermazione per carta: più, indifferente o meno? Risponde, tu indovini, poi il reveal.</string>
+    <string name="games_name_questo_quello">Questo o quello</string>
+    <string name="games_desc_questo_quello">A raffica: cinque secondi per coppia. Sceglie tutte le coppie, poi tu le indovini tutte.</string>
+    <string name="games_name_trentasei">36 domande</string>
+    <string name="games_desc_trentasei">Le 36 domande che avvicinano, in tre set. Risponde, tu indovini, giudica lei o lui.</string>
+    <string name="games_name_regali">Swipe regali</string>
+    <string name="games_desc_regali">Scorri idee regalo: destra sì, sinistra no, su forse. Poi provi a scorrere come avrebbe fatto.</string>
+
+    <!-- Preparazione -->
+    <string name="games_with_person">Con %1$s</string>
+    <string name="games_rounds">Carte</string>
+    <string name="games_no_cards">Nessuna carta con queste scelte</string>
+    <string name="games_shuffle_cta">Mescola le carte</string>
+    <string name="games_gender_title">%1$s è lui o lei?</string>
+    <string name="games_gender_hint">Così le carte parlano nel modo giusto. Te lo chiedo una volta sola.</string>
+    <string name="games_gender_male">Lui</string>
+    <string name="games_gender_female">Lei</string>
+    <string name="games_spicy">Piccante</string>
+    <string name="games_spicy_on">Carte piccanti incluse</string>
+    <string name="games_spicy_off">Solo carte tranquille</string>
+    <string name="games_categories">Categorie</string>
+    <string name="games_all_categories">Tutte</string>
+
+    <!-- Il rito -->
+    <string name="games_shuffling">Mescolo…</string>
+    <string name="games_sealed">Risposta sigillata</string>
+    <string name="games_pass_phone_to">Passa il telefono a %1$s</string>
+    <string name="games_pass_phone_hint">Adesso guarda lo schermo solo %1$s.</string>
+    <string name="games_your_turn">Ora tocca a te</string>
+    <string name="games_your_turn_hint">Indovina cosa ha risposto %1$s.</string>
+    <string name="games_slide_to_start">Scorri per iniziare</string>
+    <string name="games_you_short">Tu</string>
+    <string name="games_seconds_left">%1$d secondi rimasti</string>
+    <string name="games_progress">Carta %1$d di %2$d</string>
+    <string name="games_outcome_match">Preso in pieno!</string>
+    <string name="games_outcome_close">Ci sei vicino</string>
+    <string name="games_outcome_miss">Mancato</string>
+    <string name="games_answer_of">La risposta di %1$s</string>
+    <string name="games_guess_of_you">La tua ipotesi</string>
+    <string name="games_next">Avanti</string>
+    <string name="games_skip">Salta</string>
+
+    <!-- Fine partita -->
+    <string name="games_end_percent_a11y">Punteggio: %1$d per cento</string>
+    <string name="games_end_title">Quanto conosci %1$s</string>
+    <string name="games_end_points">%1$s punti su %2$d</string>
+    <string name="games_end_facts">%1$d cose nuove su %2$s</string>
+    <string name="games_end_done">Fine</string>
+    <string name="games_end_again">Gioca ancora</string>
+    <string name="games_saving">Salvo…</string>
+    <string name="games_saved">Salvato nel profilo di %1$s</string>
+    <string name="games_save_failed">Non sono riuscito a salvare le risposte</string>
+    <string name="games_retry">Riprova</string>
+
+    <!-- Errori, uscita -->
+    <string name="games_deck_empty_title">Nessuna carta</string>
+    <string name="games_deck_empty_desc">Questo mazzo non ha ancora carte.</string>
+    <string name="games_load_error">Non riesco a caricare il gioco</string>
+    <string name="games_close">Chiudi il gioco</string>
+    <string name="games_exit_title">Uscire dalla partita?</string>
+    <string name="games_exit_text">Le carte già giocate vengono salvate.</string>
+    <string name="games_exit_confirm">Esci e salva</string>
+    <string name="games_exit_keep_playing">Continua a giocare</string>
+</resources>
