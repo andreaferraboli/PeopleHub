@@ -17,6 +17,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 /**
  * In-memory [GameAnswerRepository]. [observeForPerson] never emits, like a listener that is off while
@@ -45,7 +48,13 @@ private class FakeGameAnswerRepository : GameAnswerRepository {
 class GameUseCasesTest {
     private val gameAnswers = FakeGameAnswerRepository()
     private val people = mockk<PeopleRepository>(relaxed = true)
-    private val useCase = SaveGameSessionUseCase(gameAnswers, people)
+    private val clock = Clock.fixed(Instant.parse("2026-12-03T10:00:00Z"), ZoneOffset.UTC)
+    private val useCase = SaveGameSessionUseCase(gameAnswers, people, clock)
+
+    /** 2026-12-03 and 2026-12-10 at noon UTC, as epoch millis. */
+    private val dec3 = Instant.parse("2026-12-03T12:00:00Z").toEpochMilli()
+    private val dec10 = Instant.parse("2026-12-10T12:00:00Z").toEpochMilli()
+    private val numbers = mapOf("q36-01" to 1, "q36-02" to 2)
 
     private fun answer(
         id: String,
@@ -67,6 +76,37 @@ class GameUseCasesTest {
         at = at,
     )
 
+    private fun question(
+        id: String,
+        itemId: String,
+        real: String,
+        at: Long,
+    ) = GameAnswer(
+        id = id,
+        personId = "p",
+        sessionId = "s-$at",
+        game = GameType.TRENTASEI,
+        itemId = itemId,
+        category = "36 domande · Set I",
+        prompt = if (itemId == "q36-01") "Chi vorresti a cena?" else "Vorresti essere famosa?",
+        real = real,
+        guess = "boh",
+        outcome = GameOutcome.CLOSE,
+        fact = null,
+        at = at,
+    )
+
+    /** A person stored in a variable, so a second save sees what the first one wrote. */
+    private fun storedPerson(notes: String): () -> Person {
+        var person = Person(id = "p", firstName = "Ada", lastName = "", notes = notes)
+        coEvery { people.getPerson("p") } answers { person }
+        coEvery { people.upsertPerson(any()) } answers {
+            person = firstArg()
+            person.id
+        }
+        return { person }
+    }
+
     @Test
     fun `saves the answers with ids and projects the whole history into interests`() =
         runTest {
@@ -74,7 +114,7 @@ class GameUseCasesTest {
             coEvery { people.getPerson("p") } returns
                 Person(id = "p", firstName = "Ada", lastName = "", interests = listOf(Interest("A", "1")))
 
-            useCase("p", listOf(answer("", "qq-2", "Pizza più di Sushi", at = 2)), notesBlock = null)
+            useCase("p", listOf(answer("", "qq-2", "Pizza più di Sushi", at = 2)))
 
             val stored = gameAnswers.saveCalls.single().single()
             assertTrue(stored.id.isNotEmpty())
@@ -95,11 +135,23 @@ class GameUseCasesTest {
             coEvery { people.getPerson("p") } returns Person(id = "p", firstName = "Ada", lastName = "")
 
             // observeForPerson never emits: if the use case waited on it, this test would hang.
-            useCase("p", listOf(answer("new", "qq-2", "Pizza più di Sushi", at = 2)), notesBlock = null)
+            useCase("p", listOf(answer("new", "qq-2", "Pizza più di Sushi", at = 2)))
 
             assertEquals(1, gameAnswers.reads)
             val expected = listOf(Interest("🎲 Cibo", "Pizza più di Sushi · Mare più di Montagna"))
             coVerify { people.upsertPerson(match { it.interests == expected }) }
+        }
+
+    @Test
+    fun `a rematch with a changed answer replaces the old fact in the interests`() =
+        runTest {
+            gameAnswers.stored["old"] = answer("old", "qq-1", "Pizza più di Sushi", at = 1)
+            coEvery { people.getPerson("p") } returns
+                Person(id = "p", firstName = "Ada", lastName = "", interests = listOf(Interest("🎲 Cibo", "Pizza più di Sushi")))
+
+            useCase("p", listOf(answer("new", "qq-1", "Sushi più di Pizza", at = 2)))
+
+            coVerify { people.upsertPerson(match { it.interests == listOf(Interest("🎲 Cibo", "Sushi più di Pizza")) }) }
         }
 
     @Test
@@ -108,7 +160,7 @@ class GameUseCasesTest {
             gameAnswers.failReads = true
             coEvery { people.getPerson("p") } returns Person(id = "p", firstName = "Ada", lastName = "")
 
-            val result = runCatching { useCase("p", listOf(answer("x", "qq-1", "f", at = 1)), notesBlock = "Blocco") }
+            val result = runCatching { useCase("p", listOf(question("x", "q36-01", "Mia nonna", at = dec3)), numbers) }
 
             assertTrue(result.isFailure)
             assertEquals(setOf("x"), gameAnswers.stored.keys)
@@ -116,44 +168,71 @@ class GameUseCasesTest {
         }
 
     @Test
-    fun `a retried save rewrites the same answers and does not append the notes block twice`() =
+    fun `the 36 questions section is appended after the existing notes`() =
         runTest {
-            var person = Person(id = "p", firstName = "Ada", lastName = "", notes = "Ama il jazz.")
-            coEvery { people.getPerson("p") } answers { person }
-            coEvery { people.upsertPerson(any()) } answers {
-                person = firstArg()
-                person.id
-            }
-            val answers = listOf(answer("stable", "q36-01", null, at = 1))
-            val block = "36 domande, 3 dicembre 2026\n1. Sì"
+            val person = storedPerson("Ama il jazz.\n")
 
-            useCase("p", answers, notesBlock = block)
-            useCase("p", answers, notesBlock = block)
+            useCase("p", listOf(question("x", "q36-01", "Mia nonna", at = dec3)), numbers)
+
+            assertEquals("Ama il jazz.\n\n🎲 36 domande\n1. Chi vorresti a cena? (3 dicembre 2026): Mia nonna", person().notes)
+        }
+
+    @Test
+    fun `a retried save rewrites the same answers and keeps one section`() =
+        runTest {
+            val person = storedPerson("Ama il jazz.")
+            val answers = listOf(question("stable", "q36-01", "Mia nonna", at = dec3))
+
+            useCase("p", answers, numbers)
+            useCase("p", answers, numbers)
 
             assertEquals(setOf("stable"), gameAnswers.stored.keys)
-            assertEquals("Ama il jazz.\n\n$block", person.notes)
+            assertEquals("Ama il jazz.\n\n🎲 36 domande\n1. Chi vorresti a cena? (3 dicembre 2026): Mia nonna", person().notes)
             coVerify(exactly = 1) { people.upsertPerson(any()) }
         }
 
     @Test
-    fun `the notes block is appended after the existing notes`() =
+    fun `a question played again replaces its line, with the new date, and keeps the other answers`() =
         runTest {
-            coEvery { people.getPerson("p") } returns Person(id = "p", firstName = "Ada", lastName = "", notes = "Ama il jazz.\n")
+            val person = storedPerson("Ama il jazz.")
+            useCase("p", listOf(question("a1", "q36-01", "Mia nonna", at = dec3), question("a2", "q36-02", "No", at = dec3 + 1)), numbers)
 
-            useCase("p", listOf(answer("x", "q36-01", null, at = 1)), notesBlock = "36 domande, 3 dicembre 2026\n1. Sì")
+            useCase("p", listOf(question("b1", "q36-01", "Mio nonno", at = dec10)), numbers)
 
-            coVerify { people.upsertPerson(match { it.notes == "Ama il jazz.\n\n36 domande, 3 dicembre 2026\n1. Sì" }) }
+            assertEquals(
+                "Ama il jazz.\n\n🎲 36 domande\n" +
+                    "1. Chi vorresti a cena? (10 dicembre 2026): Mio nonno\n" +
+                    "2. Vorresti essere famosa? (3 dicembre 2026): No",
+                person().notes,
+            )
         }
 
     @Test
-    fun `the notes block becomes the notes when there were none`() =
+    fun `the dated blocks of the previous version are absorbed into the section`() =
         runTest {
-            coEvery { people.getPerson("p") } returns Person(id = "p", firstName = "Ada", lastName = "")
+            gameAnswers.stored["a1"] = question("a1", "q36-01", "Mia nonna", at = dec3)
+            val person =
+                storedPerson(
+                    "Ama il jazz.\n\n36 domande, 3 dicembre 2026:\n1. Chi vorresti a cena?: Mia nonna\n\nRegalo: un libro.",
+                )
 
-            useCase("p", emptyList(), notesBlock = "  Blocco  ")
+            useCase("p", listOf(question("b1", "q36-01", "Mio nonno", at = dec10)), numbers)
 
-            coVerify { people.upsertPerson(match { it.notes == "Blocco" }) }
-            assertTrue(gameAnswers.saveCalls.isEmpty())
+            assertEquals(
+                "Ama il jazz.\n\n🎲 36 domande\n1. Chi vorresti a cena? (10 dicembre 2026): Mio nonno\n\nRegalo: un libro.",
+                person().notes,
+            )
+        }
+
+    @Test
+    fun `other games leave the notes alone`() =
+        runTest {
+            coEvery { people.getPerson("p") } returns
+                Person(id = "p", firstName = "Ada", lastName = "", notes = "36 domande, 3 dicembre 2026:\n1. Domanda: Sì")
+
+            useCase("p", listOf(answer("x", "qq-1", null, at = 1)))
+
+            coVerify(exactly = 0) { people.upsertPerson(any()) }
         }
 
     @Test
@@ -161,7 +240,7 @@ class GameUseCasesTest {
         runTest {
             coEvery { people.getPerson("p") } returns Person(id = "p", firstName = "Ada", lastName = "")
 
-            useCase("p", listOf(answer("x", "qq-1", null, at = 1)), notesBlock = null)
+            useCase("p", listOf(answer("x", "qq-1", null, at = 1)))
 
             assertEquals(1, gameAnswers.saveCalls.size)
             coVerify(exactly = 0) { people.upsertPerson(any()) }
@@ -170,7 +249,7 @@ class GameUseCasesTest {
     @Test
     fun `an answer of another person is refused before anything is written`() =
         runTest {
-            val result = runCatching { useCase("q", listOf(answer("x", "qq-1", "f", at = 1)), notesBlock = null) }
+            val result = runCatching { useCase("q", listOf(answer("x", "qq-1", "f", at = 1))) }
 
             assertTrue(result.exceptionOrNull() is IllegalArgumentException)
             assertTrue(gameAnswers.saveCalls.isEmpty())

@@ -1,6 +1,7 @@
 package com.peoplehub.feature.games.piumeno
 
 import androidx.lifecycle.SavedStateHandle
+import com.peoplehub.core.domain.usecase.ObserveGameAnswersUseCase
 import com.peoplehub.core.domain.usecase.ObservePersonUseCase
 import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
@@ -25,6 +26,7 @@ class PiuMenoViewModel
         observePerson: ObservePersonUseCase,
         upsertPerson: UpsertPersonUseCase,
         saveGameSession: SaveGameSessionUseCase,
+        observeGameAnswers: ObserveGameAnswersUseCase,
         clock: Clock,
     ) : RitualViewModel<PiuMenoCard>(
             savedStateHandle,
@@ -32,6 +34,7 @@ class PiuMenoViewModel
             observePerson,
             upsertPerson,
             saveGameSession,
+            observeGameAnswers,
             clock,
         ) {
         override suspend fun loadCards(): Result<List<PiuMenoCard>> = decks.piuMeno().map { it.cards }

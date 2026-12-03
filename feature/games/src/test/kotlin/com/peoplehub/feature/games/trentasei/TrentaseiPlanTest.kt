@@ -1,19 +1,10 @@
 package com.peoplehub.feature.games.trentasei
 
-import com.peoplehub.core.domain.model.GameOutcome
-import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.feature.games.deck.TrentaseiQuestion
-import com.peoplehub.feature.games.engine.RitualItem
-import com.peoplehub.feature.games.engine.RitualPhase
-import com.peoplehub.feature.games.engine.RitualState
-import com.peoplehub.feature.games.engine.TrentaseiRules
-import com.peoplehub.feature.games.engine.TurnOrder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.time.LocalDate
 
 class TrentaseiPlanTest {
     private fun question(
@@ -69,65 +60,27 @@ class TrentaseiPlanTest {
     }
 
     @Test
-    fun `notes block keeps completed answers and non-empty notes in play order`() {
-        val cards =
-            listOf(
-                question(1, 1),
-                question(2, 1),
-                question(11, 1, activity = true),
-                question(22, 2, activity = true),
-                question(3, 1),
-            )
-        val state =
-            RitualState(
-                order = TurnOrder.PER_CARD,
-                items =
-                    listOf(
-                        RitualItem(real = "Il mare", guess = "La montagna", outcome = GameOutcome.MISS),
-                        RitualItem(skipped = true),
-                        RitualItem(needsGuess = false, real = ""),
-                        RitualItem(needsGuess = false, real = "Ci siamo guardati a lungo"),
-                        // Revealed but not judged yet: not complete, left out.
-                        RitualItem(real = TrentaseiRules.SPOKEN, guess = "Boh"),
-                    ),
-                phase = RitualPhase.Finished,
-            )
+    fun `questions already done with the person are skipped, from any start set`() {
+        val played = setOf("q36-01", "q36-13", "q36-25")
 
-        val block = TrentaseiPlan.notesBlock(cards, state, Gender.FEMALE, LocalDate.of(2026, 12, 3))
-
-        assertEquals(
-            "36 domande, 3 dicembre 2026:\n" +
-                "1. Domanda 1 per lei: Il mare\n" +
-                "22. Domanda 22 per lei: Ci siamo guardati a lungo",
-            block,
-        )
+        assertEquals(listOf(2, 12, 26), TrentaseiPlan.cardsFrom(deck, startSet = 1, played = played).map { it.number })
+        assertEquals(listOf(26), TrentaseiPlan.cardsFrom(deck, startSet = 3, played = played).map { it.number })
     }
 
     @Test
-    fun `spoken answers are kept as such`() {
-        val cards = listOf(question(4, 1))
-        val state =
-            RitualState(
-                order = TurnOrder.PER_CARD,
-                items = listOf(RitualItem(real = TrentaseiRules.SPOKEN, guess = "Il cinema", outcome = GameOutcome.CLOSE)),
-                phase = RitualPhase.Finished,
-            )
+    fun `replay deals the questions already done too, still in question order`() {
+        val played = setOf("q36-01", "q36-13")
 
-        val block = TrentaseiPlan.notesBlock(cards, state, Gender.MALE, LocalDate.of(2026, 1, 9))
+        val cards = TrentaseiPlan.cardsFrom(deck, startSet = 1, played = played, replay = true)
 
-        assertEquals("36 domande, 9 gennaio 2026:\n4. Domanda 4 per lui: ${TrentaseiRules.SPOKEN}", block)
+        assertEquals(listOf(1, 2, 12, 13, 25, 26), cards.map { it.number })
     }
 
     @Test
-    fun `nothing answered means no notes block`() {
-        val cards = listOf(question(1, 1), question(11, 1, activity = true))
-        val state =
-            RitualState(
-                order = TurnOrder.PER_CARD,
-                items = listOf(RitualItem(skipped = true), RitualItem(needsGuess = false, real = "  ")),
-                phase = RitualPhase.Finished,
-            )
+    fun `when every question from the start set is done nothing is dealt without replay`() {
+        val played = setOf("q36-25", "q36-26")
 
-        assertNull(TrentaseiPlan.notesBlock(cards, state, Gender.MALE, LocalDate.of(2026, 12, 3)))
+        assertTrue(TrentaseiPlan.cardsFrom(deck, startSet = 3, played = played).isEmpty())
+        assertEquals(listOf(25, 26), TrentaseiPlan.cardsFrom(deck, startSet = 3, played = played, replay = true).map { it.number })
     }
 }
