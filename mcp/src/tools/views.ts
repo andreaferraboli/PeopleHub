@@ -43,6 +43,13 @@ export function interestsOf(v: unknown): Interest[] {
     .map((x) => ({ key: str(x.key), value: str(x.value) }));
 }
 
+export type Gender = 'male' | 'female';
+
+/** Genere tollerante: solo "male" / "female", qualsiasi altro valore (o assente) = null. */
+export function genderOf(v: unknown): Gender | null {
+  return v === 'male' || v === 'female' ? v : null;
+}
+
 export function fullName(p: Doc): string {
   return `${str(p.firstName)} ${str(p.lastName)}`.trim();
 }
@@ -134,6 +141,9 @@ export interface PersonRow {
   birthdayOnly: boolean;
   checkInDisabled: boolean;
   notificationsEnabled: boolean;
+  /** "male" | "female" oppure null (facoltativo, usato dai Giochi). */
+  gender: Gender | null;
+  spicyEnabled: boolean;
   lastCheckIn: string | null;
   daysSinceLastCheckIn: number | null;
   /** null per chi non e' seguito dal tracker (famiglia, check-in disattivati, solo compleanno). */
@@ -158,10 +168,34 @@ export function personRow(p: Doc, lastMs: number | null, clk: Clock, settings: S
     birthdayOnly: p.birthdayOnly === true,
     checkInDisabled: p.checkInDisabled === true,
     notificationsEnabled: p.notificationsEnabled === true,
+    gender: genderOf(p.gender),
+    spicyEnabled: p.spicyEnabled === true,
     lastCheckIn: lastMs === null ? null : formatLocalDate(localDateOf(lastMs, clk.tz)),
     daysSinceLastCheckIn: since,
     checkInStatus: isTracked(p) ? checkInStatus(since, threshold) : null,
     threshold: { ...threshold, custom },
+  };
+}
+
+export const GAME_KEYS = ['piu_meno', 'questo_quello', 'trentasei', 'regali'] as const;
+export type GameKey = (typeof GAME_KEYS)[number];
+
+/** Risposta di un gioco (gameAnswers): `at` e' epoch millis come nei check-in, in uscita ISO 8601 con offset. */
+export function gameAnswerView(a: Doc, tz: string) {
+  const at = num(a.at);
+  return {
+    id: a.id,
+    personId: str(a.personId),
+    sessionId: str(a.sessionId),
+    game: str(a.game),
+    itemId: str(a.itemId),
+    category: str(a.category),
+    prompt: str(a.prompt),
+    real: strOrNull(a.real),
+    guess: strOrNull(a.guess),
+    outcome: strOrNull(a.outcome),
+    fact: strOrNull(a.fact),
+    at: at === null ? null : formatInstant(at, tz),
   };
 }
 

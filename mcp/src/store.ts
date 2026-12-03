@@ -6,7 +6,7 @@
  */
 import { FieldValue, Timestamp, type DocumentData, type Firestore } from './firestore/index.js';
 
-export const COLLECTIONS = ['people', 'checkIns', 'events', 'reminders', 'reminderCompletions'] as const;
+export const COLLECTIONS = ['people', 'checkIns', 'events', 'reminders', 'reminderCompletions', 'gameAnswers'] as const;
 export type CollectionName = (typeof COLLECTIONS)[number];
 
 export const UPDATED_BY = 'mcp';
