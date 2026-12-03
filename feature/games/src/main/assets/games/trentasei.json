@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "q36-01",
+      "number": 1,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Se potessi scegliere chiunque al mondo, chi vorresti come ospite a cena?",
+      "forFemale": "Se potessi scegliere chiunque al mondo, chi vorresti come ospite a cena?"
+    },
+    {
+      "id": "q36-02",
+      "number": 2,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Ti piacerebbe essere famoso? In che modo?",
+      "forFemale": "Ti piacerebbe essere famosa? In che modo?"
+    },
+    {
+      "id": "q36-03",
+      "number": 3,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Prima di fare una telefonata, ti capita di provare in testa cosa dire? Perché?",
+      "forFemale": "Prima di fare una telefonata, ti capita di provare in testa cosa dire? Perché?"
+    },
+    {
+      "id": "q36-04",
+      "number": 4,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Come sarebbe per te una giornata perfetta?",
+      "forFemale": "Come sarebbe per te una giornata perfetta?"
+    },
+    {
+      "id": "q36-05",
+      "number": 5,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quand'è stata l'ultima volta che hai cantato da solo? E davanti a qualcuno?",
+      "forFemale": "Quand'è stata l'ultima volta che hai cantato da sola? E davanti a qualcuno?"
+    },
+    {
+      "id": "q36-06",
+      "number": 6,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Se potessi vivere fino a 90 anni e tenere, per gli ultimi 60, la mente o il corpo di un trentenne, cosa sceglieresti?",
+      "forFemale": "Se potessi vivere fino a 90 anni e tenere, per gli ultimi 60, la mente o il corpo di un trentenne, cosa sceglieresti?"
+    },
+    {
+      "id": "q36-07",
+      "number": 7,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Hai un presentimento segreto su come morirai?",
+      "forFemale": "Hai un presentimento segreto su come morirai?"
+    },
+    {
+      "id": "q36-08",
+      "number": 8,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Trova tre cose che, secondo te, avete in comune tu e la persona che hai davanti.",
+      "forFemale": "Trova tre cose che, secondo te, avete in comune tu e la persona che hai davanti."
+    },
+    {
+      "id": "q36-09",
+      "number": 9,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Per cosa, nella tua vita, ti senti più grato?",
+      "forFemale": "Per cosa, nella tua vita, ti senti più grata?"
+    },
+    {
+      "id": "q36-10",
+      "number": 10,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Se potessi cambiare qualcosa di come sei stato cresciuto, cosa cambieresti?",
+      "forFemale": "Se potessi cambiare qualcosa di come sei stata cresciuta, cosa cambieresti?"
+    },
+    {
+      "id": "q36-11",
+      "number": 11,
+      "set": 1,
+      "kind": "activity",
+      "timerSeconds": 240,
+      "forMale": "Hai quattro minuti: racconta alla persona che hai davanti la storia della tua vita, con più dettagli che riesci.",
+      "forFemale": "Hai quattro minuti: racconta alla persona che hai davanti la storia della tua vita, con più dettagli che riesci."
+    },
+    {
+      "id": "q36-12",
+      "number": 12,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Se domani potessi svegliarti con una qualità o un'abilità in più, quale vorresti?",
+      "forFemale": "Se domani potessi svegliarti con una qualità o un'abilità in più, quale vorresti?"
+    },
+    {
+      "id": "q36-13",
+      "number": 13,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Se una sfera di cristallo potesse dirti la verità su di te, sulla tua vita, sul futuro o su qualsiasi altra cosa, cosa vorresti sapere?",
+      "forFemale": "Se una sfera di cristallo potesse dirti la verità su di te, sulla tua vita, sul futuro o su qualsiasi altra cosa, cosa vorresti sapere?"
+    },
+    {
+      "id": "q36-14",
+      "number": 14,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "C'è qualcosa che sogni di fare da tanto tempo? Perché non l'hai ancora fatto?",
+      "forFemale": "C'è qualcosa che sogni di fare da tanto tempo? Perché non l'hai ancora fatto?"
+    },
+    {
+      "id": "q36-15",
+      "number": 15,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Qual è la cosa più grande che hai realizzato nella vita?",
+      "forFemale": "Qual è la cosa più grande che hai realizzato nella vita?"
+    },
+    {
+      "id": "q36-16",
+      "number": 16,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Cosa apprezzi di più in un'amicizia?",
+      "forFemale": "Cosa apprezzi di più in un'amicizia?"
+    },
+    {
+      "id": "q36-17",
+      "number": 17,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Qual è il tuo ricordo più prezioso?",
+      "forFemale": "Qual è il tuo ricordo più prezioso?"
+    },
+    {
+      "id": "q36-18",
+      "number": 18,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Qual è il tuo ricordo più brutto?",
+      "forFemale": "Qual è il tuo ricordo più brutto?"
+    },
+    {
+      "id": "q36-19",
+      "number": 19,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Se sapessi che tra un anno morirai all'improvviso, cambieresti qualcosa nel modo in cui vivi adesso? Perché?",
+      "forFemale": "Se sapessi che tra un anno morirai all'improvviso, cambieresti qualcosa nel modo in cui vivi adesso? Perché?"
+    },
+    {
+      "id": "q36-20",
+      "number": 20,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Che cosa significa per te l'amicizia?",
+      "forFemale": "Che cosa significa per te l'amicizia?"
+    },
+    {
+      "id": "q36-21",
+      "number": 21,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Che ruolo hanno nella tua vita l'amore e l'affetto?",
+      "forFemale": "Che ruolo hanno nella tua vita l'amore e l'affetto?"
+    },
+    {
+      "id": "q36-22",
+      "number": 22,
+      "set": 2,
+      "kind": "activity",
+      "timerSeconds": 300,
+      "forMale": "A turno, dite una cosa positiva che vedete nell'altra persona, finché non ne avete dette cinque a testa.",
+      "forFemale": "A turno, dite una cosa positiva che vedete nell'altra persona, finché non ne avete dette cinque a testa."
+    },
+    {
+      "id": "q36-23",
+      "number": 23,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quanto è unita e calorosa la tua famiglia? Senti che la tua infanzia sia stata più felice di quella di molti altri?",
+      "forFemale": "Quanto è unita e calorosa la tua famiglia? Senti che la tua infanzia sia stata più felice di quella di molti altri?"
+    },
+    {
+      "id": "q36-24",
+      "number": 24,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Come ti senti nel tuo rapporto con tua madre?",
+      "forFemale": "Come ti senti nel tuo rapporto con tua madre?"
+    },
+    {
+      "id": "q36-25",
+      "number": 25,
+      "set": 3,
+      "kind": "activity",
+      "timerSeconds": 180,
+      "forMale": "Dite a turno tre frasi vere con «noi», per esempio: «Siamo qui, tutti e due, e ci sentiamo...».",
+      "forFemale": "Dite a turno tre frasi vere con «noi», per esempio: «Siamo qui, tutti e due, e ci sentiamo...»."
+    },
+    {
+      "id": "q36-26",
+      "number": 26,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Completa la frase: «Vorrei avere qualcuno con cui condividere...»",
+      "forFemale": "Completa la frase: «Vorrei avere qualcuno con cui condividere...»"
+    },
+    {
+      "id": "q36-27",
+      "number": 27,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Se stessi per diventare molto amico della persona che hai davanti, cosa sarebbe importante che sapesse di te?",
+      "forFemale": "Se stessi per diventare molto amica della persona che hai davanti, cosa sarebbe importante che sapesse di te?"
+    },
+    {
+      "id": "q36-28",
+      "number": 28,
+      "set": 3,
+      "kind": "activity",
+      "timerSeconds": 180,
+      "forMale": "Dì alla persona che hai davanti cosa ti piace di lei, con la massima sincerità: cose che non diresti a qualcuno che hai appena conosciuto.",
+      "forFemale": "Dì alla persona che hai davanti cosa ti piace di lei, con la massima sincerità: cose che non diresti a qualcuno che hai appena conosciuto."
+    },
+    {
+      "id": "q36-29",
+      "number": 29,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Racconta un momento imbarazzante della tua vita.",
+      "forFemale": "Racconta un momento imbarazzante della tua vita."
+    },
+    {
+      "id": "q36-30",
+      "number": 30,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quand'è stata l'ultima volta che hai pianto davanti a qualcuno? E da solo?",
+      "forFemale": "Quand'è stata l'ultima volta che hai pianto davanti a qualcuno? E da sola?"
+    },
+    {
+      "id": "q36-31",
+      "number": 31,
+      "set": 3,
+      "kind": "activity",
+      "timerSeconds": 60,
+      "forMale": "Dì alla persona che hai davanti una cosa che già ti piace di lei.",
+      "forFemale": "Dì alla persona che hai davanti una cosa che già ti piace di lei."
+    },
+    {
+      "id": "q36-32",
+      "number": 32,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "C'è qualcosa che per te è troppo serio per riderci su? Cosa?",
+      "forFemale": "C'è qualcosa che per te è troppo serio per riderci su? Cosa?"
+    },
+    {
+      "id": "q36-33",
+      "number": 33,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Se stasera dovessi morire senza poter parlare con nessuno, cosa rimpiangeresti di più di non aver detto a qualcuno? Perché non glielo hai ancora detto?",
+      "forFemale": "Se stasera dovessi morire senza poter parlare con nessuno, cosa rimpiangeresti di più di non aver detto a qualcuno? Perché non glielo hai ancora detto?"
+    },
+    {
+      "id": "q36-34",
+      "number": 34,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "La tua casa, con tutto quello che possiedi, va a fuoco. Dopo aver messo in salvo le persone che ami e i tuoi animali, hai il tempo di fare un ultimo giro per salvare un solo oggetto. Quale sarebbe? Perché?",
+      "forFemale": "La tua casa, con tutto quello che possiedi, va a fuoco. Dopo aver messo in salvo le persone che ami e i tuoi animali, hai il tempo di fare un ultimo giro per salvare un solo oggetto. Quale sarebbe? Perché?"
+    },
+    {
+      "id": "q36-35",
+      "number": 35,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Tra tutte le persone della tua famiglia, la morte di chi ti sconvolgerebbe di più? Perché?",
+      "forFemale": "Tra tutte le persone della tua famiglia, la morte di chi ti sconvolgerebbe di più? Perché?"
+    },
+    {
+      "id": "q36-36",
+      "number": 36,
+      "set": 3,
+      "kind": "activity",
+      "timerSeconds": 480,
+      "forMale": "Racconta un problema personale e chiedi alla persona che hai davanti come lo affronterebbe. Poi chiedile di dirti come ti sembra che tu stia vivendo quel problema.",
+      "forFemale": "Racconta un problema personale e chiedi alla persona che hai davanti come lo affronterebbe. Poi chiedile di dirti come ti sembra che tu stia vivendo quel problema."
+    }
+  ]
+}

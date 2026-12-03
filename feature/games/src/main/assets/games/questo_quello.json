@@ -1,0 +1,1422 @@
+{
+  "version": 1,
+  "pairs": [
+    {
+      "id": "qq-001",
+      "category": "Cibo",
+      "a": {
+        "label": "Pizza",
+        "emoji": "🍕"
+      },
+      "b": {
+        "label": "Sushi",
+        "emoji": "🍣"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-002",
+      "category": "Cibo",
+      "a": {
+        "label": "Dolce",
+        "emoji": "🍰"
+      },
+      "b": {
+        "label": "Salato",
+        "emoji": "🧀"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-003",
+      "category": "Cibo",
+      "a": {
+        "label": "Caffè",
+        "emoji": "☕"
+      },
+      "b": {
+        "label": "Tè",
+        "emoji": "🍵"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-004",
+      "category": "Cibo",
+      "a": {
+        "label": "Pasta",
+        "emoji": "🍝"
+      },
+      "b": {
+        "label": "Riso",
+        "emoji": "🍚"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-005",
+      "category": "Cibo",
+      "a": {
+        "label": "Pesce",
+        "emoji": "🐟"
+      },
+      "b": {
+        "label": "Carne",
+        "emoji": "🥩"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-006",
+      "category": "Cibo",
+      "a": {
+        "label": "Colazione dolce",
+        "emoji": "🥐"
+      },
+      "b": {
+        "label": "Colazione salata",
+        "emoji": "🍳"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-007",
+      "category": "Cibo",
+      "a": {
+        "label": "Gelato",
+        "emoji": "🍦"
+      },
+      "b": {
+        "label": "Torta",
+        "emoji": "🎂"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-008",
+      "category": "Cibo",
+      "a": {
+        "label": "Cena fuori",
+        "emoji": "🍽️"
+      },
+      "b": {
+        "label": "Cena a casa",
+        "emoji": "🏠"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-009",
+      "category": "Cibo",
+      "a": {
+        "label": "Birra",
+        "emoji": "🍺"
+      },
+      "b": {
+        "label": "Vino",
+        "emoji": "🍷"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-010",
+      "category": "Cibo",
+      "a": {
+        "label": "Cioccolato fondente",
+        "emoji": "🍫"
+      },
+      "b": {
+        "label": "Cioccolato al latte",
+        "emoji": "🥛"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-011",
+      "category": "Cibo",
+      "a": {
+        "label": "Piccante",
+        "emoji": "🌶️"
+      },
+      "b": {
+        "label": "Delicato",
+        "emoji": "🥗"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-012",
+      "category": "Cibo",
+      "a": {
+        "label": "Nutella",
+        "emoji": "🥜"
+      },
+      "b": {
+        "label": "Marmellata",
+        "emoji": "🍓"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-013",
+      "category": "Cibo",
+      "a": {
+        "label": "Street food",
+        "emoji": "🌮"
+      },
+      "b": {
+        "label": "Ristorante elegante",
+        "emoji": "🍴"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-014",
+      "category": "Cibo",
+      "a": {
+        "label": "Aperitivo",
+        "emoji": "🍹"
+      },
+      "b": {
+        "label": "Digestivo",
+        "emoji": "🥃"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-015",
+      "category": "Viaggi",
+      "a": {
+        "label": "Mare",
+        "emoji": "🏖️"
+      },
+      "b": {
+        "label": "Montagna",
+        "emoji": "🏔️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-016",
+      "category": "Viaggi",
+      "a": {
+        "label": "Città d'arte",
+        "emoji": "🏛️"
+      },
+      "b": {
+        "label": "Natura",
+        "emoji": "🌲"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-017",
+      "category": "Viaggi",
+      "a": {
+        "label": "Campeggio",
+        "emoji": "⛺"
+      },
+      "b": {
+        "label": "Hotel di lusso",
+        "emoji": "🏨"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-018",
+      "category": "Viaggi",
+      "a": {
+        "label": "Aereo",
+        "emoji": "✈️"
+      },
+      "b": {
+        "label": "Treno",
+        "emoji": "🚆"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-019",
+      "category": "Viaggi",
+      "a": {
+        "label": "Viaggio organizzato",
+        "emoji": "🗺️"
+      },
+      "b": {
+        "label": "All'avventura",
+        "emoji": "🎒"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-020",
+      "category": "Viaggi",
+      "a": {
+        "label": "Caldo",
+        "emoji": "☀️"
+      },
+      "b": {
+        "label": "Freddo",
+        "emoji": "❄️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-021",
+      "category": "Viaggi",
+      "a": {
+        "label": "Isola tropicale",
+        "emoji": "🏝️"
+      },
+      "b": {
+        "label": "Capitale europea",
+        "emoji": "🗼"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-022",
+      "category": "Viaggi",
+      "a": {
+        "label": "Road trip",
+        "emoji": "🚗"
+      },
+      "b": {
+        "label": "Crociera",
+        "emoji": "🚢"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-023",
+      "category": "Viaggi",
+      "a": {
+        "label": "Posto nuovo ogni volta",
+        "emoji": "🧭"
+      },
+      "b": {
+        "label": "Sempre lo stesso posto",
+        "emoji": "📍"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-024",
+      "category": "Viaggi",
+      "a": {
+        "label": "Valigione",
+        "emoji": "🧳"
+      },
+      "b": {
+        "label": "Solo zaino",
+        "emoji": "🎒"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-025",
+      "category": "Weekend",
+      "a": {
+        "label": "Divano e serie",
+        "emoji": "🛋️"
+      },
+      "b": {
+        "label": "Gita fuori porta",
+        "emoji": "🚗"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-026",
+      "category": "Weekend",
+      "a": {
+        "label": "Sveglia presto",
+        "emoji": "⏰"
+      },
+      "b": {
+        "label": "Dormire fino a tardi",
+        "emoji": "😴"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-027",
+      "category": "Weekend",
+      "a": {
+        "label": "Serata in casa",
+        "emoji": "🏠"
+      },
+      "b": {
+        "label": "Serata in discoteca",
+        "emoji": "🪩"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-028",
+      "category": "Weekend",
+      "a": {
+        "label": "Sport",
+        "emoji": "🏃"
+      },
+      "b": {
+        "label": "Relax",
+        "emoji": "🧘"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-029",
+      "category": "Weekend",
+      "a": {
+        "label": "Brunch",
+        "emoji": "🥞"
+      },
+      "b": {
+        "label": "Pranzo dalla nonna",
+        "emoji": "👵"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-030",
+      "category": "Weekend",
+      "a": {
+        "label": "Mercatino",
+        "emoji": "🛍️"
+      },
+      "b": {
+        "label": "Centro commerciale",
+        "emoji": "🏬"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-031",
+      "category": "Weekend",
+      "a": {
+        "label": "Cinema",
+        "emoji": "🎬"
+      },
+      "b": {
+        "label": "Teatro",
+        "emoji": "🎭"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-032",
+      "category": "Weekend",
+      "a": {
+        "label": "Tanta gente",
+        "emoji": "👯"
+      },
+      "b": {
+        "label": "Poche persone",
+        "emoji": "🕯️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-033",
+      "category": "Weekend",
+      "a": {
+        "label": "Museo",
+        "emoji": "🖼️"
+      },
+      "b": {
+        "label": "Parco",
+        "emoji": "🌳"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-034",
+      "category": "Weekend",
+      "a": {
+        "label": "Karaoke",
+        "emoji": "🎤"
+      },
+      "b": {
+        "label": "Giochi da tavolo",
+        "emoji": "🎲"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-035",
+      "category": "Weekend",
+      "a": {
+        "label": "Zero programmi",
+        "emoji": "🙌"
+      },
+      "b": {
+        "label": "Agenda piena",
+        "emoji": "📅"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-036",
+      "category": "Musica",
+      "a": {
+        "label": "Concerto dal vivo",
+        "emoji": "🎤"
+      },
+      "b": {
+        "label": "Playlist a casa",
+        "emoji": "🎧"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-037",
+      "category": "Musica",
+      "a": {
+        "label": "Pop",
+        "emoji": "🎵"
+      },
+      "b": {
+        "label": "Rock",
+        "emoji": "🎸"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-038",
+      "category": "Musica",
+      "a": {
+        "label": "Cantare sotto la doccia",
+        "emoji": "🚿"
+      },
+      "b": {
+        "label": "Ballare in cucina",
+        "emoji": "💃"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-039",
+      "category": "Musica",
+      "a": {
+        "label": "Vinile",
+        "emoji": "📀"
+      },
+      "b": {
+        "label": "Streaming",
+        "emoji": "📱"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-040",
+      "category": "Musica",
+      "a": {
+        "label": "Rap",
+        "emoji": "🎤"
+      },
+      "b": {
+        "label": "Cantautori",
+        "emoji": "🎼"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-041",
+      "category": "Musica",
+      "a": {
+        "label": "Musica italiana",
+        "emoji": "🇮🇹"
+      },
+      "b": {
+        "label": "Musica straniera",
+        "emoji": "🌎"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-042",
+      "category": "Musica",
+      "a": {
+        "label": "Festival",
+        "emoji": "🎪"
+      },
+      "b": {
+        "label": "Club",
+        "emoji": "🪩"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-043",
+      "category": "Musica",
+      "a": {
+        "label": "Musica sempre accesa",
+        "emoji": "🔊"
+      },
+      "b": {
+        "label": "Silenzio",
+        "emoji": "🤫"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-044",
+      "category": "Musica",
+      "a": {
+        "label": "Hit di una volta",
+        "emoji": "📼"
+      },
+      "b": {
+        "label": "Hit di oggi",
+        "emoji": "🔥"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-045",
+      "category": "Musica",
+      "a": {
+        "label": "Suonare",
+        "emoji": "🎹"
+      },
+      "b": {
+        "label": "Ascoltare",
+        "emoji": "👂"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-046",
+      "category": "Film e serie",
+      "a": {
+        "label": "Film",
+        "emoji": "🎬"
+      },
+      "b": {
+        "label": "Serie TV",
+        "emoji": "📺"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-047",
+      "category": "Film e serie",
+      "a": {
+        "label": "Commedia",
+        "emoji": "😂"
+      },
+      "b": {
+        "label": "Thriller",
+        "emoji": "🔪"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-048",
+      "category": "Film e serie",
+      "a": {
+        "label": "Cinema",
+        "emoji": "🍿"
+      },
+      "b": {
+        "label": "Divano",
+        "emoji": "🛋️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-049",
+      "category": "Film e serie",
+      "a": {
+        "label": "Horror",
+        "emoji": "👻"
+      },
+      "b": {
+        "label": "Romantico",
+        "emoji": "💕"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-050",
+      "category": "Film e serie",
+      "a": {
+        "label": "Maratona di serie",
+        "emoji": "⏩"
+      },
+      "b": {
+        "label": "Un episodio a sera",
+        "emoji": "🕘"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-051",
+      "category": "Film e serie",
+      "a": {
+        "label": "Fantasy",
+        "emoji": "🐉"
+      },
+      "b": {
+        "label": "Fantascienza",
+        "emoji": "🚀"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-052",
+      "category": "Film e serie",
+      "a": {
+        "label": "Documentari",
+        "emoji": "🎞️"
+      },
+      "b": {
+        "label": "Reality",
+        "emoji": "📺"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-053",
+      "category": "Film e serie",
+      "a": {
+        "label": "Sottotitoli",
+        "emoji": "💬"
+      },
+      "b": {
+        "label": "Doppiato",
+        "emoji": "🇮🇹"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-054",
+      "category": "Film e serie",
+      "a": {
+        "label": "Cartoni animati",
+        "emoji": "🐭"
+      },
+      "b": {
+        "label": "Film d'autore",
+        "emoji": "🎥"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-055",
+      "category": "Film e serie",
+      "a": {
+        "label": "Rivedere i soliti",
+        "emoji": "🔁"
+      },
+      "b": {
+        "label": "Sempre novità",
+        "emoji": "🆕"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-056",
+      "category": "Casa",
+      "a": {
+        "label": "Ordine",
+        "emoji": "🧼"
+      },
+      "b": {
+        "label": "Caos creativo",
+        "emoji": "🌀"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-057",
+      "category": "Casa",
+      "a": {
+        "label": "Minimal",
+        "emoji": "⚪"
+      },
+      "b": {
+        "label": "Pieno di cose",
+        "emoji": "🏺"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-058",
+      "category": "Casa",
+      "a": {
+        "label": "Piante ovunque",
+        "emoji": "🪴"
+      },
+      "b": {
+        "label": "Nessuna pianta",
+        "emoji": "🚫"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-059",
+      "category": "Casa",
+      "a": {
+        "label": "Cane",
+        "emoji": "🐶"
+      },
+      "b": {
+        "label": "Gatto",
+        "emoji": "🐱"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-060",
+      "category": "Casa",
+      "a": {
+        "label": "Città",
+        "emoji": "🏙️"
+      },
+      "b": {
+        "label": "Campagna",
+        "emoji": "🌾"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-061",
+      "category": "Casa",
+      "a": {
+        "label": "Cucinare",
+        "emoji": "👨‍🍳"
+      },
+      "b": {
+        "label": "Lavare i piatti",
+        "emoji": "🧽"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-062",
+      "category": "Casa",
+      "a": {
+        "label": "Finestre aperte",
+        "emoji": "🪟"
+      },
+      "b": {
+        "label": "Aria condizionata",
+        "emoji": "❄️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-063",
+      "category": "Casa",
+      "a": {
+        "label": "Luce calda",
+        "emoji": "💡"
+      },
+      "b": {
+        "label": "Luce bianca",
+        "emoji": "🔦"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-064",
+      "category": "Casa",
+      "a": {
+        "label": "Divano grande",
+        "emoji": "🛋️"
+      },
+      "b": {
+        "label": "Tavolo grande",
+        "emoji": "🍽️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-065",
+      "category": "Casa",
+      "a": {
+        "label": "Doccia",
+        "emoji": "🚿"
+      },
+      "b": {
+        "label": "Vasca",
+        "emoji": "🛁"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-066",
+      "category": "Abitudini",
+      "a": {
+        "label": "Mattiniero",
+        "emoji": "🌅"
+      },
+      "b": {
+        "label": "Nottambulo",
+        "emoji": "🌙"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-067",
+      "category": "Abitudini",
+      "a": {
+        "label": "Sempre puntuale",
+        "emoji": "⏰"
+      },
+      "b": {
+        "label": "Sempre in ritardo",
+        "emoji": "🏃"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-068",
+      "category": "Abitudini",
+      "a": {
+        "label": "Pianificare",
+        "emoji": "📝"
+      },
+      "b": {
+        "label": "Improvvisare",
+        "emoji": "🎲"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-069",
+      "category": "Abitudini",
+      "a": {
+        "label": "Messaggi",
+        "emoji": "💬"
+      },
+      "b": {
+        "label": "Telefonate",
+        "emoji": "📞"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-070",
+      "category": "Abitudini",
+      "a": {
+        "label": "Vocali",
+        "emoji": "🎙️"
+      },
+      "b": {
+        "label": "Testi scritti",
+        "emoji": "✍️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-071",
+      "category": "Abitudini",
+      "a": {
+        "label": "Palestra",
+        "emoji": "🏋️"
+      },
+      "b": {
+        "label": "Camminata",
+        "emoji": "🚶"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-072",
+      "category": "Abitudini",
+      "a": {
+        "label": "Doccia al mattino",
+        "emoji": "🌅"
+      },
+      "b": {
+        "label": "Doccia la sera",
+        "emoji": "🌙"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-073",
+      "category": "Abitudini",
+      "a": {
+        "label": "Libro",
+        "emoji": "📖"
+      },
+      "b": {
+        "label": "Telefono",
+        "emoji": "📱"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-074",
+      "category": "Abitudini",
+      "a": {
+        "label": "Lista della spesa",
+        "emoji": "🛒"
+      },
+      "b": {
+        "label": "Spesa a istinto",
+        "emoji": "🤷"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-075",
+      "category": "Abitudini",
+      "a": {
+        "label": "Risparmiare",
+        "emoji": "🐖"
+      },
+      "b": {
+        "label": "Spendere",
+        "emoji": "💸"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-076",
+      "category": "Abitudini",
+      "a": {
+        "label": "Tanti social",
+        "emoji": "📲"
+      },
+      "b": {
+        "label": "Pochi social",
+        "emoji": "🌿"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-077",
+      "category": "Carattere",
+      "a": {
+        "label": "Introverso",
+        "emoji": "🤫"
+      },
+      "b": {
+        "label": "Estroverso",
+        "emoji": "🎉"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-078",
+      "category": "Carattere",
+      "a": {
+        "label": "Razionale",
+        "emoji": "🧠"
+      },
+      "b": {
+        "label": "Emotivo",
+        "emoji": "🥹"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-079",
+      "category": "Carattere",
+      "a": {
+        "label": "Ottimista",
+        "emoji": "😎"
+      },
+      "b": {
+        "label": "Realista",
+        "emoji": "🧐"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-080",
+      "category": "Carattere",
+      "a": {
+        "label": "Fare il capo",
+        "emoji": "👑"
+      },
+      "b": {
+        "label": "Seguire",
+        "emoji": "🤝"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-081",
+      "category": "Carattere",
+      "a": {
+        "label": "Coraggioso",
+        "emoji": "🦁"
+      },
+      "b": {
+        "label": "Prudente",
+        "emoji": "🐢"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-082",
+      "category": "Carattere",
+      "a": {
+        "label": "Parlare",
+        "emoji": "🗣️"
+      },
+      "b": {
+        "label": "Ascoltare",
+        "emoji": "👂"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-083",
+      "category": "Carattere",
+      "a": {
+        "label": "Ironico",
+        "emoji": "😏"
+      },
+      "b": {
+        "label": "Serio",
+        "emoji": "🧐"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-084",
+      "category": "Carattere",
+      "a": {
+        "label": "Competitivo",
+        "emoji": "🏆"
+      },
+      "b": {
+        "label": "Tranquillo",
+        "emoji": "☮️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-085",
+      "category": "Carattere",
+      "a": {
+        "label": "Perdonare subito",
+        "emoji": "🕊️"
+      },
+      "b": {
+        "label": "Tenere il punto",
+        "emoji": "🪨"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-086",
+      "category": "Carattere",
+      "a": {
+        "label": "Sognatore",
+        "emoji": "🌠"
+      },
+      "b": {
+        "label": "Concreto",
+        "emoji": "🔧"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-087",
+      "category": "Carattere",
+      "a": {
+        "label": "Ridere di sé",
+        "emoji": "🤪"
+      },
+      "b": {
+        "label": "Mai una figuraccia",
+        "emoji": "🎩"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-088",
+      "category": "Amore",
+      "a": {
+        "label": "Sorpresa",
+        "emoji": "🎁"
+      },
+      "b": {
+        "label": "Programma concordato",
+        "emoji": "📅"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-089",
+      "category": "Amore",
+      "a": {
+        "label": "Cena romantica",
+        "emoji": "🕯️"
+      },
+      "b": {
+        "label": "Gita insieme",
+        "emoji": "🚙"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-090",
+      "category": "Amore",
+      "a": {
+        "label": "Messaggio dolce",
+        "emoji": "💌"
+      },
+      "b": {
+        "label": "Abbraccio forte",
+        "emoji": "🤗"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-091",
+      "category": "Amore",
+      "a": {
+        "label": "Regalo fatto a mano",
+        "emoji": "✂️"
+      },
+      "b": {
+        "label": "Regalo costoso",
+        "emoji": "💎"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-092",
+      "category": "Amore",
+      "a": {
+        "label": "Dichiarazione pubblica",
+        "emoji": "📣"
+      },
+      "b": {
+        "label": "Gesto privato",
+        "emoji": "🤫"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-093",
+      "category": "Amore",
+      "a": {
+        "label": "Anniversario in grande",
+        "emoji": "🎉"
+      },
+      "b": {
+        "label": "Anniversario intimo",
+        "emoji": "🥂"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-094",
+      "category": "Amore",
+      "a": {
+        "label": "Coccole sul divano",
+        "emoji": "🛋️"
+      },
+      "b": {
+        "label": "Passeggiata insieme",
+        "emoji": "🚶"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-095",
+      "category": "Amore",
+      "a": {
+        "label": "Un «ti amo» al giorno",
+        "emoji": "💬"
+      },
+      "b": {
+        "label": "Pochi «ti amo», ma sul serio",
+        "emoji": "🎯"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-096",
+      "category": "Amore",
+      "a": {
+        "label": "Litigare e chiarire subito",
+        "emoji": "⚡"
+      },
+      "b": {
+        "label": "Raffreddarsi e parlarne dopo",
+        "emoji": "🧊"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-097",
+      "category": "Amore",
+      "a": {
+        "label": "Primo bacio sotto la pioggia",
+        "emoji": "🌧️"
+      },
+      "b": {
+        "label": "Primo bacio sotto le stelle",
+        "emoji": "✨"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-098",
+      "category": "Piccante",
+      "a": {
+        "label": "Luci accese",
+        "emoji": "💡"
+      },
+      "b": {
+        "label": "Luci spente",
+        "emoji": "🌑"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-099",
+      "category": "Piccante",
+      "a": {
+        "label": "Mattina",
+        "emoji": "🌅"
+      },
+      "b": {
+        "label": "Notte",
+        "emoji": "🌙"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-100",
+      "category": "Piccante",
+      "a": {
+        "label": "Baci lenti",
+        "emoji": "🐌"
+      },
+      "b": {
+        "label": "Baci passionali",
+        "emoji": "🔥"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-101",
+      "category": "Piccante",
+      "a": {
+        "label": "Doccia insieme",
+        "emoji": "🚿"
+      },
+      "b": {
+        "label": "Bagno caldo insieme",
+        "emoji": "🛁"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-102",
+      "category": "Piccante",
+      "a": {
+        "label": "Sorpresa in intimo",
+        "emoji": "🎀"
+      },
+      "b": {
+        "label": "Pigiama comodo",
+        "emoji": "🧸"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-103",
+      "category": "Piccante",
+      "a": {
+        "label": "Musica soft",
+        "emoji": "🎷"
+      },
+      "b": {
+        "label": "Silenzio assoluto",
+        "emoji": "🤫"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-104",
+      "category": "Piccante",
+      "a": {
+        "label": "Giochi di ruolo",
+        "emoji": "🎭"
+      },
+      "b": {
+        "label": "Pura spontaneità",
+        "emoji": "🎲"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-105",
+      "category": "Piccante",
+      "a": {
+        "label": "Massaggio",
+        "emoji": "💆"
+      },
+      "b": {
+        "label": "Colazione a letto",
+        "emoji": "🥐"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-106",
+      "category": "Piccante",
+      "a": {
+        "label": "Messaggi maliziosi",
+        "emoji": "📱"
+      },
+      "b": {
+        "label": "Sussurri all'orecchio",
+        "emoji": "🤭"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-107",
+      "category": "Piccante",
+      "a": {
+        "label": "Hotel",
+        "emoji": "🏨"
+      },
+      "b": {
+        "label": "Casa propria",
+        "emoji": "🏡"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-108",
+      "category": "Piccante",
+      "a": {
+        "label": "Seduzione lenta",
+        "emoji": "🕰️"
+      },
+      "b": {
+        "label": "Passione immediata",
+        "emoji": "⚡"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-109",
+      "category": "Piccante",
+      "a": {
+        "label": "Posto insolito",
+        "emoji": "🌲"
+      },
+      "b": {
+        "label": "Letto comodo",
+        "emoji": "🛏️"
+      },
+      "spicy": true
+    }
+  ]
+}

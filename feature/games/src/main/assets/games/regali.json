@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "gifts": [
+    {
+      "id": "rg-001",
+      "category": "Esperienze",
+      "emoji": "🎟️",
+      "title": "Biglietti per il concerto del suo artista preferito",
+      "spicy": false
+    },
+    {
+      "id": "rg-002",
+      "category": "Esperienze",
+      "emoji": "🎈",
+      "title": "Un giro in mongolfiera all'alba",
+      "spicy": false
+    },
+    {
+      "id": "rg-003",
+      "category": "Esperienze",
+      "emoji": "🍝",
+      "title": "Un corso di cucina da fare insieme",
+      "spicy": false
+    },
+    {
+      "id": "rg-004",
+      "category": "Esperienze",
+      "emoji": "🏎️",
+      "title": "Una giornata di guida sportiva in pista",
+      "spicy": false
+    },
+    {
+      "id": "rg-005",
+      "category": "Esperienze",
+      "emoji": "🎭",
+      "title": "Una serata a teatro con cena prima",
+      "spicy": false
+    },
+    {
+      "id": "rg-006",
+      "category": "Esperienze",
+      "emoji": "🪂",
+      "title": "Un lancio in tandem col paracadute",
+      "spicy": false
+    },
+    {
+      "id": "rg-007",
+      "category": "Esperienze",
+      "emoji": "📸",
+      "title": "Un servizio fotografico professionale",
+      "spicy": false
+    },
+    {
+      "id": "rg-008",
+      "category": "Esperienze",
+      "emoji": "🎨",
+      "title": "Una lezione di ceramica o pittura in due",
+      "spicy": false
+    },
+    {
+      "id": "rg-009",
+      "category": "Oggetti",
+      "emoji": "⌚",
+      "title": "Un orologio elegante che duri una vita",
+      "spicy": false
+    },
+    {
+      "id": "rg-010",
+      "category": "Oggetti",
+      "emoji": "👜",
+      "title": "Una borsa o uno zaino di pelle fatto bene",
+      "spicy": false
+    },
+    {
+      "id": "rg-011",
+      "category": "Oggetti",
+      "emoji": "🕶️",
+      "title": "Un paio di occhiali da sole di qualità",
+      "spicy": false
+    },
+    {
+      "id": "rg-012",
+      "category": "Oggetti",
+      "emoji": "🧣",
+      "title": "Una sciarpa di cashmere morbidissima",
+      "spicy": false
+    },
+    {
+      "id": "rg-013",
+      "category": "Oggetti",
+      "emoji": "💍",
+      "title": "Un gioiello semplice con un significato per voi",
+      "spicy": false
+    },
+    {
+      "id": "rg-014",
+      "category": "Oggetti",
+      "emoji": "🪴",
+      "title": "Una pianta rara con il suo bel vaso",
+      "spicy": false
+    },
+    {
+      "id": "rg-015",
+      "category": "Oggetti",
+      "emoji": "🕯️",
+      "title": "Un set di candele profumate artigianali",
+      "spicy": false
+    },
+    {
+      "id": "rg-016",
+      "category": "Oggetti",
+      "emoji": "🧳",
+      "title": "Una valigia robusta per i prossimi viaggi",
+      "spicy": false
+    },
+    {
+      "id": "rg-017",
+      "category": "Cibo e vino",
+      "emoji": "🍷",
+      "title": "Una bottiglia di vino pregiato da stappare insieme",
+      "spicy": false
+    },
+    {
+      "id": "rg-018",
+      "category": "Cibo e vino",
+      "emoji": "🧀",
+      "title": "Un cesto di formaggi e salumi artigianali",
+      "spicy": false
+    },
+    {
+      "id": "rg-019",
+      "category": "Cibo e vino",
+      "emoji": "🍫",
+      "title": "Una scatola di cioccolatini di una pasticceria storica",
+      "spicy": false
+    },
+    {
+      "id": "rg-020",
+      "category": "Cibo e vino",
+      "emoji": "🍣",
+      "title": "Una cena in un ristorante stellato",
+      "spicy": false
+    },
+    {
+      "id": "rg-021",
+      "category": "Cibo e vino",
+      "emoji": "🫒",
+      "title": "Olio e prodotti tipici di un piccolo produttore",
+      "spicy": false
+    },
+    {
+      "id": "rg-022",
+      "category": "Cibo e vino",
+      "emoji": "☕",
+      "title": "Un abbonamento mensile a caffè in grani da tutto il mondo",
+      "spicy": false
+    },
+    {
+      "id": "rg-023",
+      "category": "Cibo e vino",
+      "emoji": "🍰",
+      "title": "Una torta personalizzata con una dedica",
+      "spicy": false
+    },
+    {
+      "id": "rg-024",
+      "category": "Benessere",
+      "emoji": "💆",
+      "title": "Un massaggio rilassante di coppia",
+      "spicy": false
+    },
+    {
+      "id": "rg-025",
+      "category": "Benessere",
+      "emoji": "🧖",
+      "title": "Una giornata alla spa con percorso termale",
+      "spicy": false
+    },
+    {
+      "id": "rg-026",
+      "category": "Benessere",
+      "emoji": "🧘",
+      "title": "Un ciclo di lezioni di yoga o pilates",
+      "spicy": false
+    },
+    {
+      "id": "rg-027",
+      "category": "Benessere",
+      "emoji": "🛁",
+      "title": "Un kit bagno con sali, oli e candele",
+      "spicy": false
+    },
+    {
+      "id": "rg-028",
+      "category": "Benessere",
+      "emoji": "😴",
+      "title": "Un cuscino ergonomico o una coperta pesante",
+      "spicy": false
+    },
+    {
+      "id": "rg-029",
+      "category": "Benessere",
+      "emoji": "🏋️",
+      "title": "Un mese di personal trainer",
+      "spicy": false
+    },
+    {
+      "id": "rg-030",
+      "category": "Benessere",
+      "emoji": "🌿",
+      "title": "Un weekend di digital detox in un agriturismo",
+      "spicy": false
+    },
+    {
+      "id": "rg-031",
+      "category": "Tecnologia",
+      "emoji": "🎧",
+      "title": "Cuffie con cancellazione del rumore",
+      "spicy": false
+    },
+    {
+      "id": "rg-032",
+      "category": "Tecnologia",
+      "emoji": "📱",
+      "title": "Una custodia e accessori belli per il telefono",
+      "spicy": false
+    },
+    {
+      "id": "rg-033",
+      "category": "Tecnologia",
+      "emoji": "🎮",
+      "title": "Un gioco da fare in due sulla console",
+      "spicy": false
+    },
+    {
+      "id": "rg-034",
+      "category": "Tecnologia",
+      "emoji": "📷",
+      "title": "Una fotocamera istantanea con tante pellicole",
+      "spicy": false
+    },
+    {
+      "id": "rg-035",
+      "category": "Tecnologia",
+      "emoji": "🔊",
+      "title": "Una cassa bluetooth con un suono da concerto",
+      "spicy": false
+    },
+    {
+      "id": "rg-036",
+      "category": "Tecnologia",
+      "emoji": "⌚",
+      "title": "Uno smartwatch per sport e salute",
+      "spicy": false
+    },
+    {
+      "id": "rg-037",
+      "category": "Tecnologia",
+      "emoji": "📚",
+      "title": "Un lettore di ebook con la luce regolabile",
+      "spicy": false
+    },
+    {
+      "id": "rg-038",
+      "category": "Fatto a mano",
+      "emoji": "💌",
+      "title": "Una lettera lunga scritta a mano",
+      "spicy": false
+    },
+    {
+      "id": "rg-039",
+      "category": "Fatto a mano",
+      "emoji": "🎞️",
+      "title": "Un album fotografico dei vostri momenti più belli",
+      "spicy": false
+    },
+    {
+      "id": "rg-040",
+      "category": "Fatto a mano",
+      "emoji": "🎶",
+      "title": "Una playlist dedicata, con le canzoni della vostra storia",
+      "spicy": false
+    },
+    {
+      "id": "rg-041",
+      "category": "Fatto a mano",
+      "emoji": "🧶",
+      "title": "Una sciarpa o un maglione fatto a maglia",
+      "spicy": false
+    },
+    {
+      "id": "rg-042",
+      "category": "Fatto a mano",
+      "emoji": "🖼️",
+      "title": "Un quadro o un disegno dedicato",
+      "spicy": false
+    },
+    {
+      "id": "rg-043",
+      "category": "Fatto a mano",
+      "emoji": "🎫",
+      "title": "Un libretto di buoni da riscattare (cena, massaggio, serata a scelta)",
+      "spicy": false
+    },
+    {
+      "id": "rg-044",
+      "category": "Fatto a mano",
+      "emoji": "🍪",
+      "title": "Una scatola di biscotti fatti in casa",
+      "spicy": false
+    },
+    {
+      "id": "rg-045",
+      "category": "Viaggi",
+      "emoji": "🗼",
+      "title": "Un weekend a Parigi",
+      "spicy": false
+    },
+    {
+      "id": "rg-046",
+      "category": "Viaggi",
+      "emoji": "🏝️",
+      "title": "Una settimana su un'isola greca",
+      "spicy": false
+    },
+    {
+      "id": "rg-047",
+      "category": "Viaggi",
+      "emoji": "🚂",
+      "title": "Un viaggio in treno panoramico",
+      "spicy": false
+    },
+    {
+      "id": "rg-048",
+      "category": "Viaggi",
+      "emoji": "⛺",
+      "title": "Una notte in un glamping in mezzo ai boschi",
+      "spicy": false
+    },
+    {
+      "id": "rg-049",
+      "category": "Viaggi",
+      "emoji": "🌌",
+      "title": "Una notte in una casa sull'albero o in una cupola con vista stelle",
+      "spicy": false
+    },
+    {
+      "id": "rg-050",
+      "category": "Viaggi",
+      "emoji": "🏔️",
+      "title": "Un fine settimana in un rifugio in montagna",
+      "spicy": false
+    },
+    {
+      "id": "rg-051",
+      "category": "Viaggi",
+      "emoji": "🛳️",
+      "title": "Una mini crociera nel Mediterraneo",
+      "spicy": false
+    },
+    {
+      "id": "rg-052",
+      "category": "Libri e cultura",
+      "emoji": "📖",
+      "title": "Il libro che ha sempre detto di voler leggere, con una dedica",
+      "spicy": false
+    },
+    {
+      "id": "rg-053",
+      "category": "Libri e cultura",
+      "emoji": "🎻",
+      "title": "Un abbonamento a una stagione teatrale o musicale",
+      "spicy": false
+    },
+    {
+      "id": "rg-054",
+      "category": "Libri e cultura",
+      "emoji": "🖋️",
+      "title": "Una bella penna stilografica con un quaderno",
+      "spicy": false
+    },
+    {
+      "id": "rg-055",
+      "category": "Libri e cultura",
+      "emoji": "🏛️",
+      "title": "Un abbonamento ai musei della città",
+      "spicy": false
+    },
+    {
+      "id": "rg-056",
+      "category": "Libri e cultura",
+      "emoji": "🗺️",
+      "title": "Una mappa del mondo da grattare con i posti visitati",
+      "spicy": false
+    },
+    {
+      "id": "rg-057",
+      "category": "Libri e cultura",
+      "emoji": "🎬",
+      "title": "Un abbonamento al cinema d'essai per tutto l'anno",
+      "spicy": false
+    },
+    {
+      "id": "rg-058",
+      "category": "Libri e cultura",
+      "emoji": "🔭",
+      "title": "Una serata all'osservatorio astronomico",
+      "spicy": false
+    },
+    {
+      "id": "rg-059",
+      "category": "Piccante",
+      "emoji": "🎀",
+      "title": "Un completo di lingerie elegante",
+      "spicy": true
+    },
+    {
+      "id": "rg-060",
+      "category": "Piccante",
+      "emoji": "🍾",
+      "title": "Una notte in un hotel con vasca idromassaggio e champagne",
+      "spicy": true
+    },
+    {
+      "id": "rg-061",
+      "category": "Piccante",
+      "emoji": "🕯️",
+      "title": "Un kit per massaggi con oli profumati e candele",
+      "spicy": true
+    },
+    {
+      "id": "rg-062",
+      "category": "Piccante",
+      "emoji": "🎲",
+      "title": "Un gioco di carte per coppie, versione audace",
+      "spicy": true
+    },
+    {
+      "id": "rg-063",
+      "category": "Piccante",
+      "emoji": "💆",
+      "title": "Un weekend benessere per due, con camera privata",
+      "spicy": true
+    },
+    {
+      "id": "rg-064",
+      "category": "Piccante",
+      "emoji": "🌹",
+      "title": "Una cena a sorpresa seguita da una notte in una suite",
+      "spicy": true
+    },
+    {
+      "id": "rg-065",
+      "category": "Piccante",
+      "emoji": "🎭",
+      "title": "Un travestimento per una serata a tema",
+      "spicy": true
+    },
+    {
+      "id": "rg-066",
+      "category": "Piccante",
+      "emoji": "📜",
+      "title": "Un libro di racconti erotici da leggere insieme",
+      "spicy": true
+    },
+    {
+      "id": "rg-067",
+      "category": "Piccante",
+      "emoji": "🛏️",
+      "title": "Un set di lenzuola di seta",
+      "spicy": true
+    }
+  ]
+}
