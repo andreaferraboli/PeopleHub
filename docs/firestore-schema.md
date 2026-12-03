@@ -10,7 +10,7 @@ contract between them: change it here first.
 
 - The document id is a UUID string, lowercase, and it is also the id the app uses everywhere
   (navigation, notifications, widgets).
-- References between documents use those ids (`personId`, `reminderId`, `outingId`).
+- References between documents use those ids (`personId`, `reminderId`, `outingId`, `sessionId`).
 
 ## Sync fields (on every document)
 
@@ -47,6 +47,8 @@ and any other reader rely on them, and because a deleted id is never reused.
 | `birthdayOnly` | boolean | bare birthday, not a tracked relationship |
 | `checkInDisabled` | boolean | excluded from check-in tracking |
 | `isFamily` | boolean | |
+| `gender` | `"male"`, `"female"` or null, optional | how the games address the person (picks the gendered wording of the cards); missing or any other value = not set, and the first game asks |
+| `spicyEnabled` | boolean, optional | the games may show this person the spicy cards; missing = `false` |
 | `createdAt` | number (epoch millis) | |
 | `lastCheckInAt` | number or null | written by both clients after every check-in change; the app shows the value computed from the live check-ins and uses this one only for a person without any |
 | `hasPhoto` | boolean | whether the phone that saved the person had a photo; photos are never uploaded |
@@ -153,6 +155,41 @@ with `bash finance-hub/mcp/scripts/sync-people.sh` and redeploy Finance Hub's MC
 On `reminders`, the app lets the user set `nextFireAt` by hand (start of the chosen local day); a date
 set that way wins over the cadence recompute on that save.
 
+### `gameAnswers/{id}`
+One document per card played in a game (Games section of the app, played in person on the phone: the
+person answers, the user guesses, then both are revealed). Written by the app at the end of a match, read by the MCP
+(`list_game_answers`). The app derives the id from `sessionId` and `itemId` (name-based UUID), so a retried save
+rewrites the same documents.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `personId` | string | the person who answered |
+| `sessionId` | string (UUID) | the match; every answer of one match shares it |
+| `game` | string | `piu_meno`, `questo_quello`, `trentasei` or `regali` |
+| `itemId` | string | the card's id in its deck, e.g. `pm-042` |
+| `category` | string | Italian category the answer is projected under, e.g. `Cibo`, `Partner · Carattere` |
+| `prompt` | string | the text shown, already in the person's gender |
+| `real` | string or null | the person's answer: a code (`a`/`b`, `piu`/`indiff`/`meno`, `yes`/`no`/`maybe`) or free text |
+| `guess` | string or null | the user's guess; null for the activities without a guessing phase and for cards left unguessed when the match was ended early |
+| `outcome` | `"match"`, `"close"`, `"miss"` or null | how the guess matched; null for the activities and for cards not guessed or judged yet |
+| `fact` | string or null | the text projected into the person's `interests`; null = nothing to project |
+| `at` | number (epoch millis) | when the answer was given |
+
+Deleting a person tombstones their game answers, like their check-ins; a backup "replace" does not (they are not in the backup).
+
+**Projection into `interests`.** At the end of a match the app rewrites the game entries of the
+person's `interests` from their **whole** game history (`GameProjection` in `core:domain`):
+
+- A card answered more than once, i.e. the same (`game`, `itemId`), counts once, with its latest
+  answer (highest `at`); if that answer has `fact: null` the card contributes nothing.
+- Each `category` gets one entry with key `"🎲 " + category` (the dice, then a space): its value is the
+  category's facts sorted by `at` descending, at most 12, joined with `" · "`.
+- Only the `🎲 ` entries of the categories present in the history are rewritten, in place; a category
+  left without facts loses its entry. Entries typed by hand and other game categories stay untouched
+  and in the same order; new categories are appended at the end, the most recently played first.
+- The free answers of the 36 questions are not projected (`fact: null`): the app appends them to the
+  person's `notes` as a dated block.
+
 ### `settings/main`
 | Field | Type | Meaning |
 |---|---|---|
@@ -178,7 +215,8 @@ a service account and enforces the same scoping in code.
   memory and are sent when the connection returns, as long as the app process lives.
 - Ids it creates are lowercase UUIDs, 8-4-4-4-12 (`UUID.randomUUID()`). It accepts any string id.
 - Deletions cascade like the MCP's `delete_person`: deleting a person tombstones their check-ins,
-  their reminders and those reminders' completions, and sets `personId: null` on their events;
+  their game answers, their reminders and those reminders' completions, and sets `personId: null` on
+  their events;
   deleting a reminder tombstones its completions. Writes go out in batches of at most 400.
 - Merging a field into a document also writes `deleted: false`, so the app only merges partial
   updates (flags, `lastCheckInAt`, `nextFireAt`) into documents it still sees as live.

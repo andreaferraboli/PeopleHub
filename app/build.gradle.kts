@@ -133,6 +133,7 @@ dependencies {
     implementation(projects.feature.birthdays)
     implementation(projects.feature.events)
     implementation(projects.feature.reminders)
+    implementation(projects.feature.games)
     implementation(projects.feature.widget)
 
     // Compose

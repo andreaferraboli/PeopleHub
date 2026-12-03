@@ -1,0 +1,584 @@
+package com.peoplehub.feature.games.play
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.peoplehub.core.domain.model.GameOutcome
+import com.peoplehub.core.domain.model.Gender
+import com.peoplehub.core.domain.model.Person
+import com.peoplehub.core.domain.usecase.ObservePersonUseCase
+import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
+import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
+import com.peoplehub.core.ui.state.UiState
+import com.peoplehub.feature.games.engine.GameRules
+import com.peoplehub.feature.games.engine.Ritual
+import com.peoplehub.feature.games.engine.RitualPhase
+import com.peoplehub.feature.games.engine.RitualState
+import com.peoplehub.feature.games.engine.SessionAnswers
+import com.peoplehub.feature.games.navigation.GamePlayRoute
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import java.time.Clock
+import java.time.LocalDate
+import java.util.UUID
+import kotlin.random.Random
+
+/** Where a game screen is: choosing the options, playing, or on the final score. */
+enum class GameStage { SETUP, PLAYING, FINISHED }
+
+/**
+ * The options of a game before it starts.
+ *
+ * @property categories every category of the deck (after the spicy filter), in deck order.
+ * @property selectedCategories the chosen ones; empty means all.
+ * @property available how many cards the current choice allows.
+ * @property startSet the 36 questions' starting set (1..3); unused by the other games.
+ */
+data class GameSetup(
+    val categories: List<String> = emptyList(),
+    val selectedCategories: Set<String> = emptySet(),
+    val rounds: Int = 10,
+    val roundOptions: List<Int> = listOf(10, 15, 20),
+    val spicy: Boolean = false,
+    val available: Int = 0,
+    val startSet: Int = 1,
+) {
+    /** Whether a game can start with these options. */
+    val canStart: Boolean get() = available > 0
+}
+
+/**
+ * What the back gesture and the close button do.
+ * - [EXIT]: close the screen.
+ * - [CONFIRM]: ask first ("leave the game?"), because a game is in progress or its save failed.
+ * - [WAIT]: nothing, while the game is being saved.
+ */
+enum class BackAction { EXIT, CONFIRM, WAIT }
+
+/** Where "leave and save" is: not asked, saving before closing, or the save failed (retry or leave anyway). */
+enum class ExitStatus { NONE, LEAVING, FAILED }
+
+/** A one-off message for the user. */
+enum class GameNotice { PERSON_NOT_SAVED }
+
+/**
+ * The outcome of a finished game, for the end screen.
+ *
+ * @property percent the share of points over the judged cards (0..100).
+ * @property facts the new facts about the person, as they go into the interests.
+ * @property answered how many cards have a saved result.
+ */
+data class GameResult(
+    val percent: Int,
+    val score: Double,
+    val scoredCount: Int,
+    val answered: Int,
+    val facts: List<String>,
+    val save: SaveStatus,
+)
+
+/**
+ * Everything a game screen renders.
+ *
+ * @property cards the cards in play, aligned with `ritual.items` (empty during setup).
+ */
+data class GameScreenData<C>(
+    val person: Person,
+    val stage: GameStage,
+    val setup: GameSetup,
+    val cards: List<C>,
+    val ritual: RitualState?,
+    val result: GameResult?,
+)
+
+/**
+ * The shared ViewModel of the four games: it loads the person and the deck, owns the [Ritual] state
+ * machine and saves the session at the end (or when leaving mid-game) with [SaveGameSessionUseCase].
+ * A save outlives the screen ([NonCancellable]) and runs at most once at a time per match ([SaveGate]).
+ * Each game subclasses it with its [GameRules] and its deck.
+ *
+ * The person id comes from [GamePlayRoute].
+ */
+abstract class RitualViewModel<C>(
+    savedStateHandle: SavedStateHandle,
+    protected val rules: GameRules<C>,
+    private val observePerson: ObservePersonUseCase,
+    private val upsertPerson: UpsertPersonUseCase,
+    private val saveGameSession: SaveGameSessionUseCase,
+    private val clock: Clock,
+) : ViewModel() {
+    /** The person playing with Andrea. */
+    val personId: String = savedStateHandle.toRoute<GamePlayRoute>().personId
+
+    /** Random source of the shuffles (overridable in tests). */
+    protected open val random: Random = Random.Default
+
+    /** Round counts offered in the setup. */
+    protected open val roundOptions: List<Int> = listOf(10, 15, 20)
+
+    /** Loads the whole deck of the game. */
+    protected abstract suspend fun loadCards(): Result<List<C>>
+
+    /** The category used for the setup filter. */
+    protected abstract fun categoryOf(card: C): String
+
+    /** Whether the card is shown only to people with `spicyEnabled`. */
+    protected abstract fun isSpicy(card: C): Boolean
+
+    /**
+     * The cards of a new game: the deck without spicy cards (unless enabled), restricted to the
+     * selected categories, shuffled, [GameSetup.rounds] of them. The 36 questions override it.
+     */
+    protected open fun pickCards(
+        deck: List<C>,
+        setup: GameSetup,
+    ): List<C> = eligible(deck, setup).shuffled(random).take(setup.rounds)
+
+    /** How many cards [setup] allows (the setup's "available"). */
+    protected open fun availableCount(
+        deck: List<C>,
+        setup: GameSetup,
+    ): Int = eligible(deck, setup).size.coerceAtMost(setup.rounds)
+
+    /** The block appended to the person's notes when the game is saved, or `null`. */
+    protected open fun notesBlock(
+        cards: List<C>,
+        state: RitualState,
+        gender: Gender?,
+        today: LocalDate,
+    ): String? = null
+
+    /** The deck filtered by the spicy switch and the selected categories. */
+    protected fun eligible(
+        deck: List<C>,
+        setup: GameSetup,
+    ): List<C> =
+        deck
+            .filter { setup.spicy || !isSpicy(it) }
+            .filter { setup.selectedCategories.isEmpty() || categoryOf(it) in setup.selectedCategories }
+
+    private data class Session<T>(
+        val stage: GameStage = GameStage.SETUP,
+        val setup: GameSetup = GameSetup(),
+        val cards: List<T> = emptyList(),
+        val ritual: RitualState? = null,
+        val result: GameResult? = null,
+        val sessionId: String = "",
+        val startedAt: Long = 0L,
+    )
+
+    /** The person as last read, or why the read failed. */
+    private sealed interface PersonRead {
+        data class Loaded(
+            val person: Person?,
+        ) : PersonRead
+
+        data class Failed(
+            val message: String,
+        ) : PersonRead
+    }
+
+    private val deck = MutableStateFlow<Result<List<C>>?>(null)
+    private val session = MutableStateFlow(Session<C>())
+    private val reloads = MutableStateFlow(0)
+    private val exit = MutableStateFlow(ExitStatus.NONE)
+    private val notices = MutableStateFlow<GameNotice?>(null)
+    private val saves = SaveGate()
+    private var latestPerson: Person? = null
+
+    /**
+     * The spicy flag and gender this screen last wrote to the person: ahead of [latestPerson] until its
+     * snapshot catches up, so a quick on-then-off still writes both and one write never undoes the other.
+     */
+    private var sentSpicy: Boolean? = null
+    private var sentGender: Gender? = null
+    private var setupInitialised = false
+    private var deckRequested = false
+
+    private val _closed = MutableStateFlow(false)
+
+    /** True once the screen should close (after "leave and save", or "leave without saving"). */
+    val closed: StateFlow<Boolean> = _closed.asStateFlow()
+
+    /** Where "leave and save" is; [ExitStatus.FAILED] asks to retry or to leave without saving. */
+    val exitStatus: StateFlow<ExitStatus> = exit.asStateFlow()
+
+    /** A message to show once, then cleared with [onNoticeShown]. */
+    val notice: StateFlow<GameNotice?> = notices.asStateFlow()
+
+    /**
+     * What back and close do. Derived from the game alone, never from the loading flows, so a failed
+     * read of the person or of the deck cannot switch off the "leave the game?" dialog.
+     */
+    val backAction: StateFlow<BackAction> =
+        combine(session, exit) { s, e -> backActionOf(s, e) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, BackAction.EXIT)
+
+    /**
+     * The screen state: loading until both the person and the deck are there. A failed read of the
+     * person during a game keeps the game on screen with the last person seen (the game itself lives
+     * in [session], outside the reads); otherwise it is an error that [retry] starts again.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val state: StateFlow<UiState<GameScreenData<C>>> =
+        reloads
+            .flatMapLatest {
+                combine(personReads(), deck, session) { read, loaded, s -> uiStateOf(read, loaded, s) }
+                    .onStart { ensureDeck() }
+                    .catch { emit(UiState.Error(it.message ?: LOAD_ERROR)) }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), UiState.Loading)
+
+    private fun personReads(): Flow<PersonRead> =
+        observePerson(personId)
+            .map<Person?, PersonRead> { PersonRead.Loaded(it) }
+            .catch { emit(PersonRead.Failed(it.message ?: LOAD_ERROR)) }
+
+    private fun uiStateOf(
+        read: PersonRead,
+        loaded: Result<List<C>>?,
+        s: Session<C>,
+    ): UiState<GameScreenData<C>> {
+        val person =
+            when (read) {
+                is PersonRead.Loaded -> read.person?.also { latestPerson = it }
+                // Mid-game the game goes on with the last person seen; the save reads them again anyway.
+                is PersonRead.Failed -> latestPerson.takeIf { s.stage != GameStage.SETUP } ?: return UiState.Error(read.message)
+            }
+        val cards = loaded?.getOrNull().orEmpty()
+        val failure = loaded?.exceptionOrNull()
+        return when {
+            person == null -> UiState.Error(MISSING_PERSON)
+            loaded == null -> UiState.Loading
+            failure != null -> UiState.Error(failure.message ?: DECK_ERROR)
+            cards.isEmpty() -> UiState.Empty
+            else -> {
+                if (!setupInitialised) initSetup(person, cards)
+                UiState.Success(
+                    GameScreenData(
+                        person = person,
+                        stage = s.stage,
+                        setup = s.setup,
+                        cards = s.cards,
+                        ritual = s.ritual,
+                        result = s.result,
+                    ),
+                )
+            }
+        }
+    }
+
+    /**
+     * Loads the deck on the first subscription, not in `init`: the subclass's injected deck source
+     * is not assigned yet while this base class is being constructed.
+     */
+    private fun ensureDeck() {
+        if (deckRequested) return
+        deckRequested = true
+        viewModelScope.launch { deck.value = runCatching { loadCards().getOrThrow() } }
+    }
+
+    /** Starts the failed reads again: the person and, when it failed, the deck. */
+    fun retry() {
+        if (deck.value?.isFailure == true) {
+            deck.value = null
+            deckRequested = false
+        }
+        reloads.update { it + 1 }
+    }
+
+    private fun initSetup(
+        person: Person,
+        cards: List<C>,
+    ) {
+        setupInitialised = true
+        val base = GameSetup(roundOptions = roundOptions, rounds = roundOptions.first(), spicy = person.spicyEnabled)
+        session.update { it.copy(setup = refreshed(base, cards)) }
+    }
+
+    /** Recomputes the categories and the available count after an option changed. */
+    private fun refreshed(
+        setup: GameSetup,
+        cards: List<C>,
+    ): GameSetup {
+        val categories = cards.filter { setup.spicy || !isSpicy(it) }.map(::categoryOf).distinct()
+        val selected = setup.selectedCategories.filterTo(mutableSetOf()) { it in categories }
+        val next = setup.copy(categories = categories, selectedCategories = selected)
+        return next.copy(available = availableCount(cards, next))
+    }
+
+    private fun updateSetup(transform: (GameSetup) -> GameSetup) {
+        val cards = deck.value?.getOrNull() ?: return
+        session.update { s -> if (s.stage != GameStage.SETUP) s else s.copy(setup = refreshed(transform(s.setup), cards)) }
+    }
+
+    /** Saves the person's gender (asked once, before the first game); a failure is reported. */
+    fun setGender(gender: Gender) {
+        val person = latestPerson ?: return
+        sentGender = gender
+        val update = withSent(person)
+        viewModelScope.launch {
+            upsertPerson(update).onFailure {
+                if (sentGender == gender) sentGender = null
+                notices.value = GameNotice.PERSON_NOT_SAVED
+            }
+        }
+    }
+
+    /**
+     * Toggles the spicy cards for this person and remembers it on the person. If that write fails the
+     * switch goes back to what the person has, and the failure is reported.
+     */
+    fun setSpicy(enabled: Boolean) {
+        updateSetup { it.copy(spicy = enabled) }
+        val person = latestPerson ?: return
+        if ((sentSpicy ?: person.spicyEnabled) == enabled) return
+        sentSpicy = enabled
+        val update = withSent(person)
+        viewModelScope.launch {
+            upsertPerson(update).onFailure { _ ->
+                // Only the latest request moves the switch back: a newer one decides what is stored.
+                if (sentSpicy == enabled) {
+                    sentSpicy = null
+                    updateSetup { it.copy(spicy = person.spicyEnabled) }
+                }
+                notices.value = GameNotice.PERSON_NOT_SAVED
+            }
+        }
+    }
+
+    /** [person] with the values already written by this screen, which its snapshot may not show yet. */
+    private fun withSent(person: Person): Person =
+        person.copy(spicyEnabled = sentSpicy ?: person.spicyEnabled, gender = sentGender ?: person.gender)
+
+    /** The [notice] was shown. */
+    fun onNoticeShown() {
+        notices.value = null
+    }
+
+    /** Adds or removes a category from the selection (an empty selection means all). */
+    fun toggleCategory(category: String) =
+        updateSetup { s ->
+            val selected = if (category in s.selectedCategories) s.selectedCategories - category else s.selectedCategories + category
+            s.copy(selectedCategories = selected)
+        }
+
+    /** Clears the category selection (all categories). */
+    fun selectAllCategories() = updateSetup { it.copy(selectedCategories = emptySet()) }
+
+    /** Sets how many cards the game deals. */
+    fun setRounds(rounds: Int) = updateSetup { it.copy(rounds = rounds) }
+
+    /** The 36 questions: the set to start (or resume) from. */
+    fun setStartSet(set: Int) = updateSetup { it.copy(startSet = set) }
+
+    /** Deals the cards and starts the rite with the shuffle, as a new match (a new `sessionId`). */
+    fun start() {
+        val all = deck.value?.getOrNull() ?: return
+        val s = session.value
+        if (s.stage != GameStage.SETUP || !s.setup.canStart) return
+        val cards = pickCards(all, s.setup)
+        if (cards.isEmpty()) return
+        session.value =
+            s.copy(
+                stage = GameStage.PLAYING,
+                cards = cards,
+                ritual = Ritual.start(rules.order, cards.map(rules::needsGuess)),
+                result = null,
+                sessionId = UUID.randomUUID().toString(),
+                startedAt = clock.millis(),
+            )
+    }
+
+    /** The shuffle animation is over. */
+    fun onShuffleDone() = move(Ritual::shuffleDone)
+
+    /** The covered phone was unlocked. */
+    fun onUnlock() = move(Ritual::unlock)
+
+    /** The current player answered the current card. */
+    fun onAnswer(value: String) =
+        move { state ->
+            Ritual.answer(state, value) { i, real, guess ->
+                session.value.cards.getOrNull(i)?.let { rules.score(it, real, guess) }
+            }
+        }
+
+    /** The current player skipped the card (or ran out of time). */
+    fun onSkip() = move(Ritual::skip)
+
+    /** The person judged the revealed free-text answer. */
+    fun onJudge(outcome: GameOutcome) = move { Ritual.judge(it, outcome) }
+
+    /** Leaves the current reveal. */
+    fun onNext() = move(Ritual::next)
+
+    /**
+     * Ends the game now, keeping (and saving) what was already played, then closes the screen; it
+     * closes only once the save succeeded or there was nothing to save. A failed save sets
+     * [exitStatus] to [ExitStatus.FAILED]: call this again to retry, or [exitWithoutSaving].
+     */
+    fun exitAndSave() {
+        val s = session.value
+        val ritual = s.ritual
+        if (s.stage == GameStage.SETUP || ritual == null) {
+            _closed.value = true
+            return
+        }
+        exit.value = ExitStatus.LEAVING
+        when {
+            s.stage == GameStage.PLAYING -> finishGame(Ritual.finish(ritual))
+            s.result?.save == SaveStatus.FAILED -> save()
+            s.result?.save == SaveStatus.SAVING -> Unit // closes when that save ends
+            else -> _closed.value = true
+        }
+    }
+
+    /** Closes the screen after a failed save, giving up on it. */
+    fun exitWithoutSaving() {
+        _closed.value = true
+    }
+
+    /** Back to the end screen from the failed-save dialog (its "try again" stays there). */
+    fun dismissExitError() {
+        exit.value = ExitStatus.NONE
+    }
+
+    /** Back to the setup for another game with the same person; not while this one is being saved. */
+    fun playAgain() {
+        val s = session.value
+        if (s.stage != GameStage.FINISHED || s.result?.save == SaveStatus.SAVING) return
+        exit.value = ExitStatus.NONE
+        session.value = s.copy(stage = GameStage.SETUP, cards = emptyList(), ritual = null, result = null)
+    }
+
+    /** Retries a failed save from the end screen. */
+    fun retrySave() {
+        if (session.value.result?.save == SaveStatus.FAILED) save()
+    }
+
+    private fun move(transform: (RitualState) -> RitualState) {
+        val s = session.value
+        val ritual = s.ritual ?: return
+        if (s.stage != GameStage.PLAYING) return
+        val next = transform(ritual)
+        if (next === ritual) return
+        session.value = s.copy(ritual = next)
+        if (next.phase == RitualPhase.Finished) finishGame(next)
+    }
+
+    private fun finishGame(ritual: RitualState) {
+        session.update { it.copy(stage = GameStage.FINISHED, ritual = ritual, result = resultOf(it, ritual)) }
+        save()
+    }
+
+    private fun resultOf(
+        s: Session<C>,
+        ritual: RitualState,
+    ): GameResult {
+        val answers = buildAnswers(s, ritual)
+        return GameResult(
+            percent = SessionAnswers.percentOf(ritual),
+            score = ritual.score,
+            scoredCount = ritual.scoredCount,
+            answered = answers.size,
+            facts = answers.mapNotNull { it.fact },
+            save = SaveStatus.IDLE,
+        )
+    }
+
+    private fun buildAnswers(
+        s: Session<C>,
+        ritual: RitualState,
+    ) = SessionAnswers.build(
+        rules = rules,
+        cards = s.cards,
+        state = ritual,
+        personId = personId,
+        sessionId = s.sessionId,
+        gender = latestPerson?.gender,
+        startedAt = s.startedAt,
+    )
+
+    /**
+     * Saves the finished game, at most once at a time and never again once it succeeded ([SaveGate]):
+     * the status turns [SaveStatus.SAVING] before anything runs, so a second tap is a no-op. The save
+     * itself is [NonCancellable] (closing the screen does not abort it) and bounded in time. A game
+     * with nothing answered saves nothing.
+     */
+    private fun save() {
+        val s = session.value
+        val ritual = s.ritual
+        if (s.stage != GameStage.FINISHED || ritual == null) return
+        val sessionId = s.sessionId
+        if (!saves.tryBegin(sessionId)) return
+        val answers = buildAnswers(s, ritual)
+        val notes = notesBlock(s.cards, ritual, latestPerson?.gender, LocalDate.now(clock))
+        if (answers.isEmpty() && notes == null) {
+            saveEnded(sessionId, SaveStatus.IDLE)
+            return
+        }
+        setSaveStatus(sessionId, SaveStatus.SAVING)
+        viewModelScope.launch {
+            val ok =
+                withContext(NonCancellable) {
+                    runCatching { withTimeout(SAVE_TIMEOUT_MILLIS) { saveGameSession(personId, answers, notes) } }.isSuccess
+                }
+            saveEnded(sessionId, if (ok) SaveStatus.SAVED else SaveStatus.FAILED)
+        }
+    }
+
+    private fun saveEnded(
+        sessionId: String,
+        status: SaveStatus,
+    ) {
+        saves.end(sessionId, status)
+        setSaveStatus(sessionId, status)
+        if (exit.value == ExitStatus.LEAVING && session.value.sessionId == sessionId) {
+            if (status == SaveStatus.FAILED) exit.value = ExitStatus.FAILED else _closed.value = true
+        }
+    }
+
+    /** Sets the save status of the end screen, only if it still shows match [sessionId]. */
+    private fun setSaveStatus(
+        sessionId: String,
+        status: SaveStatus,
+    ) = session.update { if (it.sessionId != sessionId) it else it.copy(result = it.result?.copy(save = status)) }
+
+    private fun backActionOf(
+        s: Session<C>,
+        e: ExitStatus,
+    ): BackAction =
+        when {
+            e == ExitStatus.LEAVING -> BackAction.WAIT
+            s.stage == GameStage.PLAYING -> BackAction.CONFIRM
+            s.stage == GameStage.FINISHED && s.result?.save == SaveStatus.SAVING -> BackAction.WAIT
+            s.stage == GameStage.FINISHED && s.result?.save == SaveStatus.FAILED -> BackAction.CONFIRM
+            else -> BackAction.EXIT
+        }
+
+    private companion object {
+        const val STOP_TIMEOUT_MILLIS = 5_000L
+
+        /** Upper bound of a whole save, so a read that never answers cannot leave "Saving…" forever. */
+        const val SAVE_TIMEOUT_MILLIS = 60_000L
+        const val MISSING_PERSON = "Person not found"
+        const val DECK_ERROR = "Deck not available"
+        const val LOAD_ERROR = "Person not available"
+    }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Swipe regali: the swipe turn -->
+    <string name="games_regali_person_turn">%1$s chooses</string>
+    <string name="games_regali_andrea_turn">Swipe as %1$s would have</string>
+    <string name="games_regali_hint">Right yes, left no, up maybe. Or use the buttons.</string>
+    <string name="games_regali_count">%1$d/%2$d</string>
+    <string name="games_regali_card_a11y">Gift %1$d of %2$d: %3$s. Swipe right for yes, left for no, up for maybe, or use the buttons below.</string>
+    <string name="games_regali_yes">Yes</string>
+    <string name="games_regali_no">No</string>
+    <string name="games_regali_maybe">Maybe</string>
+    <string name="games_regali_none">–</string>
+    <string name="games_regali_action_yes">Yes, I\'d love it</string>
+    <string name="games_regali_action_no">No, thanks</string>
+    <string name="games_regali_action_maybe">Maybe</string>
+
+    <!-- Swipe regali: the reveal -->
+    <string name="games_regali_reveal_eyebrow">Card by card</string>
+    <string name="games_regali_reveal_title">Did you swipe like %1$s?</string>
+    <string name="games_regali_reveal_all">Turn them all</string>
+    <string name="games_regali_open_gift">Open the gift</string>
+    <string name="games_regali_tile_a11y">%1$s. %2$s: %3$s. You: %4$s. %5$s</string>
+    <string name="games_regali_tile_hidden">Card still face down</string>
+    <string name="games_regali_matches">%1$d of %2$d spot on</string>
+    <string name="games_regali_safe_title">Safe gifts</string>
+    <string name="games_regali_safe_subtitle">You both said yes: a sure hit with %1$s.</string>
+    <string name="games_regali_safe_none">No safe gift this time: you and %1$s never both said yes. The maybes are a good place to start.</string>
+    <string name="games_regali_continue">Continue</string>
+</resources>

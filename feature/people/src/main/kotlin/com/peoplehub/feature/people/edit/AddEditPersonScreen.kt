@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.peoplehub.core.domain.model.CheckInThreshold
+import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Interest
 import com.peoplehub.core.ui.components.AmbientGlow
 import com.peoplehub.core.ui.components.GlassIconButton
@@ -61,6 +62,7 @@ import com.peoplehub.core.ui.components.Hairline
 import com.peoplehub.core.ui.components.PeopleHubTopBar
 import com.peoplehub.core.ui.components.PersonAvatar
 import com.peoplehub.core.ui.components.PhotoCropDialog
+import com.peoplehub.core.ui.components.SegmentedPill
 import com.peoplehub.core.ui.components.SettingsCard
 import com.peoplehub.core.ui.components.StepperRow
 import com.peoplehub.core.ui.components.SwitchRow
@@ -183,6 +185,8 @@ fun AddEditPersonScreen(
                 onNotificationsEnabledChange = viewModel::onNotificationsEnabledChange,
                 onBirthdayOnlyChange = viewModel::onBirthdayOnlyChange,
                 onIsFamilyChange = viewModel::onIsFamilyChange,
+                onGenderChange = viewModel::onGenderChange,
+                onSpicyEnabledChange = viewModel::onSpicyEnabledChange,
                 onThresholdEnabledChange = viewModel::onThresholdEnabledChange,
                 onThresholdChange = viewModel::onThresholdChange,
                 onNotesChange = viewModel::onNotesChange,
@@ -194,7 +198,7 @@ fun AddEditPersonScreen(
 
 /**
  * The stateless person form: portrait picker, then the fields grouped in glass panels (identity,
- * birthday, tags, interests, tracking switches, cadence, notes). The save bar lives in the screen.
+ * birthday, tags, interests, tracking switches, games, cadence, notes). The save bar lives in the screen.
  */
 @Composable
 internal fun AddEditPersonContent(
@@ -211,6 +215,8 @@ internal fun AddEditPersonContent(
     onNotificationsEnabledChange: (Boolean) -> Unit,
     onBirthdayOnlyChange: (Boolean) -> Unit,
     onIsFamilyChange: (Boolean) -> Unit,
+    onGenderChange: (Gender?) -> Unit,
+    onSpicyEnabledChange: (Boolean) -> Unit,
     onThresholdEnabledChange: (Boolean) -> Unit,
     onThresholdChange: (Int, Int) -> Unit,
     onNotesChange: (String) -> Unit,
@@ -289,14 +295,22 @@ internal fun AddEditPersonContent(
             )
         }
 
+        GamesEditor(
+            gender = form.gender,
+            spicyEnabled = form.spicyEnabled,
+            onGenderChange = onGenderChange,
+            onSpicyEnabledChange = onSpicyEnabledChange,
+            modifier = Modifier.riseIn(6),
+        )
+
         ThresholdEditor(
             threshold = form.checkInThreshold,
             onEnabledChange = onThresholdEnabledChange,
             onChange = onThresholdChange,
-            modifier = Modifier.riseIn(6),
+            modifier = Modifier.riseIn(7),
         )
 
-        FormPanel(modifier = Modifier.riseIn(7)) {
+        FormPanel(modifier = Modifier.riseIn(8)) {
             OutlinedTextField(
                 value = form.notes,
                 onValueChange = onNotesChange,
@@ -525,6 +539,53 @@ private fun InterestEditor(
     }
 }
 
+/** The segments of the games' "address as" switch, in display order: him, her, not set. */
+private val GenderOptions: List<Gender?> = listOf(Gender.MALE, Gender.FEMALE, null)
+
+/**
+ * The games' per-person preferences: how the cards address the person (him / her / not set, in
+ * which case the first game asks) and whether the spicy cards may be shown.
+ */
+@Composable
+private fun GamesEditor(
+    gender: Gender?,
+    spicyEnabled: Boolean,
+    onGenderChange: (Gender?) -> Unit,
+    onSpicyEnabledChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = PeopleHubTheme.colors
+    SettingsCard(
+        title = stringResource(R.string.edit_games_title),
+        icon = VellutoIcons.Sparkle,
+        description = stringResource(R.string.edit_games_hint),
+        modifier = modifier,
+    ) {
+        Text(
+            text = stringResource(R.string.edit_gender_label),
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+            color = c.text,
+        )
+        SegmentedPill(
+            options =
+                listOf(
+                    stringResource(R.string.edit_gender_male),
+                    stringResource(R.string.edit_gender_female),
+                    stringResource(R.string.edit_gender_unset),
+                ),
+            selectedIndex = GenderOptions.indexOf(gender),
+            onSelect = { index -> onGenderChange(GenderOptions[index]) },
+        )
+        Hairline()
+        SwitchRow(
+            label = stringResource(R.string.edit_spicy_title),
+            supporting = stringResource(R.string.edit_spicy_hint),
+            checked = spicyEnabled,
+            onCheckedChange = onSpicyEnabledChange,
+        )
+    }
+}
+
 @Composable
 private fun ThresholdEditor(
     threshold: CheckInThreshold?,
@@ -581,6 +642,7 @@ private fun AddEditPersonPreview(dark: Boolean) {
             notes = "Si è trasferita a Torino a settembre.",
             checkInThreshold = CheckInThreshold.Default,
             notificationsEnabled = true,
+            gender = Gender.FEMALE,
         )
     PeopleHubTheme(darkTheme = dark) {
         VellutoBackground {
@@ -598,6 +660,8 @@ private fun AddEditPersonPreview(dark: Boolean) {
                 onNotificationsEnabledChange = {},
                 onBirthdayOnlyChange = {},
                 onIsFamilyChange = {},
+                onGenderChange = {},
+                onSpicyEnabledChange = {},
                 onThresholdEnabledChange = {},
                 onThresholdChange = { _, _ -> },
                 onNotesChange = {},

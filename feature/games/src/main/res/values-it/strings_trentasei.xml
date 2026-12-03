@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Setup -->
+    <string name="games_trentasei_start_from">Riparti da</string>
+    <string name="games_trentasei_set_option">Set %1$s</string>
+    <string name="games_trentasei_resume_hint">Le 36 domande chiedono tempo: fermatevi quando volete e la prossima volta riprendete dal set a cui eravate arrivati.</string>
+    <plurals name="games_trentasei_count">
+        <item quantity="one">%1$d domanda in questa partita</item>
+        <item quantity="many">%1$d domande in questa partita</item>
+        <item quantity="other">%1$d domande in questa partita</item>
+    </plurals>
+
+    <!-- Chapters -->
+    <string name="games_trentasei_chapter">Capitolo %1$s</string>
+    <string name="games_trentasei_chapter_1_title">Conoscersi</string>
+    <string name="games_trentasei_chapter_1_desc">Domande leggere per scaldarsi. Prendetevi il vostro tempo.</string>
+    <string name="games_trentasei_chapter_2_title">Aprirsi</string>
+    <string name="games_trentasei_chapter_2_desc">Ricordi, valori, quello che conta davvero.</string>
+    <string name="games_trentasei_chapter_3_title">Vicinanza</string>
+    <string name="games_trentasei_chapter_3_desc">Dirsi cosa si prova, guardandosi negli occhi.</string>
+    <string name="games_trentasei_chapter_begin">Cominciamo</string>
+
+    <!-- Question turn -->
+    <string name="games_trentasei_question_number">Domanda %1$d · Set %2$s</string>
+    <string name="games_trentasei_answer_hint">Scrivila qui, nessuno guarda.</string>
+    <string name="games_trentasei_answer_label">La tua risposta</string>
+    <string name="games_trentasei_said_aloud">L\'ho detta a voce</string>
+    <string name="games_trentasei_seal">Sigilla</string>
+    <string name="games_trentasei_guess_title">Cosa ha risposto %1$s?</string>
+
+    <!-- Activity turn -->
+    <string name="games_trentasei_activity_label">Insieme · Domanda %1$d</string>
+    <string name="games_trentasei_timer_hint">Avviate il timer quando siete pronti tutti e due.</string>
+    <string name="games_trentasei_timer_running">Restate nel momento, senza fretta.</string>
+    <string name="games_trentasei_start">Avvia</string>
+    <string name="games_trentasei_time_up">Tempo scaduto</string>
+    <string name="games_trentasei_note_label">Una nota (facoltativa)</string>
+    <string name="games_trentasei_done">Fatto</string>
+
+    <!-- Reveal -->
+    <string name="games_trentasei_sealed">Due risposte sigillate</string>
+    <string name="games_trentasei_spoken">Detta a voce</string>
+    <string name="games_trentasei_no_guess">Nessuna ipotesi</string>
+    <string name="games_trentasei_judge_title">%1$s, quanto ci ha preso?</string>
+    <string name="games_trentasei_judge_match">Presa</string>
+    <string name="games_trentasei_judge_close">Vicina</string>
+    <string name="games_trentasei_judge_miss">Per niente</string>
+</resources>

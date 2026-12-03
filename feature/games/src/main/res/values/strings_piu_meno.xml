@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Più/Meno: the turn -->
+    <string name="games_piu_meno_person_prompt">What do you think?</string>
+    <string name="games_piu_meno_andrea_prompt">What did %1$s answer?</string>
+    <string name="games_piu_meno_more">More</string>
+    <string name="games_piu_meno_neutral">Indifferent</string>
+    <string name="games_piu_meno_less">Less</string>
+    <string name="games_piu_meno_hint">Swipe the card or choose below</string>
+    <string name="games_piu_meno_confirm">Confirm</string>
+    <string name="games_piu_meno_spicy">Spicy card</string>
+
+    <!-- Più/Meno: the reveal -->
+    <string name="games_piu_meno_flip">Turn the card</string>
+    <string name="games_piu_meno_answer_a11y">%1$s: %2$s</string>
+    <string name="games_piu_meno_no_answer">no answer</string>
+</resources>

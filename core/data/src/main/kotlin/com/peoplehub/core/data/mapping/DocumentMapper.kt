@@ -5,6 +5,10 @@ import com.peoplehub.core.data.local.EventMedia
 import com.peoplehub.core.domain.model.CheckIn
 import com.peoplehub.core.domain.model.CheckInThreshold
 import com.peoplehub.core.domain.model.CropTransform
+import com.peoplehub.core.domain.model.GameAnswer
+import com.peoplehub.core.domain.model.GameOutcome
+import com.peoplehub.core.domain.model.GameType
+import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Interest
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.model.PersonEvent
@@ -72,6 +76,8 @@ internal object DocumentMapper {
             birthdayOnly = d.bool("birthdayOnly") ?: false,
             checkInDisabled = d.bool("checkInDisabled") ?: false,
             isFamily = d.bool("isFamily") ?: false,
+            gender = genderFromValue(d.string("gender")),
+            spicyEnabled = d.bool("spicyEnabled") ?: false,
         )
     }
 
@@ -89,6 +95,8 @@ internal object DocumentMapper {
             "birthdayOnly" to person.birthdayOnly,
             "checkInDisabled" to person.checkInDisabled,
             "isFamily" to person.isFamily,
+            "gender" to person.gender?.let(::genderValue),
+            "spicyEnabled" to person.spicyEnabled,
             "createdAt" to person.createdAt.toEpochMilli(),
             "lastCheckInAt" to person.lastCheckInAt?.toEpochMilli(),
             "hasPhoto" to !person.photoPath.isNullOrBlank(),
@@ -239,8 +247,62 @@ internal object DocumentMapper {
             if (withNote) put("note", note)
         }
 
+    // --- game answers -----------------------------------------------------------------------------
+
+    /** `null` when the document has no person or no known game: such an answer belongs to no history. */
+    fun gameAnswerFromDoc(doc: CloudDoc): GameAnswer? {
+        val d = doc.data
+        val personId = d.string("personId")?.takeIf { it.isNotEmpty() } ?: return null
+        val game = GameType.fromKey(d.string("game")) ?: return null
+        return GameAnswer(
+            id = doc.id,
+            personId = personId,
+            sessionId = d.string("sessionId").orEmpty(),
+            game = game,
+            itemId = d.string("itemId").orEmpty(),
+            category = d.string("category").orEmpty(),
+            prompt = d.string("prompt").orEmpty(),
+            real = d.string("real"),
+            guess = d.string("guess"),
+            outcome = GameOutcome.fromKey(d.string("outcome")),
+            fact = d.string("fact"),
+            at = d.long("at") ?: d.long("updatedAt") ?: 0L,
+        )
+    }
+
+    fun gameAnswerToDoc(answer: GameAnswer): Map<String, Any?> =
+        mapOf(
+            "personId" to answer.personId,
+            "sessionId" to answer.sessionId,
+            "game" to answer.game.key,
+            "itemId" to answer.itemId,
+            "category" to answer.category,
+            "prompt" to answer.prompt,
+            "real" to answer.real,
+            "guess" to answer.guess,
+            "outcome" to answer.outcome?.key,
+            "fact" to answer.fact,
+            "at" to answer.at,
+        )
+
+    /** `"male"` / `"female"`; anything else (absent, null, unknown) reads as not set. */
+    private fun genderFromValue(value: String?): Gender? =
+        when (value) {
+            GENDER_MALE -> Gender.MALE
+            GENDER_FEMALE -> Gender.FEMALE
+            else -> null
+        }
+
+    private fun genderValue(gender: Gender): String =
+        when (gender) {
+            Gender.MALE -> GENDER_MALE
+            Gender.FEMALE -> GENDER_FEMALE
+        }
+
     private fun parseDate(value: String): LocalDate? = runCatching { LocalDate.parse(value, DateTimeFormatter.ISO_LOCAL_DATE) }.getOrNull()
 
+    private const val GENDER_MALE = "male"
+    private const val GENDER_FEMALE = "female"
     private const val DEFAULT_INTERVAL_DAYS = 30
     private const val MILLIS_PER_DAY = 86_400_000L
 }

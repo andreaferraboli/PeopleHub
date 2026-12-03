@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hub and Dashboard entry -->
+    <string name="games_hub_title">Games</string>
+    <string name="games_hub_subtitle">Play together on this phone: they answer in secret, you guess.</string>
+    <string name="games_hub_pick_person">Who are you playing with?</string>
+    <string name="games_hub_search">Search people</string>
+    <string name="games_hub_change_person">Change person</string>
+    <string name="games_hub_know_percent">You and %1$s know each other %2$d%%</string>
+    <string name="games_hub_first_game">Your first game together</string>
+    <string name="games_hub_no_people_title">Nobody to play with yet</string>
+    <string name="games_hub_no_people_desc">Add a person first, then come back to play.</string>
+    <string name="games_hub_no_match">Nobody matches the search</string>
+    <string name="games_back">Back</string>
+    <string name="games_play_with">Play with %1$s</string>
+    <string name="games_entry_title">Games</string>
+    <string name="games_entry_subtitle">Four games to find out how well you know each other</string>
+    <string name="games_entry_cta">Play</string>
+
+    <!-- Game names and rules (shared by the hub cards and the setup screens) -->
+    <string name="games_name_piu_meno">More or less</string>
+    <string name="games_desc_piu_meno">A statement per card: more, indifferent or less? They answer, you guess, then the reveal.</string>
+    <string name="games_name_questo_quello">This or that</string>
+    <string name="games_desc_questo_quello">Rapid fire: five seconds per pair. They choose them all, then you guess them all.</string>
+    <string name="games_name_trentasei">36 questions</string>
+    <string name="games_desc_trentasei">The 36 questions that bring people closer, in three sets. They answer, you guess, they judge.</string>
+    <string name="games_name_regali">Gift swipe</string>
+    <string name="games_desc_regali">Swipe gift ideas: right yes, left no, up maybe. Then you try to swipe like them.</string>
+
+    <!-- Setup -->
+    <string name="games_with_person">With %1$s</string>
+    <string name="games_rounds">Cards</string>
+    <string name="games_no_cards">No cards with these choices</string>
+    <string name="games_shuffle_cta">Shuffle the cards</string>
+    <string name="games_gender_title">Is %1$s a he or a she?</string>
+    <string name="games_gender_hint">The cards speak to them in the right way. Asked only once.</string>
+    <string name="games_gender_male">He</string>
+    <string name="games_gender_female">She</string>
+    <string name="games_spicy">Spicy</string>
+    <string name="games_spicy_on">Spicy cards included</string>
+    <string name="games_spicy_off">Only tame cards</string>
+    <string name="games_categories">Categories</string>
+    <string name="games_all_categories">All</string>
+
+    <!-- The rite -->
+    <string name="games_shuffling">Shuffling…</string>
+    <string name="games_sealed">Answer sealed</string>
+    <string name="games_pass_phone_to">Pass the phone to %1$s</string>
+    <string name="games_pass_phone_hint">Only %1$s looks at the screen now.</string>
+    <string name="games_your_turn">Your turn</string>
+    <string name="games_your_turn_hint">Guess what %1$s answered.</string>
+    <string name="games_slide_to_start">Slide to start</string>
+    <string name="games_you_short">You</string>
+    <string name="games_seconds_left">%1$d seconds left</string>
+    <string name="games_progress">Card %1$d of %2$d</string>
+    <string name="games_outcome_match">Spot on!</string>
+    <string name="games_outcome_close">Close</string>
+    <string name="games_outcome_miss">Missed</string>
+    <string name="games_outcome_match_short">Match</string>
+    <string name="games_outcome_close_short">Close</string>
+    <string name="games_outcome_miss_short">Miss</string>
+    <string name="games_answer_of">%1$s\'s answer</string>
+    <string name="games_guess_of_you">Your guess</string>
+    <string name="games_next">Next</string>
+    <string name="games_skip">Skip</string>
+
+    <!-- End -->
+    <string name="games_end_percent_a11y">Score: %1$d percent</string>
+    <string name="games_end_title">How well you know %1$s</string>
+    <string name="games_end_points">%1$s points out of %2$d</string>
+    <string name="games_end_facts">%1$d new things about %2$s</string>
+    <string name="games_end_done">Done</string>
+    <string name="games_end_again">Play again</string>
+    <string name="games_saving">Saving…</string>
+    <string name="games_saved">Saved in %1$s\'s profile</string>
+    <string name="games_save_failed">Could not save the answers</string>
+    <string name="games_retry">Try again</string>
+
+    <!-- Errors, exit -->
+    <string name="games_deck_empty_title">No cards</string>
+    <string name="games_deck_empty_desc">This deck has no cards yet.</string>
+    <string name="games_load_error">The game could not be loaded</string>
+    <string name="games_close">Close the game</string>
+    <string name="games_exit_title">Leave the game?</string>
+    <string name="games_exit_text">The cards already played are saved.</string>
+    <string name="games_exit_confirm">Leave and save</string>
+    <string name="games_exit_keep_playing">Keep playing</string>
+</resources>

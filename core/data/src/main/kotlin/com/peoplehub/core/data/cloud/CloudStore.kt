@@ -70,6 +70,7 @@ internal object Cloud {
     const val EVENTS: String = "events"
     const val REMINDERS: String = "reminders"
     const val REMINDER_COMPLETIONS: String = "reminderCompletions"
+    const val GAME_ANSWERS: String = "gameAnswers"
     const val SETTINGS: String = "settings"
     const val SETTINGS_MAIN: String = "main"
 

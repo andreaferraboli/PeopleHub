@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Swipe regali: il turno di swipe -->
+    <string name="games_regali_person_turn">%1$s sceglie</string>
+    <string name="games_regali_andrea_turn">Scorri come avrebbe fatto %1$s</string>
+    <string name="games_regali_hint">Destra sì, sinistra no, su forse. Oppure usa i bottoni.</string>
+    <string name="games_regali_count">%1$d/%2$d</string>
+    <string name="games_regali_card_a11y">Regalo %1$d di %2$d: %3$s. Scorri a destra per sì, a sinistra per no, in su per forse, oppure usa i bottoni sotto.</string>
+    <string name="games_regali_yes">Sì</string>
+    <string name="games_regali_no">No</string>
+    <string name="games_regali_maybe">Forse</string>
+    <string name="games_regali_none">–</string>
+    <string name="games_regali_action_yes">Sì, mi piacerebbe</string>
+    <string name="games_regali_action_no">No, grazie</string>
+    <string name="games_regali_action_maybe">Forse</string>
+
+    <!-- Swipe regali: la rivelazione -->
+    <string name="games_regali_reveal_eyebrow">Carta per carta</string>
+    <string name="games_regali_reveal_title">Hai scelto come %1$s?</string>
+    <string name="games_regali_reveal_all">Girale tutte</string>
+    <string name="games_regali_open_gift">Apri il regalo</string>
+    <string name="games_regali_tile_a11y">%1$s. %2$s: %3$s. Tu: %4$s. %5$s</string>
+    <string name="games_regali_tile_hidden">Carta ancora coperta</string>
+    <string name="games_regali_matches">%1$d su %2$d indovinati</string>
+    <string name="games_regali_safe_title">Regali sicuri</string>
+    <string name="games_regali_safe_subtitle">Avete detto sì entrambi: con %1$s vai sul sicuro.</string>
+    <string name="games_regali_safe_none">Nessun regalo sicuro stavolta: tu e %1$s non vi siete mai trovati sul sì. I forse sono un buon punto da cui partire.</string>
+    <string name="games_regali_continue">Continua</string>
+</resources>

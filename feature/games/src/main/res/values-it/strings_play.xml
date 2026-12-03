@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cornice dei giochi: salvataggio all'uscita, impostazioni della persona -->
+    <string name="games_exit_failed_title">Risposte non salvate</string>
+    <string name="games_exit_failed_text">Controlla la connessione e riprova. Se esci adesso, le carte di questa partita vanno perse.</string>
+    <string name="games_exit_discard">Esci senza salvare</string>
+    <string name="games_person_not_saved">Non sono riuscito a salvare la modifica nel profilo</string>
+</resources>

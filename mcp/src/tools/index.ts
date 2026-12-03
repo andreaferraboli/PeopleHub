@@ -7,6 +7,7 @@ import * as people from './people.js';
 import * as outings from './outings.js';
 import * as events from './events.js';
 import * as reminders from './reminders.js';
+import * as games from './games.js';
 import * as settings from './settings.js';
 import * as raw from './raw.js';
 
@@ -32,6 +33,7 @@ export const ALL_TOOLS = [
   events.listEvents,
   reminders.listReminders,
   reminders.listReminderCompletions,
+  games.listGameAnswers,
   settings.getSettings,
   raw.rawRead,
   // scrittura

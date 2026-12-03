@@ -21,7 +21,7 @@ import javax.inject.Inject
 
 /**
  * Firestore-backed [PeopleRepository]. Search, tag filter and sort run in memory ([PeopleQuery]);
- * deletions cascade to check-ins, reminders and their history like the MCP server does
+ * deletions cascade to check-ins, game answers, reminders and their history like the MCP server does
  * ([personCascade]). Bulk changes touch only people that still exist, so they never resurrect a person
  * deleted elsewhere.
  */
@@ -100,6 +100,7 @@ internal class PeopleRepositoryImpl
                     reminders = store.observe(Cloud.REMINDERS).first(),
                     completions = store.observe(Cloud.REMINDER_COMPLETIONS).first(),
                     events = store.observe(Cloud.EVENTS).first(),
+                    gameAnswers = store.observe(Cloud.GAME_ANSWERS).first(),
                 ),
             )
             media.forget(ids, emptyList())

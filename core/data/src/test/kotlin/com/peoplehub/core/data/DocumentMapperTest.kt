@@ -7,6 +7,10 @@ import com.peoplehub.core.data.mapping.SettingsMapper
 import com.peoplehub.core.domain.model.CheckIn
 import com.peoplehub.core.domain.model.CheckInThreshold
 import com.peoplehub.core.domain.model.CropTransform
+import com.peoplehub.core.domain.model.GameAnswer
+import com.peoplehub.core.domain.model.GameOutcome
+import com.peoplehub.core.domain.model.GameType
+import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Interest
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.model.PersonEvent
@@ -42,6 +46,8 @@ class DocumentMapperTest {
             notificationsEnabled = true,
             checkInDisabled = true,
             isFamily = true,
+            gender = Gender.FEMALE,
+            spicyEnabled = true,
         )
 
     @Test
@@ -62,6 +68,8 @@ class DocumentMapperTest {
                 "birthdayOnly",
                 "checkInDisabled",
                 "isFamily",
+                "gender",
+                "spicyEnabled",
                 "createdAt",
                 "lastCheckInAt",
                 "hasPhoto",
@@ -69,6 +77,8 @@ class DocumentMapperTest {
             doc.keys,
         )
         assertEquals("1815-12-10", doc["birthday"])
+        assertEquals("female", doc["gender"])
+        assertEquals(true, doc["spicyEnabled"])
         assertEquals(true, doc["hasPhoto"])
         assertEquals(listOf(mapOf("key" to "Food", "value" to "Sushi")), doc["interests"])
         assertFalse(doc.values.contains("/data/photos/ada.jpg"))
@@ -100,6 +110,51 @@ class DocumentMapperTest {
         assertEquals(Instant.ofEpochMilli(7L), read.lastCheckInAt) // stored copy when there are no check-ins
         assertEquals(Instant.ofEpochMilli(42L), read.createdAt)
         assertFalse(read.notificationsEnabled)
+        assertNull(read.gender)
+        assertFalse(read.spicyEnabled)
+    }
+
+    @Test
+    fun `gender reads male and female, anything else as not set, and a cleared one is written as null`() {
+        fun genderOf(value: Any?) =
+            DocumentMapper.personFromDoc(CloudDoc("p", mapOf("firstName" to "A", "gender" to value)), null, null).gender
+
+        assertEquals(Gender.MALE, genderOf("male"))
+        assertEquals(Gender.FEMALE, genderOf("female"))
+        assertNull(genderOf("other"))
+        assertNull(genderOf(null))
+        val cleared = DocumentMapper.personToDoc(person.copy(gender = null))
+        assertTrue(cleared.containsKey("gender"))
+        assertNull(cleared["gender"])
+    }
+
+    @Test
+    fun `game answers round trip with their keys and skip documents without person or known game`() {
+        val answer =
+            GameAnswer(
+                id = "g-1",
+                personId = "p-1",
+                sessionId = "s-1",
+                game = GameType.PIU_MENO,
+                itemId = "pm-042",
+                category = "Partner · Carattere",
+                prompt = "Il tuo fidanzato ti fa ridere",
+                real = "piu",
+                guess = "indiff",
+                outcome = GameOutcome.CLOSE,
+                fact = "Più: ti fa ridere",
+                at = 1_234L,
+            )
+        val doc = DocumentMapper.gameAnswerToDoc(answer)
+
+        assertEquals("piu_meno", doc["game"])
+        assertEquals("close", doc["outcome"])
+        assertEquals(answer, DocumentMapper.gameAnswerFromDoc(CloudDoc("g-1", doc)))
+        assertNull(DocumentMapper.gameAnswerFromDoc(CloudDoc("g-2", doc - "personId")))
+        assertNull(DocumentMapper.gameAnswerFromDoc(CloudDoc("g-3", doc + ("game" to "poker"))))
+        val activity = DocumentMapper.gameAnswerFromDoc(CloudDoc("g-4", doc + mapOf("guess" to null, "outcome" to null, "fact" to null)))
+        assertNull(activity?.outcome)
+        assertNull(activity?.fact)
     }
 
     @Test

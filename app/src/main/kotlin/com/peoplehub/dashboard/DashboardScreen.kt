@@ -91,6 +91,7 @@ import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.core.ui.theme.statusColorsFor
 import com.peoplehub.core.ui.util.RelativeTime
+import com.peoplehub.feature.games.entry.GamesEntryCard
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -122,6 +123,7 @@ fun DashboardScreen(
     onRecordMeetup: () -> Unit,
     onOpenOutings: () -> Unit,
     onEditOuting: (String) -> Unit,
+    onOpenGames: () -> Unit,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -173,6 +175,7 @@ fun DashboardScreen(
                     onRecordMeetup = onRecordMeetup,
                     onOpenOutings = onOpenOutings,
                     onEditOuting = onEditOuting,
+                    onOpenGames = onOpenGames,
                 )
             }
         }
@@ -220,6 +223,7 @@ internal fun DashboardContent(
     onRecordMeetup: () -> Unit,
     onOpenOutings: () -> Unit,
     onEditOuting: (String) -> Unit,
+    onOpenGames: () -> Unit,
     today: LocalDate = LocalDate.now(),
 ) {
     val spacing = PeopleHubTheme.spacing
@@ -242,6 +246,10 @@ internal fun DashboardContent(
                 onSeeAllPeople = onSeeAllPeople,
                 modifier = Modifier.padding(top = spacing.ml).riseIn(2),
             )
+        }
+
+        item(key = "games") {
+            GamesEntryCard(onClick = onOpenGames, modifier = Modifier.riseIn(3))
         }
 
         if (data.urgentCheckIns.isNotEmpty()) {
@@ -780,6 +788,7 @@ private fun DashboardPreviewBody(dark: Boolean) {
                 onRecordMeetup = {},
                 onOpenOutings = {},
                 onEditOuting = {},
+                onOpenGames = {},
                 today = PreviewToday,
             )
         }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questo o quello: hand-off lines -->
+    <string name="games_questo_quello_handoff_person_one">1 coppia, 5 secondi: d\'istinto</string>
+    <string name="games_questo_quello_handoff_person_many">%1$d coppie, 5 secondi ciascuna: d\'istinto</string>
+    <string name="games_questo_quello_handoff_andrea_one">1 coppia da indovinare, 5 secondi</string>
+    <string name="games_questo_quello_handoff_andrea_many">%1$d coppie da indovinare, 5 secondi ciascuna</string>
+
+    <!-- Questo o quello: the turn -->
+    <string name="games_questo_quello_counter">%1$d / %2$d</string>
+    <string name="games_questo_quello_person_picks">%1$s sceglie</string>
+    <string name="games_questo_quello_guess_pick">Indovina cosa ha scelto %1$s</string>
+    <string name="games_questo_quello_pick">Scegli %1$s</string>
+
+    <!-- Questo o quello: the reveal -->
+    <string name="games_questo_quello_chosen_by">Scelto da %1$s</string>
+    <string name="games_questo_quello_timeout">Tempo scaduto</string>
+    <string name="games_questo_quello_tap_next">Tocca per andare avanti</string>
+</resources>

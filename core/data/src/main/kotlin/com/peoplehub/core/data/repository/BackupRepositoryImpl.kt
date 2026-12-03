@@ -20,7 +20,8 @@ import javax.inject.Inject
  * Firestore-backed [BackupRepository]. Every imported document gets a fresh id, so an import never
  * collides with (or overwrites) existing data; check-ins and events are re-linked through an
  * old-id → new-id map. A replace tombstones the current data first — people, check-ins, events,
- * reminders and their history, as deleting everyone used to — then writes the file's content.
+ * reminders and their history, as deleting everyone used to — then writes the file's content. Game
+ * answers are left alone: they are not in the backup, so tombstoning them would lose them for good.
  * Writes go out in batches of at most 400.
  */
 internal class BackupRepositoryImpl

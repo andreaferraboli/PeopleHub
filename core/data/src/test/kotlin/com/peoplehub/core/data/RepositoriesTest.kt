@@ -7,11 +7,14 @@ import com.peoplehub.core.data.repository.BackupRepositoryImpl
 import com.peoplehub.core.data.repository.CheckInRepositoryImpl
 import com.peoplehub.core.data.repository.CloudReads
 import com.peoplehub.core.data.repository.EventRepositoryImpl
+import com.peoplehub.core.data.repository.GameAnswerRepositoryImpl
 import com.peoplehub.core.data.repository.PeopleRepositoryImpl
 import com.peoplehub.core.data.repository.ReminderRepositoryImpl
 import com.peoplehub.core.domain.model.BackupData
 import com.peoplehub.core.domain.model.CheckIn
 import com.peoplehub.core.domain.model.CheckInThreshold
+import com.peoplehub.core.domain.model.GameAnswer
+import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.core.domain.model.PeopleFilter
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.model.PersonEvent
@@ -37,6 +40,7 @@ class RepositoriesTest {
     private val checkIns = CheckInRepositoryImpl(store, reads, clock)
     private val events = EventRepositoryImpl(store, media, clock)
     private val reminders = ReminderRepositoryImpl(store)
+    private val gameAnswers = GameAnswerRepositoryImpl(store)
     private val backup = BackupRepositoryImpl(store, reads, events, media, clock)
 
     private fun seedPerson(id: String, first: String, extra: Map<String, Any?> = emptyMap()) =
@@ -83,6 +87,8 @@ class RepositoriesTest {
             store.seed(Cloud.REMINDER_COMPLETIONS, "d1", mapOf("reminderId" to "r1", "day" to 1L))
             store.seed(Cloud.REMINDER_COMPLETIONS, "d2", mapOf("reminderId" to "r2", "day" to 1L))
             store.seed(Cloud.EVENTS, "e1", mapOf("title" to "Party", "at" to 0L, "personId" to "a"))
+            store.seed(Cloud.GAME_ANSWERS, "g1", mapOf("personId" to "a", "game" to "regali", "at" to 1L))
+            store.seed(Cloud.GAME_ANSWERS, "g2", mapOf("personId" to "b", "game" to "regali", "at" to 1L))
             media.setPersonPhoto("a", "/a.jpg")
 
             people.deletePerson("a")
@@ -91,6 +97,7 @@ class RepositoriesTest {
             assertEquals(setOf("c1"), store.tombstoned(Cloud.CHECK_INS))
             assertEquals(setOf("r1"), store.tombstoned(Cloud.REMINDERS))
             assertEquals(setOf("d1"), store.tombstoned(Cloud.REMINDER_COMPLETIONS))
+            assertEquals(setOf("g1"), store.tombstoned(Cloud.GAME_ANSWERS))
             assertNull(store.live(Cloud.EVENTS).getValue("e1")["personId"])
             assertFalse("a" in media.personPhotos.value)
             // The other attendee keeps the shared outing.
@@ -287,11 +294,12 @@ class RepositoriesTest {
         }
 
     @Test
-    fun `replace import tombstones the current data and writes the file with fresh ids`() =
+    fun `replace import tombstones the current data, keeps the game answers and writes the file with fresh ids`() =
         runTest {
             seedPerson("old", "Old")
             seedCheckIn("oc", "old", 1L)
             store.seed(Cloud.REMINDERS, "or", mapOf("personId" to "old"))
+            store.seed(Cloud.GAME_ANSWERS, "og", mapOf("personId" to "old", "game" to "regali"))
             val data =
                 BackupData(
                     schemaVersion = 1,
@@ -314,11 +322,79 @@ class RepositoriesTest {
 
             assertEquals(setOf("old"), store.tombstoned(Cloud.PEOPLE))
             assertEquals(setOf("or"), store.tombstoned(Cloud.REMINDERS))
+            // Game answers are not in the backup: a replace must not tombstone them, or they would be lost.
+            assertTrue(store.tombstoned(Cloud.GAME_ANSWERS).isEmpty())
+            assertEquals(setOf("og"), store.live(Cloud.GAME_ANSWERS).keys)
             val person = store.live(Cloud.PEOPLE).keys.single()
             val newCheckIns = store.live(Cloud.CHECK_INS).values
             assertTrue(newCheckIns.all { it["personId"] == person })
             assertEquals(1, newCheckIns.map { it["outingId"] }.distinct().size) // legacy rows regrouped by day + note
             assertEquals(person, store.live(Cloud.EVENTS).values.single()["personId"])
+        }
+
+    @Test
+    fun `game answers get ids when saved and are observed per person, most recent first`() =
+        runTest {
+            fun answer(personId: String, itemId: String, at: Long) =
+                GameAnswer(
+                    personId = personId,
+                    sessionId = "s",
+                    game = GameType.QUESTO_QUELLO,
+                    itemId = itemId,
+                    category = "Cibo",
+                    prompt = "Pizza o Sushi?",
+                    real = "a",
+                    guess = "a",
+                    outcome = null,
+                    fact = "Pizza più di Sushi",
+                    at = at,
+                )
+
+            gameAnswers.saveAll(listOf(answer("a", "qq-1", 1L), answer("a", "qq-2", 5L), answer("b", "qq-1", 3L)))
+
+            val seen = gameAnswers.observeForPerson("a").first()
+            assertEquals(listOf("qq-2", "qq-1"), seen.map { it.itemId })
+            assertTrue(seen.all { it.id.length == 36 })
+            assertEquals("questo_quello", store.live(Cloud.GAME_ANSWERS).getValue(seen.first().id)["game"])
+        }
+
+    @Test
+    fun `game answers saved twice with the same id stay one document, read once per person`() =
+        runTest {
+            val answer =
+                GameAnswer(
+                    id = "fixed",
+                    personId = "a",
+                    sessionId = "s",
+                    game = GameType.REGALI,
+                    itemId = "rg-1",
+                    category = "Regali",
+                    prompt = "Concerto",
+                    real = "yes",
+                    guess = null,
+                    outcome = null,
+                    fact = "Sì: Concerto",
+                    at = 1L,
+                )
+
+            gameAnswers.saveAll(listOf(answer))
+            gameAnswers.saveAll(listOf(answer))
+
+            assertEquals(setOf("fixed"), store.live(Cloud.GAME_ANSWERS).keys)
+            assertEquals(listOf("fixed"), gameAnswers.getForPerson("a").map { it.id })
+            assertTrue(gameAnswers.getForPerson("b").isEmpty())
+        }
+
+    @Test
+    fun `saving a person keeps gender and the spicy flag`() =
+        runTest {
+            seedPerson("a", "Ada", mapOf("gender" to "female", "spicyEnabled" to true))
+
+            val read = people.getPerson("a")!!
+            people.upsertPerson(read.copy(notes = "new"))
+
+            assertEquals("female", store.live(Cloud.PEOPLE).getValue("a")["gender"])
+            assertEquals(true, store.live(Cloud.PEOPLE).getValue("a")["spicyEnabled"])
         }
 
     @Test

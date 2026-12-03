@@ -41,6 +41,8 @@ describe.skipIf(!EMULATOR)('tool MCP contro Firestore emulator', () => {
       birthdayOnly: false,
       checkInDisabled: false,
       isFamily: false,
+      gender: null,
+      spicyEnabled: false,
       createdAt: NOW,
       lastCheckInAt: null,
       hasPhoto: false,
@@ -107,8 +109,13 @@ describe.skipIf(!EMULATOR)('tool MCP contro Firestore emulator', () => {
     const rem = await h.call('create_reminder', { personId: a, title: 'Chiamare', targetIntervalDays: 7 });
     await h.call('mark_reminder_done', { id: rem.id });
     const ev = await h.call('create_event', { title: 'Compleanno di Gino', date: '2026-12-01', personId: a });
+    const ga = (id: string, personId: string) => testDb().doc(`users/${h.uid}/gameAnswers/${id}`).set({ personId, sessionId: 's1', game: 'piu_meno', itemId: 'pm-001', category: 'c', prompt: 'p', real: null, guess: null, outcome: null, fact: null, at: NOW, updatedAt: NOW, deleted: false, updatedBy: 'android:x' });
+    await ga('ga-a', a);
+    await ga('ga-b', b);
     const res = await h.call('delete_person', { id: a });
-    expect(res).toMatchObject({ checkInsDeleted: 1, remindersDeleted: 1, eventsUnlinked: 1 });
+    expect(res).toMatchObject({ checkInsDeleted: 1, remindersDeleted: 1, eventsUnlinked: 1, gameAnswersDeleted: 1 });
+    expect((await h.doc('gameAnswers/ga-a'))!.deleted).toBe(true);
+    expect((await h.doc('gameAnswers/ga-b'))!.deleted).toBe(false);
     expect(await h.doc(`people/${a}`)).toMatchObject({ deleted: true, firstName: 'Gino', updatedBy: 'mcp' });
     expect((await h.doc(`reminders/${rem.id}`))!.deleted).toBe(true);
     const completions = (await testDb().collection(`users/${h.uid}/reminderCompletions`).get()).docs;
@@ -551,5 +558,38 @@ describe.skipIf(!EMULATOR)('tool MCP contro Firestore emulator', () => {
     expect(await h.callError('raw_write', { op: 'merge', path: 'people/../../altro-utente/people/x', data: { a: 1 } })).toMatch(/non ammessi/);
     expect(await h.callError('raw_write', { op: 'merge', path: '/people/x', data: { a: 1 } })).toMatch(/relativ/);
     expect(await h.callError('raw_write', { op: 'merge', path: 'people/x', data: {} })).toMatch(/data is required/);
+  });
+
+  it('gender e spicyEnabled: create/update/get, null cancella, valori non validi respinti', async () => {
+    // scritto prima di ogni lettura, perche il contesto tiene in memoria le collezioni lette
+    await testDb().doc(`users/${h.uid}/people/old`).set({ firstName: 'Vecchio', updatedAt: NOW, deleted: false, updatedBy: 'android:x' });
+    const id = await person({ firstName: 'Lia', gender: 'female', spicyEnabled: true });
+    expect(await h.doc(`people/${id}`)).toMatchObject({ gender: 'female', spicyEnabled: true });
+    expect(await h.call('get_person', { id })).toMatchObject({ gender: 'female', spicyEnabled: true });
+    await h.call('update_person', { id, gender: null, spicyEnabled: false });
+    expect(await h.doc(`people/${id}`)).toMatchObject({ gender: null, spicyEnabled: false });
+    expect((await h.call('list_people', {})).items.find((p: { id: string }) => p.id === id)).toMatchObject({ gender: null, spicyEnabled: false });
+    expect(await h.callError('update_person', { id, gender: 'x' })).toBeTruthy();
+    // documento legacy senza i campi: lettura tollerante
+    expect(await h.call('get_person', { id: 'old' })).toMatchObject({ gender: null, spicyEnabled: false });
+  });
+
+  it('list_game_answers: filtri, ordine per at decrescente, ISO con offset, tombstone esclusi', async () => {
+    const a = await person({ firstName: 'Anna' });
+    const b = await person({ firstName: 'Bruno' });
+    const put = (id: string, personId: string, game: string, at: number, extra: Record<string, unknown> = {}) =>
+      testDb().doc(`users/${h.uid}/gameAnswers/${id}`).set({ personId, sessionId: 's1', game, itemId: 'pm-042', category: 'cibo', prompt: 'Quanto?', real: '3', guess: '4', outcome: 'close', fact: null, at, updatedAt: NOW, deleted: false, updatedBy: 'android:x', ...extra });
+    await put('g1', a, 'piu_meno', Date.parse('2026-10-01T10:00:00Z'));
+    await put('g2', a, 'regali', Date.parse('2026-10-03T10:00:00Z'), { real: null, guess: null, outcome: null });
+    await put('g3', b, 'piu_meno', Date.parse('2026-10-02T10:00:00Z'));
+    await put('g4', a, 'piu_meno', Date.parse('2026-10-04T10:00:00Z'), { deleted: true });
+    const all = await h.call('list_game_answers', {});
+    expect(all.items.map((x: { id: string }) => x.id)).toEqual(['g2', 'g3', 'g1']);
+    expect(all.items[0]).toMatchObject({ personName: 'Anna', game: 'regali', at: '2026-10-03T12:00:00+02:00', real: null, outcome: null });
+    expect(all.items[2]).toMatchObject({ itemId: 'pm-042', category: 'cibo', prompt: 'Quanto?', real: '3', guess: '4', outcome: 'close', sessionId: 's1' });
+    expect((await h.call('list_game_answers', { personId: a })).items.map((x: { id: string }) => x.id)).toEqual(['g2', 'g1']);
+    expect((await h.call('list_game_answers', { game: 'piu_meno' })).items.map((x: { id: string }) => x.id)).toEqual(['g3', 'g1']);
+    expect((await h.call('list_game_answers', { limit: 1 })).items).toHaveLength(1);
+    expect(await h.callError('list_game_answers', { game: 'poker' })).toBeTruthy();
   });
 });

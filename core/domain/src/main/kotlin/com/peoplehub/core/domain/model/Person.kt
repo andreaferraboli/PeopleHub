@@ -28,6 +28,10 @@ import java.time.LocalDate
  * tracker and its reminders do not apply to them (you see them all the time), so they never surface
  * in the urgent check-ins, the widget, or the reminder worker. Instead of a check-in badge the UI
  * simply shows a "Family" label.
+ * @property gender whether the games address this person as "him" or "her", or `null` when not set
+ * (the first game asks and saves it). Used only to pick the gendered wording of the game cards.
+ * @property spicyEnabled whether the games may show this person the spicy cards (`spicy: true` in the
+ * decks). Off by default, switched on per person.
  */
 data class Person(
     val id: String = "",
@@ -45,6 +49,8 @@ data class Person(
     val birthdayOnly: Boolean = false,
     val checkInDisabled: Boolean = false,
     val isFamily: Boolean = false,
+    val gender: Gender? = null,
+    val spicyEnabled: Boolean = false,
 ) {
     /** Display name combining first and last name, trimmed of stray whitespace. */
     val fullName: String
@@ -67,3 +73,9 @@ data class Interest(
     val key: String,
     val value: String,
 )
+
+/** How the games address a person: Firestore stores it as `"male"` / `"female"`, absent when unknown. */
+enum class Gender {
+    MALE,
+    FEMALE,
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared game frame: saving on the way out, person settings -->
+    <string name="games_exit_failed_title">Answers not saved</string>
+    <string name="games_exit_failed_text">Check the connection and try again. If you leave now, the cards of this game are lost.</string>
+    <string name="games_exit_discard">Leave without saving</string>
+    <string name="games_person_not_saved">Could not save the change to the profile</string>
+</resources>

@@ -18,6 +18,7 @@ import com.peoplehub.core.data.local.LocalMedia
 import com.peoplehub.core.data.repository.BackupRepositoryImpl
 import com.peoplehub.core.data.repository.CheckInRepositoryImpl
 import com.peoplehub.core.data.repository.EventRepositoryImpl
+import com.peoplehub.core.data.repository.GameAnswerRepositoryImpl
 import com.peoplehub.core.data.repository.PeopleRepositoryImpl
 import com.peoplehub.core.data.repository.ReminderRepositoryImpl
 import com.peoplehub.core.data.settings.ReminderStateRepositoryImpl
@@ -26,6 +27,7 @@ import com.peoplehub.core.domain.repository.AuthRepository
 import com.peoplehub.core.domain.repository.BackupRepository
 import com.peoplehub.core.domain.repository.CheckInRepository
 import com.peoplehub.core.domain.repository.EventRepository
+import com.peoplehub.core.domain.repository.GameAnswerRepository
 import com.peoplehub.core.domain.repository.PeopleRepository
 import com.peoplehub.core.domain.repository.ReminderRepository
 import com.peoplehub.core.domain.repository.ReminderStateRepository
@@ -66,6 +68,10 @@ internal abstract class DataBindingsModule {
     @Binds
     @Singleton
     abstract fun bindReminderRepository(impl: ReminderRepositoryImpl): ReminderRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindGameAnswerRepository(impl: GameAnswerRepositoryImpl): GameAnswerRepository
 
     @Binds
     @Singleton
