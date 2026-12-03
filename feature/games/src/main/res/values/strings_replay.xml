@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Setup: cards already played with the person -->
+    <plurals name="games_new_cards">
+        <item quantity="one">%1$d new card</item>
+        <item quantity="other">%1$d new cards</item>
+    </plurals>
+    <string name="games_all_played">You have already played every card of %1$s with %2$s</string>
+    <string name="games_replay_title">Play the ones already done again</string>
+    <plurals name="games_replay_hint">
+        <item quantity="one">%1$d already played with %2$s: put it back in to let them change their answer</item>
+        <item quantity="other">%1$d already played with %2$s: put them back in to let them change their answers</item>
+    </plurals>
+    <string name="games_trentasei_scope">36 questions from Set %1$s</string>
+</resources>

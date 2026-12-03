@@ -3,6 +3,7 @@ package com.peoplehub.feature.games.engine
 import com.peoplehub.core.domain.model.GameOutcome
 import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.core.domain.model.Gender
+import com.peoplehub.core.domain.util.TrentaseiNotes
 import com.peoplehub.feature.games.deck.GiftCard
 import com.peoplehub.feature.games.deck.PiuMenoCard
 import com.peoplehub.feature.games.deck.QuestoQuelloPair
@@ -27,6 +28,22 @@ interface GameRules<C> {
         card: C,
         gender: Gender?,
     ): String
+
+    /**
+     * A card's [prompt] (the text it was shown with) in a list such as the end-of-game recap; whole by
+     * default.
+     */
+    fun shortPrompt(prompt: String): String = prompt
+
+    /**
+     * [answer] (an answer code or free text) on [card] as the end-of-game recap shows it: an
+     * [AnswerWord] the UI translates, or text from the deck (the chosen side). Free text and unknown
+     * codes are kept as they are.
+     */
+    fun answerLabel(
+        card: C,
+        answer: String,
+    ): RecapAnswer = RecapAnswer.Text(answer)
 
     /** Whether Andrea guesses this card (false for the 36 questions' activities). */
     fun needsGuess(card: C): Boolean = true
@@ -81,6 +98,17 @@ object PiuMenoRules : GameRules<PiuMenoCard> {
         }
     }
 
+    override fun answerLabel(
+        card: PiuMenoCard,
+        answer: String,
+    ): RecapAnswer =
+        when (answer) {
+            MORE -> RecapAnswer.Word(AnswerWord.MORE)
+            NEUTRAL -> RecapAnswer.Word(AnswerWord.NEUTRAL)
+            LESS -> RecapAnswer.Word(AnswerWord.LESS)
+            else -> RecapAnswer.Text(answer)
+        }
+
     override fun fact(
         card: PiuMenoCard,
         real: String,
@@ -115,6 +143,18 @@ object QuestoQuelloRules : GameRules<QuestoQuelloPair> {
         guess: String,
     ): GameOutcome = if (real == guess) GameOutcome.MATCH else GameOutcome.MISS
 
+    override fun answerLabel(
+        card: QuestoQuelloPair,
+        answer: String,
+    ): RecapAnswer =
+        RecapAnswer.Text(
+            when (answer) {
+                A -> card.a.label
+                B -> card.b.label
+                else -> answer
+            },
+        )
+
     override fun fact(
         card: QuestoQuelloPair,
         real: String,
@@ -131,9 +171,6 @@ object TrentaseiRules : GameRules<TrentaseiQuestion> {
     /** Stored as the answer when the person said it out loud instead of writing it. */
     const val SPOKEN: String = "(detta a voce)"
 
-    /** Longest question text kept in the notes block before it is cut with an ellipsis. */
-    const val SHORT_QUESTION_MAX: Int = 60
-
     override val type: GameType = GameType.TRENTASEI
     override val order: TurnOrder = TurnOrder.PER_CARD
 
@@ -145,6 +182,8 @@ object TrentaseiRules : GameRules<TrentaseiQuestion> {
         card: TrentaseiQuestion,
         gender: Gender?,
     ): String = gendered(gender, card.forMale, card.forFemale)
+
+    override fun shortPrompt(prompt: String): String = TrentaseiNotes.shortQuestion(prompt)
 
     override fun needsGuess(card: TrentaseiQuestion): Boolean = !card.isActivity
 
@@ -167,42 +206,6 @@ object TrentaseiRules : GameRules<TrentaseiQuestion> {
             3 -> "III"
             else -> set.toString()
         }
-
-    /** The question cut to [SHORT_QUESTION_MAX] characters, on a word boundary when possible. */
-    fun shortQuestion(text: String): String {
-        val clean = text.trim().replace(Regex("\\s+"), " ")
-        if (clean.length <= SHORT_QUESTION_MAX) return clean
-        val cut = clean.take(SHORT_QUESTION_MAX)
-        val space = cut.lastIndexOf(' ')
-        val head = if (space > SHORT_QUESTION_MAX / 2) cut.take(space) else cut
-        return head.trimEnd(',', ';', ':', '.', ' ') + "…"
-    }
-
-    /** One answered question of the notes block, with the question as it was shown. */
-    data class NoteEntry(
-        val number: Int,
-        val question: String,
-        val answer: String,
-    )
-
-    /**
-     * The block appended to the person's notes: `"36 domande, <date>:\n<n>. <short question>: <answer>"`,
-     * one line per answered question in play order. `null` when nothing was answered.
-     *
-     * @param date already formatted (e.g. "3 dicembre 2026").
-     * @param entries the answered questions; blank answers are left out.
-     */
-    fun notesBlock(
-        date: String,
-        entries: List<NoteEntry>,
-    ): String? {
-        val lines =
-            entries
-                .filter { it.answer.isNotBlank() }
-                .map { "${it.number}. ${shortQuestion(it.question)}: ${it.answer.trim()}" }
-        if (lines.isEmpty()) return null
-        return "36 domande, $date:\n" + lines.joinToString("\n")
-    }
 }
 
 /** Swipe regali: "yes" | "no" | "maybe"; maybe against yes/no is close, yes against no a miss. */
@@ -232,6 +235,17 @@ object RegaliRules : GameRules<GiftCard> {
             real == guess -> GameOutcome.MATCH
             real == MAYBE || guess == MAYBE -> GameOutcome.CLOSE
             else -> GameOutcome.MISS
+        }
+
+    override fun answerLabel(
+        card: GiftCard,
+        answer: String,
+    ): RecapAnswer =
+        when (answer) {
+            YES -> RecapAnswer.Word(AnswerWord.YES)
+            NO -> RecapAnswer.Word(AnswerWord.NO)
+            MAYBE -> RecapAnswer.Word(AnswerWord.MAYBE)
+            else -> RecapAnswer.Text(answer)
         }
 
     override fun fact(

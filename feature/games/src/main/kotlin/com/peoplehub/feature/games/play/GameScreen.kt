@@ -117,6 +117,8 @@ data class RevealTurn<C>(
  * little for a warmer, darker stage); 0 = the plain stage.
  * @param handOffSubtitle the line under the hand-off title for [Player] at the given state of the
  * game; `null` = default.
+ * @param setupScope what the setup's current choice covers, for "you already played every card of …";
+ * `null` = the selected categories or the game's title.
  */
 @Composable
 fun <C> GameScreen(
@@ -135,6 +137,7 @@ fun <C> GameScreen(
     stageWarmth: Float = 0f,
     handOffSubtitle: @Composable (Player, RitualState) -> String? = { _, _ -> null },
     setupExtra: @Composable ColumnScope.(GameScreenData<C>) -> Unit = {},
+    setupScope: @Composable (GameSetup) -> String? = { null },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
@@ -215,10 +218,12 @@ fun <C> GameScreen(
                                     onToggleCategory = viewModel::toggleCategory,
                                     onAllCategories = viewModel::selectAllCategories,
                                     onSetRounds = viewModel::setRounds,
+                                    onSetReplay = viewModel::setReplayPlayed,
                                     onStart = viewModel::start,
                                     showCategories = showCategories,
                                     showRounds = showRounds,
                                     showSpicy = showSpicy,
+                                    scope = setupScope(d.setup),
                                     extra = { setupExtra(d) },
                                 )
                             d.stage == GameStage.FINISHED && d.result != null ->

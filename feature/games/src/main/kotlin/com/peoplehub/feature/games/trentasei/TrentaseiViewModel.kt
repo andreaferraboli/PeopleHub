@@ -1,26 +1,26 @@
 package com.peoplehub.feature.games.trentasei
 
 import androidx.lifecycle.SavedStateHandle
-import com.peoplehub.core.domain.model.Gender
+import com.peoplehub.core.domain.usecase.ObserveGameAnswersUseCase
 import com.peoplehub.core.domain.usecase.ObservePersonUseCase
 import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
 import com.peoplehub.feature.games.deck.DeckSource
 import com.peoplehub.feature.games.deck.TrentaseiQuestion
-import com.peoplehub.feature.games.engine.RitualState
 import com.peoplehub.feature.games.engine.TrentaseiRules
 import com.peoplehub.feature.games.play.GameSetup
 import com.peoplehub.feature.games.play.RitualViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
-import java.time.LocalDate
 import javax.inject.Inject
 
 /**
  * "36 domande": the questions in order, three sets, one at a time ([TrentaseiRules]). The person
  * answers in free text (or says it out loud), Andrea guesses, the person judges the guess; the
  * activities are done together with a timer and an optional note. A game starts (or resumes) from the
- * set chosen in the setup and the answers are appended to the person's notes.
+ * set chosen in the setup and skips the questions already done with this person ([TrentaseiPlan.cardsFrom]);
+ * the answers go into the game's section of the person's notes, rebuilt at every save
+ * (`TrentaseiNotes` in the domain).
  */
 @HiltViewModel
 class TrentaseiViewModel
@@ -31,6 +31,7 @@ class TrentaseiViewModel
         observePerson: ObservePersonUseCase,
         upsertPerson: UpsertPersonUseCase,
         saveGameSession: SaveGameSessionUseCase,
+        observeGameAnswers: ObserveGameAnswersUseCase,
         clock: Clock,
     ) : RitualViewModel<TrentaseiQuestion>(
             savedStateHandle,
@@ -38,6 +39,7 @@ class TrentaseiViewModel
             observePerson,
             upsertPerson,
             saveGameSession,
+            observeGameAnswers,
             clock,
         ) {
         override suspend fun loadCards(): Result<List<TrentaseiQuestion>> = decks.trentasei().map { it.questions }
@@ -49,17 +51,15 @@ class TrentaseiViewModel
         override fun pickCards(
             deck: List<TrentaseiQuestion>,
             setup: GameSetup,
-        ): List<TrentaseiQuestion> = TrentaseiPlan.cardsFrom(eligible(deck, setup), setup.startSet)
+            played: Set<String>,
+        ): List<TrentaseiQuestion> = TrentaseiPlan.cardsFrom(eligible(deck, setup), setup.startSet, played, setup.replayPlayed)
 
+        /** Every question dealt, no round limit: [pickCards] neither shuffles nor draws, so it counts too. */
         override fun availableCount(
             deck: List<TrentaseiQuestion>,
             setup: GameSetup,
-        ): Int = TrentaseiPlan.cardsFrom(eligible(deck, setup), setup.startSet).size
+            played: Set<String>,
+        ): Int = pickCards(deck, setup, played).size
 
-        override fun notesBlock(
-            cards: List<TrentaseiQuestion>,
-            state: RitualState,
-            gender: Gender?,
-            today: LocalDate,
-        ): String? = TrentaseiPlan.notesBlock(cards, state, gender, today)
+        override fun notesQuestionNumbers(deck: List<TrentaseiQuestion>): Map<String, Int> = deck.associate { it.id to it.number }
     }

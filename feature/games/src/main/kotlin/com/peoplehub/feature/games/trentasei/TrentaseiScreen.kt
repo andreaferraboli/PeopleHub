@@ -49,6 +49,7 @@ fun TrentaseiScreen(
         showRounds = false,
         showSpicy = false,
         stageWarmth = STAGE_WARMTH,
+        setupScope = { setup -> stringResource(R.string.games_trentasei_scope, TrentaseiRules.roman(setup.startSet)) },
         setupExtra = { data ->
             StartSetPicker(
                 startSet = data.setup.startSet,

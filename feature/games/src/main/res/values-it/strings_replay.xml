@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Setup: carte già giocate con la persona -->
+    <plurals name="games_new_cards">
+        <item quantity="one">%1$d carta nuova</item>
+        <item quantity="many">%1$d carte nuove</item>
+        <item quantity="other">%1$d carte nuove</item>
+    </plurals>
+    <string name="games_all_played">Hai già giocato tutte le carte di %1$s con %2$s</string>
+    <string name="games_replay_title">Rigioca anche quelle già fatte</string>
+    <plurals name="games_replay_hint">
+        <item quantity="one">%1$d già fatta con %2$s: rimettila in gioco se vuole cambiare risposta</item>
+        <item quantity="many">%1$d già fatte con %2$s: rimettile in gioco se vuole cambiare risposta</item>
+        <item quantity="other">%1$d già fatte con %2$s: rimettile in gioco se vuole cambiare risposta</item>
+    </plurals>
+    <string name="games_trentasei_scope">36 domande dal Set %1$s</string>
+</resources>
