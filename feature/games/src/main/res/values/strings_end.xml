@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- End of a game: the cup -->
+    <string name="games_trophy_gold">Gold cup</string>
+    <string name="games_trophy_silver">Silver cup</string>
+    <string name="games_trophy_bronze">Bronze cup</string>
+    <string name="games_trophy_consolation">Good sport cup</string>
+    <string name="games_end_skip_intro">Skip the animation</string>
+    <string name="games_end_tagline_gold">You read each other\'s minds</string>
+    <string name="games_end_tagline_silver">You really know each other</string>
+    <string name="games_end_tagline_bronze">Good match, with more to discover</string>
+    <string name="games_end_tagline_consolation">The good sport cup: a rematch is waiting</string>
+    <string name="games_end_tagline_unscored">A game played together</string>
+
+    <!-- End of a game: the recap by outcome -->
+    <string name="games_recap_eyebrow">Card by card</string>
+    <string name="games_recap_matched">Spot on</string>
+    <string name="games_recap_close">Almost</string>
+    <string name="games_recap_missed">Missed</string>
+    <plurals name="games_recap_group_a11y">
+        <item quantity="one">%1$s: %2$d card</item>
+        <item quantity="other">%1$s: %2$d cards</item>
+    </plurals>
+    <string name="games_recap_state_open">Open</string>
+    <string name="games_recap_state_closed">Closed</string>
+    <string name="games_recap_expand">Show the cards</string>
+    <string name="games_recap_collapse">Hide the cards</string>
+    <string name="games_recap_both">Both</string>
+    <string name="games_recap_timeout">time ran out</string>
+    <plurals name="games_recap_skipped">
+        <item quantity="one">%1$d card skipped</item>
+        <item quantity="other">%1$d cards skipped</item>
+    </plurals>
+</resources>

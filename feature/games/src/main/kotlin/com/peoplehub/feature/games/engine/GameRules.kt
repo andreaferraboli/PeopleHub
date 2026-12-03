@@ -28,6 +28,21 @@ interface GameRules<C> {
         gender: Gender?,
     ): String
 
+    /** The text of [card] in a list such as the end-of-game recap; the whole [prompt] by default. */
+    fun shortPrompt(
+        card: C,
+        gender: Gender?,
+    ): String = prompt(card, gender)
+
+    /**
+     * The readable form of [answer] (an answer code or free text) on [card], as the end-of-game recap
+     * shows it: the chosen side, "Più", "Sì"... Free text and unknown codes are returned as they are.
+     */
+    fun answerLabel(
+        card: C,
+        answer: String,
+    ): String = answer
+
     /** Whether Andrea guesses this card (false for the 36 questions' activities). */
     fun needsGuess(card: C): Boolean = true
 
@@ -81,6 +96,17 @@ object PiuMenoRules : GameRules<PiuMenoCard> {
         }
     }
 
+    override fun answerLabel(
+        card: PiuMenoCard,
+        answer: String,
+    ): String =
+        when (answer) {
+            MORE -> "Più"
+            NEUTRAL -> "Indifferente"
+            LESS -> "Meno"
+            else -> answer
+        }
+
     override fun fact(
         card: PiuMenoCard,
         real: String,
@@ -115,6 +141,16 @@ object QuestoQuelloRules : GameRules<QuestoQuelloPair> {
         guess: String,
     ): GameOutcome = if (real == guess) GameOutcome.MATCH else GameOutcome.MISS
 
+    override fun answerLabel(
+        card: QuestoQuelloPair,
+        answer: String,
+    ): String =
+        when (answer) {
+            A -> card.a.label
+            B -> card.b.label
+            else -> answer
+        }
+
     override fun fact(
         card: QuestoQuelloPair,
         real: String,
@@ -145,6 +181,11 @@ object TrentaseiRules : GameRules<TrentaseiQuestion> {
         card: TrentaseiQuestion,
         gender: Gender?,
     ): String = gendered(gender, card.forMale, card.forFemale)
+
+    override fun shortPrompt(
+        card: TrentaseiQuestion,
+        gender: Gender?,
+    ): String = shortQuestion(prompt(card, gender))
 
     override fun needsGuess(card: TrentaseiQuestion): Boolean = !card.isActivity
 
@@ -232,6 +273,17 @@ object RegaliRules : GameRules<GiftCard> {
             real == guess -> GameOutcome.MATCH
             real == MAYBE || guess == MAYBE -> GameOutcome.CLOSE
             else -> GameOutcome.MISS
+        }
+
+    override fun answerLabel(
+        card: GiftCard,
+        answer: String,
+    ): String =
+        when (answer) {
+            YES -> "Sì"
+            NO -> "No"
+            MAYBE -> "Forse"
+            else -> answer
         }
 
     override fun fact(

@@ -11,7 +11,9 @@ import com.peoplehub.core.domain.usecase.ObservePersonUseCase
 import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
 import com.peoplehub.core.ui.state.UiState
+import com.peoplehub.feature.games.engine.GameRecap
 import com.peoplehub.feature.games.engine.GameRules
+import com.peoplehub.feature.games.engine.Recap
 import com.peoplehub.feature.games.engine.Ritual
 import com.peoplehub.feature.games.engine.RitualPhase
 import com.peoplehub.feature.games.engine.RitualState
@@ -83,6 +85,7 @@ enum class GameNotice { PERSON_NOT_SAVED }
  * @property percent the share of points over the judged cards (0..100).
  * @property facts the new facts about the person, as they go into the interests.
  * @property answered how many cards have a saved result.
+ * @property recap the judged cards grouped by outcome (matched, close, missed), with readable answers.
  */
 data class GameResult(
     val percent: Int,
@@ -91,6 +94,7 @@ data class GameResult(
     val answered: Int,
     val facts: List<String>,
     val save: SaveStatus,
+    val recap: GameRecap = GameRecap(),
 )
 
 /**
@@ -499,6 +503,7 @@ abstract class RitualViewModel<C>(
             answered = answers.size,
             facts = answers.mapNotNull { it.fact },
             save = SaveStatus.IDLE,
+            recap = Recap.build(rules, s.cards, ritual, latestPerson?.gender),
         )
     }
 
