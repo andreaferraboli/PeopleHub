@@ -2,7 +2,6 @@ package com.peoplehub.feature.games.hub
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -37,7 +36,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,6 +69,7 @@ import com.peoplehub.core.ui.components.TextAction
 import com.peoplehub.core.ui.components.UiStateContent
 import com.peoplehub.core.ui.icon.VellutoIcons
 import com.peoplehub.core.ui.modifier.glassSurface
+import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.feature.games.R
@@ -74,11 +78,11 @@ import com.peoplehub.feature.games.ui.GameBackdrop
 import com.peoplehub.feature.games.ui.GamesTheme
 import com.peoplehub.feature.games.ui.gameAccent
 
-/** Cascade step of the hub entrances. */
-private const val STAGGER_MILLIS = 45L
-
-/** Only the first rows cascade in; the rest appear with the scroll. */
+/** Only the first rows cascade in; the rest appear with the scroll, without replaying it. */
 private const val MAX_STAGGERED = 10
+
+/** The people list and the games chooser cross-fade into each other. */
+private const val HUB_FADE_IN_MILLIS = 350
 
 /** Pressed game cards shrink a touch. */
 private const val PRESSED_SCALE = 0.96f
@@ -87,7 +91,7 @@ private const val PRESSED_SCALE = 0.96f
 private const val CARD_SHADE = 0.3f
 
 /**
- * The games hub: first who is playing (searchable list of people, cascading in with a spring), then
+ * The games hub: first who is playing (searchable list of people, the first rows cascading in), then
  * the four games as big coloured cards and "Vi conoscete al N%".
  */
 @Composable
@@ -127,9 +131,12 @@ fun GamesHubScreen(
                     ) { data ->
                         val selected = data.selected
                         BackHandler(enabled = selected != null) { viewModel.clearSelection() }
+                        val quickMillis = PeopleHubTheme.motion.quickMillis
                         AnimatedContent(
                             targetState = selected?.id,
-                            transitionSpec = { fadeIn(tween(350)) togetherWith fadeOut(tween(200)) },
+                            transitionSpec = {
+                                fadeIn(tween(HUB_FADE_IN_MILLIS)) togetherWith fadeOut(tween(quickMillis))
+                            },
                             label = "hub",
                         ) { id ->
                             if (id == null || selected == null) {
@@ -163,6 +170,14 @@ private fun PeoplePicker(
     onPick: (String) -> Unit,
 ) {
     val c = PeopleHubTheme.colors
+    // The rows on screen at the first frame cascade in once; rows composed later (scrolling, a new
+    // search) just appear, so the entrance never replays while scrolling.
+    var entered by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        // After the first frame, so the rows laid out in it have already decided to cascade.
+        withFrameNanos { }
+        entered = true
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
@@ -184,39 +199,29 @@ private fun PeoplePicker(
             }
         }
         itemsIndexed(people, key = { _, p -> "person-${p.id}" }) { index, person ->
-            PersonRow(person = person, index = index, onClick = { onPick(person.id) })
+            val cascade = remember { !entered && index < MAX_STAGGERED }
+            PersonRow(
+                person = person,
+                onClick = { onPick(person.id) },
+                modifier = if (cascade) Modifier.riseIn(index + 2) else Modifier,
+            )
         }
     }
 }
 
-/** A person to pick, springing in from below in cascade. */
+/** A person to pick. */
 @Composable
 private fun PersonRow(
     person: Person,
-    index: Int,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val c = PeopleHubTheme.colors
-    val reduced = PeopleHubTheme.motion.reduced
-    val enter = remember { Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(Unit) {
-        if (!reduced) {
-            kotlinx.coroutines.delay(index.coerceAtMost(MAX_STAGGERED) * STAGGER_MILLIS)
-            enter.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessLow))
-        }
-    }
     Row(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
-                .graphicsLayer {
-                    val p = enter.value
-                    alpha = p.coerceIn(0f, 1f)
-                    translationY = (1f - p) * 40f * density
-                    val s = 0.92f + 0.08f * p
-                    scaleX = s
-                    scaleY = s
-                }.clip(VellutoShapes.Card)
+                .clip(VellutoShapes.Card)
                 .glassSurface(c, VellutoShapes.Card)
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.games_play_with, person.firstName), onClick = onClick)
                 .heightIn(min = 64.dp)
@@ -254,7 +259,13 @@ private fun GamesChooser(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            PersonAvatar(initials = person.initials, photoPath = person.photoPath, size = 64.dp, ringColor = c.accent, ringGlow = c.glowSoft)
+            PersonAvatar(
+                initials = person.initials,
+                photoPath = person.photoPath,
+                size = 64.dp,
+                ringColor = c.accent,
+                ringGlow = c.glowSoft,
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = person.fullName,
@@ -298,7 +309,7 @@ private val GameEntries =
         GameEntry(GameType.REGALI, R.string.games_name_regali, R.string.games_desc_regali, VellutoIcons.Gift),
     )
 
-/** A big game card in its own colour: gradient, icon tile, name and rules; springs in and squishes on press. */
+/** A big game card in its own colour: gradient, icon tile, name and rules; rises in and squishes on press. */
 @Composable
 private fun GameCard(
     entry: GameEntry,
@@ -308,13 +319,6 @@ private fun GameCard(
     val c = PeopleHubTheme.colors
     val accent: GameAccent = gameAccent(entry.type)
     val reduced = PeopleHubTheme.motion.reduced
-    val enter = remember { Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(Unit) {
-        if (!reduced) {
-            kotlinx.coroutines.delay(120L + index * 90L)
-            enter.animateTo(1f, spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessLow))
-        }
-    }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press by animateFloatAsState(
@@ -325,13 +329,9 @@ private fun GameCard(
     Column(
         modifier =
             Modifier
+                .riseIn(index + 1)
                 .fillMaxWidth()
                 .graphicsLayer {
-                    val p = enter.value
-                    alpha = p.coerceIn(0f, 1f)
-                    translationY = (1f - p) * 60f * density
-                    rotationX = (1f - p) * 12f
-                    cameraDistance = 12f * density
                     scaleX = press
                     scaleY = press
                 }.clip(VellutoShapes.CardLarge)

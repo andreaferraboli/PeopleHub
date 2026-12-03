@@ -34,9 +34,7 @@ class PiuMenoViewModel
             saveGameSession,
             clock,
         ) {
-        override suspend fun loadCards(): Result<List<PiuMenoCard>> {
-            return decks.piuMeno().map { it.cards }
-        }
+        override suspend fun loadCards(): Result<List<PiuMenoCard>> = decks.piuMeno().map { it.cards }
 
         override fun categoryOf(card: PiuMenoCard): String = card.category
 

@@ -4,7 +4,10 @@
     <string name="games_trentasei_start_from">Start from</string>
     <string name="games_trentasei_set_option">Set %1$s</string>
     <string name="games_trentasei_resume_hint">The 36 questions take time: stop whenever you like and next time pick up from the set where you left off.</string>
-    <string name="games_trentasei_count">%1$d questions in this game</string>
+    <plurals name="games_trentasei_count">
+        <item quantity="one">%1$d question in this game</item>
+        <item quantity="other">%1$d questions in this game</item>
+    </plurals>
 
     <!-- Chapters -->
     <string name="games_trentasei_chapter">Chapter %1$s</string>

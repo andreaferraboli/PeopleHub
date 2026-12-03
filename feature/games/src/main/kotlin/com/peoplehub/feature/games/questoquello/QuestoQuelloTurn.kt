@@ -92,6 +92,7 @@ internal fun QuestoQuelloTurn(
 ) {
     val spacing = PeopleHubTheme.spacing
     val reduced = PeopleHubTheme.motion.reduced
+    val quickMillis = PeopleHubTheme.motion.quickMillis
     val (position, total) =
         when (turn.player) {
             Player.PERSON -> turn.index to turn.total
@@ -121,7 +122,7 @@ internal fun QuestoQuelloTurn(
                                 animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
                                 initialScale = 0.82f,
                             )
-                    val exit = fadeOut(tween(200)) + scaleOut(animationSpec = tween(220), targetScale = 1.08f)
+                    val exit = fadeOut(tween(quickMillis)) + scaleOut(animationSpec = tween(220), targetScale = 1.08f)
                     enter togetherWith exit
                 }
             },

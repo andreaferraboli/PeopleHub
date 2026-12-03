@@ -57,9 +57,16 @@ data class RitualItem(
     val outcome: GameOutcome? = null,
     val skipped: Boolean = false,
 ) {
-    /** Whether this card has a complete result that can be saved. */
+    /** Whether this card has a complete result (answer and, when guessed, a verdict). */
     val isComplete: Boolean
         get() = !skipped && real != null && (!needsGuess || outcome != null)
+
+    /**
+     * Whether the person answered this card, so it is worth saving even without Andrea's guess or a
+     * verdict yet (a game left half way).
+     */
+    val isAnswered: Boolean
+        get() = !skipped && real != null
 
     /** Points of the outcome: MATCH 1, CLOSE 0.5, MISS 0. */
     val points: Double
@@ -82,9 +89,13 @@ data class RitualState(
                 RitualPhase.Shuffle, RitualPhase.Finished -> null
             }
 
-    /** Indices of the cards with a complete, saveable result. */
+    /** Indices of the cards with a complete result. */
     val completedIndices: List<Int>
         get() = items.indices.filter { items[it].isComplete }
+
+    /** Indices of the cards the person answered: what gets saved, complete or not. */
+    val answeredIndices: List<Int>
+        get() = items.indices.filter { items[it].isAnswered }
 
     /** Sum of the points of every judged card. */
     val score: Double

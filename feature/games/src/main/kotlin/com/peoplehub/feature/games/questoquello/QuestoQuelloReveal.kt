@@ -53,7 +53,6 @@ import com.peoplehub.core.ui.components.CapsLabel
 import com.peoplehub.core.ui.components.PersonAvatar
 import com.peoplehub.core.ui.components.StatusPill
 import com.peoplehub.core.ui.components.VellutoButton
-import com.peoplehub.core.ui.icon.VellutoIcons
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.feature.games.R
@@ -66,6 +65,7 @@ import com.peoplehub.feature.games.ui.GameHaptics
 import com.peoplehub.feature.games.ui.GameLottie
 import com.peoplehub.feature.games.ui.OutcomeCelebration
 import com.peoplehub.feature.games.ui.SegmentProgress
+import com.peoplehub.feature.games.ui.outcomeStyle
 import com.peoplehub.feature.games.ui.shake
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -265,7 +265,6 @@ private fun RevealPair(turn: RevealTurn<QuestoQuelloPair>) {
             OutcomeBadge(
                 outcome = item.outcome,
                 timedOut = item.guess == null,
-                accent = turn.accent,
                 modifier = Modifier.align(Alignment.Center),
             )
         }
@@ -340,12 +339,14 @@ private fun RevealHalf(
     }
 }
 
-/** "Preso!" in the game colour with a heart, or "Mancato" (with "Tempo scaduto") with a cross; pops in. */
+/**
+ * The outcome on the seam in the shared [outcomeStyle], popping in: a match, or a miss for anything
+ * else (plus "Tempo scaduto" when no guess came in time).
+ */
 @Composable
 private fun OutcomeBadge(
     outcome: GameOutcome?,
     timedOut: Boolean,
-    accent: GameAccent,
     modifier: Modifier = Modifier,
 ) {
     val c = PeopleHubTheme.colors
@@ -355,11 +356,12 @@ private fun OutcomeBadge(
         if (!reduced) scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
     }
     val match = outcome == GameOutcome.MATCH
+    val tone = outcomeStyle(if (match) GameOutcome.MATCH else GameOutcome.MISS)
     val label =
-        when {
-            match -> stringResource(R.string.games_outcome_match)
-            timedOut -> stringResource(R.string.games_outcome_miss) + " · " + stringResource(R.string.games_questo_quello_timeout)
-            else -> stringResource(R.string.games_outcome_miss)
+        if (!match && timedOut) {
+            stringResource(tone.label) + " · " + stringResource(R.string.games_questo_quello_timeout)
+        } else {
+            stringResource(tone.label)
         }
     Box(
         modifier =
@@ -372,10 +374,10 @@ private fun OutcomeBadge(
     ) {
         StatusPill(
             label = label,
-            content = if (match) accent.onFill else c.text,
-            container = if (match) accent.fill else c.surface2,
-            icon = if (match) VellutoIcons.Heart else VellutoIcons.X,
-            border = if (match) accent.fill else c.line,
+            content = tone.content,
+            container = tone.container,
+            icon = tone.icon,
+            border = c.line,
         )
     }
 }

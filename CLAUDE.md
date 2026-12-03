@@ -142,9 +142,9 @@ and types, sync fields, tombstones — is **`docs/firestore-schema.md`**, shared
   updates (bulk flags, `lastCheckInAt`, `nextFireAt`, `enabled`) are only merged into documents the
   app still sees as live, so they never revive something deleted elsewhere.
 - **Cascades** live in the repositories, as in the MCP's `delete_person`: deleting a person (or
-  everyone) tombstones their check-ins, their reminders and those reminders' completions and unlinks
+  everyone) tombstones their check-ins, their game answers, their reminders and those reminders' completions and unlinks
   their events (`personId: null`); deleting a reminder tombstones its completions; a backup "replace"
-  tombstones everything before writing the file with fresh ids.
+  tombstones everything before writing the file with fresh ids, except the game answers, which are not in the backup.
 - **Derived data**: `Person.lastCheckInAt` is computed from the live check-ins (the stored copy is
   used only for a person without any), and still written to the person document after every
   check-in change because the MCP reads it. Search is in memory (`PeopleQuery`: every word of the

@@ -157,8 +157,9 @@ set that way wins over the cadence recompute on that save.
 
 ### `gameAnswers/{id}`
 One document per card played in a game (Games section of the app, played in person on the phone: the
-person answers, the user guesses, then both are revealed). Written once by the app, read by the MCP
-(`list_game_answers`).
+person answers, the user guesses, then both are revealed). Written by the app at the end of a match, read by the MCP
+(`list_game_answers`). The app derives the id from `sessionId` and `itemId` (name-based UUID), so a retried save
+rewrites the same documents.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -169,12 +170,12 @@ person answers, the user guesses, then both are revealed). Written once by the a
 | `category` | string | Italian category the answer is projected under, e.g. `Cibo`, `Partner · Carattere` |
 | `prompt` | string | the text shown, already in the person's gender |
 | `real` | string or null | the person's answer: a code (`a`/`b`, `piu`/`indiff`/`meno`, `yes`/`no`/`maybe`) or free text |
-| `guess` | string or null | the user's guess; null for the activities without a guessing phase |
-| `outcome` | `"match"`, `"close"`, `"miss"` or null | how the guess matched; null for the activities |
+| `guess` | string or null | the user's guess; null for the activities without a guessing phase and for cards left unguessed when the match was ended early |
+| `outcome` | `"match"`, `"close"`, `"miss"` or null | how the guess matched; null for the activities and for cards not guessed or judged yet |
 | `fact` | string or null | the text projected into the person's `interests`; null = nothing to project |
 | `at` | number (epoch millis) | when the answer was given |
 
-Deleting a person tombstones their game answers, like their check-ins.
+Deleting a person tombstones their game answers, like their check-ins; a backup "replace" does not (they are not in the backup).
 
 **Projection into `interests`.** At the end of a match the app rewrites the game entries of the
 person's `interests` from their **whole** game history (`GameProjection` in `core:domain`):

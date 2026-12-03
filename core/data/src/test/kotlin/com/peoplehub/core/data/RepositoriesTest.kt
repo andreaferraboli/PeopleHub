@@ -294,7 +294,7 @@ class RepositoriesTest {
         }
 
     @Test
-    fun `replace import tombstones the current data and writes the file with fresh ids`() =
+    fun `replace import tombstones the current data, keeps the game answers and writes the file with fresh ids`() =
         runTest {
             seedPerson("old", "Old")
             seedCheckIn("oc", "old", 1L)
@@ -322,7 +322,9 @@ class RepositoriesTest {
 
             assertEquals(setOf("old"), store.tombstoned(Cloud.PEOPLE))
             assertEquals(setOf("or"), store.tombstoned(Cloud.REMINDERS))
-            assertEquals(setOf("og"), store.tombstoned(Cloud.GAME_ANSWERS))
+            // Game answers are not in the backup: a replace must not tombstone them, or they would be lost.
+            assertTrue(store.tombstoned(Cloud.GAME_ANSWERS).isEmpty())
+            assertEquals(setOf("og"), store.live(Cloud.GAME_ANSWERS).keys)
             val person = store.live(Cloud.PEOPLE).keys.single()
             val newCheckIns = store.live(Cloud.CHECK_INS).values
             assertTrue(newCheckIns.all { it["personId"] == person })
@@ -354,6 +356,33 @@ class RepositoriesTest {
             assertEquals(listOf("qq-2", "qq-1"), seen.map { it.itemId })
             assertTrue(seen.all { it.id.length == 36 })
             assertEquals("questo_quello", store.live(Cloud.GAME_ANSWERS).getValue(seen.first().id)["game"])
+        }
+
+    @Test
+    fun `game answers saved twice with the same id stay one document, read once per person`() =
+        runTest {
+            val answer =
+                GameAnswer(
+                    id = "fixed",
+                    personId = "a",
+                    sessionId = "s",
+                    game = GameType.REGALI,
+                    itemId = "rg-1",
+                    category = "Regali",
+                    prompt = "Concerto",
+                    real = "yes",
+                    guess = null,
+                    outcome = null,
+                    fact = "Sì: Concerto",
+                    at = 1L,
+                )
+
+            gameAnswers.saveAll(listOf(answer))
+            gameAnswers.saveAll(listOf(answer))
+
+            assertEquals(setOf("fixed"), store.live(Cloud.GAME_ANSWERS).keys)
+            assertEquals(listOf("fixed"), gameAnswers.getForPerson("a").map { it.id })
+            assertTrue(gameAnswers.getForPerson("b").isEmpty())
         }
 
     @Test

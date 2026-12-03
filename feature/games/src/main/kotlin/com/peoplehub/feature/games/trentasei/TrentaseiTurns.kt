@@ -58,7 +58,6 @@ import com.peoplehub.core.ui.icon.VellutoIcons
 import com.peoplehub.core.ui.modifier.radialGlow
 import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.theme.PeopleHubTheme
-import com.peoplehub.core.ui.theme.VellutoEasing
 import com.peoplehub.feature.games.R
 import com.peoplehub.feature.games.deck.TrentaseiQuestion
 import com.peoplehub.feature.games.engine.Player
@@ -95,16 +94,17 @@ internal fun TrentaseiAnswer(
     onAnswer: (String) -> Unit,
     onSkip: () -> Unit,
 ) {
-    val reduced = PeopleHubTheme.motion.reduced
+    val motion = PeopleHubTheme.motion
     val chapter = turn.player == Player.PERSON && TrentaseiPlan.isChapterStart(turn.cards, turn.index)
     var introDone by rememberSaveable(turn.index, turn.player) { mutableStateOf(!chapter) }
     AnimatedContent(
         targetState = introDone,
         transitionSpec = {
-            if (reduced) {
+            if (motion.reduced) {
                 fadeIn(tween(0)) togetherWith fadeOut(tween(0))
             } else {
-                fadeIn(tween(CHAPTER_FADE_MILLIS, delayMillis = CHAPTER_FADE_MILLIS / 2)) togetherWith fadeOut(tween(CHAPTER_FADE_MILLIS))
+                fadeIn(tween(CHAPTER_FADE_MILLIS, delayMillis = CHAPTER_FADE_MILLIS / 2, easing = motion.easing)) togetherWith
+                    fadeOut(tween(CHAPTER_FADE_MILLIS, easing = motion.easing))
             }
         },
         label = "chapter",
@@ -204,13 +204,13 @@ private fun SlowRise(
     step: Int,
     content: @Composable () -> Unit,
 ) {
-    val reduced = PeopleHubTheme.motion.reduced
-    val progress = remember { Animatable(if (reduced) 1f else 0f) }
+    val motion = PeopleHubTheme.motion
+    val progress = remember { Animatable(if (motion.reduced) 1f else 0f) }
     LaunchedEffect(Unit) {
-        if (!reduced) {
+        if (!motion.reduced) {
             progress.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(CHAPTER_RISE_MILLIS, delayMillis = step * CHAPTER_STAGGER_MILLIS, easing = VellutoEasing),
+                animationSpec = tween(CHAPTER_RISE_MILLIS, delayMillis = step * CHAPTER_STAGGER_MILLIS, easing = motion.easing),
             )
         }
     }
@@ -353,8 +353,8 @@ private fun ActivityTurn(
     val haptic = LocalHapticFeedback.current
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    var started by remember(turn.index) { mutableStateOf(false) }
-    var timeUp by remember(turn.index) { mutableStateOf(false) }
+    var started by rememberSaveable(turn.index) { mutableStateOf(false) }
+    var timeUp by rememberSaveable(turn.index) { mutableStateOf(false) }
     var note by rememberSaveable(turn.index) { mutableStateOf("") }
     TurnColumn(horizontalAlignment = Alignment.CenterHorizontally) {
         CapsLabel(text = stringResource(R.string.games_trentasei_activity_label, card.number), modifier = Modifier.riseIn(0))

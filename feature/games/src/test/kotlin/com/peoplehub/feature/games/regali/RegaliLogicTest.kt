@@ -3,6 +3,7 @@ package com.peoplehub.feature.games.regali
 import com.peoplehub.feature.games.engine.Player
 import com.peoplehub.feature.games.engine.RegaliRules
 import com.peoplehub.feature.games.engine.RitualItem
+import com.peoplehub.feature.games.ui.SwipeGeometry
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -13,7 +14,9 @@ class RegaliLogicTest {
         dy: Float,
         vx: Float = 0f,
         vy: Float = 0f,
-    ) = RegaliLogic.decide(dx, dy, vx, vy, thresholdX = 100f, thresholdUp = 80f, flingVelocity = 1000f)
+    ) = SwipeGeometry
+        .decide(dx, dy, vx, vy, thresholdX = 100f, thresholdUp = 80f, flingVelocity = 1000f)
+        ?.let(RegaliLogic.answers::codeOf)
 
     @Test
     fun `a drag past the threshold answers by direction`() {
@@ -50,7 +53,7 @@ class RegaliLogicTest {
             code: String,
             dx: Float,
             dy: Float,
-        ) = RegaliLogic.stampAlpha(code, dx, dy, thresholdX = 100f, thresholdUp = 80f)
+        ) = SwipeGeometry.stampAlpha(checkNotNull(RegaliLogic.answers.directionOf(code)), dx, dy, thresholdX = 100f, thresholdUp = 80f)
         assertEquals(0.5f, alpha(RegaliRules.YES, 50f, 0f))
         assertEquals(0f, alpha(RegaliRules.NO, 50f, 0f))
         assertEquals(1f, alpha(RegaliRules.NO, -300f, 10f))

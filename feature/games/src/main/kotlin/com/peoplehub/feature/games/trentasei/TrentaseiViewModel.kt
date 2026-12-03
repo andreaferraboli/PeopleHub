@@ -40,9 +40,7 @@ class TrentaseiViewModel
             saveGameSession,
             clock,
         ) {
-        override suspend fun loadCards(): Result<List<TrentaseiQuestion>> {
-            return decks.trentasei().map { it.questions }
-        }
+        override suspend fun loadCards(): Result<List<TrentaseiQuestion>> = decks.trentasei().map { it.questions }
 
         override fun categoryOf(card: TrentaseiQuestion): String = "Set ${card.set}"
 

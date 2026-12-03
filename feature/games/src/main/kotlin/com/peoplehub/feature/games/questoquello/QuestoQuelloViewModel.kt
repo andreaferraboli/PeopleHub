@@ -35,9 +35,7 @@ class QuestoQuelloViewModel
             saveGameSession,
             clock,
         ) {
-        override suspend fun loadCards(): Result<List<QuestoQuelloPair>> {
-            return decks.questoQuello().map { it.pairs }
-        }
+        override suspend fun loadCards(): Result<List<QuestoQuelloPair>> = decks.questoQuello().map { it.pairs }
 
         override fun categoryOf(card: QuestoQuelloPair): String = card.category
 

@@ -88,7 +88,11 @@ fun GameBackdrop(
                     val h = size.height
                     blob(accent, Offset(w * (0.2f + 0.14f * sin(t)), h * (0.18f + 0.07f * cos(t * 2))), w * 0.85f)
                     blob(secondary, Offset(w * (0.9f + 0.1f * cos(t)), h * (0.55f + 0.1f * sin(t))), w * 0.7f)
-                    blob(accent.copy(alpha = accent.alpha * 0.6f), Offset(w * (0.35f + 0.2f * cos(t + 1f)), h * (0.95f + 0.05f * sin(t * 2))), w * 0.8f)
+                    blob(
+                        accent.copy(alpha = accent.alpha * 0.6f),
+                        Offset(w * (0.35f + 0.2f * cos(t + 1f)), h * (0.95f + 0.05f * sin(t * 2))),
+                        w * 0.8f,
+                    )
                 },
         content = content,
     )

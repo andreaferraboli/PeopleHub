@@ -1,5 +1,6 @@
 package com.peoplehub.feature.games.ui
 
+import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -21,15 +22,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -194,9 +201,19 @@ private const val SPARKLE_RAYS = 8
 private const val SPARKLE_MILLIS = 900
 
 /**
- * A circular countdown ring of [totalSeconds] that fills down while [running] and calls [onFinished]
+ * A circular countdown ring of [totalSeconds] that empties while [running] and calls [onFinished]
  * once at zero, with the seconds left in the middle. When animations are off the ring still counts
  * (it is information, not decoration) but jumps second by second.
+ *
+ * The time is measured on [SystemClock.elapsedRealtime], not with an animation: a tween is stretched
+ * by the system animator duration scale (at 0.5x or 2x a 4 minute activity would last 2 or 8) and
+ * restarts with the composition. Elapsed realtime is monotonic, keeps counting in deep sleep and is
+ * the same clock for every Activity of the same boot, so the start instant saved with
+ * [rememberSaveable] still holds after a rotation or a restored process. Pausing ([running] false)
+ * banks the time already counted and resuming starts a new run on top of it; both are saved too. The
+ * end is saved as well, so coming back after zero (e.g. a rotation once the time is up) never calls
+ * [onFinished] a second time. The ring is drawn reading the time only in the draw phase, and the
+ * number recomposes only when the whole second changes.
  *
  * @param restartKey change it to restart the countdown (e.g. the card index).
  */
@@ -213,46 +230,88 @@ fun CountdownRing(
 ) {
     val c = PeopleHubTheme.colors
     val reduced = PeopleHubTheme.motion.reduced
-    val remaining = remember(restartKey) { Animatable(totalSeconds.toFloat()) }
-    var done by remember(restartKey) { mutableStateOf(false) }
+    val totalMillis = totalSeconds.coerceAtLeast(0) * MILLIS_PER_SECOND
+    var bankedMillis by rememberSaveable(restartKey) { mutableLongStateOf(0L) }
+    var runStartedAt by rememberSaveable(restartKey) { mutableLongStateOf(NOT_RUNNING) }
+    var done by rememberSaveable(restartKey) { mutableStateOf(false) }
+    var elapsedMillis by remember(restartKey) { mutableLongStateOf(countedMillis(bankedMillis, runStartedAt)) }
+    val secondsLeft by remember(restartKey, totalMillis) {
+        derivedStateOf { ((totalMillis - elapsedMillis).coerceAtLeast(0L) + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND }
+    }
     val finished by rememberUpdatedState(onFinished)
-    LaunchedEffect(restartKey, running) {
-        if (!running || done) return@LaunchedEffect
-        if (reduced) {
-            while (remaining.value > 0f) {
-                delay(MILLIS_PER_SECOND)
-                remaining.snapTo((remaining.value - 1f).coerceAtLeast(0f))
-            }
-        } else {
-            val left = (remaining.value * MILLIS_PER_SECOND).toInt()
-            remaining.animateTo(0f, tween(left, easing = LinearEasing))
+    LaunchedEffect(restartKey, running, reduced, totalMillis) {
+        if (done) return@LaunchedEffect
+        if (!running) {
+            bankedMillis = countedMillis(bankedMillis, runStartedAt)
+            runStartedAt = NOT_RUNNING
+            elapsedMillis = bankedMillis
+            return@LaunchedEffect
         }
+        if (runStartedAt == NOT_RUNNING) runStartedAt = SystemClock.elapsedRealtime()
+        while (true) {
+            val counted = countedMillis(bankedMillis, runStartedAt)
+            elapsedMillis = counted.coerceAtMost(totalMillis)
+            if (counted >= totalMillis) break
+            if (reduced) {
+                val toNextSecond = (totalMillis - counted) % MILLIS_PER_SECOND
+                delay(if (toNextSecond == 0L) MILLIS_PER_SECOND else toNextSecond)
+            } else {
+                withFrameNanos { }
+            }
+        }
+        bankedMillis = totalMillis
+        runStartedAt = NOT_RUNNING
         done = true
         finished()
     }
-    val secondsLeft = kotlin.math.ceil(remaining.value).toInt()
-    val description = stringResource(R.string.games_seconds_left, secondsLeft)
+    val description = stringResource(R.string.games_seconds_left, secondsLeft.toInt())
     Box(
-        modifier = modifier.size(size).semantics { contentDescription = description },
+        modifier =
+            modifier
+                .size(size)
+                .semantics { contentDescription = description }
+                .drawWithCache {
+                    val w = stroke.toPx()
+                    val topLeft = Offset(w / 2f, w / 2f)
+                    val arcSize = Size(this.size.width - w, this.size.height - w)
+                    val trackStroke = Stroke(w)
+                    val arcStroke = Stroke(w, cap = StrokeCap.Round)
+                    onDrawBehind {
+                        drawArc(c.track, 0f, FULL_TURN, false, topLeft, arcSize, style = trackStroke)
+                        val left = if (reduced) secondsLeft * MILLIS_PER_SECOND else totalMillis - elapsedMillis
+                        val fraction = if (totalMillis > 0L) (left.toFloat() / totalMillis).coerceIn(0f, 1f) else 0f
+                        drawArc(accent, RING_START, FULL_TURN * fraction, false, topLeft, arcSize, style = arcStroke)
+                    }
+                },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = stroke.toPx()
-            val inset = w / 2f
-            val arcSize = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
-            drawArc(c.track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(w))
-            val fraction = if (totalSeconds > 0) remaining.value / totalSeconds else 0f
-            drawArc(accent, -90f, 360f * fraction, false, Offset(inset, inset), arcSize, style = Stroke(w, cap = StrokeCap.Round))
-        }
         Text(
-            text = formatSeconds(secondsLeft),
+            text = formatSeconds(secondsLeft.toInt()),
             style = if (size >= 120.dp) PeopleHubTheme.type.kpiMedium else MaterialTheme.typography.titleMedium,
             color = c.text,
         )
     }
 }
 
+/** The time counted so far: the banked runs plus the current one, if any. */
+private fun countedMillis(
+    bankedMillis: Long,
+    runStartedAt: Long,
+): Long =
+    if (runStartedAt == NOT_RUNNING) {
+        bankedMillis
+    } else {
+        bankedMillis + (SystemClock.elapsedRealtime() - runStartedAt).coerceAtLeast(0L)
+    }
+
 private const val MILLIS_PER_SECOND = 1_000L
+
+/** [CountdownRing]'s saved start instant while it is paused or not started yet. */
+private const val NOT_RUNNING = -1L
+private const val FULL_TURN = 360f
+
+/** 12 o'clock. */
+private const val RING_START = -90f
 
 /** "5" under a minute, "3:40" above. */
 fun formatSeconds(seconds: Int): String =
@@ -277,7 +336,14 @@ fun SegmentProgress(
     ) {
         repeat(total) { i ->
             val fill by animateFloatAsState(
-                targetValue = if (i < current) 1f else if (i == current) 0.5f else 0f,
+                targetValue =
+                    if (i < current) {
+                        1f
+                    } else if (i == current) {
+                        0.5f
+                    } else {
+                        0f
+                    },
                 animationSpec = spring(stiffness = Spring.StiffnessLow),
                 label = "segment",
             )

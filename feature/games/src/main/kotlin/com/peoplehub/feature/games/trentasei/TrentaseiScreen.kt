@@ -6,7 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.peoplehub.core.domain.model.GameType
@@ -17,8 +17,6 @@ import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.feature.games.R
 import com.peoplehub.feature.games.engine.TrentaseiRules
 import com.peoplehub.feature.games.play.GameScreen
-import com.peoplehub.feature.games.ui.GamesTheme
-import com.peoplehub.feature.games.ui.gameAccent
 
 /** How much of the ember accent warms the stage colour: darker and more intimate than the other games. */
 private const val STAGE_WARMTH = 0.07f
@@ -37,33 +35,29 @@ fun TrentaseiScreen(
     onOpenPerson: (String) -> Unit,
     viewModel: TrentaseiViewModel = hiltViewModel(),
 ) {
-    // The stage colour is derived from the dark tokens, which only exist inside the games theme.
-    GamesTheme {
-        val c = PeopleHubTheme.colors
-        val stage = lerp(c.bg, gameAccent(GameType.TRENTASEI).fill, STAGE_WARMTH)
-        GameScreen(
-            viewModel = viewModel,
-            type = GameType.TRENTASEI,
-            title = stringResource(R.string.games_name_trentasei),
-            description = stringResource(R.string.games_desc_trentasei),
-            onExit = onExit,
-            onOpenPerson = onOpenPerson,
-            answerContent = { turn -> TrentaseiAnswer(turn = turn, onAnswer = viewModel::onAnswer, onSkip = viewModel::onSkip) },
-            revealContent = { turn -> TrentaseiReveal(turn = turn, onJudge = viewModel::onJudge, onNext = viewModel::onNext) },
-            showCategories = false,
-            showRounds = false,
-            showSpicy = false,
-            backdropBase = stage,
-            setupExtra = { data ->
-                StartSetPicker(
-                    startSet = data.setup.startSet,
-                    available = data.setup.available,
-                    onSelect = viewModel::setStartSet,
-                    modifier = Modifier.riseIn(4),
-                )
-            },
-        )
-    }
+    // The frame applies the games theme and warms its stage colour with the ember accent.
+    GameScreen(
+        viewModel = viewModel,
+        type = GameType.TRENTASEI,
+        title = stringResource(R.string.games_name_trentasei),
+        description = stringResource(R.string.games_desc_trentasei),
+        onExit = onExit,
+        onOpenPerson = onOpenPerson,
+        answerContent = { turn -> TrentaseiAnswer(turn = turn, onAnswer = viewModel::onAnswer, onSkip = viewModel::onSkip) },
+        revealContent = { turn -> TrentaseiReveal(turn = turn, onJudge = viewModel::onJudge, onNext = viewModel::onNext) },
+        showCategories = false,
+        showRounds = false,
+        showSpicy = false,
+        stageWarmth = STAGE_WARMTH,
+        setupExtra = { data ->
+            StartSetPicker(
+                startSet = data.setup.startSet,
+                available = data.setup.available,
+                onSelect = viewModel::setStartSet,
+                modifier = Modifier.riseIn(4),
+            )
+        },
+    )
 }
 
 /** "Riparti da": Set I / II / III, with a line on resuming and how many questions the game has. */
@@ -89,7 +83,7 @@ private fun StartSetPicker(
         )
         if (available > 0) {
             Text(
-                text = stringResource(R.string.games_trentasei_count, available),
+                text = pluralStringResource(R.plurals.games_trentasei_count, available, available),
                 style = MaterialTheme.typography.labelMedium,
                 color = c.accentText,
             )

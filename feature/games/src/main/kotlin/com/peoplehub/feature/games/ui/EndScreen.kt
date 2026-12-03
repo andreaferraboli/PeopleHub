@@ -61,7 +61,8 @@ private const val MAX_FLYING_CHIPS = 8
 
 /**
  * The end of a game: the trophy Lottie, the score counting up digit by digit, the new facts as
- * chips that fly into the person's avatar, the save status and the way out.
+ * chips that fly into the person's avatar, the save status and the way out ("Done" and "Play again"
+ * are disabled while the save runs; the back gesture waits too, see [com.peoplehub.feature.games.play.BackAction]).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -131,15 +132,19 @@ fun GameEndScreen(
             )
         }
         SaveLine(status = result.save, name = person.firstName, onRetry = onRetrySave, onOpenPerson = onOpenPerson)
+        // While the answers are being saved there is no way out: leaving now could lose them.
+        val saving = result.save == SaveStatus.SAVING
         VellutoButton(
             text = stringResource(R.string.games_end_done),
             onClick = onDone,
+            enabled = !saving,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         )
         VellutoButton(
             text = stringResource(R.string.games_end_again),
             onClick = onPlayAgain,
             style = VellutoButtonStyle.Ghost,
+            enabled = !saving,
             modifier = Modifier.fillMaxWidth(),
         )
     }

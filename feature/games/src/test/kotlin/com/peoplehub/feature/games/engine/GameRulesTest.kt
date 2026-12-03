@@ -114,7 +114,7 @@ class GameRulesTest {
     }
 
     @Test
-    fun `session answers - only completed cards, with facts, ordered stamps`() {
+    fun `session answers - answered cards, the one still waiting for a guess without it, with facts, ordered stamps`() {
         val cards = listOf(pm, pm.copy(id = "pm-002", trait = "cucina"), pm.copy(id = "pm-003"))
         var s = Ritual.unlock(Ritual.shuffleDone(Ritual.start(PiuMenoRules.order, cards.map(PiuMenoRules::needsGuess))))
         val scorer: Scorer = { i, real, guess -> PiuMenoRules.score(cards[i], real, guess) }
@@ -127,10 +127,12 @@ class GameRulesTest {
         val answers =
             SessionAnswers.build(PiuMenoRules, cards, s, "p1", "sess", Gender.MALE, startedAt = 1_000L)
 
-        assertEquals(listOf("pm-001", "pm-002"), answers.map { it.itemId })
-        assertEquals(listOf(GameOutcome.CLOSE, GameOutcome.MATCH), answers.map { it.outcome })
-        assertEquals(listOf("Più: ti fa ridere", "Meno: cucina"), answers.map { it.fact })
-        assertEquals(listOf(1_000L, 1_001L), answers.map { it.at })
+        // The third card was answered by the person but not guessed yet: saved anyway, without guess and outcome.
+        assertEquals(listOf("pm-001", "pm-002", "pm-003"), answers.map { it.itemId })
+        assertEquals(listOf(GameOutcome.CLOSE, GameOutcome.MATCH, null), answers.map { it.outcome })
+        assertEquals(listOf("indiff", "meno", null), answers.map { it.guess })
+        assertEquals(listOf("Più: ti fa ridere", "Meno: cucina", "Più: ti fa ridere"), answers.map { it.fact })
+        assertEquals(listOf(1_000L, 1_001L, 1_002L), answers.map { it.at })
         assertTrue(answers.all { it.sessionId == "sess" && it.personId == "p1" && it.game == GameType.PIU_MENO })
         assertEquals("La tua fidanzata ti fa ridere", answers[0].prompt)
     }

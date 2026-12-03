@@ -21,9 +21,6 @@
     <string name="games_regali_open_gift">Apri il regalo</string>
     <string name="games_regali_tile_a11y">%1$s. %2$s: %3$s. Tu: %4$s. %5$s</string>
     <string name="games_regali_tile_hidden">Carta ancora coperta</string>
-    <string name="games_regali_outcome_match">Preso</string>
-    <string name="games_regali_outcome_close">Vicino</string>
-    <string name="games_regali_outcome_miss">Mancato</string>
     <string name="games_regali_matches">%1$d su %2$d indovinati</string>
     <string name="games_regali_safe_title">Regali sicuri</string>
     <string name="games_regali_safe_subtitle">Avete detto sì entrambi: con %1$s vai sul sicuro.</string>

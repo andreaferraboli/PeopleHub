@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,7 +65,7 @@ internal fun emojiStyle(size: Int): TextStyle =
 
 /**
  * The face of a Più/Meno card: category chip (and a small flame on spicy cards), the emoji and the
- * statement, on a lit surface gradient. [overlay] is drawn on top (the swipe stamps).
+ * statement, on a lit surface gradient.
  */
 @Composable
 internal fun PiuMenoCardFace(
@@ -74,7 +73,6 @@ internal fun PiuMenoCardFace(
     prompt: String,
     accent: GameAccent,
     modifier: Modifier = Modifier,
-    overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val c = PeopleHubTheme.colors
     Box(
@@ -119,7 +117,6 @@ internal fun PiuMenoCardFace(
                 modifier = Modifier.padding(top = 16.dp),
             )
         }
-        overlay()
     }
 }
 

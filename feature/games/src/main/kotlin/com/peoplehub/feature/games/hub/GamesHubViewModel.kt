@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import java.text.Normalizer
 import javax.inject.Inject
 
 /**
@@ -69,17 +68,20 @@ class GamesHubViewModel
                 }
             }
 
+        /** The people matching the search (domain search: name, notes, tags, interests), birthday-only left out. */
+        private val matching =
+            query.flatMapLatest { q -> getPeople(PeopleFilter(query = q, includeBirthdayOnly = false)) }
+
         val state: StateFlow<UiState<GamesHubData>> =
-            combine(getPeople(PeopleFilter()), query, selectedId, knowPercent) { everyone, q, id, percent ->
+            combine(getPeople(PeopleFilter()), matching, query, selectedId, knowPercent) { everyone, found, q, id, percent ->
                 val selected = id?.let { wanted -> everyone.firstOrNull { it.id == wanted } }
-                val playable = everyone.filter { !it.birthdayOnly }
                 val ui: UiState<GamesHubData> =
-                    if (playable.isEmpty() && selected == null) {
+                    if (everyone.none { !it.birthdayOnly } && selected == null) {
                         UiState.Empty
                     } else {
                         UiState.Success(
                             GamesHubData(
-                                people = playable.filter { matches(it, q) },
+                                people = found,
                                 query = q,
                                 selected = selected,
                                 knowPercent = percent,
@@ -110,19 +112,3 @@ class GamesHubViewModel
             const val STOP_TIMEOUT_MILLIS = 5_000L
         }
     }
-
-/** Every word of [query] appears in the person's name (case and accent insensitive). */
-internal fun matches(
-    person: Person,
-    query: String,
-): Boolean {
-    val words = fold(query).split(' ').filter { it.isNotBlank() }
-    if (words.isEmpty()) return true
-    val name = fold(person.fullName)
-    return words.all { it in name }
-}
-
-private val Diacritics = Regex("\\p{Mn}+")
-
-private fun fold(text: String): String =
-    Diacritics.replace(Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD), "").trim()

@@ -21,8 +21,7 @@ internal object QuestoQuelloSequence {
     const val STREAK_FOR_BURST: Int = 3
 
     /** Indices of the pairs the person answered (Andrea's turn and the reveals go through these only). */
-    fun playable(state: RitualState): List<Int> =
-        state.items.indices.filter { !state.items[it].skipped && state.items[it].real != null }
+    fun playable(state: RitualState): List<Int> = state.answeredIndices
 
     /** 0-based position of [index] in [indices], 0 when it is not there. */
     fun positionOf(

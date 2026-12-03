@@ -3,14 +3,18 @@ package com.peoplehub.feature.games.engine
 import com.peoplehub.core.domain.model.GameAnswer
 import com.peoplehub.core.domain.model.GameOutcome
 import com.peoplehub.core.domain.model.Gender
+import java.util.UUID
 import kotlin.math.roundToInt
 
 /** Turns a game into the [GameAnswer]s to save, and the answer history into a score. Pure. */
 object SessionAnswers {
     /**
-     * The answers of every completed card of [state], in play order. Each one is stamped
-     * `startedAt + index` so the history keeps the play order inside a session (the interests
-     * projection sorts by `at`, most recent first).
+     * The answers of every card the person answered in [state], in play order, including the ones
+     * Andrea did not guess yet (a game left half way): those keep `guess` and `outcome` null, while
+     * the fact is computed from the person's answer anyway. Each one is stamped `startedAt + index` so
+     * the history keeps the play order inside a session (the interests projection sorts by `at`, most
+     * recent first), and gets the stable id [answerId], so saving the same game again rewrites the
+     * same documents instead of adding new ones.
      *
      * @param cards the cards of the game, aligned with `state.items`.
      */
@@ -23,15 +27,17 @@ object SessionAnswers {
         gender: Gender?,
         startedAt: Long,
     ): List<GameAnswer> =
-        state.completedIndices.mapNotNull { i ->
+        state.answeredIndices.mapNotNull { i ->
             val card = cards.getOrNull(i) ?: return@mapNotNull null
             val item = state.items[i]
             val real = item.real ?: return@mapNotNull null
+            val itemId = rules.itemId(card)
             GameAnswer(
+                id = answerId(sessionId, itemId),
                 personId = personId,
                 sessionId = sessionId,
                 game = rules.type,
-                itemId = rules.itemId(card),
+                itemId = itemId,
                 category = rules.category(card),
                 prompt = rules.prompt(card, gender),
                 real = real,
@@ -41,6 +47,12 @@ object SessionAnswers {
                 at = startedAt + i,
             )
         }
+
+    /** The document id of the answer to card [itemId] in match [sessionId]: the same on every save. */
+    fun answerId(
+        sessionId: String,
+        itemId: String,
+    ): String = UUID.nameUUIDFromBytes("$sessionId/$itemId".toByteArray(Charsets.UTF_8)).toString()
 
     /**
      * "Vi conoscete al N%": the average points (MATCH 1, CLOSE 0.5, MISS 0) of the latest answer

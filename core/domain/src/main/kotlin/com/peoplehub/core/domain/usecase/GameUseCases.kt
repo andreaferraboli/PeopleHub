@@ -4,7 +4,6 @@ import com.peoplehub.core.domain.model.GameAnswer
 import com.peoplehub.core.domain.repository.GameAnswerRepository
 import com.peoplehub.core.domain.repository.PeopleRepository
 import com.peoplehub.core.domain.util.GameProjection
-import kotlinx.coroutines.flow.first
 import java.util.UUID
 import javax.inject.Inject
 
@@ -14,8 +13,10 @@ import javax.inject.Inject
  * ([GameProjection]) and, when [invoke] gets a `notesBlock` (the free answers of the 36 questions,
  * already dated by the caller), it is appended to their notes.
  *
- * The person is written only when something changed. Throws when an answer belongs to another person
- * or when a write fails; the caller wraps it in a `Result`.
+ * Safe to retry: answers with the same id overwrite themselves, and a notes block already present in
+ * the notes is not appended again. The person is written only when something changed. Throws when an
+ * answer belongs to another person, when the history cannot be read (offline, see
+ * [GameAnswerRepository.getForPerson]) or when a write fails; the caller wraps it in a `Result`.
  */
 class SaveGameSessionUseCase
     @Inject
@@ -30,12 +31,13 @@ class SaveGameSessionUseCase
             notesBlock: String?,
         ) {
             require(answers.all { it.personId == personId }) { "Every answer must belong to $personId" }
-            // Ids drawn here, so the history read below can be merged with what is being saved without
-            // depending on when the listener sees the new documents.
+            // Callers give stable ids (a retry rewrites the same documents); a missing one is drawn here,
+            // so the history read below can be merged with what is being saved.
             val stamped = answers.map { it.copy(id = it.id.ifEmpty { UUID.randomUUID().toString() }) }
-            val savedIds = stamped.map { it.id }.toSet()
-            val history = gameAnswers.observeForPerson(personId).first().filterNot { it.id in savedIds } + stamped
+            // Written first: even if the history read below fails offline, the answers are queued.
             if (stamped.isNotEmpty()) gameAnswers.saveAll(stamped)
+            val savedIds = stamped.map { it.id }.toSet()
+            val history = gameAnswers.getForPerson(personId).filterNot { it.id in savedIds } + stamped
 
             val person = people.getPerson(personId) ?: return
             val updated =
@@ -46,11 +48,13 @@ class SaveGameSessionUseCase
             if (updated != person) people.upsertPerson(updated)
         }
 
+        /** [block] after [notes]; unchanged when it is empty or already there (a retried save). */
         private fun appendNotes(notes: String, block: String?): String {
             val addition = block?.trim().orEmpty()
             return when {
                 addition.isEmpty() -> notes
                 notes.isBlank() -> addition
+                notes.contains(addition) -> notes
                 else -> notes.trimEnd() + "\n\n" + addition
             }
         }

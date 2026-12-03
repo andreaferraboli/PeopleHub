@@ -35,9 +35,7 @@ class RegaliViewModel
             saveGameSession,
             clock,
         ) {
-        override suspend fun loadCards(): Result<List<GiftCard>> {
-            return decks.regali().map { it.gifts }
-        }
+        override suspend fun loadCards(): Result<List<GiftCard>> = decks.regali().map { it.gifts }
 
         override fun categoryOf(card: GiftCard): String = card.category
 

@@ -56,6 +56,9 @@
     <string name="games_outcome_match">Preso in pieno!</string>
     <string name="games_outcome_close">Ci sei vicino</string>
     <string name="games_outcome_miss">Mancato</string>
+    <string name="games_outcome_match_short">Preso</string>
+    <string name="games_outcome_close_short">Vicino</string>
+    <string name="games_outcome_miss_short">Mancato</string>
     <string name="games_answer_of">La risposta di %1$s</string>
     <string name="games_guess_of_you">La tua ipotesi</string>
     <string name="games_next">Avanti</string>

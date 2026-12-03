@@ -1,6 +1,5 @@
 package com.peoplehub.feature.games.piumeno
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -66,6 +65,7 @@ import com.peoplehub.feature.games.ui.CardBack
 import com.peoplehub.feature.games.ui.FlipCard
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.OutcomeCelebration
+import com.peoplehub.feature.games.ui.outcomeStyle
 import com.peoplehub.feature.games.ui.shake
 import kotlinx.coroutines.delay
 
@@ -141,10 +141,11 @@ internal fun PiuMenoReveal(
             ) { showing ->
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     if (showing && outcome != null) {
+                        val tone = outcomeStyle(outcome)
                         Text(
-                            text = stringResource(outcomeLabel(outcome)),
+                            text = stringResource(tone.label),
                             style = MaterialTheme.typography.displaySmall,
-                            color = outcomeColor(outcome),
+                            color = tone.content,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -297,25 +298,6 @@ private fun AnswerColumn(
                 )
             }
         }
-    }
-}
-
-/** The label of an outcome ("Preso in pieno!", "Ci sei vicino", "Mancato"). */
-@StringRes
-private fun outcomeLabel(outcome: GameOutcome): Int =
-    when (outcome) {
-        GameOutcome.MATCH -> R.string.games_outcome_match
-        GameOutcome.CLOSE -> R.string.games_outcome_close
-        GameOutcome.MISS -> R.string.games_outcome_miss
-    }
-
-@Composable
-private fun outcomeColor(outcome: GameOutcome): Color {
-    val c = PeopleHubTheme.colors
-    return when (outcome) {
-        GameOutcome.MATCH -> c.ok
-        GameOutcome.CLOSE -> c.accentText
-        GameOutcome.MISS -> c.err
     }
 }
 

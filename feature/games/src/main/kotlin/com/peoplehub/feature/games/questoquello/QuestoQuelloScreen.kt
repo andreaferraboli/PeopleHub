@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -17,9 +16,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.peoplehub.core.domain.model.GameType
-import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.feature.games.R
 import com.peoplehub.feature.games.deck.QuestoQuelloChoice
 import com.peoplehub.feature.games.engine.Player
@@ -39,12 +36,6 @@ fun QuestoQuelloScreen(
     onOpenPerson: (String) -> Unit,
     viewModel: QuestoQuelloViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val ritual =
-        when (val s = state) {
-            is UiState.Success -> s.data.ritual
-            else -> null
-        }
     GameScreen(
         viewModel = viewModel,
         type = GameType.QUESTO_QUELLO,
@@ -56,7 +47,7 @@ fun QuestoQuelloScreen(
             QuestoQuelloTurn(turn = turn, onPick = viewModel::onAnswer, onTimeout = viewModel::onSkip)
         },
         revealContent = { turn -> QuestoQuelloReveal(turn = turn, onNext = viewModel::onNext) },
-        handOffSubtitle = { player -> handOffLine(player, ritual) },
+        handOffSubtitle = { player, ritual -> handOffLine(player, ritual) },
     )
 }
 
@@ -64,10 +55,9 @@ fun QuestoQuelloScreen(
 @Composable
 private fun handOffLine(
     player: Player,
-    ritual: RitualState?,
-): String? {
-    if (ritual == null) return null
-    return when (player) {
+    ritual: RitualState,
+): String =
+    when (player) {
         Player.PERSON -> {
             val n = ritual.items.size
             if (n == 1) {
@@ -85,7 +75,6 @@ private fun handOffLine(
             }
         }
     }
-}
 
 /**
  * The big emoji and the label of one side of a pair, centred in its half.

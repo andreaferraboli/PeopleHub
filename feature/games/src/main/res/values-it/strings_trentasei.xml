@@ -4,7 +4,11 @@
     <string name="games_trentasei_start_from">Riparti da</string>
     <string name="games_trentasei_set_option">Set %1$s</string>
     <string name="games_trentasei_resume_hint">Le 36 domande chiedono tempo: fermatevi quando volete e la prossima volta riprendete dal set a cui eravate arrivati.</string>
-    <string name="games_trentasei_count">%1$d domande in questa partita</string>
+    <plurals name="games_trentasei_count">
+        <item quantity="one">%1$d domanda in questa partita</item>
+        <item quantity="many">%1$d domande in questa partita</item>
+        <item quantity="other">%1$d domande in questa partita</item>
+    </plurals>
 
     <!-- Chapters -->
     <string name="games_trentasei_chapter">Capitolo %1$s</string>

@@ -60,7 +60,11 @@ fun GamesEntryCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(text = stringResource(R.string.games_entry_title), style = MaterialTheme.typography.headlineLarge, color = c.text)
+                        Text(
+                            text = stringResource(R.string.games_entry_title),
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = c.text,
+                        )
                         Text(
                             text = stringResource(R.string.games_entry_subtitle),
                             style = MaterialTheme.typography.bodyMedium,

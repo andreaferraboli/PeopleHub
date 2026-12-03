@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,6 +44,7 @@ import com.peoplehub.core.ui.components.EmptyView
 import com.peoplehub.core.ui.components.ErrorView
 import com.peoplehub.core.ui.components.GlassIconButton
 import com.peoplehub.core.ui.components.LoadingView
+import com.peoplehub.core.ui.components.TextAction
 import com.peoplehub.core.ui.components.UiStateContent
 import com.peoplehub.core.ui.icon.VellutoIcons
 import com.peoplehub.core.ui.state.UiState
@@ -79,7 +83,12 @@ data class AnswerTurn<C>(
     val ritual: RitualState,
 )
 
-/** A reveal, handed to the game's reveal content. */
+/**
+ * A reveal, handed to the game's reveal content.
+ *
+ * @property cards every card of the game (aligned with `ritual.items`), e.g. for a reveal that shows
+ * them all at once.
+ */
 data class RevealTurn<C>(
     val index: Int,
     val card: C,
@@ -87,6 +96,7 @@ data class RevealTurn<C>(
     val person: Person,
     val total: Int,
     val accent: GameAccent,
+    val cards: List<C>,
     val ritual: RitualState,
 )
 
@@ -100,8 +110,13 @@ data class RevealTurn<C>(
  * the answer and the reveal contents stay composed across cards (their `index` changes), so the
  * game can animate the hand-over between cards itself (card stack, split screen).
  *
- * @param backdropBase the stage colour (the 36 questions pass a warmer, darker one).
- * @param handOffSubtitle the line under the hand-off title for [Player]; `null` = default.
+ * Back and the close button follow [RitualViewModel.backAction], which does not depend on the loading
+ * state: with a game in progress (or a failed save) they always ask first, even over an error.
+ *
+ * @param stageWarmth how much of the game's accent warms the stage colour (the 36 questions pass a
+ * little for a warmer, darker stage); 0 = the plain stage.
+ * @param handOffSubtitle the line under the hand-off title for [Player] at the given state of the
+ * game; `null` = default.
  */
 @Composable
 fun <C> GameScreen(
@@ -117,37 +132,56 @@ fun <C> GameScreen(
     showCategories: Boolean = true,
     showRounds: Boolean = true,
     showSpicy: Boolean = true,
-    backdropBase: Color? = null,
-    handOffSubtitle: @Composable (Player) -> String? = { null },
+    stageWarmth: Float = 0f,
+    handOffSubtitle: @Composable (Player, RitualState) -> String? = { _, _ -> null },
     setupExtra: @Composable ColumnScope.(GameScreenData<C>) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
+    val backAction by viewModel.backAction.collectAsStateWithLifecycle()
+    val exitStatus by viewModel.exitStatus.collectAsStateWithLifecycle()
+    val notice by viewModel.notice.collectAsStateWithLifecycle()
     LaunchedEffect(closed) { if (closed) onExit() }
 
     GamesTheme {
         val accent = gameAccent(type)
         val c = PeopleHubTheme.colors
         var confirmExit by rememberSaveable { mutableStateOf(false) }
-        var leaving by remember { mutableStateOf(false) }
+        val snackbars = remember { SnackbarHostState() }
+        val personNotSaved = stringResource(R.string.games_person_not_saved)
+        LaunchedEffect(notice) {
+            if (notice != null) {
+                snackbars.showSnackbar(personNotSaved)
+                viewModel.onNoticeShown()
+            }
+        }
         val data =
             when (val s = state) {
                 is UiState.Success -> s.data
                 else -> null
             }
         val playing = data != null && data.stage == GameStage.PLAYING
-        val inGame = playing && data?.ritual?.phase != RitualPhase.Finished
-        BackHandler(enabled = inGame) { confirmExit = true }
+        // Close, back and "Done" all go the same way: out, through the dialog, or nowhere while saving.
+        val leave: () -> Unit = {
+            when (backAction) {
+                BackAction.EXIT -> onExit()
+                BackAction.CONFIRM -> confirmExit = true
+                BackAction.WAIT -> Unit
+            }
+        }
+        BackHandler(enabled = backAction != BackAction.EXIT) { leave() }
+        val base = if (stageWarmth > 0f) lerp(c.bg, accent.fill, stageWarmth) else c.bg
 
-        GameBackdrop(accent = accent.glow, base = backdropBase ?: c.bg, modifier = modifier) {
+        GameBackdrop(accent = accent.glow, base = base, modifier = modifier) {
             Scaffold(
                 containerColor = Color.Transparent,
+                snackbarHost = { SnackbarHost(snackbars) },
                 topBar = {
                     GameTopBar(
                         title = title,
                         ritual = if (playing) data?.ritual else null,
                         accent = accent,
-                        onClose = { if (inGame) confirmExit = true else onExit() },
+                        onClose = leave,
                     )
                 },
             ) { padding ->
@@ -160,10 +194,15 @@ fun <C> GameScreen(
                                 description = stringResource(R.string.games_deck_empty_desc),
                             )
                         },
-                        errorContent = { ErrorView(message = stringResource(R.string.games_load_error)) },
+                        errorContent = {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                ErrorView(message = stringResource(R.string.games_load_error))
+                                TextAction(label = stringResource(R.string.games_retry), onClick = viewModel::retry)
+                            }
+                        },
                     ) { d ->
                         when {
-                            leaving -> LoadingView()
+                            exitStatus == ExitStatus.LEAVING -> LoadingView()
                             d.stage == GameStage.SETUP ->
                                 GameSetupContent(
                                     person = d.person,
@@ -187,7 +226,7 @@ fun <C> GameScreen(
                                     person = d.person,
                                     result = d.result,
                                     accent = accent,
-                                    onDone = onExit,
+                                    onDone = leave,
                                     onPlayAgain = viewModel::playAgain,
                                     onRetrySave = viewModel::retrySave,
                                     onOpenPerson = { onOpenPerson(d.person.id) },
@@ -217,12 +256,25 @@ fun <C> GameScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         confirmExit = false
-                        leaving = true
                         viewModel.exitAndSave()
                     }) { Text(stringResource(R.string.games_exit_confirm)) }
                 },
                 dismissButton = {
                     TextButton(onClick = { confirmExit = false }) { Text(stringResource(R.string.games_exit_keep_playing)) }
+                },
+            )
+        }
+
+        if (exitStatus == ExitStatus.FAILED) {
+            AlertDialog(
+                onDismissRequest = viewModel::dismissExitError,
+                title = { Text(stringResource(R.string.games_exit_failed_title)) },
+                text = { Text(stringResource(R.string.games_exit_failed_text)) },
+                confirmButton = {
+                    TextButton(onClick = viewModel::exitAndSave) { Text(stringResource(R.string.games_retry)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = viewModel::exitWithoutSaving) { Text(stringResource(R.string.games_exit_discard)) }
                 },
             )
         }
@@ -250,7 +302,7 @@ private fun <C> RitualPhases(
     viewModel: RitualViewModel<C>,
     answerContent: @Composable (AnswerTurn<C>) -> Unit,
     revealContent: @Composable (RevealTurn<C>) -> Unit,
-    handOffSubtitle: @Composable (Player) -> String?,
+    handOffSubtitle: @Composable (Player, RitualState) -> String?,
 ) {
     val reduced = PeopleHubTheme.motion.reduced
     AnimatedContent(
@@ -275,7 +327,7 @@ private fun <C> RitualPhases(
                     accent = accent,
                     onUnlocked = viewModel::onUnlock,
                     sealed = phase.to == Player.ANDREA,
-                    subtitle = handOffSubtitle(phase.to),
+                    subtitle = handOffSubtitle(phase.to, ritual),
                 )
             is RitualPhase.Answer -> {
                 val card = data.cards.getOrNull(phase.index)
@@ -306,6 +358,7 @@ private fun <C> RitualPhases(
                             person = data.person,
                             total = data.cards.size,
                             accent = accent,
+                            cards = data.cards,
                             ritual = ritual,
                         ),
                     )
@@ -346,7 +399,12 @@ private fun GameTopBar(
         }
         val index = ritual?.currentIndex
         if (ritual != null && index != null) {
-            SegmentProgress(total = ritual.items.size, current = index, accent = accent.fill, modifier = Modifier.padding(horizontal = 4.dp))
+            SegmentProgress(
+                total = ritual.items.size,
+                current = index,
+                accent = accent.fill,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
         }
     }
 }

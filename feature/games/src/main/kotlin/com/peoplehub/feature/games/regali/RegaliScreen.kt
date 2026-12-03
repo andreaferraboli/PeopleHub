@@ -1,14 +1,10 @@
 package com.peoplehub.feature.games.regali
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.peoplehub.core.domain.model.GameType
-import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.feature.games.R
-import com.peoplehub.feature.games.deck.GiftCard
 import com.peoplehub.feature.games.play.GameScreen
 
 /**
@@ -22,13 +18,6 @@ fun RegaliScreen(
     onOpenPerson: (String) -> Unit,
     viewModel: RegaliViewModel = hiltViewModel(),
 ) {
-    // The reveal shows every card of the game at once, while the frame hands it only the current one.
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val cards: List<GiftCard> =
-        when (val s = state) {
-            is UiState.Success -> s.data.cards
-            else -> emptyList()
-        }
     GameScreen(
         viewModel = viewModel,
         type = GameType.REGALI,
@@ -37,6 +26,6 @@ fun RegaliScreen(
         onExit = onExit,
         onOpenPerson = onOpenPerson,
         answerContent = { turn -> RegaliSwipeTurn(turn = turn, onAnswer = viewModel::onAnswer) },
-        revealContent = { turn -> RegaliReveal(turn = turn, cards = cards, onNext = viewModel::onNext) },
+        revealContent = { turn -> RegaliReveal(turn = turn, cards = turn.cards, onNext = viewModel::onNext) },
     )
 }

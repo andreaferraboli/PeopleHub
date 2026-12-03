@@ -56,6 +56,7 @@ import com.peoplehub.feature.games.ui.CardBack
 import com.peoplehub.feature.games.ui.FlipCard
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.OutcomeCelebration
+import com.peoplehub.feature.games.ui.outcomeStyle
 import com.peoplehub.feature.games.ui.shake
 import kotlinx.coroutines.delay
 
@@ -307,28 +308,22 @@ private fun JudgePanel(
     }
 }
 
-/** The verdict in serif and "Avanti". */
+/** The verdict in serif, in its shared [outcomeStyle] colour, and "Avanti". */
 @Composable
 private fun VerdictPanel(
     outcome: GameOutcome,
     onNext: () -> Unit,
 ) {
-    val c = PeopleHubTheme.colors
-    val (label, color) =
-        when (outcome) {
-            GameOutcome.MATCH -> R.string.games_outcome_match to c.accentText
-            GameOutcome.CLOSE -> R.string.games_outcome_close to c.text
-            GameOutcome.MISS -> R.string.games_outcome_miss to c.text2
-        }
+    val tone = outcomeStyle(outcome)
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(PeopleHubTheme.spacing.l),
     ) {
         Text(
-            text = stringResource(label),
+            text = stringResource(tone.label),
             style = MaterialTheme.typography.displaySmall,
-            color = color,
+            color = tone.content,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )

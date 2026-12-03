@@ -159,8 +159,16 @@ fun GenderStep(
             textAlign = TextAlign.Center,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
-            GenderChoice(label = stringResource(R.string.games_gender_male), onClick = { onSetGender(Gender.MALE) }, modifier = Modifier.weight(1f))
-            GenderChoice(label = stringResource(R.string.games_gender_female), onClick = { onSetGender(Gender.FEMALE) }, modifier = Modifier.weight(1f))
+            GenderChoice(
+                label = stringResource(R.string.games_gender_male),
+                onClick = { onSetGender(Gender.MALE) },
+                modifier = Modifier.weight(1f),
+            )
+            GenderChoice(
+                label = stringResource(R.string.games_gender_female),
+                onClick = { onSetGender(Gender.FEMALE) },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

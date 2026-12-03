@@ -165,7 +165,10 @@ fun SlideToUnlock(
                                 offset.animateTo(maxPx, spring(stiffness = Spring.StiffnessMedium))
                                 unlock()
                             } else {
-                                offset.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
+                                offset.animateTo(
+                                    0f,
+                                    spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                                )
                             }
                         },
                     ),
@@ -208,4 +211,3 @@ private fun Modifier.shimmer(
     }
 
 private const val SHIMMER_BAND = 0.3f
-

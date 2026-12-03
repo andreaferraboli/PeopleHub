@@ -23,8 +23,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
@@ -76,6 +76,7 @@ import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameHaptics
 import com.peoplehub.feature.games.ui.GameLottie
 import com.peoplehub.feature.games.ui.OutcomeCelebration
+import com.peoplehub.feature.games.ui.outcomeStyle
 import com.peoplehub.feature.games.ui.shake
 import kotlinx.coroutines.delay
 
@@ -161,8 +162,8 @@ internal fun RegaliReveal(
             if (reduced) {
                 fadeIn(tween(0)) togetherWith fadeOut(tween(0))
             } else {
-                (fadeIn(tween(420)) + scaleIn(spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow), initialScale = 0.9f)) togetherWith
-                    fadeOut(tween(220))
+                val settle = spring<Float>(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow)
+                (fadeIn(tween(420)) + scaleIn(settle, initialScale = 0.9f)) togetherWith fadeOut(tween(220))
             }
         },
         label = "regaliReveal",
@@ -272,6 +273,7 @@ private fun RevealTile(
     val c = PeopleHubTheme.colors
     val reduced = PeopleHubTheme.motion.reduced
     val outcome = item.outcome
+    val tone = outcomeStyle(outcome ?: GameOutcome.MISS)
     val turnedOnScreen = remember { !flipped }
     val pop = remember { Animatable(1f) }
     LaunchedEffect(flipped) {
@@ -290,7 +292,7 @@ private fun RevealTile(
                 personName,
                 answerWord(item.real),
                 answerWord(item.guess),
-                outcomeLabel(outcome),
+                stringResource(tone.shortLabel),
             )
         } else {
             stringResource(R.string.games_regali_tile_hidden)
@@ -307,13 +309,12 @@ private fun RevealTile(
                 }.clearAndSetSemantics { contentDescription = description },
         front = { CardBack(accent = accent, modifier = Modifier.matchParentSize()) },
         back = {
-            val tone = outcomeTone(outcome, c)
             Column(
                 modifier =
                     Modifier
                         .matchParentSize()
                         .background(c.surface, VellutoShapes.CardSmall)
-                        .border(2.dp, tone.first, VellutoShapes.CardSmall)
+                        .border(2.dp, tone.content, VellutoShapes.CardSmall)
                         .padding(horizontal = 8.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -330,7 +331,12 @@ private fun RevealTile(
                 Spacer(Modifier.weight(1f))
                 AnswerLine(name = personName, code = item.real)
                 AnswerLine(name = stringResource(R.string.games_you_short), code = item.guess)
-                StatusPill(label = outcomeLabel(outcome), content = tone.first, container = tone.second)
+                StatusPill(
+                    label = stringResource(tone.shortLabel),
+                    content = tone.content,
+                    container = tone.container,
+                    icon = tone.icon,
+                )
             }
         },
     )
@@ -472,24 +478,4 @@ private fun answerColor(
         RegaliRules.NO -> c.err
         RegaliRules.MAYBE -> c.accentText
         else -> c.text2
-    }
-
-/** The short label of an outcome on a tile. */
-@Composable
-private fun outcomeLabel(outcome: GameOutcome?): String =
-    when (outcome) {
-        GameOutcome.MATCH -> stringResource(R.string.games_regali_outcome_match)
-        GameOutcome.CLOSE -> stringResource(R.string.games_regali_outcome_close)
-        GameOutcome.MISS, null -> stringResource(R.string.games_regali_outcome_miss)
-    }
-
-/** Border / label colour and pill fill of an outcome. */
-private fun outcomeTone(
-    outcome: GameOutcome?,
-    c: VellutoColors,
-): Pair<Color, Color> =
-    when (outcome) {
-        GameOutcome.MATCH -> c.ok to c.okSoft
-        GameOutcome.CLOSE -> c.warn to c.warnSoft
-        GameOutcome.MISS, null -> c.err to c.errSoft
     }

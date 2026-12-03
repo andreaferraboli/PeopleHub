@@ -56,6 +56,9 @@
     <string name="games_outcome_match">Spot on!</string>
     <string name="games_outcome_close">Close</string>
     <string name="games_outcome_miss">Missed</string>
+    <string name="games_outcome_match_short">Match</string>
+    <string name="games_outcome_close_short">Close</string>
+    <string name="games_outcome_miss_short">Miss</string>
     <string name="games_answer_of">%1$s\'s answer</string>
     <string name="games_guess_of_you">Your guess</string>
     <string name="games_next">Next</string>

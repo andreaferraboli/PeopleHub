@@ -64,21 +64,23 @@ fun ShuffleScreen(
             return@LaunchedEffect
         }
         coroutineScope {
-            spread.mapIndexed { i, a ->
-                async {
-                    delay(i * FAN_STAGGER_MILLIS)
-                    a.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow))
-                }
-            }.awaitAll()
+            spread
+                .mapIndexed { i, a ->
+                    async {
+                        delay(i * FAN_STAGGER_MILLIS)
+                        a.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow))
+                    }
+                }.awaitAll()
         }
         delay(FAN_HOLD_MILLIS)
         coroutineScope {
-            spread.mapIndexed { i, a ->
-                async {
-                    delay((FAN_CARDS - 1 - i) * FAN_STAGGER_MILLIS / 2)
-                    a.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
-                }
-            }.awaitAll()
+            spread
+                .mapIndexed { i, a ->
+                    async {
+                        delay((FAN_CARDS - 1 - i) * FAN_STAGGER_MILLIS / 2)
+                        a.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
+                    }
+                }.awaitAll()
         }
         countdown = true
     }
