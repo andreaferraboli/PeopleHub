@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -44,8 +45,12 @@ import com.peoplehub.feature.games.play.GameSetup
 
 /**
  * The preparation of a game: who plays (avatar), the game's title and rules, the spicy switch, the
- * categories, how many cards, plus [extra] options of the game, and the start button. When the
- * person has no gender yet it shows only [GenderStep].
+ * categories, how many cards, plus [extra] options of the game, the cards already played with the
+ * person ([ReplayOption]) and the start button. When the person has no gender yet it shows only
+ * [GenderStep].
+ *
+ * @param scope what the current choice covers, for "you already played every card of …"; `null` =
+ * the selected categories, or [title] when all of them are selected.
  */
 @Composable
 fun GameSetupContent(
@@ -59,11 +64,13 @@ fun GameSetupContent(
     onToggleCategory: (String) -> Unit,
     onAllCategories: () -> Unit,
     onSetRounds: (Int) -> Unit,
+    onSetReplay: (Boolean) -> Unit,
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
     showCategories: Boolean = true,
     showRounds: Boolean = true,
     showSpicy: Boolean = true,
+    scope: String? = null,
     extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     if (person.gender == null) {
@@ -114,7 +121,18 @@ fun GameSetupContent(
             }
         }
         extra()
-        if (!setup.canStart) {
+        if (setup.playedCount > 0) {
+            ReplayOption(
+                setup = setup,
+                personName = person.firstName,
+                scope = scope ?: setup.selectedCategories.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: title,
+                onToggle = onSetReplay,
+                // The 36 questions count their questions in their own picker.
+                showNewCount = showRounds,
+                modifier = Modifier.riseIn(5),
+            )
+        }
+        if (!setup.canStart && !setup.allPlayed) {
             Text(
                 text = stringResource(R.string.games_no_cards),
                 style = MaterialTheme.typography.bodySmall,
@@ -128,6 +146,59 @@ fun GameSetupContent(
             breathing = true,
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).riseIn(5),
         )
+    }
+}
+
+/**
+ * The cards already played with the person: how many new ones the choice leaves (or, when none, that
+ * every card was already played) and the switch that deals the played ones again, so the person can
+ * change an answer.
+ */
+@Composable
+private fun ReplayOption(
+    setup: GameSetup,
+    personName: String,
+    scope: String,
+    onToggle: (Boolean) -> Unit,
+    showNewCount: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val c = PeopleHubTheme.colors
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (setup.allPlayed) {
+            Text(
+                text = stringResource(R.string.games_all_played, scope, personName),
+                style = MaterialTheme.typography.titleMedium,
+                color = if (setup.replayPlayed) c.text else c.warn,
+            )
+        } else if (showNewCount) {
+            Text(
+                text = pluralStringResource(R.plurals.games_new_cards, setup.newCount, setup.newCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = c.accentText,
+            )
+        }
+        GlassPanel(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Switch) { onToggle(!setup.replayPlayed) }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = stringResource(R.string.games_replay_title), style = MaterialTheme.typography.titleMedium, color = c.text)
+                    Text(
+                        text = pluralStringResource(R.plurals.games_replay_hint, setup.playedCount, setup.playedCount, personName),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.text2,
+                    )
+                }
+                VellutoSwitch(checked = setup.replayPlayed, onCheckedChange = null)
+            }
+        }
     }
 }
 

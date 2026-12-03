@@ -187,8 +187,37 @@ person's `interests` from their **whole** game history (`GameProjection` in `cor
 - Only the `🎲 ` entries of the categories present in the history are rewritten, in place; a category
   left without facts loses its entry. Entries typed by hand and other game categories stay untouched
   and in the same order; new categories are appended at the end, the most recently played first.
-- The free answers of the 36 questions are not projected (`fact: null`): the app appends them to the
-  person's `notes` as a dated block.
+- The free answers of the 36 questions are not projected (`fact: null`): they go into the person's
+  `notes` (below).
+
+**Playing again.** The same game can be played again with the same person; the history keeps every
+answer and the **latest one wins** everywhere (interests above, notes below).
+
+- A card is *registered* for a person when `gameAnswers` holds an answer to the same (`game`, `itemId`)
+  with a non-null `real`. A new match deals only cards that are not registered; cards skipped in a match
+  are never written, so they come back. For the 36 questions an activity counts as done once "Done" was
+  tapped, also with an empty note (its `real` is the note, possibly `""`). `GameHistory` in `core:domain`.
+- The setup counts only new cards. When none is left for the current choice it says so and offers
+  "play the ones already done again", which deals the registered cards too (after the new ones): the
+  person can then change an answer. Without it a match with fewer new cards than rounds is just shorter.
+
+**The 36 questions section of `notes`.** At the end of a 36 questions match the app rebuilds **one**
+section of the person's `notes` from their whole history (`TrentaseiNotes` in `core:domain`):
+
+```
+🎲 36 domande
+1. <question, cut to 60 characters> (<d MMMM yyyy, Italian>): <answer>
+```
+
+- The section is the line `🎲 36 domande` and the `"<number>. …"` lines right after it; the first other
+  line ends it. One line per question in question order, with its latest non-blank answer (highest
+  `at`, line breaks turned into spaces) and that answer's local day. Everything else in `notes` is text
+  written by hand and is left as it is.
+- Older app versions appended one block per match, `36 domande, <d MMMM yyyy>:` followed by
+  `"<number>. <question>: <answer>"` lines. Those blocks are absorbed into the section (which takes the
+  place of the first one); a line of a block whose question has no answer in the history is kept in the
+  section, so no text is lost.
+- The other games never touch `notes`.
 
 ### `settings/main`
 | Field | Type | Meaning |

@@ -4,12 +4,15 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.peoplehub.core.domain.model.GameAnswer
 import com.peoplehub.core.domain.model.GameOutcome
 import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Person
+import com.peoplehub.core.domain.usecase.ObserveGameAnswersUseCase
 import com.peoplehub.core.domain.usecase.ObservePersonUseCase
 import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
+import com.peoplehub.core.domain.util.GameHistory
 import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.feature.games.engine.GameRules
 import com.peoplehub.feature.games.engine.Ritual
@@ -35,7 +38,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.time.Clock
-import java.time.LocalDate
 import java.util.UUID
 import kotlin.random.Random
 
@@ -47,8 +49,14 @@ enum class GameStage { SETUP, PLAYING, FINISHED }
  *
  * @property categories every category of the deck (after the spicy filter), in deck order.
  * @property selectedCategories the chosen ones; empty means all.
- * @property available how many cards the current choice allows.
+ * @property available how many cards the game would deal with the current choice: only new ones,
+ * unless [replayPlayed] is on.
  * @property startSet the 36 questions' starting set (1..3); unused by the other games.
+ * @property replayPlayed "play the ones already done again": the cards already registered for this
+ * person come back too, after the new ones, so the person can change an answer.
+ * @property newCount how many cards of the current choice the person never answered.
+ * @property playedCount how many cards of the current choice the person already answered (see
+ * [GameHistory]).
  */
 data class GameSetup(
     val categories: List<String> = emptyList(),
@@ -58,9 +66,15 @@ data class GameSetup(
     val spicy: Boolean = false,
     val available: Int = 0,
     val startSet: Int = 1,
+    val replayPlayed: Boolean = false,
+    val newCount: Int = 0,
+    val playedCount: Int = 0,
 ) {
     /** Whether a game can start with these options. */
     val canStart: Boolean get() = available > 0
+
+    /** Every card of the current choice was already played with this person. */
+    val allPlayed: Boolean get() = newCount == 0 && playedCount > 0
 }
 
 /**
@@ -108,8 +122,10 @@ data class GameScreenData<C>(
 )
 
 /**
- * The shared ViewModel of the four games: it loads the person and the deck, owns the [Ritual] state
- * machine and saves the session at the end (or when leaving mid-game) with [SaveGameSessionUseCase].
+ * The shared ViewModel of the four games: it loads the person, their game history and the deck, owns
+ * the [Ritual] state machine and saves the session at the end (or when leaving mid-game) with
+ * [SaveGameSessionUseCase]. A new match deals only the cards the person has not answered yet
+ * ([GameHistory]), unless the setup's "play again the ones already done" is on.
  * A save outlives the screen ([NonCancellable]) and runs at most once at a time per match ([SaveGate]).
  * Each game subclasses it with its [GameRules] and its deck.
  *
@@ -121,6 +137,7 @@ abstract class RitualViewModel<C>(
     private val observePerson: ObservePersonUseCase,
     private val upsertPerson: UpsertPersonUseCase,
     private val saveGameSession: SaveGameSessionUseCase,
+    private val observeGameAnswers: ObserveGameAnswersUseCase,
     private val clock: Clock,
 ) : ViewModel() {
     /** The person playing with Andrea. */
@@ -143,26 +160,33 @@ abstract class RitualViewModel<C>(
 
     /**
      * The cards of a new game: the deck without spicy cards (unless enabled), restricted to the
-     * selected categories, shuffled, [GameSetup.rounds] of them. The 36 questions override it.
+     * selected categories, without the [played] ones (unless [GameSetup.replayPlayed], then they come
+     * after the new ones), shuffled, at most [GameSetup.rounds] of them. The 36 questions override it.
      */
     protected open fun pickCards(
         deck: List<C>,
         setup: GameSetup,
-    ): List<C> = eligible(deck, setup).shuffled(random).take(setup.rounds)
+        played: Set<String>,
+    ): List<C> = GameHistory.deal(eligible(deck, setup), played, setup.replayPlayed, setup.rounds, random, rules::itemId)
 
-    /** How many cards [setup] allows (the setup's "available"). */
+    /** How many cards [setup] deals (the setup's "available"), with [played] the registered item ids. */
     protected open fun availableCount(
         deck: List<C>,
         setup: GameSetup,
-    ): Int = eligible(deck, setup).size.coerceAtMost(setup.rounds)
+        played: Set<String>,
+    ): Int = GameHistory.pool(eligible(deck, setup), played, setup.replayPlayed, rules::itemId).size.coerceAtMost(setup.rounds)
 
-    /** The block appended to the person's notes when the game is saved, or `null`. */
-    protected open fun notesBlock(
-        cards: List<C>,
-        state: RitualState,
-        gender: Gender?,
-        today: LocalDate,
-    ): String? = null
+    /** The cards [setup] chooses from, before the history: what the setup's new/played counts are about. */
+    protected open fun choiceOf(
+        deck: List<C>,
+        setup: GameSetup,
+    ): List<C> = eligible(deck, setup)
+
+    /**
+     * The 36 questions' card id -> question number, which makes the save rebuild the game's section of
+     * the person's notes; `null` (the other games) leaves the notes alone.
+     */
+    protected open fun notesQuestionNumbers(deck: List<C>): Map<String, Int>? = null
 
     /** The deck filtered by the spicy switch and the selected categories. */
     protected fun eligible(
@@ -183,6 +207,17 @@ abstract class RitualViewModel<C>(
         val startedAt: Long = 0L,
     )
 
+    /** The person's game history as last read, or why the read failed. */
+    private sealed interface HistoryRead {
+        data class Loaded(
+            val answers: List<GameAnswer>,
+        ) : HistoryRead
+
+        data class Failed(
+            val message: String,
+        ) : HistoryRead
+    }
+
     /** The person as last read, or why the read failed. */
     private sealed interface PersonRead {
         data class Loaded(
@@ -201,6 +236,15 @@ abstract class RitualViewModel<C>(
     private val notices = MutableStateFlow<GameNotice?>(null)
     private val saves = SaveGate()
     private var latestPerson: Person? = null
+
+    /** The person's game history as last read. */
+    private var latestHistory: List<GameAnswer> = emptyList()
+
+    /**
+     * The answers this screen saved (or is saving): registered at once, before the history snapshot
+     * shows them, so "play again" never deals the cards just played.
+     */
+    private var pendingAnswers: List<GameAnswer> = emptyList()
 
     /**
      * The spicy flag and gender this screen last wrote to the person: ahead of [latestPerson] until its
@@ -239,7 +283,9 @@ abstract class RitualViewModel<C>(
     val state: StateFlow<UiState<GameScreenData<C>>> =
         reloads
             .flatMapLatest {
-                combine(personReads(), deck, session) { read, loaded, s -> uiStateOf(read, loaded, s) }
+                combine(personReads(), historyReads(), deck, session) { read, history, loaded, s ->
+                    uiStateOf(read, history, loaded, s)
+                }
                     .onStart { ensureDeck() }
                     .catch { emit(UiState.Error(it.message ?: LOAD_ERROR)) }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), UiState.Loading)
@@ -249,8 +295,14 @@ abstract class RitualViewModel<C>(
             .map<Person?, PersonRead> { PersonRead.Loaded(it) }
             .catch { emit(PersonRead.Failed(it.message ?: LOAD_ERROR)) }
 
+    private fun historyReads(): Flow<HistoryRead> =
+        observeGameAnswers(personId)
+            .map<List<GameAnswer>, HistoryRead> { HistoryRead.Loaded(it) }
+            .catch { emit(HistoryRead.Failed(it.message ?: HISTORY_ERROR)) }
+
     private fun uiStateOf(
         read: PersonRead,
+        history: HistoryRead,
         loaded: Result<List<C>>?,
         s: Session<C>,
     ): UiState<GameScreenData<C>> {
@@ -260,6 +312,11 @@ abstract class RitualViewModel<C>(
                 // Mid-game the game goes on with the last person seen; the save reads them again anyway.
                 is PersonRead.Failed -> latestPerson.takeIf { s.stage != GameStage.SETUP } ?: return UiState.Error(read.message)
             }
+        when (history) {
+            is HistoryRead.Loaded -> latestHistory = history.answers
+            // Only the setup needs the history (to leave out the cards already played); a game goes on.
+            is HistoryRead.Failed -> if (s.stage == GameStage.SETUP) return UiState.Error(history.message)
+        }
         val cards = loaded?.getOrNull().orEmpty()
         val failure = loaded?.exceptionOrNull()
         return when {
@@ -273,7 +330,8 @@ abstract class RitualViewModel<C>(
                     GameScreenData(
                         person = person,
                         stage = s.stage,
-                        setup = s.setup,
+                        // The history may have changed since the last option: the counts follow it.
+                        setup = if (s.stage == GameStage.SETUP) refreshed(s.setup, cards) else s.setup,
                         cards = s.cards,
                         ritual = s.ritual,
                         result = s.result,
@@ -311,7 +369,7 @@ abstract class RitualViewModel<C>(
         session.update { it.copy(setup = refreshed(base, cards)) }
     }
 
-    /** Recomputes the categories and the available count after an option changed. */
+    /** Recomputes the categories and the counts after an option (or the history) changed. */
     private fun refreshed(
         setup: GameSetup,
         cards: List<C>,
@@ -319,8 +377,18 @@ abstract class RitualViewModel<C>(
         val categories = cards.filter { setup.spicy || !isSpicy(it) }.map(::categoryOf).distinct()
         val selected = setup.selectedCategories.filterTo(mutableSetOf()) { it in categories }
         val next = setup.copy(categories = categories, selectedCategories = selected)
-        return next.copy(available = availableCount(cards, next))
+        val played = played()
+        val choice = choiceOf(cards, next)
+        val playedCount = choice.count { rules.itemId(it) in played }
+        return next.copy(
+            available = availableCount(cards, next, played),
+            newCount = choice.size - playedCount,
+            playedCount = playedCount,
+        )
     }
+
+    /** The item ids already registered for the person in this game, including the matches saved here. */
+    private fun played(): Set<String> = GameHistory.playedItemIds(rules.type, latestHistory, pendingAnswers)
 
     private fun updateSetup(transform: (GameSetup) -> GameSetup) {
         val cards = deck.value?.getOrNull() ?: return
@@ -387,16 +455,23 @@ abstract class RitualViewModel<C>(
     /** The 36 questions: the set to start (or resume) from. */
     fun setStartSet(set: Int) = updateSetup { it.copy(startSet = set) }
 
+    /** Puts the cards already played with this person back in the game (to change an answer), or not. */
+    fun setReplayPlayed(enabled: Boolean) = updateSetup { it.copy(replayPlayed = enabled) }
+
     /** Deals the cards and starts the rite with the shuffle, as a new match (a new `sessionId`). */
     fun start() {
         val all = deck.value?.getOrNull() ?: return
         val s = session.value
-        if (s.stage != GameStage.SETUP || !s.setup.canStart) return
-        val cards = pickCards(all, s.setup)
+        if (s.stage != GameStage.SETUP) return
+        // Recomputed with the latest history, which may have arrived after the last option changed.
+        val setup = refreshed(s.setup, all)
+        if (!setup.canStart) return
+        val cards = pickCards(all, setup, played())
         if (cards.isEmpty()) return
         session.value =
             s.copy(
                 stage = GameStage.PLAYING,
+                setup = setup,
                 cards = cards,
                 ritual = Ritual.start(rules.order, cards.map(rules::needsGuess)),
                 result = null,
@@ -464,7 +539,9 @@ abstract class RitualViewModel<C>(
         val s = session.value
         if (s.stage != GameStage.FINISHED || s.result?.save == SaveStatus.SAVING) return
         exit.value = ExitStatus.NONE
-        session.value = s.copy(stage = GameStage.SETUP, cards = emptyList(), ritual = null, result = null)
+        // A new match starts again from the new cards only: replaying is asked for each time.
+        val setup = s.setup.copy(replayPlayed = false)
+        session.value = s.copy(stage = GameStage.SETUP, setup = setup, cards = emptyList(), ritual = null, result = null)
     }
 
     /** Retries a failed save from the end screen. */
@@ -528,16 +605,21 @@ abstract class RitualViewModel<C>(
         val sessionId = s.sessionId
         if (!saves.tryBegin(sessionId)) return
         val answers = buildAnswers(s, ritual)
-        val notes = notesBlock(s.cards, ritual, latestPerson?.gender, LocalDate.now(clock))
-        if (answers.isEmpty() && notes == null) {
+        if (answers.isEmpty()) {
             saveEnded(sessionId, SaveStatus.IDLE)
             return
         }
+        // Registered at once: the save queues them even when it then fails offline, and "play again"
+        // must not deal them before the history snapshot shows them.
+        pendingAnswers = pendingAnswers + answers
+        val questionNumbers = deck.value?.getOrNull()?.let(::notesQuestionNumbers)
         setSaveStatus(sessionId, SaveStatus.SAVING)
         viewModelScope.launch {
             val ok =
                 withContext(NonCancellable) {
-                    runCatching { withTimeout(SAVE_TIMEOUT_MILLIS) { saveGameSession(personId, answers, notes) } }.isSuccess
+                    runCatching {
+                        withTimeout(SAVE_TIMEOUT_MILLIS) { saveGameSession(personId, answers, questionNumbers) }
+                    }.isSuccess
                 }
             saveEnded(sessionId, if (ok) SaveStatus.SAVED else SaveStatus.FAILED)
         }
@@ -580,5 +662,6 @@ abstract class RitualViewModel<C>(
         const val MISSING_PERSON = "Person not found"
         const val DECK_ERROR = "Deck not available"
         const val LOAD_ERROR = "Person not available"
+        const val HISTORY_ERROR = "Game history not available"
     }
 }

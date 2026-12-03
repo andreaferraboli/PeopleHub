@@ -92,28 +92,6 @@ class GameRulesTest {
     }
 
     @Test
-    fun `trentasei - notes block lists the answered questions, short`() {
-        val long = "Se potessi scegliere chiunque al mondo, chi vorresti come ospite a cena e perché proprio quella persona?"
-        val block =
-            TrentaseiRules.notesBlock(
-                "3 dicembre 2026",
-                listOf(
-                    TrentaseiRules.NoteEntry(1, long, " Mia nonna "),
-                    TrentaseiRules.NoteEntry(2, "Vorresti essere famoso?", ""),
-                    TrentaseiRules.NoteEntry(3, "Prima di telefonare provi?", TrentaseiRules.SPOKEN),
-                ),
-            )
-        val lines = block!!.lines()
-        assertEquals("36 domande, 3 dicembre 2026:", lines[0])
-        assertTrue(lines[1].startsWith("1. Se potessi scegliere chiunque al mondo"))
-        assertTrue(lines[1].endsWith("…: Mia nonna"))
-        assertTrue(TrentaseiRules.shortQuestion(long).length <= TrentaseiRules.SHORT_QUESTION_MAX + 1)
-        assertEquals("3. Prima di telefonare provi?: (detta a voce)", lines[2])
-        assertEquals(3, lines.size)
-        assertNull(TrentaseiRules.notesBlock("oggi", emptyList()))
-    }
-
-    @Test
     fun `session answers - answered cards, the one still waiting for a guess without it, with facts, ordered stamps`() {
         val cards = listOf(pm, pm.copy(id = "pm-002", trait = "cucina"), pm.copy(id = "pm-003"))
         var s = Ritual.unlock(Ritual.shuffleDone(Ritual.start(PiuMenoRules.order, cards.map(PiuMenoRules::needsGuess))))

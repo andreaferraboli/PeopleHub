@@ -131,9 +131,6 @@ object TrentaseiRules : GameRules<TrentaseiQuestion> {
     /** Stored as the answer when the person said it out loud instead of writing it. */
     const val SPOKEN: String = "(detta a voce)"
 
-    /** Longest question text kept in the notes block before it is cut with an ellipsis. */
-    const val SHORT_QUESTION_MAX: Int = 60
-
     override val type: GameType = GameType.TRENTASEI
     override val order: TurnOrder = TurnOrder.PER_CARD
 
@@ -167,42 +164,6 @@ object TrentaseiRules : GameRules<TrentaseiQuestion> {
             3 -> "III"
             else -> set.toString()
         }
-
-    /** The question cut to [SHORT_QUESTION_MAX] characters, on a word boundary when possible. */
-    fun shortQuestion(text: String): String {
-        val clean = text.trim().replace(Regex("\\s+"), " ")
-        if (clean.length <= SHORT_QUESTION_MAX) return clean
-        val cut = clean.take(SHORT_QUESTION_MAX)
-        val space = cut.lastIndexOf(' ')
-        val head = if (space > SHORT_QUESTION_MAX / 2) cut.take(space) else cut
-        return head.trimEnd(',', ';', ':', '.', ' ') + "…"
-    }
-
-    /** One answered question of the notes block, with the question as it was shown. */
-    data class NoteEntry(
-        val number: Int,
-        val question: String,
-        val answer: String,
-    )
-
-    /**
-     * The block appended to the person's notes: `"36 domande, <date>:\n<n>. <short question>: <answer>"`,
-     * one line per answered question in play order. `null` when nothing was answered.
-     *
-     * @param date already formatted (e.g. "3 dicembre 2026").
-     * @param entries the answered questions; blank answers are left out.
-     */
-    fun notesBlock(
-        date: String,
-        entries: List<NoteEntry>,
-    ): String? {
-        val lines =
-            entries
-                .filter { it.answer.isNotBlank() }
-                .map { "${it.number}. ${shortQuestion(it.question)}: ${it.answer.trim()}" }
-        if (lines.isEmpty()) return null
-        return "36 domande, $date:\n" + lines.joinToString("\n")
-    }
 }
 
 /** Swipe regali: "yes" | "no" | "maybe"; maybe against yes/no is close, yes against no a miss. */

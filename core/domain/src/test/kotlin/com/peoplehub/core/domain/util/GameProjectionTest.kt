@@ -105,6 +105,22 @@ class GameProjectionTest {
     }
 
     @Test
+    fun `a card played again with a changed answer replaces its fact in the stored entry, the old one does not stay`() {
+        val interests = listOf(Interest("🎲 Partner · Carattere", "Più: ti fa ridere · Meno: è puntuale"))
+        val firstMatch =
+            listOf(
+                answer("pm-1", "Partner · Carattere", "Più: ti fa ridere", at = 1, game = GameType.PIU_MENO),
+                answer("pm-2", "Partner · Carattere", "Meno: è puntuale", at = 2, game = GameType.PIU_MENO),
+            )
+        // The rematch deals pm-2 again and the person changed their mind.
+        val rematch = listOf(answer("pm-2", "Partner · Carattere", "Più: è puntuale", at = 10, game = GameType.PIU_MENO))
+
+        val result = GameProjection.project(interests, firstMatch + rematch)
+
+        assertEquals(listOf(Interest("🎲 Partner · Carattere", "Più: è puntuale · Più: ti fa ridere")), result)
+    }
+
+    @Test
     fun `answers without a fact are ignored`() {
         val result =
             GameProjection.project(

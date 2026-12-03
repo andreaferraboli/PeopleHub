@@ -1,6 +1,7 @@
 package com.peoplehub.feature.games.regali
 
 import androidx.lifecycle.SavedStateHandle
+import com.peoplehub.core.domain.usecase.ObserveGameAnswersUseCase
 import com.peoplehub.core.domain.usecase.ObservePersonUseCase
 import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
@@ -26,6 +27,7 @@ class RegaliViewModel
         observePerson: ObservePersonUseCase,
         upsertPerson: UpsertPersonUseCase,
         saveGameSession: SaveGameSessionUseCase,
+        observeGameAnswers: ObserveGameAnswersUseCase,
         clock: Clock,
     ) : RitualViewModel<GiftCard>(
             savedStateHandle,
@@ -33,6 +35,7 @@ class RegaliViewModel
             observePerson,
             upsertPerson,
             saveGameSession,
+            observeGameAnswers,
             clock,
         ) {
         override suspend fun loadCards(): Result<List<GiftCard>> = decks.regali().map { it.gifts }
