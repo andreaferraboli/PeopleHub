@@ -193,13 +193,18 @@ person's `interests` from their **whole** game history (`GameProjection` in `cor
 **Playing again.** The same game can be played again with the same person; the history keeps every
 answer and the **latest one wins** everywhere (interests above, notes below).
 
-- A card is *registered* for a person when `gameAnswers` holds an answer to the same (`game`, `itemId`)
-  with a non-null `real`. A new match deals only cards that are not registered; cards skipped in a match
-  are never written, so they come back. For the 36 questions an activity counts as done once "Done" was
-  tapped, also with an empty note (its `real` is the note, possibly `""`). `GameHistory` in `core:domain`.
+- A card is *registered* for a person when `gameAnswers` holds a complete answer to the same (`game`,
+  `itemId`): a non-null `real` and, for a card Andrea guesses, a non-null `outcome`. A match left half
+  way still writes the person's answers (with `guess`/`outcome` null), but those cards are not registered
+  and come back; in the games played in turns by block (Questo o quello, Swipe regali) that is every card
+  answered before leaving. Cards skipped in a match are never written, so they come back too. For the 36
+  questions a question counts as done once judged, an activity (no guess) once "Done" was tapped, also
+  with an empty note (its `real` is the note, possibly `""`). `GameHistory` in `core:domain`.
 - The setup counts only new cards. When none is left for the current choice it says so and offers
-  "play the ones already done again", which deals the registered cards too (after the new ones): the
-  person can then change an answer. Without it a match with fewer new cards than rounds is just shorter.
+  "play the ones already done again", which deals the registered cards too: the person can then change
+  an answer. The shuffled games deal them after the new ones; the 36 questions keep question order, so
+  a registered question comes back in its place. Without it a match with fewer new cards than rounds is
+  just shorter.
 
 **The 36 questions section of `notes`.** At the end of a 36 questions match the app rebuilds **one**
 section of the person's `notes` from their whole history (`TrentaseiNotes` in `core:domain`):
@@ -209,14 +214,21 @@ section of the person's `notes` from their whole history (`TrentaseiNotes` in `c
 1. <question, cut to 60 characters> (<d MMMM yyyy, Italian>): <answer>
 ```
 
-- The section is the line `🎲 36 domande` and the `"<number>. …"` lines right after it; the first other
-  line ends it. One line per question in question order, with its latest non-blank answer (highest
-  `at`, line breaks turned into spaces) and that answer's local day. Everything else in `notes` is text
-  written by hand and is left as it is.
+- The section is the line `🎲 36 domande` and the lines right after it written in that dated format
+  (`"<number>. <text> (<d MMMM yyyy>)"`, optionally followed by `": <answer>"`); the first other line,
+  also a `"<number>. …"` line without the date, ends it and is text written by hand, left as it is (and
+  still right below the section). One line per question in question order, with its latest non-blank
+  answer (highest `at`, line breaks turned into spaces) and that answer's local day. Everything else in
+  `notes` is text written by hand and is left as it is.
+- The section is managed by the game: a dated line corrected by hand is rewritten from the latest
+  answer in `gameAnswers` whenever the history has that question; a line whose question is not in the
+  history is kept.
 - Older app versions appended one block per match, `36 domande, <d MMMM yyyy>:` followed by
-  `"<number>. <question>: <answer>"` lines. Those blocks are absorbed into the section (which takes the
-  place of the first one); a line of a block whose question has no answer in the history is kept in the
-  section, so no text is lost.
+  `"<number>. <question>: <answer>"` lines. Those blocks (with a date that parses) are absorbed into the
+  section (which takes the place of the first one). A line of a block whose question has no answer in
+  the history is kept in the section, so no text is lost: split into question and answer when it holds
+  exactly one `": "`, otherwise (the question or the answer contained one too) with its whole text as
+  written followed by the block's date, `"<number>. <text> (<date>)"`.
 - The other games never touch `notes`.
 
 ### `settings/main`

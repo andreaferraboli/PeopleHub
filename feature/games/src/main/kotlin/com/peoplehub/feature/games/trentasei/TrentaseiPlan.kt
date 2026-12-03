@@ -12,11 +12,13 @@ internal object TrentaseiPlan {
     /**
      * The questions of a game that starts (or resumes) from [startSet]: every question of that set
      * and the following ones, in question order, without the ones already done with this person
-     * ([played], their card ids) unless [replay] is on. No shuffle and no round limit.
+     * ([played], their card ids) unless [replay] is on, in which case they keep their place in question
+     * order (not after the new ones, as in the shuffled games). No shuffle and no round limit.
      *
-     * A question is done once its answer was saved; an activity once "Done" was tapped, also with an
-     * empty note, because the saved answer is the note itself (possibly empty). A skipped question or
-     * activity is never saved, so it is dealt again ([GameHistory]).
+     * A question is done once its answer was saved with the person's verdict; an activity once "Done"
+     * was tapped, also with an empty note, because the saved answer is the note itself (possibly empty).
+     * A skipped question or activity is never saved, and a question left before the verdict is not
+     * done, so both are dealt again ([GameHistory]).
      */
     fun cardsFrom(
         deck: List<TrentaseiQuestion>,

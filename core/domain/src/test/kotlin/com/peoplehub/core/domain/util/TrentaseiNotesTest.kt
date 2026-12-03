@@ -124,7 +124,8 @@ class TrentaseiNotesTest {
         assertEquals(
             "🎲 36 domande\n" +
                 "1. Chi a cena? (10 dicembre 2026): Mio nonno\n" +
-                "5. Che cosa (3 dicembre 2026): quale: Il mare",
+                // Two separators: question and answer cannot be told apart, the text stays as written.
+                "5. Che cosa: quale: Il mare (3 dicembre 2026)",
             notes,
         )
         // Rebuilding the section with no history keeps it as it is.
@@ -198,5 +199,66 @@ class TrentaseiNotesTest {
         assertTrue(line.endsWith("… (3 dicembre 2026): (detta a voce)"))
         assertTrue(TrentaseiNotes.shortQuestion(long).length <= TrentaseiNotes.SHORT_QUESTION_MAX + 1)
         assertEquals("Vorresti essere famoso?", TrentaseiNotes.shortQuestion("  Vorresti   essere famoso? "))
+    }
+
+    @Test
+    fun `a numbered line written below the section is the user's text and stays as it is`() {
+        val first = rebuild("", answer(1, "Mia nonna", dec(3)))
+        val withMore = "$first\n6. regalo: libro\n7. fiori gialli"
+
+        val notes = rebuild(withMore, answer(1, "Mia nonna", dec(3)), answer(2, "No", dec(10)))
+
+        assertEquals(
+            "🎲 36 domande\n" +
+                "1. Domanda 1? (3 dicembre 2026): Mia nonna\n" +
+                "2. Domanda 2? (10 dicembre 2026): No\n" +
+                "6. regalo: libro\n" +
+                "7. fiori gialli",
+            notes,
+        )
+        assertEquals(notes, rebuild(notes, answer(1, "Mia nonna", dec(3)), answer(2, "No", dec(10))))
+    }
+
+    @Test
+    fun `a dated line edited by hand is rewritten from the history, kept when the history lacks it`() {
+        val edited =
+            "🎲 36 domande\n" +
+                "1. Domanda 1? (3 dicembre 2026): Corretta a mano\n" +
+                "5. Scritta a mano (4 dicembre 2026): Il mare"
+
+        val notes = rebuild(edited, answer(1, "Mia nonna", dec(3)))
+
+        assertEquals(
+            "🎲 36 domande\n" +
+                "1. Domanda 1? (3 dicembre 2026): Mia nonna\n" +
+                "5. Scritta a mano (4 dicembre 2026): Il mare",
+            notes,
+        )
+    }
+
+    @Test
+    fun `an old line whose question contains the separator is replaced by the history, else kept whole`() {
+        val old =
+            "36 domande, 3 dicembre 2026:\n" +
+                "1. Ultima cosa: chi?: Mia nonna\n" +
+                "2. Domanda 2?: Sì: molto"
+
+        val notes = rebuild(old, answer(1, "Mia nonna", dec(3), prompt = "Ultima cosa: chi?"))
+
+        assertEquals(
+            "🎲 36 domande\n" +
+                "1. Ultima cosa: chi? (3 dicembre 2026): Mia nonna\n" +
+                "2. Domanda 2?: Sì: molto (3 dicembre 2026)",
+            notes,
+        )
+        assertEquals(notes, rebuild(notes, answer(1, "Mia nonna", dec(3), prompt = "Ultima cosa: chi?")))
+    }
+
+    @Test
+    fun `an old header with a date that does not parse is the user's text`() {
+        val old = "36 domande, una sera d'estate:\n1. Chi a cena?: Mia nonna"
+
+        assertEquals(old, rebuild(old))
+        assertEquals("$old\n\n🎲 36 domande\n2. Domanda 2? (3 dicembre 2026): No", rebuild(old, answer(2, "No", dec(3))))
     }
 }
