@@ -31,6 +31,10 @@ data class PersonDto(
     val birthdayOnly: Boolean = false,
     val checkInDisabled: Boolean = false,
     val isFamily: Boolean = false,
+    /** How the games address the person, `"male"` / `"female"`; `null` when not set (and in older files). */
+    val gender: String? = null,
+    /** Whether the games may show the person the spicy cards. */
+    val spicyEnabled: Boolean = false,
     /**
      * The person's full meetup history, so a single-profile export/import round-trips every recorded
      * date and not just the denormalised [lastCheckInEpochMillis]. Empty in older files.

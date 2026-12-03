@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.peoplehub.core.domain.model.CheckInThreshold
+import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Interest
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.usecase.ObservePersonUseCase
@@ -38,6 +39,8 @@ data class PersonForm(
     val notificationsEnabled: Boolean = false,
     val birthdayOnly: Boolean = false,
     val isFamily: Boolean = false,
+    val gender: Gender? = null,
+    val spicyEnabled: Boolean = false,
 ) {
     val canSave: Boolean get() = firstName.isNotBlank()
 }
@@ -56,6 +59,13 @@ class AddEditPersonViewModel
         /** Whether this screen is editing an existing person rather than creating a new one. */
         val isEditing: Boolean = personId != AddEditPersonRoute.NEW_PERSON
 
+        /**
+         * The stored person this form was seeded from, or `null` when creating one. Saving copies the
+         * form onto it, so fields the form does not edit (e.g. `checkInDisabled`, set in bulk from the
+         * directory) are kept instead of being reset to their defaults.
+         */
+        private var loaded: Person? = null
+
         private val _form = MutableStateFlow(PersonForm())
         val form: StateFlow<PersonForm> = _form.asStateFlow()
 
@@ -69,6 +79,7 @@ class AddEditPersonViewModel
             if (isEditing) {
                 viewModelScope.launch {
                     observePerson(personId).first()?.let { person ->
+                        loaded = person
                         _form.value = person.toForm()
                     }
                 }
@@ -118,6 +129,12 @@ class AddEditPersonViewModel
         /** Toggles whether this person is a family member (exempt from check-in tracking). */
         fun onIsFamilyChange(enabled: Boolean) = _form.update { it.copy(isFamily = enabled) }
 
+        /** Sets how the games address this person (`null` = not set: the first game asks). */
+        fun onGenderChange(gender: Gender?) = _form.update { it.copy(gender = gender) }
+
+        /** Toggles whether the games may show this person the spicy cards. */
+        fun onSpicyEnabledChange(enabled: Boolean) = _form.update { it.copy(spicyEnabled = enabled) }
+
         /** Enables or disables a per-person check-in cadence override (off falls back to the global default). */
         fun onThresholdEnabledChange(enabled: Boolean) =
             _form.update {
@@ -133,8 +150,9 @@ class AddEditPersonViewModel
 
         fun onSave() {
             val form = _form.value
+            val person = form.toPerson(base = loaded, createdAt = if (isEditing) form.createdAt else clock.instant())
             viewModelScope.launch {
-                upsertPerson(form.toPerson()).fold(
+                upsertPerson(person).fold(
                     onSuccess = { _saved.value = true },
                     onFailure = { _error.value = it.message ?: "Could not save" },
                 )
@@ -144,40 +162,51 @@ class AddEditPersonViewModel
         fun onErrorShown() {
             _error.value = null
         }
-
-        private fun Person.toForm(): PersonForm =
-            PersonForm(
-                id = id,
-                firstName = firstName,
-                lastName = lastName,
-                birthday = birthday,
-                photoPath = photoPath,
-                tags = tags,
-                interests = interests,
-                notes = notes,
-                checkInThreshold = checkInThreshold,
-                createdAt = createdAt,
-                lastCheckInAt = lastCheckInAt,
-                notificationsEnabled = notificationsEnabled,
-                birthdayOnly = birthdayOnly,
-                isFamily = isFamily,
-            )
-
-        private fun PersonForm.toPerson(): Person =
-            Person(
-                id = id,
-                firstName = firstName,
-                lastName = lastName,
-                photoPath = photoPath,
-                birthday = birthday,
-                tags = tags,
-                interests = interests.filter { it.key.isNotBlank() || it.value.isNotBlank() },
-                notes = notes,
-                lastCheckInAt = lastCheckInAt,
-                checkInThreshold = checkInThreshold,
-                createdAt = if (isEditing) createdAt else clock.instant(),
-                notificationsEnabled = notificationsEnabled,
-                birthdayOnly = birthdayOnly,
-                isFamily = isFamily,
-            )
     }
+
+private fun Person.toForm(): PersonForm =
+    PersonForm(
+        id = id,
+        firstName = firstName,
+        lastName = lastName,
+        birthday = birthday,
+        photoPath = photoPath,
+        tags = tags,
+        interests = interests,
+        notes = notes,
+        checkInThreshold = checkInThreshold,
+        createdAt = createdAt,
+        lastCheckInAt = lastCheckInAt,
+        notificationsEnabled = notificationsEnabled,
+        birthdayOnly = birthdayOnly,
+        isFamily = isFamily,
+        gender = gender,
+        spicyEnabled = spicyEnabled,
+    )
+
+/**
+ * Copies the form onto [base] (the stored person, or a fresh one when creating), so fields the form
+ * does not edit survive the save.
+ */
+private fun PersonForm.toPerson(
+    base: Person?,
+    createdAt: Instant,
+): Person =
+    (base ?: Person(firstName = firstName, lastName = lastName)).copy(
+        id = id,
+        firstName = firstName,
+        lastName = lastName,
+        photoPath = photoPath,
+        birthday = birthday,
+        tags = tags,
+        interests = interests.filter { it.key.isNotBlank() || it.value.isNotBlank() },
+        notes = notes,
+        lastCheckInAt = lastCheckInAt,
+        checkInThreshold = checkInThreshold,
+        createdAt = createdAt,
+        notificationsEnabled = notificationsEnabled,
+        birthdayOnly = birthdayOnly,
+        isFamily = isFamily,
+        gender = gender,
+        spicyEnabled = spicyEnabled,
+    )

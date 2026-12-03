@@ -60,6 +60,7 @@ fun NavGraphBuilder.peopleSection(
     onEditOuting: (String) -> Unit,
     onAddReminder: (String) -> Unit,
     onEditReminder: (String) -> Unit,
+    onPlayGames: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     composable<PeopleListRoute> {
@@ -81,6 +82,7 @@ fun NavGraphBuilder.peopleSection(
             onEventClick = onEventClick,
             onAddReminder = onAddReminder,
             onEditReminder = onEditReminder,
+            onPlayGames = onPlayGames,
         )
     }
     composable<AddEditPersonRoute> {

@@ -9,6 +9,7 @@ import com.peoplehub.core.domain.model.BackupData
 import com.peoplehub.core.domain.model.CheckIn
 import com.peoplehub.core.domain.model.CheckInThreshold
 import com.peoplehub.core.domain.model.CropTransform
+import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Interest
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.model.PersonEvent
@@ -44,6 +45,8 @@ fun PersonDto.toDomain(): Person =
         birthdayOnly = birthdayOnly,
         checkInDisabled = checkInDisabled,
         isFamily = isFamily,
+        gender = genderFromJson(gender),
+        spicyEnabled = spicyEnabled,
     )
 
 /** Converts a domain [Person] into its serializable [PersonDto]. */
@@ -65,7 +68,24 @@ fun Person.toDto(): PersonDto =
         birthdayOnly = birthdayOnly,
         checkInDisabled = checkInDisabled,
         isFamily = isFamily,
+        gender = gender?.toJson(),
+        spicyEnabled = spicyEnabled,
     )
+
+/** The gender stored as [value] (`"male"` / `"female"`); anything else reads as not set. */
+internal fun genderFromJson(value: String?): Gender? =
+    when (value) {
+        "male" -> Gender.MALE
+        "female" -> Gender.FEMALE
+        else -> null
+    }
+
+/** The JSON value of a [Gender], the same as in Firestore. */
+internal fun Gender.toJson(): String =
+    when (this) {
+        Gender.MALE -> "male"
+        Gender.FEMALE -> "female"
+    }
 
 /** Converts an [InterestDto] into the domain [Interest]. */
 fun InterestDto.toDomain(): Interest = Interest(key = key, value = value)

@@ -41,6 +41,7 @@
     <string name="detail_delete_title">Delete person?</string>
     <string name="detail_delete_message">This permanently removes them and all of their meetups.</string>
     <string name="detail_seen_today_button">I saw %1$s today</string>
+    <string name="detail_play_games">Play</string>
     <string name="tab_info">Info</string>
     <string name="tab_checkin">Meetups</string>
     <string name="tab_related">Related</string>
@@ -136,6 +137,16 @@
     <string name="label_family">Family</string>
     <string name="edit_family_title">Family member</string>
     <string name="edit_family_hint">No meetup tracking or reminders — you see them all the time</string>
+
+    <!-- Per-person game preferences -->
+    <string name="edit_games_title">Games</string>
+    <string name="edit_games_hint">Used only by the games you play with this person.</string>
+    <string name="edit_gender_label">In the cards they are</string>
+    <string name="edit_gender_male">Him</string>
+    <string name="edit_gender_female">Her</string>
+    <string name="edit_gender_unset">Not set</string>
+    <string name="edit_spicy_title">Spicy cards in games</string>
+    <string name="edit_spicy_hint">Also show the spicy cards when you play with this person</string>
 
     <!-- Birthday-only management screen -->
     <string name="birthday_only_title">Birthday only</string>

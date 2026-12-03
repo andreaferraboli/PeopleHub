@@ -215,7 +215,7 @@ describe('server HTTP Node davanti al Worker', () => {
     });
     expect(list.status).toBe(200);
     const tools = JSON.parse(list.body).result.tools as Array<{ name: string; annotations: { readOnlyHint: boolean; destructiveHint: boolean } }>;
-    expect(tools.length).toBe(33);
+    expect(tools.length).toBe(34);
     expect(tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name).sort()).toEqual(
       [
         'get_person',
@@ -223,6 +223,7 @@ describe('server HTTP Node davanti al Worker', () => {
         'get_settings',
         'list_check_ins',
         'list_events',
+        'list_game_answers',
         'list_outings',
         'list_overdue_people',
         'list_people',

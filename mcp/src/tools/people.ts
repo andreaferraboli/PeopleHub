@@ -140,7 +140,7 @@ export const listPeople = defineTool({
 export const getPerson = defineTool({
   name: 'get_person',
   title: 'Person details',
-  description: 'Full detail of one person: notes, tags, interests, birthday (next occurrence, age), check-in status and thresholds, the latest check-ins (with outing id and companions), their reminders and linked events.',
+  description: 'Full detail of one person: gender and spicyEnabled (Games), notes, tags, interests, birthday (next occurrence, age), check-in status and thresholds, the latest check-ins (with outing id and companions), their reminders and linked events.',
   input: {
     id: docIdSchema.describe('Person id (from list_people).'),
     checkInLimit: z.number().int().min(1).max(200).default(10).describe('How many recent check-ins to include.'),
@@ -257,6 +257,8 @@ const personFields = {
   birthdayOnly: z.boolean().optional().describe('Bare birthday entry, not a tracked relationship.'),
   checkInDisabled: z.boolean().optional().describe('Exclude from check-in tracking.'),
   isFamily: z.boolean().optional().describe('Family member: no check-in tracking, shown as "Family".'),
+  gender: z.enum(['male', 'female']).nullable().optional().describe('Gender used by the Games section (null to clear).'),
+  spicyEnabled: z.boolean().optional().describe('Allow spicy game content for this person (default false).'),
 };
 
 export const createPerson = defineTool({
@@ -282,6 +284,8 @@ export const createPerson = defineTool({
       birthdayOnly: args.birthdayOnly ?? false,
       checkInDisabled: args.checkInDisabled ?? false,
       isFamily: args.isFamily ?? false,
+      gender: args.gender ?? null,
+      spicyEnabled: args.spicyEnabled ?? false,
       createdAt: ctx.now().getTime(),
       lastCheckInAt: null,
       hasPhoto: false,
@@ -295,7 +299,7 @@ export const updatePerson = defineTool({
   name: 'update_person',
   title: 'Update a person',
   description:
-    'Changes only the given fields of a person; every synced field can be set or cleared. tags and interests replace the whole list; addTags/removeTags and addInterests/removeInterestKeys change it in place instead (an added interest with an existing key replaces its value). birthday null clears it; warningDays+criticalDays both null go back to the global thresholds (one of them alone is enough when the person already has custom thresholds); lastName "" and notes "" clear them.',
+    'Changes only the given fields of a person; every synced field can be set or cleared. tags and interests replace the whole list; addTags/removeTags and addInterests/removeInterestKeys change it in place instead (an added interest with an existing key replaces its value). birthday null clears it; warningDays+criticalDays both null go back to the global thresholds (one of them alone is enough when the person already has custom thresholds); lastName "" and notes "" clear them; gender null clears it.',
   input: {
     id: docIdSchema,
     firstName: z.string().min(1).max(200).optional(),
@@ -339,7 +343,8 @@ export const updatePerson = defineTool({
       patch.interests = [...interestsOf(current.interests).filter((i) => !addedKeys.has(key(i.key))), ...added].filter((i) => !remove.has(key(i.key)));
     }
     if (t) Object.assign(patch, t);
-    for (const k of ['notificationsEnabled', 'birthdayOnly', 'checkInDisabled', 'isFamily'] as const) if (args[k] !== undefined) patch[k] = args[k];
+    for (const k of ['notificationsEnabled', 'birthdayOnly', 'checkInDisabled', 'isFamily', 'spicyEnabled'] as const) if (args[k] !== undefined) patch[k] = args[k];
+    if (args.gender !== undefined) patch.gender = args.gender;
     if (Object.keys(patch).length === 0) throw new ToolError('Nothing to update: pass at least one field');
     await ctx.store.batch().update('people', args.id, patch).commit();
     return { updated: true, id: args.id, fields: Object.keys(patch) };
@@ -349,12 +354,12 @@ export const updatePerson = defineTool({
 export const deletePerson = defineTool({
   name: 'delete_person',
   title: 'Delete a person',
-  description: 'Deletes a person like the app does: the person, their check-ins and their reminders (with completion history) are marked deleted (tombstones, synced to the phone); events linked to them are kept but unlinked. Other attendees of shared outings keep their own check-ins. Only on explicit request.',
+  description: 'Deletes a person like the app does: the person, their check-ins, their game answers and their reminders (with completion history) are marked deleted (tombstones, synced to the phone); events linked to them are kept but unlinked. Other attendees of shared outings keep their own check-ins. Only on explicit request.',
   input: { id: docIdSchema },
   destructive: true,
   handler: async ({ id }, ctx) => {
     const person = await requirePerson(ctx, id);
-    const [checkIns, reminders, completions, events] = await Promise.all([ctx.store.all('checkIns'), ctx.store.all('reminders'), ctx.store.all('reminderCompletions'), ctx.store.all('events')]);
+    const [checkIns, reminders, completions, events, gameAnswers] = await Promise.all([ctx.store.all('checkIns'), ctx.store.all('reminders'), ctx.store.all('reminderCompletions'), ctx.store.all('events'), ctx.store.all('gameAnswers')]);
     const batch = ctx.store.batch().tombstone('people', id);
     const myCheckIns = checkIns.filter((c) => str(c.personId) === id);
     const myReminders = reminders.filter((r) => str(r.personId) === id);
@@ -365,7 +370,9 @@ export const deletePerson = defineTool({
     for (const r of myReminders) batch.tombstone('reminders', r.id);
     for (const c of myCompletions) batch.tombstone('reminderCompletions', c.id);
     for (const e of myEvents) batch.update('events', e.id, { personId: null });
+    const myGameAnswers = gameAnswers.filter((g) => str(g.personId) === id);
+    for (const g of myGameAnswers) batch.tombstone('gameAnswers', g.id);
     await batch.commit();
-    return { deleted: true, id, name: fullName(person), checkInsDeleted: myCheckIns.length, remindersDeleted: myReminders.length, eventsUnlinked: myEvents.length };
+    return { deleted: true, id, name: fullName(person), checkInsDeleted: myCheckIns.length, remindersDeleted: myReminders.length, eventsUnlinked: myEvents.length, gameAnswersDeleted: myGameAnswers.length };
   },
 });
