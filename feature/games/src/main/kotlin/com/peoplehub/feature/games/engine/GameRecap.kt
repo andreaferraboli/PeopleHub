@@ -1,11 +1,27 @@
 package com.peoplehub.feature.games.engine
 
+import com.peoplehub.core.domain.model.GameAnswer
 import com.peoplehub.core.domain.model.GameOutcome
-import com.peoplehub.core.domain.model.Gender
+
+/** The fixed answers of the games, which the UI shows in the user's language. */
+enum class AnswerWord { MORE, NEUTRAL, LESS, YES, NO, MAYBE }
+
+/** An answer as the recap shows it: a fixed [AnswerWord], or text shown as it is. */
+sealed interface RecapAnswer {
+    /** A fixed answer ("Più", "Sì"...), translated by the UI. */
+    data class Word(
+        val word: AnswerWord,
+    ) : RecapAnswer
+
+    /** Text from the deck (the chosen side of Questo o quello) or the person's free text. */
+    data class Text(
+        val text: String,
+    ) : RecapAnswer
+}
 
 /**
- * One card of the end-of-game recap, already readable: the card as it was shown and both answers
- * as labels (the choice, "Più", "Sì", the free text), never as answer codes.
+ * One card of the end-of-game recap: the card as it was shown and both answers as [RecapAnswer]s,
+ * never as answer codes.
  *
  * @property prompt the card's text, shortened for a list.
  * @property real what the person answered.
@@ -13,8 +29,8 @@ import com.peoplehub.core.domain.model.Gender
  */
 data class RecapCard(
     val prompt: String,
-    val real: String,
-    val guess: String?,
+    val real: RecapAnswer,
+    val guess: RecapAnswer?,
 )
 
 /**
@@ -44,36 +60,40 @@ data class GameRecap(
 /** Builds the [GameRecap] of a game. Pure. */
 object Recap {
     /**
-     * Groups the judged cards of [state] by outcome. Left out: the cards the person skipped (only
-     * counted), the activities (no guess, no outcome) and the cards still waiting for a guess or a
-     * verdict when the game ended. A guess Andrea did not give (time out) is a miss with no guess.
+     * Groups by outcome the judged ones among [answers], the game's answers as they are saved
+     * ([SessionAnswers.build], in play order). Left out: the activities (no guess, no outcome) and the
+     * cards still waiting for a guess or a verdict when the game ended. A guess Andrea did not give
+     * (time out) is a miss with no guess. The cards the person skipped are not among the answers:
+     * they are only counted, as [skipped].
      *
-     * @param cards the cards of the game, aligned with `state.items`.
+     * @param cards the cards of the game, matched to the answers by [GameRules.itemId] to read the
+     *   labels of the answers.
      */
     fun <C> build(
         rules: GameRules<C>,
         cards: List<C>,
-        state: RitualState,
-        gender: Gender?,
+        answers: List<GameAnswer>,
+        skipped: Int,
     ): GameRecap {
-        val groups = mutableMapOf<GameOutcome, MutableList<RecapCard>>()
-        state.items.forEachIndexed { i, item ->
-            val card = cards.getOrNull(i) ?: return@forEachIndexed
-            val real = item.real
-            val outcome = item.outcome
-            if (item.skipped || !item.needsGuess || real == null || outcome == null) return@forEachIndexed
-            groups.getOrPut(outcome) { mutableListOf() } +=
-                RecapCard(
-                    prompt = rules.shortPrompt(card, gender),
-                    real = rules.answerLabel(card, real),
-                    guess = item.guess?.let { rules.answerLabel(card, it) },
-                )
-        }
+        val byId = cards.associateBy(rules::itemId)
+        val groups =
+            answers
+                .mapNotNull { answer ->
+                    val outcome = answer.outcome ?: return@mapNotNull null
+                    val real = answer.real ?: return@mapNotNull null
+                    val card = byId[answer.itemId] ?: return@mapNotNull null
+                    outcome to
+                        RecapCard(
+                            prompt = rules.shortPrompt(answer.prompt),
+                            real = rules.answerLabel(card, real),
+                            guess = answer.guess?.let { rules.answerLabel(card, it) },
+                        )
+                }.groupBy(keySelector = { it.first }, valueTransform = { it.second })
         return GameRecap(
             matched = groups[GameOutcome.MATCH].orEmpty(),
             close = groups[GameOutcome.CLOSE].orEmpty(),
             missed = groups[GameOutcome.MISS].orEmpty(),
-            skipped = state.items.count { it.skipped },
+            skipped = skipped,
         )
     }
 }

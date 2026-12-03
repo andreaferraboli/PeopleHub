@@ -1,7 +1,10 @@
 package com.peoplehub.feature.games.engine
 
+import com.peoplehub.core.domain.model.GameAnswer
 import com.peoplehub.core.domain.model.GameOutcome
+import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.core.domain.model.Gender
+import com.peoplehub.core.domain.util.TrentaseiNotes
 import com.peoplehub.feature.games.deck.GiftCard
 import com.peoplehub.feature.games.deck.PiuMenoCard
 import com.peoplehub.feature.games.deck.QuestoQuelloChoice
@@ -28,6 +31,41 @@ class GameRecapTest {
         cards: List<C>,
     ): Scorer = { i, real, guess -> rules.score(cards[i], real, guess) }
 
+    /** The recap as the ViewModel builds it: from the answers to save plus the skipped count. */
+    private fun <C> recapOf(
+        rules: GameRules<C>,
+        cards: List<C>,
+        state: RitualState,
+        gender: Gender?,
+    ): GameRecap {
+        val answers = SessionAnswers.build(rules, cards, state, "person", "session", gender, startedAt = 0L)
+        return Recap.build(rules, cards, answers, skipped = state.items.count { it.skipped })
+    }
+
+    private fun answer(
+        itemId: String,
+        real: String?,
+        guess: String?,
+        outcome: GameOutcome?,
+        prompt: String = itemId,
+    ) = GameAnswer(
+        personId = "person",
+        sessionId = "session",
+        game = GameType.QUESTO_QUELLO,
+        itemId = itemId,
+        category = "Cibo",
+        prompt = prompt,
+        real = real,
+        guess = guess,
+        outcome = outcome,
+        fact = null,
+        at = 0L,
+    )
+
+    private fun word(w: AnswerWord) = RecapAnswer.Word(w)
+
+    private fun text(t: String) = RecapAnswer.Text(t)
+
     /** One Più/Meno turn: the person answers [real], Andrea guesses [guess], then the reveal is left. */
     private fun RitualState.perCardTurn(
         real: String,
@@ -51,11 +89,11 @@ class GameRecapTest {
         s = s.perCardTurn(PiuMenoRules.LESS, PiuMenoRules.MORE, scorer)
         assertEquals(RitualPhase.Finished, s.phase)
 
-        val recap = Recap.build(PiuMenoRules, pm, s, Gender.FEMALE)
+        val recap = recapOf(PiuMenoRules, pm, s, Gender.FEMALE)
 
-        assertEquals(listOf(RecapCard("Lei 1", "Più", "Più")), recap.matched)
-        assertEquals(listOf(RecapCard("Lei 2", "Indifferente", "Più")), recap.close)
-        assertEquals(listOf(RecapCard("Lei 4", "Meno", "Più")), recap.missed)
+        assertEquals(listOf(RecapCard("Lei 1", word(AnswerWord.MORE), word(AnswerWord.MORE))), recap.matched)
+        assertEquals(listOf(RecapCard("Lei 2", word(AnswerWord.NEUTRAL), word(AnswerWord.MORE))), recap.close)
+        assertEquals(listOf(RecapCard("Lei 4", word(AnswerWord.LESS), word(AnswerWord.MORE))), recap.missed)
         assertEquals(1, recap.skipped)
         assertEquals(recap.close, recap.cardsOf(GameOutcome.CLOSE))
     }
@@ -72,10 +110,10 @@ class GameRecapTest {
         s = Ritual.next(Ritual.next(s))
         assertEquals(RitualPhase.Finished, s.phase)
 
-        val recap = Recap.build(QuestoQuelloRules, pairs, s, gender = null)
+        val recap = recapOf(QuestoQuelloRules, pairs, s, gender = null)
 
-        assertEquals(listOf(RecapCard("Pizza o Sushi?", "Pizza", "Pizza")), recap.matched)
-        assertEquals(listOf(RecapCard("Mare o Montagna?", "Montagna", null)), recap.missed)
+        assertEquals(listOf(RecapCard("Pizza o Sushi?", text("Pizza"), text("Pizza"))), recap.matched)
+        assertEquals(listOf(RecapCard("Mare o Montagna?", text("Montagna"), null)), recap.missed)
         assertTrue(recap.close.isEmpty())
         assertEquals(0, recap.skipped)
     }
@@ -103,9 +141,9 @@ class GameRecapTest {
         s = Ritual.answer(s, "Fatto", scorer)
         assertEquals(RitualPhase.Finished, s.phase)
 
-        val recap = Recap.build(TrentaseiRules, questions, s, Gender.MALE)
+        val recap = recapOf(TrentaseiRules, questions, s, Gender.MALE)
 
-        assertEquals(listOf(RecapCard(TrentaseiRules.shortQuestion(long), "La scuola", "Lo sport")), recap.close)
+        assertEquals(listOf(RecapCard(TrentaseiNotes.shortQuestion(long), text("La scuola"), text("Lo sport"))), recap.close)
         val prompt = recap.close.single().prompt
         assertTrue(prompt.endsWith("…"))
         assertTrue(recap.matched.isEmpty())
@@ -120,26 +158,67 @@ class GameRecapTest {
         s = Ritual.answer(s, QuestoQuelloRules.A, scorer)
         s = Ritual.answer(s, QuestoQuelloRules.B, scorer)
 
-        val recap = Recap.build(QuestoQuelloRules, pairs, Ritual.finish(s), gender = null)
+        val recap = recapOf(QuestoQuelloRules, pairs, Ritual.finish(s), gender = null)
 
         assertTrue(recap.isEmpty)
         assertEquals(0, recap.skipped)
     }
 
     @Test
-    fun `answer codes become labels, unknown codes and free text stay as they are`() {
-        assertEquals("Più", PiuMenoRules.answerLabel(pm[0], PiuMenoRules.MORE))
-        assertEquals("Indifferente", PiuMenoRules.answerLabel(pm[0], PiuMenoRules.NEUTRAL))
-        assertEquals("Meno", PiuMenoRules.answerLabel(pm[0], PiuMenoRules.LESS))
-        assertEquals("Pizza", QuestoQuelloRules.answerLabel(pairs[0], QuestoQuelloRules.A))
-        assertEquals("Sushi", QuestoQuelloRules.answerLabel(pairs[0], QuestoQuelloRules.B))
-        assertEquals("Sì", RegaliRules.answerLabel(gift, RegaliRules.YES))
-        assertEquals("No", RegaliRules.answerLabel(gift, RegaliRules.NO))
-        assertEquals("Forse", RegaliRules.answerLabel(gift, RegaliRules.MAYBE))
-        assertEquals("boh", RegaliRules.answerLabel(gift, "boh"))
+    fun `the recap is built from the saved answers, grouped by outcome, with labels from the deck`() {
+        val answers =
+            listOf(
+                answer("qq-002", QuestoQuelloRules.B, QuestoQuelloRules.A, GameOutcome.MISS, prompt = "Mare o Montagna?"),
+                answer("qq-001", QuestoQuelloRules.A, QuestoQuelloRules.A, GameOutcome.MATCH, prompt = "Pizza o Sushi?"),
+                // Answered by the person but never guessed (a game left half way): no outcome, left out.
+                answer("qq-001", QuestoQuelloRules.B, guess = null, outcome = null),
+                // A card that is not in this deal: nothing to read its labels from, left out.
+                answer("qq-999", QuestoQuelloRules.A, QuestoQuelloRules.A, GameOutcome.MATCH),
+            )
+
+        val recap = Recap.build(QuestoQuelloRules, pairs, answers, skipped = 3)
+
+        assertEquals(listOf(RecapCard("Pizza o Sushi?", text("Pizza"), text("Pizza"))), recap.matched)
+        assertEquals(listOf(RecapCard("Mare o Montagna?", text("Montagna"), text("Mare"))), recap.missed)
+        assertTrue(recap.close.isEmpty())
+        assertEquals(3, recap.skipped)
+    }
+
+    @Test
+    fun `answers in the same group keep their play order`() {
+        val scorer = scorerOf(PiuMenoRules, pm)
+        var s = Ritual.shuffleDone(Ritual.start(PiuMenoRules.order, pm.map(PiuMenoRules::needsGuess)))
+        repeat(pm.size) { s = s.perCardTurn(PiuMenoRules.LESS, PiuMenoRules.MORE, scorer) }
+
+        val recap = recapOf(PiuMenoRules, pm, s, Gender.MALE)
+
+        assertEquals(listOf("Lui 1", "Lui 2", "Lui 3", "Lui 4"), recap.missed.map { it.prompt })
+        assertEquals(0, recap.skipped)
+    }
+
+    @Test
+    fun `answer codes become fixed words or deck labels, unknown codes and free text stay as they are`() {
+        assertEquals(word(AnswerWord.MORE), PiuMenoRules.answerLabel(pm[0], PiuMenoRules.MORE))
+        assertEquals(word(AnswerWord.NEUTRAL), PiuMenoRules.answerLabel(pm[0], PiuMenoRules.NEUTRAL))
+        assertEquals(word(AnswerWord.LESS), PiuMenoRules.answerLabel(pm[0], PiuMenoRules.LESS))
+        assertEquals(text("boh"), PiuMenoRules.answerLabel(pm[0], "boh"))
+        assertEquals(text("Pizza"), QuestoQuelloRules.answerLabel(pairs[0], QuestoQuelloRules.A))
+        assertEquals(text("Sushi"), QuestoQuelloRules.answerLabel(pairs[0], QuestoQuelloRules.B))
+        assertEquals(word(AnswerWord.YES), RegaliRules.answerLabel(gift, RegaliRules.YES))
+        assertEquals(word(AnswerWord.NO), RegaliRules.answerLabel(gift, RegaliRules.NO))
+        assertEquals(word(AnswerWord.MAYBE), RegaliRules.answerLabel(gift, RegaliRules.MAYBE))
+        assertEquals(text("boh"), RegaliRules.answerLabel(gift, "boh"))
         val question = TrentaseiQuestion(id = "q36-01", number = 1, set = 1, forMale = "a", forFemale = "b")
-        assertEquals("Roma", TrentaseiRules.answerLabel(question, "Roma"))
-        assertEquals(TrentaseiRules.SPOKEN, TrentaseiRules.answerLabel(question, TrentaseiRules.SPOKEN))
+        assertEquals(text("Roma"), TrentaseiRules.answerLabel(question, "Roma"))
+        assertEquals(text(TrentaseiRules.SPOKEN), TrentaseiRules.answerLabel(question, TrentaseiRules.SPOKEN))
+    }
+
+    @Test
+    fun `only the 36 questions shorten the prompt`() {
+        val long = "x ".repeat(TrentaseiNotes.SHORT_QUESTION_MAX).trim()
+        assertEquals(TrentaseiNotes.shortQuestion(long), TrentaseiRules.shortPrompt(long))
+        assertEquals(long, PiuMenoRules.shortPrompt(long))
+        assertEquals(long, QuestoQuelloRules.shortPrompt(long))
     }
 
     @Test

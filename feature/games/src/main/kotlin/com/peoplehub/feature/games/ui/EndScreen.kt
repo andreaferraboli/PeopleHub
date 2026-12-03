@@ -74,8 +74,8 @@ private enum class EndBeat { DROP, LANDED, SCORED }
  * recap by outcome rises in cascade ([EndRecap]) while the new facts fly into the person's avatar.
  * Any touch during the intro skips to its end; with animations removed everything is shown at rest
  * at once, and an intro already seen does not replay after a rotation. Below: the save status and the
- * way out ("Done" and "Play again" are disabled while the save runs; the back gesture waits too, see
- * [com.peoplehub.feature.games.play.BackAction]).
+ * way out ("Done" and "Play again" are disabled while the save runs, "Play again" also after it failed,
+ * leaving "Retry"; the back gesture waits too, see [com.peoplehub.feature.games.play.BackAction]).
  */
 @Composable
 fun GameEndScreen(
@@ -182,8 +182,10 @@ fun GameEndScreen(
                 EndRecap(recap = result.recap, name = person.firstName, accent = accent, modifier = Modifier.padding(top = 8.dp))
             }
             SaveLine(status = result.save, name = person.firstName, onRetry = onRetrySave, onOpenPerson = onOpenPerson)
-            // While the answers are being saved there is no way out: leaving now could lose them.
+            // While the answers are being saved there is no way out: leaving now could lose them. After
+            // a failed save a new game is off too: the way forward is "Retry" (or leaving, confirmed).
             val saving = result.save == SaveStatus.SAVING
+            val saveFailed = result.save == SaveStatus.FAILED
             VellutoButton(
                 text = stringResource(R.string.games_end_done),
                 onClick = onDone,
@@ -194,7 +196,7 @@ fun GameEndScreen(
                 text = stringResource(R.string.games_end_again),
                 onClick = onPlayAgain,
                 style = VellutoButtonStyle.Ghost,
-                enabled = !saving,
+                enabled = !saving && !saveFailed,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

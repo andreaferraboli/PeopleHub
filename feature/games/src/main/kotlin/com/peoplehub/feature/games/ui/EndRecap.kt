@@ -47,7 +47,9 @@ import com.peoplehub.core.ui.icon.VellutoIcons
 import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.feature.games.R
+import com.peoplehub.feature.games.engine.AnswerWord
 import com.peoplehub.feature.games.engine.GameRecap
+import com.peoplehub.feature.games.engine.RecapAnswer
 import com.peoplehub.feature.games.engine.RecapCard
 
 /** A group longer than this starts folded, so twenty cards do not bury the buttons. */
@@ -125,13 +127,16 @@ private fun RecapGroup(
     val toggleLabel = stringResource(if (expanded) R.string.games_recap_collapse else R.string.games_recap_expand)
     GlassPanel(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = spacing.ml, vertical = spacing.s)) {
+            // One TalkBack stop: clickable merges the header into a node that keeps its click action
+            // (announced with toggleLabel), the description says title, count and open/closed state,
+            // and the visible title and count are cleared so they are not read twice.
             Row(
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = spacing.touchTarget)
                         .clickable(onClickLabel = toggleLabel) { expanded = !expanded }
-                        .clearAndSetSemantics {
+                        .semantics {
                             contentDescription = groupDescription
                             stateDescription = stateText
                         },
@@ -144,8 +149,19 @@ private fun RecapGroup(
                 ) {
                     Icon(style.icon, contentDescription = null, tint = style.content, modifier = Modifier.size(18.dp))
                 }
-                Text(text = title, style = MaterialTheme.typography.titleMedium, color = c.text, modifier = Modifier.weight(1f))
-                StatusPill(label = cards.size.toString(), content = style.content, container = style.container, dot = false)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = c.text,
+                    modifier = Modifier.weight(1f).clearAndSetSemantics {},
+                )
+                StatusPill(
+                    label = cards.size.toString(),
+                    content = style.content,
+                    container = style.container,
+                    dot = false,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
                 Icon(
                     imageVector = if (expanded) VellutoIcons.ChevronUp else VellutoIcons.ChevronDown,
                     contentDescription = null,
@@ -182,7 +198,8 @@ private fun RecapRow(
 ) {
     val c = PeopleHubTheme.colors
     val you = stringResource(R.string.games_you_short)
-    val guess = card.guess ?: stringResource(R.string.games_recap_timeout)
+    val real = answerText(card.real)
+    val guess = card.guess?.let { answerText(it) } ?: stringResource(R.string.games_recap_timeout)
     val same = outcome == GameOutcome.MATCH && card.guess == card.real
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = PeopleHubTheme.spacing.sm).semantics(mergeDescendants = true) {},
@@ -196,13 +213,31 @@ private fun RecapRow(
             overflow = TextOverflow.Ellipsis,
         )
         if (same) {
-            AnswerLine(label = stringResource(R.string.games_recap_both), value = card.real, valueColor = accentColor)
+            AnswerLine(label = stringResource(R.string.games_recap_both), value = real, valueColor = accentColor)
         } else {
-            AnswerLine(label = name, value = card.real, valueColor = c.text)
+            AnswerLine(label = name, value = real, valueColor = c.text)
             AnswerLine(label = you, value = guess, valueColor = accentColor)
         }
     }
 }
+
+/** [answer] as text: a fixed answer in the user's language, deck or free text as it is. */
+@Composable
+private fun answerText(answer: RecapAnswer): String =
+    when (answer) {
+        is RecapAnswer.Text -> answer.text
+        is RecapAnswer.Word ->
+            stringResource(
+                when (answer.word) {
+                    AnswerWord.MORE -> R.string.games_piu_meno_more
+                    AnswerWord.NEUTRAL -> R.string.games_piu_meno_neutral
+                    AnswerWord.LESS -> R.string.games_piu_meno_less
+                    AnswerWord.YES -> R.string.games_regali_yes
+                    AnswerWord.NO -> R.string.games_regali_no
+                    AnswerWord.MAYBE -> R.string.games_regali_maybe
+                },
+            )
+    }
 
 /** "Giulia: Pizza", the label muted and the value in [valueColor]. */
 @Composable

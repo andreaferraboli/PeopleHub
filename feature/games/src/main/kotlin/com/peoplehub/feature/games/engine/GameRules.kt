@@ -3,6 +3,7 @@ package com.peoplehub.feature.games.engine
 import com.peoplehub.core.domain.model.GameOutcome
 import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.core.domain.model.Gender
+import com.peoplehub.core.domain.util.TrentaseiNotes
 import com.peoplehub.feature.games.deck.GiftCard
 import com.peoplehub.feature.games.deck.PiuMenoCard
 import com.peoplehub.feature.games.deck.QuestoQuelloPair
@@ -28,20 +29,21 @@ interface GameRules<C> {
         gender: Gender?,
     ): String
 
-    /** The text of [card] in a list such as the end-of-game recap; the whole [prompt] by default. */
-    fun shortPrompt(
-        card: C,
-        gender: Gender?,
-    ): String = prompt(card, gender)
+    /**
+     * A card's [prompt] (the text it was shown with) in a list such as the end-of-game recap; whole by
+     * default.
+     */
+    fun shortPrompt(prompt: String): String = prompt
 
     /**
-     * The readable form of [answer] (an answer code or free text) on [card], as the end-of-game recap
-     * shows it: the chosen side, "Più", "Sì"... Free text and unknown codes are returned as they are.
+     * [answer] (an answer code or free text) on [card] as the end-of-game recap shows it: an
+     * [AnswerWord] the UI translates, or text from the deck (the chosen side). Free text and unknown
+     * codes are kept as they are.
      */
     fun answerLabel(
         card: C,
         answer: String,
-    ): String = answer
+    ): RecapAnswer = RecapAnswer.Text(answer)
 
     /** Whether Andrea guesses this card (false for the 36 questions' activities). */
     fun needsGuess(card: C): Boolean = true
@@ -99,12 +101,12 @@ object PiuMenoRules : GameRules<PiuMenoCard> {
     override fun answerLabel(
         card: PiuMenoCard,
         answer: String,
-    ): String =
+    ): RecapAnswer =
         when (answer) {
-            MORE -> "Più"
-            NEUTRAL -> "Indifferente"
-            LESS -> "Meno"
-            else -> answer
+            MORE -> RecapAnswer.Word(AnswerWord.MORE)
+            NEUTRAL -> RecapAnswer.Word(AnswerWord.NEUTRAL)
+            LESS -> RecapAnswer.Word(AnswerWord.LESS)
+            else -> RecapAnswer.Text(answer)
         }
 
     override fun fact(
@@ -144,12 +146,14 @@ object QuestoQuelloRules : GameRules<QuestoQuelloPair> {
     override fun answerLabel(
         card: QuestoQuelloPair,
         answer: String,
-    ): String =
-        when (answer) {
-            A -> card.a.label
-            B -> card.b.label
-            else -> answer
-        }
+    ): RecapAnswer =
+        RecapAnswer.Text(
+            when (answer) {
+                A -> card.a.label
+                B -> card.b.label
+                else -> answer
+            },
+        )
 
     override fun fact(
         card: QuestoQuelloPair,
@@ -179,10 +183,7 @@ object TrentaseiRules : GameRules<TrentaseiQuestion> {
         gender: Gender?,
     ): String = gendered(gender, card.forMale, card.forFemale)
 
-    override fun shortPrompt(
-        card: TrentaseiQuestion,
-        gender: Gender?,
-    ): String = shortQuestion(prompt(card, gender))
+    override fun shortPrompt(prompt: String): String = TrentaseiNotes.shortQuestion(prompt)
 
     override fun needsGuess(card: TrentaseiQuestion): Boolean = !card.isActivity
 
@@ -239,12 +240,12 @@ object RegaliRules : GameRules<GiftCard> {
     override fun answerLabel(
         card: GiftCard,
         answer: String,
-    ): String =
+    ): RecapAnswer =
         when (answer) {
-            YES -> "Sì"
-            NO -> "No"
-            MAYBE -> "Forse"
-            else -> answer
+            YES -> RecapAnswer.Word(AnswerWord.YES)
+            NO -> RecapAnswer.Word(AnswerWord.NO)
+            MAYBE -> RecapAnswer.Word(AnswerWord.MAYBE)
+            else -> RecapAnswer.Text(answer)
         }
 
     override fun fact(

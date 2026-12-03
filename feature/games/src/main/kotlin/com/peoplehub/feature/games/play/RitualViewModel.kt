@@ -580,7 +580,7 @@ abstract class RitualViewModel<C>(
             answered = answers.size,
             facts = answers.mapNotNull { it.fact },
             save = SaveStatus.IDLE,
-            recap = Recap.build(rules, s.cards, ritual, latestPerson?.gender),
+            recap = Recap.build(rules, s.cards, answers, skipped = ritual.items.count { it.skipped }),
         )
     }
 
