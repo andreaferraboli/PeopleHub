@@ -19,9 +19,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.feature.games.R
 import com.peoplehub.feature.games.deck.QuestoQuelloChoice
-import com.peoplehub.feature.games.engine.Player
-import com.peoplehub.feature.games.engine.RitualState
 import com.peoplehub.feature.games.play.GameScreen
+import com.peoplehub.feature.games.ui.blockHandOffLine
 
 /** Seconds each player has for one pair. */
 internal const val SECONDS_PER_PAIR: Int = 5
@@ -47,34 +46,17 @@ fun QuestoQuelloScreen(
             QuestoQuelloTurn(turn = turn, onPick = viewModel::onAnswer, onTimeout = viewModel::onSkip)
         },
         revealContent = { turn -> QuestoQuelloReveal(turn = turn, onNext = viewModel::onNext) },
-        handOffSubtitle = { player, ritual -> handOffLine(player, ritual) },
+        handOffSubtitle = { player, ritual ->
+            blockHandOffLine(
+                player = player,
+                personCount = ritual.items.size,
+                andreaCount = QuestoQuelloSequence.playable(ritual).size,
+                personLine = R.plurals.games_questo_quello_handoff_person,
+                andreaLine = R.plurals.games_questo_quello_handoff_andrea,
+            )
+        },
     )
 }
-
-/** "10 coppie, 5 secondi ciascuna" for the person, "8 coppie da indovinare" for Andrea. */
-@Composable
-private fun handOffLine(
-    player: Player,
-    ritual: RitualState,
-): String =
-    when (player) {
-        Player.PERSON -> {
-            val n = ritual.items.size
-            if (n == 1) {
-                stringResource(R.string.games_questo_quello_handoff_person_one)
-            } else {
-                stringResource(R.string.games_questo_quello_handoff_person_many, n)
-            }
-        }
-        Player.ANDREA -> {
-            val n = QuestoQuelloSequence.playable(ritual).size
-            if (n == 1) {
-                stringResource(R.string.games_questo_quello_handoff_andrea_one)
-            } else {
-                stringResource(R.string.games_questo_quello_handoff_andrea_many, n)
-            }
-        }
-    }
 
 /**
  * The big emoji and the label of one side of a pair, centred in its half.

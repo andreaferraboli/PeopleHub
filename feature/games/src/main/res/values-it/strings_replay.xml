@@ -14,4 +14,7 @@
         <item quantity="other">%1$d già fatte con %2$s: rimettile in gioco se vuole cambiare risposta</item>
     </plurals>
     <string name="games_trentasei_scope">36 domande dal Set %1$s</string>
+
+    <!-- Setup: unisce due voci di un elenco, es. le categorie scelte -->
+    <string name="games_list_join">%1$s, %2$s</string>
 </resources>

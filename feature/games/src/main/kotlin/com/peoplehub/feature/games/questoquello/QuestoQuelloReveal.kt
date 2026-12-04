@@ -65,6 +65,7 @@ import com.peoplehub.feature.games.ui.GameHaptics
 import com.peoplehub.feature.games.ui.HeartsBloom
 import com.peoplehub.feature.games.ui.OutcomeCelebration
 import com.peoplehub.feature.games.ui.SegmentProgress
+import com.peoplehub.feature.games.ui.categoryLabel
 import com.peoplehub.feature.games.ui.outcomeStyle
 import com.peoplehub.feature.games.ui.shake
 import kotlinx.coroutines.delay
@@ -150,7 +151,7 @@ internal fun QuestoQuelloReveal(
         ) {
             SegmentProgress(total = pairs.size, current = position, accent = turn.accent.fill)
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                CapsLabel(text = turn.card.category, modifier = Modifier.weight(1f))
+                CapsLabel(text = categoryLabel(turn.card.category), modifier = Modifier.weight(1f))
                 Text(
                     text = stringResource(R.string.games_questo_quello_counter, position + 1, pairs.size),
                     style = PeopleHubTheme.type.kpiTile,

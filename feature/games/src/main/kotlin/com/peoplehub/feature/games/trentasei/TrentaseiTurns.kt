@@ -55,6 +55,7 @@ import com.peoplehub.core.ui.components.TextAction
 import com.peoplehub.core.ui.components.VellutoButton
 import com.peoplehub.core.ui.components.VellutoButtonStyle
 import com.peoplehub.core.ui.icon.VellutoIcons
+import com.peoplehub.core.ui.modifier.VellutoElevation
 import com.peoplehub.core.ui.modifier.radialGlow
 import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.theme.PeopleHubTheme
@@ -137,7 +138,8 @@ private fun ChapterIntro(
                 Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = spacing.xxl, vertical = spacing.xl),
+                    // The bottom room keeps the start button's glow inside the scroll viewport.
+                    .padding(start = spacing.xxl, end = spacing.xxl, top = spacing.xl, bottom = VellutoElevation.GlowRoom),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.xl),
         ) {
@@ -242,7 +244,8 @@ private fun TurnColumn(
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars))
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = spacing.xl, vertical = spacing.m),
+                // The bottom room keeps the primary button's glow inside the scroll viewport.
+                .padding(start = spacing.xl, end = spacing.xl, top = spacing.m, bottom = VellutoElevation.GlowRoom),
         horizontalAlignment = horizontalAlignment,
         verticalArrangement = Arrangement.spacedBy(spacing.l),
         content = content,

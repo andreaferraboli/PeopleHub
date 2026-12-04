@@ -37,6 +37,7 @@ import com.peoplehub.feature.games.deck.PiuMenoCard
 import com.peoplehub.feature.games.engine.PiuMenoRules
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameLottie
+import com.peoplehub.feature.games.ui.categoryLabel
 
 /** Width over height of the Più/Meno card. */
 internal const val CARD_RATIO: Float = 0.74f
@@ -89,7 +90,7 @@ internal fun PiuMenoCardFace(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            CategoryChip(label = card.category, tint = accent.fill)
+            CategoryChip(label = categoryLabel(card.category), tint = accent.fill)
             if (card.spicy) {
                 val spicy = stringResource(R.string.games_piu_meno_spicy)
                 GameLottie(

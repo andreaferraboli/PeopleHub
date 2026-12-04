@@ -29,6 +29,7 @@ import com.peoplehub.core.ui.components.ScreenHero
 import com.peoplehub.core.ui.components.VellutoBackground
 import com.peoplehub.core.ui.components.VellutoButton
 import com.peoplehub.core.ui.icon.VellutoIcons
+import com.peoplehub.core.ui.modifier.VellutoElevation
 import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import kotlinx.coroutines.launch
@@ -88,7 +89,7 @@ private fun SignInContent(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         // Room for the sign-in button's glow inside the scroll viewport.
-                        .padding(bottom = 40.dp),
+                        .padding(bottom = VellutoElevation.GlowRoom),
                 verticalArrangement = Arrangement.spacedBy(spacing.l),
             ) {
                 ScreenHero(
