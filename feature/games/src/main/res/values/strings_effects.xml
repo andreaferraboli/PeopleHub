@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- End of a game: the sign at the bottom pointing to the recap below -->
+    <string name="games_swipe_to_continue">Swipe to continue</string>
+</resources>

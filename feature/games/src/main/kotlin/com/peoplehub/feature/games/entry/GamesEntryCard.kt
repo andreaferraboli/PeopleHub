@@ -25,14 +25,14 @@ import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.feature.games.R
 import com.peoplehub.feature.games.ui.GameBackdrop
-import com.peoplehub.feature.games.ui.GameLottie
 import com.peoplehub.feature.games.ui.GamesTheme
+import com.peoplehub.feature.games.ui.HeartsBloom
 import com.peoplehub.feature.games.ui.gameAccent
 
 /**
  * The "Giochi" card of the Dashboard: a small dark stage with the games' colours drifting behind,
- * hearts beating in a loop (still when animations are off), title, line and a "Gioca" pill. The
- * whole card opens the games hub.
+ * hearts blooming and beating in a loop ([HeartsBloom], a still heart when animations are off),
+ * title, line and a "Gioca" pill. The whole card opens the games hub.
  */
 @Composable
 fun GamesEntryCard(
@@ -77,10 +77,9 @@ fun GamesEntryCard(
                             modifier = Modifier.padding(top = 4.dp),
                         )
                     }
-                    GameLottie(
-                        res = R.raw.lottie_hearts,
+                    HeartsBloom(
                         loop = true,
-                        restingProgress = 0.45f,
+                        restingHeart = true,
                         modifier = Modifier.size(104.dp),
                     )
                 }

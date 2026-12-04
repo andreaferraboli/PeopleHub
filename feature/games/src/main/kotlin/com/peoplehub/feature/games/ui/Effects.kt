@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -116,7 +115,8 @@ private const val SHAKE_STEP_MILLIS = 55
 
 /**
  * The celebration of a reveal, drawn over the whole screen without catching touches:
- * - MATCH: full-screen confetti, hearts bursting from the centre and a strong haptic;
+ * - MATCH: full-screen confetti from the side cannons ([ConfettiBurst]), hearts blooming from the
+ *   centre ([HeartsBloom]) and a strong haptic;
  * - CLOSE: a small sparkle (drawn in Compose) and a light haptic;
  * - MISS: the sad face Lottie (the card itself should [shake]).
  * Plays once per [key] (the card index), after [delayMillis] (let the flip land first).
@@ -144,17 +144,8 @@ fun OutcomeCelebration(
     Box(modifier = modifier.fillMaxSize().clearAndSetSemantics { }) {
         when (showing) {
             GameOutcome.MATCH -> {
-                GameLottie(
-                    res = R.raw.lottie_confetti,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    restingProgress = 0f,
-                )
-                GameLottie(
-                    res = R.raw.lottie_hearts,
-                    modifier = Modifier.align(Alignment.Center).size(320.dp),
-                    restingProgress = 0f,
-                )
+                ConfettiBurst(modifier = Modifier.fillMaxSize(), launch = ConfettiLaunch.Cannons, accent = accent)
+                HeartsBloom(modifier = Modifier.align(Alignment.Center).size(320.dp), accent = accent)
             }
             GameOutcome.CLOSE -> Sparkle(accent = accent, modifier = Modifier.align(Alignment.Center).size(260.dp))
             GameOutcome.MISS ->

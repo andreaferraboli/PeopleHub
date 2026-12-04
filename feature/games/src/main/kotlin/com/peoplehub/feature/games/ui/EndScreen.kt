@@ -23,20 +23,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -57,6 +61,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private const val DIGIT_STAGGER_MILLIS = 220
 private const val DIGIT_ROLL_MILLIS = 900
@@ -65,13 +71,18 @@ private const val CHIP_HOLD_MILLIS = 1_800L
 private const val CHIP_FLY_MILLIS = 700
 private const val MAX_FLYING_CHIPS = 8
 
+/** The confetti leaves from the cup's bowl, at this share of the trophy stage's height. */
+private const val CUP_BOWL_SHARE = 0.4f
+
 /** The beats of the end screen's intro: the cup falling, the score rolling up, then everything else. */
 private enum class EndBeat { DROP, LANDED, SCORED }
 
 /**
  * The end of a game, staged as a moment: the cup of the score's [TrophyTier] falls in and lands
- * ([TrophyStage], with confetti for gold and silver), then the score rolls up digit by digit, then the
- * recap by outcome rises in cascade ([EndRecap]) while the new facts fly into the person's avatar.
+ * ([TrophyStage], with confetti bursting from it for gold and silver, [ConfettiBurst]), then the score
+ * rolls up digit by digit, then the recap by outcome rises in cascade ([EndRecap]) while the new facts
+ * fly into the person's avatar. While the recap is still below the fold, a [SwipeHint] at the bottom
+ * of the viewport points down to it (gone at the first scroll; a tap scrolls there).
  * Any touch during the intro skips to its end; with animations removed everything is shown at rest
  * at once, and an intro already seen does not replay after a rotation. Below: the save status and the
  * way out ("Done" and "Play again" are disabled while the save runs, "Play again" also after it failed,
@@ -103,12 +114,21 @@ fun GameEndScreen(
         introSeen = true
     }
     var avatarCenter by remember { mutableStateOf(Offset.Unspecified) }
-    Box(modifier = modifier.fillMaxSize()) {
+    val anchors = remember { EndAnchors() }
+    var recapTop by remember { mutableIntStateOf(-1) }
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    var hintDismissed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(scroll) {
+        snapshotFlow { scroll.value > 0 }.first { it }
+        hintDismissed = true
+    }
+    Box(modifier = modifier.fillMaxSize().onGloballyPositioned { anchors.screen = it.boundsInRoot() }) {
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -122,6 +142,11 @@ fun GameEndScreen(
                     celebrating = tier == TrophyTier.GOLD || tier == TrophyTier.SILVER
                 },
                 onSkip = skip,
+                modifier =
+                    Modifier.onGloballyPositioned {
+                        val b = it.boundsInRoot()
+                        anchors.cup = Offset(b.center.x, b.top + b.height * CUP_BOWL_SHARE)
+                    },
             )
             val scoreText = stringResource(R.string.games_end_percent_a11y, result.percent)
             Row(
@@ -179,7 +204,12 @@ fun GameEndScreen(
                         textAlign = TextAlign.Center,
                     )
                 }
-                EndRecap(recap = result.recap, name = person.firstName, accent = accent, modifier = Modifier.padding(top = 8.dp))
+                EndRecap(
+                    recap = result.recap,
+                    name = person.firstName,
+                    accent = accent,
+                    modifier = Modifier.padding(top = 8.dp).onGloballyPositioned { recapTop = it.positionInParent().y.toInt() },
+                )
             }
             SaveLine(status = result.save, name = person.firstName, onRetry = onRetrySave, onOpenPerson = onOpenPerson)
             // While the answers are being saved there is no way out: leaving now could lose them. After
@@ -200,12 +230,24 @@ fun GameEndScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        SwipeHint(
+            visible = beat == EndBeat.SCORED && !hintDismissed && scroll.maxValue > 0,
+            scrollState = scroll,
+            onClick = {
+                scope.launch {
+                    val target = (if (recapTop >= 0) recapTop else scroll.viewportSize / 2).coerceAtMost(scroll.maxValue)
+                    if (reduced) scroll.scrollTo(target) else scroll.animateScrollTo(target, spring(stiffness = Spring.StiffnessLow))
+                }
+            },
+            accent = accent.fill,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
         if (celebrating && !skipped) {
-            GameLottie(
-                res = R.raw.lottie_confetti,
+            // The confetti bursts from the cup that just landed, and the side cannons answer.
+            ConfettiBurst(
                 modifier = Modifier.fillMaxSize().clearAndSetSemantics { },
-                contentScale = ContentScale.Crop,
-                restingProgress = 0f,
+                launch = ConfettiLaunch(cannons = true, burst = fractionOf(anchors.cup, anchors.screen)),
+                accent = accent.fill,
                 onFinished = { celebrating = false },
             )
         }
@@ -225,6 +267,26 @@ fun GameEndScreen(
         }
     }
 }
+
+/**
+ * Where the screen and the cup are, in root coordinates, for the confetti burst. Plain fields, not
+ * state: they change on every scroll and are read only when the confetti starts.
+ */
+private class EndAnchors {
+    var screen: Rect = Rect.Zero
+    var cup: Offset = Offset.Unspecified
+}
+
+/** [point] (in root coordinates) as fractions of [bounds]; unspecified until both are measured. */
+private fun fractionOf(
+    point: Offset,
+    bounds: Rect,
+): Offset =
+    if (point.isSpecified && bounds.width > 0f && bounds.height > 0f) {
+        Offset((point.x - bounds.left) / bounds.width, (point.y - bounds.top) / bounds.height)
+    } else {
+        Offset.Unspecified
+    }
 
 /** The line under the title, in the tone of the cup (a gentle tease for the consolation one). */
 @Composable
