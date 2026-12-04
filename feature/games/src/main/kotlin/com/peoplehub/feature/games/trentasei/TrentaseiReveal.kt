@@ -46,6 +46,7 @@ import com.peoplehub.core.ui.components.CapsLabel
 import com.peoplehub.core.ui.components.VellutoButton
 import com.peoplehub.core.ui.components.VellutoButtonStyle
 import com.peoplehub.core.ui.icon.VellutoIcons
+import com.peoplehub.core.ui.modifier.VellutoElevation
 import com.peoplehub.core.ui.modifier.cardSurface
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoShapes
@@ -71,9 +72,6 @@ private const val VERDICT_FADE_MILLIS = 380
 
 private val CARD_HEIGHT_SIDE_BY_SIDE = 240.dp
 private val CARD_HEIGHT_STACKED = 380.dp
-
-/** Space under the "Next" button for its accent glow (offset 14dp, blur 34dp). */
-private val GLOW_ROOM = 40.dp
 
 /**
  * The reveal of a question: the sealed card turns to show the person's answer and Andrea's guess,
@@ -110,7 +108,7 @@ internal fun TrentaseiReveal(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     // The bottom room keeps the "Next" button's glow inside the scroll viewport.
-                    .padding(start = spacing.xl, end = spacing.xl, top = spacing.m, bottom = GLOW_ROOM),
+                    .padding(start = spacing.xl, end = spacing.xl, top = spacing.m, bottom = VellutoElevation.GlowRoom),
             verticalArrangement = Arrangement.spacedBy(spacing.l),
         ) {
             CapsLabel(text = stringResource(R.string.games_trentasei_question_number, card.number, TrentaseiRules.roman(card.set)))

@@ -61,6 +61,7 @@ import com.peoplehub.core.ui.components.StatusPill
 import com.peoplehub.core.ui.components.TextAction
 import com.peoplehub.core.ui.components.VellutoButton
 import com.peoplehub.core.ui.icon.VellutoIcons
+import com.peoplehub.core.ui.modifier.VellutoElevation
 import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoColors
@@ -76,6 +77,7 @@ import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameHaptics
 import com.peoplehub.feature.games.ui.GameLottie
 import com.peoplehub.feature.games.ui.OutcomeCelebration
+import com.peoplehub.feature.games.ui.categoryLabel
 import com.peoplehub.feature.games.ui.outcomeStyle
 import com.peoplehub.feature.games.ui.shake
 import kotlinx.coroutines.delay
@@ -240,7 +242,8 @@ private fun RevealGrid(
             }
         }
         Box(
-            modifier = Modifier.fillMaxWidth().padding(bottom = spacing.m),
+            // Room for the "open the gift" button's glow above the bottom edge.
+            modifier = Modifier.fillMaxWidth().padding(bottom = VellutoElevation.GlowRoom),
             contentAlignment = Alignment.Center,
         ) {
             if (reduced) {
@@ -392,7 +395,8 @@ private fun GiftStage(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = spacing.gutter, vertical = spacing.l),
+                    // The bottom room keeps the "Continue" button's glow inside the scroll viewport.
+                    .padding(start = spacing.gutter, end = spacing.gutter, top = spacing.l, bottom = VellutoElevation.GlowRoom),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.m),
         ) {
@@ -452,7 +456,7 @@ private fun SafeGiftRow(
             GiftEmoji(card = card, accent = accent, size = 52.dp, emojiSize = 28)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Text(text = card.title, style = MaterialTheme.typography.titleMedium, color = c.text)
-                CategoryChip(label = card.category)
+                CategoryChip(label = categoryLabel(card.category))
             }
             Icon(VellutoIcons.Heart, contentDescription = null, tint = c.ok, modifier = Modifier.size(22.dp))
         }

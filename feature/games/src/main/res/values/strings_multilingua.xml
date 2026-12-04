@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- End of a game in the language of play: the new facts and the Questo o quello cards of the recap -->
+    <string name="games_fact_more">More: %1$s</string>
+    <string name="games_fact_less">Less: %1$s</string>
+    <string name="games_fact_yes">Yes: %1$s</string>
+    <string name="games_fact_no">No: %1$s</string>
+    <string name="games_fact_prefers">%1$s over %2$s</string>
+    <string name="games_recap_choice">%1$s or %2$s?</string>
+</resources>

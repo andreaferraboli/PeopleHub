@@ -3,8 +3,25 @@ package com.peoplehub.feature.games.engine
 import com.peoplehub.core.domain.model.GameAnswer
 import com.peoplehub.core.domain.model.GameOutcome
 
-/** The fixed answers of the games, which the UI shows in the user's language. */
-enum class AnswerWord { MORE, NEUTRAL, LESS, YES, NO, MAYBE }
+/**
+ * The fixed answers of the games, which the UI shows in the user's language. [SPOKEN] is the 36
+ * questions' "said out loud" ([TrentaseiRules.SPOKEN]).
+ */
+enum class AnswerWord { MORE, NEUTRAL, LESS, YES, NO, MAYBE, SPOKEN }
+
+/** A card as the recap shows it: its text, or the two sides of a choice joined by the UI. */
+sealed interface RecapPrompt {
+    /** The card's text as it was played, shortened for a list. */
+    data class Text(
+        val text: String,
+    ) : RecapPrompt
+
+    /** Questo o quello: the two sides as they were played, shown as "[a] or [b]?" in the user's language. */
+    data class Choice(
+        val a: String,
+        val b: String,
+    ) : RecapPrompt
+}
 
 /** An answer as the recap shows it: a fixed [AnswerWord], or text shown as it is. */
 sealed interface RecapAnswer {
@@ -23,12 +40,12 @@ sealed interface RecapAnswer {
  * One card of the end-of-game recap: the card as it was shown and both answers as [RecapAnswer]s,
  * never as answer codes.
  *
- * @property prompt the card's text, shortened for a list.
+ * @property prompt the card as it was played ([GameRules.recapPrompt]).
  * @property real what the person answered.
  * @property guess what Andrea guessed; `null` when his time ran out.
  */
 data class RecapCard(
-    val prompt: String,
+    val prompt: RecapPrompt,
     val real: RecapAnswer,
     val guess: RecapAnswer?,
 )
@@ -84,7 +101,7 @@ object Recap {
                     val card = byId[answer.itemId] ?: return@mapNotNull null
                     outcome to
                         RecapCard(
-                            prompt = rules.shortPrompt(answer.prompt),
+                            prompt = rules.recapPrompt(card, answer.prompt),
                             real = rules.answerLabel(card, real),
                             guess = answer.guess?.let { rules.answerLabel(card, it) },
                         )

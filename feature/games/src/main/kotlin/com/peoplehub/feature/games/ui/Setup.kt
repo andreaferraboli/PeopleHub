@@ -36,6 +36,7 @@ import com.peoplehub.core.ui.components.SegmentedPill
 import com.peoplehub.core.ui.components.TagChip
 import com.peoplehub.core.ui.components.VellutoButton
 import com.peoplehub.core.ui.components.VellutoSwitch
+import com.peoplehub.core.ui.modifier.VellutoElevation
 import com.peoplehub.core.ui.modifier.glassSurface
 import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.theme.PeopleHubTheme
@@ -85,7 +86,7 @@ fun GameSetupContent(
                 .verticalScroll(rememberScrollState())
                 // The bottom room keeps the start button's glow inside the scroll viewport, which
                 // clips at its edge.
-                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = GLOW_ROOM),
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = VellutoElevation.GlowRoom),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Row(
@@ -132,7 +133,7 @@ fun GameSetupContent(
                         ?: setup.selectedCategories
                             .map { categoryLabel(it) }
                             .takeIf { it.isNotEmpty() }
-                            ?.joinToString(", ")
+                            ?.reduce { joined, label -> stringResource(R.string.games_list_join, joined, label) }
                         ?: title,
                 onToggle = onSetReplay,
                 // The 36 questions count their questions in their own picker.
@@ -156,9 +157,6 @@ fun GameSetupContent(
         )
     }
 }
-
-/** Space under the start button for its accent glow (offset 14dp, blur 34dp). */
-private val GLOW_ROOM = 40.dp
 
 /**
  * The cards already played with the person: how many new ones the choice leaves (or, when none, that

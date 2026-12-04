@@ -36,6 +36,15 @@ interface GameRules<C> {
     fun shortPrompt(prompt: String): String = prompt
 
     /**
+     * How the end-of-game recap shows [card], played with the text [prompt]: the [shortPrompt] by
+     * default, or a [RecapPrompt.Choice] the UI words in the user's language.
+     */
+    fun recapPrompt(
+        card: C,
+        prompt: String,
+    ): RecapPrompt = RecapPrompt.Text(shortPrompt(prompt))
+
+    /**
      * [answer] (an answer code or free text) on [card] as the end-of-game recap shows it: an
      * [AnswerWord] the UI translates, or text from the deck (the chosen side). Free text and unknown
      * codes are kept as they are.
@@ -55,11 +64,23 @@ interface GameRules<C> {
         guess: String,
     ): GameOutcome?
 
-    /** The fact to project into the person's interests, or `null` to keep it out. */
+    /**
+     * What the person's answer [real] on [card] says about them, or `null` when it says nothing to keep:
+     * worded from [card], so the fact of a card played in English is in English.
+     */
+    fun gameFact(
+        card: C,
+        real: String,
+    ): GameFact?
+
+    /**
+     * The fact to project into the person's interests (the Italian text of [gameFact], given the
+     * Italian card), or `null` to keep it out.
+     */
     fun fact(
         card: C,
         real: String,
-    ): String?
+    ): String? = gameFact(card, real)?.saved
 }
 
 /**
@@ -112,13 +133,13 @@ object PiuMenoRules : GameRules<PiuMenoCard> {
             else -> RecapAnswer.Text(answer)
         }
 
-    override fun fact(
+    override fun gameFact(
         card: PiuMenoCard,
         real: String,
-    ): String? =
+    ): GameFact? =
         when (real) {
-            MORE -> "Più: ${card.trait}"
-            LESS -> "Meno: ${card.trait}"
+            MORE -> GameFact.More(card.trait)
+            LESS -> GameFact.Less(card.trait)
             else -> null
         }
 }
@@ -140,6 +161,12 @@ object QuestoQuelloRules : GameRules<QuestoQuelloPair> {
         gender: Gender?,
     ): String = "${card.a.label} o ${card.b.label}?"
 
+    /** The two sides, which the recap joins with the user's "or" ("Tea or Coffee?"). */
+    override fun recapPrompt(
+        card: QuestoQuelloPair,
+        prompt: String,
+    ): RecapPrompt = RecapPrompt.Choice(card.a.label, card.b.label)
+
     override fun score(
         card: QuestoQuelloPair,
         real: String,
@@ -158,20 +185,23 @@ object QuestoQuelloRules : GameRules<QuestoQuelloPair> {
             },
         )
 
-    override fun fact(
+    override fun gameFact(
         card: QuestoQuelloPair,
         real: String,
-    ): String? =
+    ): GameFact? =
         when (real) {
-            A -> "${card.a.label} più di ${card.b.label}"
-            B -> "${card.b.label} più di ${card.a.label}"
+            A -> GameFact.Prefers(chosen = card.a.label, other = card.b.label)
+            B -> GameFact.Prefers(chosen = card.b.label, other = card.a.label)
             else -> null
         }
 }
 
 /** The 36 questions: free text judged by the person; activities have no guess and no fact. */
 object TrentaseiRules : GameRules<TrentaseiQuestion> {
-    /** Stored as the answer when the person said it out loud instead of writing it. */
+    /**
+     * Stored as the answer when the person said it out loud instead of writing it: always this Italian
+     * text, whatever the language of play (the recap shows [AnswerWord.SPOKEN] instead).
+     */
     const val SPOKEN: String = "(detta a voce)"
 
     override val type: GameType = GameType.TRENTASEI
@@ -196,10 +226,16 @@ object TrentaseiRules : GameRules<TrentaseiQuestion> {
         guess: String,
     ): GameOutcome? = null
 
-    override fun fact(
+    /** [SPOKEN] is shown as the translated [AnswerWord.SPOKEN]; any other answer is the person's text. */
+    override fun answerLabel(
+        card: TrentaseiQuestion,
+        answer: String,
+    ): RecapAnswer = if (answer == SPOKEN) RecapAnswer.Word(AnswerWord.SPOKEN) else RecapAnswer.Text(answer)
+
+    override fun gameFact(
         card: TrentaseiQuestion,
         real: String,
-    ): String? = null
+    ): GameFact? = null
 
     /** "I", "II", "III" for the three sets. */
     fun roman(set: Int): String =
@@ -251,13 +287,13 @@ object RegaliRules : GameRules<GiftCard> {
             else -> RecapAnswer.Text(answer)
         }
 
-    override fun fact(
+    override fun gameFact(
         card: GiftCard,
         real: String,
-    ): String? =
+    ): GameFact? =
         when (real) {
-            YES -> "Sì: ${card.title}"
-            NO -> "No: ${card.title}"
+            YES -> GameFact.Yes(card.title)
+            NO -> GameFact.No(card.title)
             else -> null
         }
 }

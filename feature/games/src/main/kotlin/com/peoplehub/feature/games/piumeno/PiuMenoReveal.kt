@@ -7,11 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -52,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -83,6 +80,7 @@ import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.ui.components.CapsLabel
 import com.peoplehub.core.ui.components.PersonAvatar
 import com.peoplehub.core.ui.components.VellutoButton
+import com.peoplehub.core.ui.modifier.VellutoElevation
 import com.peoplehub.core.ui.modifier.radialGlow
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoShapes
@@ -94,11 +92,13 @@ import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameHaptics
 import com.peoplehub.feature.games.ui.GameLottie
 import com.peoplehub.feature.games.ui.OutcomeCelebration
+import com.peoplehub.feature.games.ui.categoryLabel
 import com.peoplehub.feature.games.ui.outcomeStyle
 import com.peoplehub.feature.games.ui.shake
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
 
@@ -139,6 +139,12 @@ private const val GLOW_ALPHA = 0.45f
 private const val RING_ALPHA = 0.9f
 private const val SECOND_RING_LAG = 0.3f
 
+/** "Quasi!" pulses a few times and then rests, so the screen is still when the players read it. */
+private const val ALMOST_PULSES = 3
+
+/** Opacity of an unlit station's icon and label (the text2 grey of the dark stage over its glass). */
+private const val STATION_DIM_ALPHA = 0.62f
+
 private val MarkerSize = 40.dp
 private val LaneGap = 9.dp
 private val StationHeight = 38.dp
@@ -151,9 +157,6 @@ private val FlashStart = 18.dp
 private val FlashReach = 150.dp
 private val OutcomeHeight = 88.dp
 private val BottomSlotHeight = 56.dp
-
-/** Room under "Avanti" so the primary button's glow is not cut by the bottom of the screen. */
-private val ButtonGlowRoom = 38.dp
 
 /** Height tiers of the statement: the emoji and the type shrink on short screens instead of being cut. */
 private val TallStatement = 300.dp
@@ -225,6 +228,21 @@ private class RevealMotion(
 
     var hunting by mutableStateOf(false)
     var landed by mutableStateOf(reduced)
+
+    /**
+     * How lit [station] is (0..1): full while a marker sits on it, fading as the marker moves away.
+     * It reads the marker positions, so call it in the draw phase only.
+     */
+    fun litOf(station: Int): Float {
+        val person = (1f - abs(personX.value - station)).coerceIn(0f, 1f) * personIn.value.coerceIn(0f, 1f)
+        val you =
+            if (youStation != null) {
+                (1f - abs(youX.value - station)).coerceIn(0f, 1f) * youIn.value.coerceIn(0f, 1f)
+            } else {
+                0f
+            }
+        return maxOf(person, you)
+    }
 
     /** Jumps to the moment both markers have settled. */
     suspend fun skipToAnswers() {
@@ -332,7 +350,7 @@ private fun RevealStage(
     val reveals = turn.ritual.answeredIndices
     val position = reveals.indexOf(turn.index).coerceAtLeast(0)
     val prompt = PiuMenoRules.prompt(turn.card, turn.person.gender)
-    val tapLabel = stringResource(if (motion.landed) R.string.games_next else R.string.games_piumeno_reveal_skip_a11y)
+    val tapLabel = stringResource(if (motion.landed) R.string.games_next else R.string.games_piu_meno_reveal_skip_a11y)
 
     Box(
         modifier =
@@ -356,7 +374,7 @@ private fun RevealStage(
                 ),
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(start = s.gutter, end = s.gutter, bottom = ButtonGlowRoom),
+            modifier = Modifier.fillMaxSize().padding(start = s.gutter, end = s.gutter, bottom = VellutoElevation.GlowRoom),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             RevealHeader(card = turn.card, accent = turn.accent, position = position + 1, total = reveals.size)
@@ -409,7 +427,7 @@ private fun RevealHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        CapsLabel(text = card.category, color = accent.fill)
+        CapsLabel(text = categoryLabel(card.category), color = accent.fill)
         if (card.spicy) {
             val spicy = stringResource(R.string.games_piu_meno_spicy)
             GameLottie(
@@ -420,7 +438,7 @@ private fun RevealHeader(
         }
         Box(modifier = Modifier.weight(1f))
         Text(
-            text = stringResource(R.string.games_piumeno_counter, position, total),
+            text = stringResource(R.string.games_piu_meno_counter, position, total),
             style = PeopleHubTheme.type.kpiTile,
             color = c.text,
         )
@@ -533,8 +551,11 @@ private fun ScaleBoard(
     val personLabel = labels[motion.personStation]
     val youLabel = motion.youStation?.let { labels[it] } ?: stringResource(R.string.games_piu_meno_no_answer)
     val description =
-        stringResource(R.string.games_piu_meno_answer_a11y, person.firstName, personLabel) + ". " +
-            stringResource(R.string.games_piu_meno_answer_a11y, stringResource(R.string.games_you_short), youLabel)
+        stringResource(
+            R.string.games_piu_meno_answers_a11y,
+            stringResource(R.string.games_piu_meno_answer_a11y, person.firstName, personLabel),
+            stringResource(R.string.games_piu_meno_answer_a11y, stringResource(R.string.games_you_short), youLabel),
+        )
     val tone = outcomeStyle(outcome)
     val hasYou = motion.youStation != null
 
@@ -778,7 +799,9 @@ private fun Modifier.pointer(
 
 /**
  * One station of the scale. It lights up while a marker passes over it (the drum roll follows the
- * markers), and glows in the match colour when both answers meet on it.
+ * markers), and glows in the match colour when both answers meet on it. The markers move every frame
+ * for seconds, so the light is read in the draw phase only (pill fill and edge in `drawBehind`, icon
+ * and label opacity in `graphicsLayer`): the station never recomposes while they hunt.
  */
 @Composable
 private fun Station(
@@ -790,36 +813,46 @@ private fun Station(
     modifier: Modifier = Modifier,
 ) {
     val c = PeopleHubTheme.colors
-    val lit =
-        maxOf(
-            (1f - kotlin.math.abs(motion.personX.value - station)).coerceIn(0f, 1f) * motion.personIn.value.coerceIn(0f, 1f),
-            if (motion.youStation != null) {
-                (1f - kotlin.math.abs(motion.youX.value - station)).coerceIn(0f, 1f) * motion.youIn.value.coerceIn(0f, 1f)
-            } else {
-                0f
-            },
-        )
-    val fill = if (matchTone != null && motion.landed) matchTone.copy(alpha = 0.22f) else lerp(c.glass, accent.soft, lit)
-    val edge = if (matchTone != null && motion.landed) matchTone else lerp(c.line, accent.fill, lit)
+    val tone = matchTone?.takeIf { motion.landed }
     Box(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(fill, VellutoShapes.Pill)
-                .border(1.dp, edge, VellutoShapes.Pill),
+                .drawBehind {
+                    val lit = if (tone != null) 0f else motion.litOf(station)
+                    val fill = tone?.copy(alpha = 0.22f) ?: lerp(c.glass, accent.soft, lit)
+                    val edge = tone ?: lerp(c.line, accent.fill, lit)
+                    val stroke = 1.dp.toPx()
+                    drawRoundRect(color = fill, cornerRadius = CornerRadius(size.height / 2))
+                    drawRoundRect(
+                        color = edge,
+                        topLeft = Offset(stroke / 2, stroke / 2),
+                        size = size.copy(width = size.width - stroke, height = size.height - stroke),
+                        cornerRadius = CornerRadius((size.height - stroke) / 2),
+                        style = Stroke(width = stroke),
+                    )
+                },
         contentAlignment = Alignment.Center,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(
+            modifier =
+                Modifier.graphicsLayer {
+                    val lit = if (tone != null) 1f else motion.litOf(station)
+                    alpha = STATION_DIM_ALPHA + (1f - STATION_DIM_ALPHA) * lit
+                },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Icon(
                 imageVector = iconOf(PiuMenoRules.scale[station]),
                 contentDescription = null,
-                tint = lerp(c.text2, c.text, lit),
+                tint = c.text,
                 modifier = Modifier.size(14.dp),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                color = lerp(c.text2, c.text, lit),
+                color = c.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -827,7 +860,7 @@ private fun Station(
     }
 }
 
-/** "Quasi!" between two close markers, pulsing (still with animations off). */
+/** "Quasi!" between two close markers: it pops in and pulses [ALMOST_PULSES] times (still with animations off). */
 @Composable
 private fun AlmostTag(
     centreX: Float,
@@ -835,27 +868,20 @@ private fun AlmostTag(
 ) {
     val c = PeopleHubTheme.colors
     val reduced = PeopleHubTheme.motion.reduced
-    val pulse =
-        if (reduced) {
-            0f
-        } else {
-            val transition = rememberInfiniteTransition(label = "almost")
-            val p by transition.animateFloat(
-                initialValue = 0f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(tween(ALMOST_PULSE_MILLIS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-                label = "almostPulse",
-            )
-            p
-        }
     val pop = remember { Animatable(if (reduced) 1f else 0f) }
+    val pulse = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        if (!reduced) pop.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
+        if (reduced) return@LaunchedEffect
+        launch { pop.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)) }
+        repeat(ALMOST_PULSES) {
+            pulse.animateTo(1f, tween(ALMOST_PULSE_MILLIS, easing = FastOutSlowInEasing))
+            pulse.animateTo(0f, tween(ALMOST_PULSE_MILLIS, easing = FastOutSlowInEasing))
+        }
     }
     Box(modifier = modifier) {
         var tagWidth by remember { mutableIntStateOf(0) }
         Text(
-            text = stringResource(R.string.games_piumeno_reveal_almost),
+            text = stringResource(R.string.games_piu_meno_reveal_almost),
             style = MaterialTheme.typography.labelLarge,
             color = c.warn,
             maxLines = 1,
@@ -864,7 +890,7 @@ private fun AlmostTag(
                     .offset { IntOffset((centreX - tagWidth / 2f).roundToInt(), 0) }
                     .onSizeChanged { tagWidth = it.width }
                     .graphicsLayer {
-                        val scale = pop.value * (1f + ALMOST_PULSE * pulse)
+                        val scale = pop.value * (1f + ALMOST_PULSE * pulse.value)
                         scaleX = scale
                         scaleY = scale
                     }.background(c.warnSoft, VellutoShapes.Pill)
@@ -881,15 +907,27 @@ private fun commentOf(
     index: Int,
     noGuess: Boolean,
 ): Int {
-    if (noGuess) return R.string.games_piumeno_reveal_no_guess
+    if (noGuess) return R.string.games_piu_meno_reveal_no_guess
     val lines =
         when (outcome) {
             GameOutcome.MATCH ->
-                listOf(R.string.games_piumeno_reveal_match_1, R.string.games_piumeno_reveal_match_2, R.string.games_piumeno_reveal_match_3)
+                listOf(
+                    R.string.games_piu_meno_reveal_match_1,
+                    R.string.games_piu_meno_reveal_match_2,
+                    R.string.games_piu_meno_reveal_match_3,
+                )
             GameOutcome.CLOSE ->
-                listOf(R.string.games_piumeno_reveal_close_1, R.string.games_piumeno_reveal_close_2, R.string.games_piumeno_reveal_close_3)
+                listOf(
+                    R.string.games_piu_meno_reveal_close_1,
+                    R.string.games_piu_meno_reveal_close_2,
+                    R.string.games_piu_meno_reveal_close_3,
+                )
             GameOutcome.MISS ->
-                listOf(R.string.games_piumeno_reveal_miss_1, R.string.games_piumeno_reveal_miss_2, R.string.games_piumeno_reveal_miss_3)
+                listOf(
+                    R.string.games_piu_meno_reveal_miss_1,
+                    R.string.games_piu_meno_reveal_miss_2,
+                    R.string.games_piu_meno_reveal_miss_3,
+                )
         }
     return lines[PiuMenoRevealPlan.lineOf(index, lines.size)]
 }
@@ -959,7 +997,7 @@ private fun OutcomeLine(
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
-                1 -> CapsLabel(text = stringResource(R.string.games_piumeno_reveal_drumroll), color = accent.fill)
+                1 -> CapsLabel(text = stringResource(R.string.games_piu_meno_reveal_drumroll), color = accent.fill)
                 else -> Unit
             }
         }
@@ -990,7 +1028,7 @@ private fun BottomSlot(
                 VellutoButton(text = stringResource(R.string.games_next), onClick = onNext, modifier = Modifier.fillMaxWidth())
             } else {
                 Text(
-                    text = stringResource(R.string.games_piumeno_reveal_tap_skip),
+                    text = stringResource(R.string.games_piu_meno_reveal_tap_skip),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.text2,
                     textAlign = TextAlign.Center,

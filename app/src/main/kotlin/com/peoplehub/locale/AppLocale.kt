@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.content.res.Resources
 import java.util.Locale
 
 /**
@@ -39,7 +40,7 @@ object AppLocale {
             .edit()
             .putString(KEY_TAG, tag)
             .apply()
-        if (tag != SYSTEM) Locale.setDefault(Locale.forLanguageTag(tag))
+        Locale.setDefault(localeOf(tag))
     }
 
     /**
@@ -48,13 +49,25 @@ object AppLocale {
      */
     fun wrap(base: Context): Context {
         val tag = currentTag(base)
-        if (tag == SYSTEM) return base
-        val locale = Locale.forLanguageTag(tag)
+        if (tag == SYSTEM) {
+            // Undo an earlier override of the JVM default (e.g. after switching back to "system").
+            Locale.setDefault(localeOf(SYSTEM))
+            return base
+        }
+        val locale = localeOf(tag)
         Locale.setDefault(locale)
         val config = Configuration(base.resources.configuration)
         config.setLocale(locale)
         return base.createConfigurationContext(config)
     }
+
+    /** The locale of [tag]; for [SYSTEM] the device's own language, not the process override. */
+    private fun localeOf(tag: String): Locale =
+        if (tag == SYSTEM) {
+            Resources.getSystem().configuration.locales[0]
+        } else {
+            Locale.forLanguageTag(tag)
+        }
 
     private fun Context.prefs() = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 }

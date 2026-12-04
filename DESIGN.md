@@ -130,8 +130,9 @@ Titles are two-tone: `DisplayTitle` / `accentTitle()` set the accent part in ita
   API < 28 approximates the blur with stacked outlines (shadow layers are not drawn there).
   The shadow spills outside the element: never animate it with a `graphicsLayer` alpha (offscreen
   buffer the size of the element, the glow turns into a hard rectangle; use `softShadow(strength =)`),
-  and keep it out of clipping ancestors: ~40dp of bottom padding under a primary pill that ends a
-  scrolling column, `SizeTransform(clip = false)` on an `AnimatedContent` that holds one.
+  and keep it out of clipping ancestors: `VellutoElevation.GlowRoom` (40dp) of bottom padding under
+  a primary pill that ends a scrolling column (the one token, never a local constant or a literal),
+  `SizeTransform(clip = false)` on an `AnimatedContent` that holds one.
 
 ### Motion
 
@@ -141,7 +142,10 @@ Titles are two-tone: `DisplayTitle` / `accentTitle()` set the accent part in ita
 `motion.reduced` is true when `Settings.Global.ANIMATOR_DURATION_SCALE == 0` (Accessibility >
 Remove animations): every component then renders its final state and ambient loops stand still.
 Feature code must not start its own infinite animations; use the components below, which already
-honour `reduced`.
+honour `reduced`. Exception: the games module (`:feature:games`, always on the dark stage) may run
+looping animations of its own (Lottie, pulses, drum rolls), as long as they stand still with
+`reduced` and any loop that sits next to text the players read (e.g. the "Quasi!" tag) stops after
+a few cycles.
 
 - Entrance: `Modifier.riseIn(index)` on the hero and the first cards (cascade by index).
 - Ambient: `AmbientGlow`, `FloatingScene`, breathing `NotchButton` / `VellutoButton(breathing = true)`,

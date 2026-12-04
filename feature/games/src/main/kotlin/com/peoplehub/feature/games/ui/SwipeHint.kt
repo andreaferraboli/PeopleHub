@@ -106,7 +106,12 @@ fun SwipeHint(
             modifier =
                 Modifier
                     .clip(RoundedCornerShape(PeopleHubTheme.radii.inner))
-                    .scrollable(state = scrollState, orientation = Orientation.Vertical, reverseDirection = true)
+                    .scrollable(
+                        state = scrollState,
+                        orientation = Orientation.Vertical,
+                        reverseDirection = true,
+                        enabled = visible,
+                    )
                     .clickable(enabled = visible, role = Role.Button, onClick = onClick)
                     .padding(horizontal = 20.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

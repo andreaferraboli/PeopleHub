@@ -5,9 +5,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.feature.games.R
-import com.peoplehub.feature.games.engine.Player
-import com.peoplehub.feature.games.engine.RitualState
 import com.peoplehub.feature.games.play.GameScreen
+import com.peoplehub.feature.games.ui.blockHandOffLine
 
 /**
  * The "Più/Meno" game, by block like "Questo o quello": the person votes every card ([PiuMenoAnswer]:
@@ -37,31 +36,14 @@ fun PiuMenoScreen(
         revealContent = { turn ->
             PiuMenoReveal(turn = turn, onNext = viewModel::onNext)
         },
-        handOffSubtitle = { player, ritual -> handOffLine(player, ritual) },
+        handOffSubtitle = { player, ritual ->
+            blockHandOffLine(
+                player = player,
+                personCount = ritual.items.size,
+                andreaCount = ritual.answeredIndices.size,
+                personLine = R.plurals.games_piu_meno_handoff_person,
+                andreaLine = R.plurals.games_piu_meno_handoff_andrea,
+            )
+        },
     )
 }
-
-/** "10 carte: più, indifferente o meno?" for the person, "8 carte da indovinare" for Andrea. */
-@Composable
-private fun handOffLine(
-    player: Player,
-    ritual: RitualState,
-): String =
-    when (player) {
-        Player.PERSON -> {
-            val n = ritual.items.size
-            if (n == 1) {
-                stringResource(R.string.games_piumeno_handoff_person_one)
-            } else {
-                stringResource(R.string.games_piumeno_handoff_person_many, n)
-            }
-        }
-        Player.ANDREA -> {
-            val n = ritual.answeredIndices.size
-            if (n == 1) {
-                stringResource(R.string.games_piumeno_handoff_andrea_one)
-            } else {
-                stringResource(R.string.games_piumeno_handoff_andrea_many, n)
-            }
-        }
-    }

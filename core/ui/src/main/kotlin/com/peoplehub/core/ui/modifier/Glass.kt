@@ -52,6 +52,13 @@ object VellutoElevation {
     /** Accent glow under FABs and primary pills: `0 14px 34px`. */
     val Glow = ShadowSpec(blur = 34.dp, offsetY = 14.dp)
 
+    /**
+     * Room to leave below an element that carries [Glow] (its offset plus most of its blur) when it
+     * sits inside a clipping parent, typically a primary pill that ends a scrolling column: with less,
+     * the clip cuts the bottom of the glow into a hard edge.
+     */
+    val GlowRoom: Dp = 40.dp
+
     /** Small glow under the selected nav item / chips: `0 6px 18px`. */
     val GlowSmall = ShadowSpec(blur = 18.dp, offsetY = 6.dp)
 }

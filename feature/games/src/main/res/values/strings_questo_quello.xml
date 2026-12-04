@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Questo o quello: hand-off lines -->
-    <string name="games_questo_quello_handoff_person_one">1 pair, 5 seconds: go with your gut</string>
-    <string name="games_questo_quello_handoff_person_many">%1$d pairs, 5 seconds each: go with your gut</string>
-    <string name="games_questo_quello_handoff_andrea_one">1 pair to guess, 5 seconds</string>
-    <string name="games_questo_quello_handoff_andrea_many">%1$d pairs to guess, 5 seconds each</string>
+    <plurals name="games_questo_quello_handoff_person">
+        <item quantity="one">%1$d pair, 5 seconds: go with your gut</item>
+        <item quantity="other">%1$d pairs, 5 seconds each: go with your gut</item>
+    </plurals>
+    <plurals name="games_questo_quello_handoff_andrea">
+        <item quantity="one">%1$d pair to guess, 5 seconds</item>
+        <item quantity="other">%1$d pairs to guess, 5 seconds each</item>
+    </plurals>
 
     <!-- Questo o quello: the turn -->
     <string name="games_questo_quello_counter">%1$d / %2$d</string>

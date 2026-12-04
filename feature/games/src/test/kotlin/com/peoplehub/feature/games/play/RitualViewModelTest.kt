@@ -18,8 +18,10 @@ import com.peoplehub.feature.games.deck.LocalizedDeck
 import com.peoplehub.feature.games.deck.QuestoQuelloChoice
 import com.peoplehub.feature.games.deck.QuestoQuelloDeck
 import com.peoplehub.feature.games.deck.QuestoQuelloPair
+import com.peoplehub.feature.games.engine.GameFact
 import com.peoplehub.feature.games.engine.QuestoQuelloRules
 import com.peoplehub.feature.games.engine.RecapAnswer
+import com.peoplehub.feature.games.engine.RecapPrompt
 import com.peoplehub.feature.games.navigation.GamePlayRoute
 import com.peoplehub.feature.games.questoquello.QuestoQuelloViewModel
 import io.mockk.coEvery
@@ -283,7 +285,15 @@ class RitualViewModelTest {
             assertTrue(saved.all { it.category == "Cibo" })
             val result = vm.data().result
             val recap = result?.recap?.missed.orEmpty()
-            assertEquals(setOf("EnA1 o EnB1?", "EnA2 o EnB2?", "EnA3 o EnB3?"), recap.map { it.prompt }.toSet())
+            assertEquals(
+                setOf(RecapPrompt.Choice("EnA1", "EnB1"), RecapPrompt.Choice("EnA2", "EnB2"), RecapPrompt.Choice("EnA3", "EnB3")),
+                recap.map { it.prompt }.toSet(),
+            )
+            // The facts of the end screen are in the language of play; the saved ones stay Italian (above).
+            assertEquals(
+                setOf(GameFact.Prefers("EnA1", "EnB1"), GameFact.Prefers("EnA2", "EnB2"), GameFact.Prefers("EnA3", "EnB3")),
+                result?.facts.orEmpty().toSet(),
+            )
             val reals = recap.map { it.real }
             assertEquals(setOf(RecapAnswer.Text("EnA1"), RecapAnswer.Text("EnA2"), RecapAnswer.Text("EnA3")), reals.toSet())
         }

@@ -56,6 +56,24 @@ object SessionAnswers {
             )
         }
 
+    /**
+     * The facts the answers of [state] say about the person, in play order, worded from [cards] as they
+     * were played (the end screen shows them in the language of play; what is saved is the Italian
+     * [GameAnswer.fact] of [build]). The same cards as [build], so one fact per saved fact.
+     *
+     * @param cards the cards of the game, aligned with `state.items`.
+     */
+    fun <C> facts(
+        rules: GameRules<C>,
+        cards: List<C>,
+        state: RitualState,
+    ): List<GameFact> =
+        state.answeredIndices.mapNotNull { i ->
+            val card = cards.getOrNull(i) ?: return@mapNotNull null
+            val real = state.items[i].real ?: return@mapNotNull null
+            rules.gameFact(card, real)
+        }
+
     /** The document id of the answer to card [itemId] in match [sessionId]: the same on every save. */
     fun answerId(
         sessionId: String,

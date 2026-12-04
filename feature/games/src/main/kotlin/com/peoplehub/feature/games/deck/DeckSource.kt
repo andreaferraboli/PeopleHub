@@ -1,6 +1,7 @@
 package com.peoplehub.feature.games.deck
 
 import android.content.Context
+import android.util.Log
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -33,8 +34,8 @@ interface DeckSource {
  * Reads the decks from `assets/games/` (Italian, always) and, when the app is not in Italian, the
  * translation in `assets/games/en/` ([DeckLocalization]); the parsed result stays in memory, per
  * language. The language is the current default locale, which the app sets to the language chosen in
- * the settings (or the device's). A missing or unreadable translation plays the Italian deck; a missing
- * or unreadable Italian deck is a failure.
+ * the settings (or the device's). A missing or unreadable translation plays the Italian deck (and is
+ * logged); a missing or unreadable Italian deck is a failure.
  */
 @Singleton
 internal class AssetDeckSource
@@ -72,12 +73,21 @@ internal class AssetDeckSource
                 val loaded =
                     withContext(Dispatchers.IO) {
                         read("games/$name.json", parse).map { canonical ->
-                            val translated = folder?.let { read("games/$it/$name.json", parse).getOrNull() }
+                            val translated = folder?.let { readTranslation("games/$it/$name.json", parse) }
                             LocalizedDeck(play = localize(canonical, translated), canonical = canonical)
                         }
                     }
                 loaded.onSuccess { cache[key] = it }
             }
+
+        /** The translated deck at [path], or `null` (logged) when it is missing or unreadable. */
+        private fun <T : Any> readTranslation(
+            path: String,
+            parse: (String) -> Result<T>,
+        ): T? =
+            read(path, parse)
+                .onFailure { Log.w(TAG, "Translation $path not readable, playing the Italian deck", it) }
+                .getOrNull()
 
         private fun <T : Any> read(
             path: String,
@@ -91,6 +101,10 @@ internal class AssetDeckSource
                         .toString(Charsets.UTF_8)
                 parse(text).getOrThrow()
             }
+
+        private companion object {
+            const val TAG = "DeckSource"
+        }
     }
 
 /** Binds the asset-backed [DeckSource]. */

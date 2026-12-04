@@ -274,7 +274,7 @@ private fun TurnHeader(
             )
         }
         Text(
-            text = stringResource(R.string.games_piumeno_counter, position + 1, total),
+            text = stringResource(R.string.games_piu_meno_counter, position + 1, total),
             style = PeopleHubTheme.type.kpiTile,
             color = c.text,
         )

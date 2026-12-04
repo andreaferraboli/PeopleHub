@@ -15,6 +15,7 @@ import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
 import com.peoplehub.core.domain.util.GameHistory
 import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.feature.games.deck.LocalizedDeck
+import com.peoplehub.feature.games.engine.GameFact
 import com.peoplehub.feature.games.engine.GameRecap
 import com.peoplehub.feature.games.engine.GameRules
 import com.peoplehub.feature.games.engine.Recap
@@ -99,7 +100,8 @@ enum class GameNotice { PERSON_NOT_SAVED }
  * The outcome of a finished game, for the end screen.
  *
  * @property percent the share of points over the judged cards (0..100).
- * @property facts the new facts about the person, as they go into the interests.
+ * @property facts the new facts about the person, from the cards as they were played (shown in the
+ * language of play; the interests get the Italian text saved with each answer).
  * @property answered how many cards have a saved result.
  * @property recap the judged cards grouped by outcome (matched, close, missed), with readable answers.
  */
@@ -108,7 +110,7 @@ data class GameResult(
     val score: Double,
     val scoredCount: Int,
     val answered: Int,
-    val facts: List<String>,
+    val facts: List<GameFact>,
     val save: SaveStatus,
     val recap: GameRecap = GameRecap(),
 )
@@ -268,6 +270,7 @@ abstract class RitualViewModel<C>(
     private var sentGender: Gender? = null
     private var setupInitialised = false
     private var deckRequested = false
+    private var deckLoading = false
 
     private val _closed = MutableStateFlow(false)
 
@@ -362,17 +365,33 @@ abstract class RitualViewModel<C>(
     /**
      * Loads the deck on the first subscription, not in `init`: the subclass's injected deck source
      * is not assigned yet while this base class is being constructed.
+     *
+     * Called again on every later subscription and on [playAgain]: while the screen is on the setup the
+     * deck is loaded again, so a language changed in the meantime (with this ViewModel still alive) deals
+     * the next game in the new language. Never during a game: the cards in play, their reveals and their
+     * recap stay in the language they were dealt in. A reload that fails, finds the same cards, or ends
+     * after a game started changes nothing.
      */
     private fun ensureDeck() {
-        if (deckRequested) return
+        if (deckLoading) return
+        val first = !deckRequested
+        if (!first && (session.value.stage != GameStage.SETUP || deck.value?.isSuccess != true)) return
         deckRequested = true
+        deckLoading = true
         viewModelScope.launch {
-            deck.value =
-                runCatching {
-                    val cards = loadCards().getOrThrow()
-                    canonical = cards.canonical.associateBy(rules::itemId)
-                    cards.play
+            val loaded = runCatching { loadCards().getOrThrow() }
+            deckLoading = false
+            if (first) {
+                loaded.onSuccess { canonical = it.canonical.associateBy(rules::itemId) }
+                deck.value = loaded.map { it.play }
+            } else {
+                loaded.onSuccess { cards ->
+                    if (session.value.stage == GameStage.SETUP && cards.play != deck.value?.getOrNull()) {
+                        canonical = cards.canonical.associateBy(rules::itemId)
+                        deck.value = Result.success(cards.play)
+                    }
                 }
+            }
         }
     }
 
@@ -585,6 +604,8 @@ abstract class RitualViewModel<C>(
         // A new match starts again from the new cards only: replaying is asked for each time.
         val setup = s.setup.copy(replayPlayed = false)
         session.value = s.copy(stage = GameStage.SETUP, setup = setup, cards = emptyList(), ritual = null, result = null)
+        // The language may have changed since this game was dealt.
+        ensureDeck()
     }
 
     /** Retries a failed save from the end screen. */
@@ -619,7 +640,8 @@ abstract class RitualViewModel<C>(
             score = ritual.score,
             scoredCount = ritual.scoredCount,
             answered = answers.size,
-            facts = answers.mapNotNull { it.fact },
+            // In the language of play, one for each fact saved.
+            facts = SessionAnswers.facts(rules, s.cards, ritual),
             save = SaveStatus.IDLE,
             recap = Recap.build(rules, s.cards, shown, skipped = ritual.items.count { it.skipped }),
         )
