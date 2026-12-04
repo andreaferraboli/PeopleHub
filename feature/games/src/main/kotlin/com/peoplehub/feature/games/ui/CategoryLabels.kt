@@ -7,9 +7,10 @@ import androidx.compose.ui.res.stringResource
 import com.peoplehub.feature.games.R
 
 /**
- * The name of a deck category in the app's language. The decks are Italian only and their
- * `category` is also what an answer saves (and what the interests show as `🎲 <category>`), so the
- * data keeps the Italian name and only the label shown on screen is translated. A category without a
+ * The name of a deck category in the app's language. Every deck, translations included, keeps the
+ * Italian `category` (a translation changes only the text of its cards), which is also what an answer
+ * saves (and what the interests show as `🎲 <category>`), so the data keeps the Italian name and only
+ * the label shown on screen is translated. A category without a
  * translation (a new deck entry, "Set 2" of the 36 questions) is shown as it is.
  */
 @Composable

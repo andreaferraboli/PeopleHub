@@ -51,6 +51,7 @@ import com.peoplehub.feature.games.engine.AnswerWord
 import com.peoplehub.feature.games.engine.GameRecap
 import com.peoplehub.feature.games.engine.RecapAnswer
 import com.peoplehub.feature.games.engine.RecapCard
+import com.peoplehub.feature.games.engine.RecapPrompt
 
 /** A group longer than this starts folded, so twenty cards do not bury the buttons. */
 private const val FOLD_OVER = 6
@@ -206,7 +207,7 @@ private fun RecapRow(
         verticalArrangement = Arrangement.spacedBy(PeopleHubTheme.spacing.xxs),
     ) {
         Text(
-            text = card.prompt,
+            text = promptText(card.prompt),
             style = MaterialTheme.typography.bodyMedium,
             color = c.text,
             maxLines = PROMPT_MAX_LINES,
@@ -220,6 +221,14 @@ private fun RecapRow(
         }
     }
 }
+
+/** [prompt] as text: the card's text as it was played, or the two sides joined in the user's language. */
+@Composable
+private fun promptText(prompt: RecapPrompt): String =
+    when (prompt) {
+        is RecapPrompt.Text -> prompt.text
+        is RecapPrompt.Choice -> stringResource(R.string.games_recap_choice, prompt.a, prompt.b)
+    }
 
 /** [answer] as text: a fixed answer in the user's language, deck or free text as it is. */
 @Composable
@@ -235,6 +244,7 @@ private fun answerText(answer: RecapAnswer): String =
                     AnswerWord.YES -> R.string.games_regali_yes
                     AnswerWord.NO -> R.string.games_regali_no
                     AnswerWord.MAYBE -> R.string.games_regali_maybe
+                    AnswerWord.SPOKEN -> R.string.games_trentasei_spoken
                 },
             )
     }

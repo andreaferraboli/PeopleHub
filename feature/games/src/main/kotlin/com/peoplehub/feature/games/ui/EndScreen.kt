@@ -41,6 +41,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -54,6 +55,7 @@ import com.peoplehub.core.ui.components.VellutoButton
 import com.peoplehub.core.ui.components.VellutoButtonStyle
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.feature.games.R
+import com.peoplehub.feature.games.engine.GameFact
 import com.peoplehub.feature.games.engine.TrophyTier
 import com.peoplehub.feature.games.play.GameResult
 import com.peoplehub.feature.games.play.SaveStatus
@@ -71,6 +73,13 @@ private const val CHIP_HOLD_MILLIS = 1_800L
 private const val CHIP_FLY_MILLIS = 700
 private const val MAX_FLYING_CHIPS = 8
 
+/**
+ * The swipe hint shows only when the page goes on below by more than this, and only while what comes
+ * next (the recap, else the buttons) is still below the fold: with less overflow it would just cover
+ * the end of the page, buttons included.
+ */
+private val HintMinOverflow = 48.dp
+
 /** The confetti leaves from the cup's bowl, at this share of the trophy stage's height. */
 private const val CUP_BOWL_SHARE = 0.4f
 
@@ -81,8 +90,9 @@ private enum class EndBeat { DROP, LANDED, SCORED }
  * The end of a game, staged as a moment: the cup of the score's [TrophyTier] falls in and lands
  * ([TrophyStage], with confetti bursting from it for gold and silver, [ConfettiBurst]), then the score
  * rolls up digit by digit, then the recap by outcome rises in cascade ([EndRecap]) while the new facts
- * fly into the person's avatar. While the recap is still below the fold, a [SwipeHint] at the bottom
- * of the viewport points down to it (gone at the first scroll; a tap scrolls there).
+ * fly into the person's avatar. While the recap is still below the fold (and the page overflows by
+ * more than [HintMinOverflow]), a [SwipeHint] at the bottom of the viewport points down to it (gone at
+ * the first scroll; a tap scrolls there).
  * Any touch during the intro skips to its end; with animations removed everything is shown at rest
  * at once, and an intro already seen does not replay after a rotation. Below: the save status and the
  * way out ("Done" and "Play again" are disabled while the save runs, "Play again" also after it failed,
@@ -116,9 +126,11 @@ fun GameEndScreen(
     var avatarCenter by remember { mutableStateOf(Offset.Unspecified) }
     val anchors = remember { EndAnchors() }
     var recapTop by remember { mutableIntStateOf(-1) }
+    var actionsTop by remember { mutableIntStateOf(-1) }
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     var hintDismissed by rememberSaveable { mutableStateOf(false) }
+    val hintMinOverflow = with(LocalDensity.current) { HintMinOverflow.roundToPx() }
     LaunchedEffect(scroll) {
         snapshotFlow { scroll.value > 0 }.first { it }
         hintDismissed = true
@@ -196,7 +208,7 @@ fun GameEndScreen(
             )
             if (beat == EndBeat.SCORED) {
                 if (result.facts.isNotEmpty()) {
-                    FlyingFacts(facts = result.facts, target = avatarCenter)
+                    FlyingFacts(facts = result.facts.map { factText(it) }, target = avatarCenter)
                     Text(
                         text = stringResource(R.string.games_end_facts, result.facts.size, person.firstName),
                         style = MaterialTheme.typography.bodySmall,
@@ -220,7 +232,11 @@ fun GameEndScreen(
                 text = stringResource(R.string.games_end_done),
                 onClick = onDone,
                 enabled = !saving,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                        .onGloballyPositioned { actionsTop = it.positionInParent().y.toInt() },
             )
             VellutoButton(
                 text = stringResource(R.string.games_end_again),
@@ -230,12 +246,20 @@ fun GameEndScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        // What the hint points to: the recap, or the buttons when the recap shows nothing. Positions are
+        // in the scrolled content, so subtracting the scroll gives where it sits in the viewport.
+        val nextTop = if (recapTop >= 0) recapTop else actionsTop
         SwipeHint(
-            visible = beat == EndBeat.SCORED && !hintDismissed && scroll.maxValue > 0,
+            visible =
+                beat == EndBeat.SCORED &&
+                    !hintDismissed &&
+                    nextTop >= 0 &&
+                    scroll.maxValue > hintMinOverflow &&
+                    nextTop - scroll.value > scroll.viewportSize - hintMinOverflow,
             scrollState = scroll,
             onClick = {
                 scope.launch {
-                    val target = (if (recapTop >= 0) recapTop else scroll.viewportSize / 2).coerceAtMost(scroll.maxValue)
+                    val target = (if (nextTop >= 0) nextTop else scroll.viewportSize / 2).coerceAtMost(scroll.maxValue)
                     if (reduced) scroll.scrollTo(target) else scroll.animateScrollTo(target, spring(stiffness = Spring.StiffnessLow))
                 }
             },
@@ -417,6 +441,17 @@ private fun FlyingFacts(
         }
     }
 }
+
+/** [fact] in the user's language: "More: …", "Yes: …", "Tea over Coffee". */
+@Composable
+private fun factText(fact: GameFact): String =
+    when (fact) {
+        is GameFact.More -> stringResource(R.string.games_fact_more, fact.trait)
+        is GameFact.Less -> stringResource(R.string.games_fact_less, fact.trait)
+        is GameFact.Yes -> stringResource(R.string.games_fact_yes, fact.gift)
+        is GameFact.No -> stringResource(R.string.games_fact_no, fact.gift)
+        is GameFact.Prefers -> stringResource(R.string.games_fact_prefers, fact.chosen, fact.other)
+    }
 
 /** "Salvato nel profilo di Giulia" / saving / failed with retry. */
 @Composable

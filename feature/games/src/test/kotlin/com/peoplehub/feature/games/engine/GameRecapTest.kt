@@ -97,9 +97,9 @@ class GameRecapTest {
 
         val recap = recapOf(PiuMenoRules, pm, s, Gender.FEMALE)
 
-        assertEquals(listOf(RecapCard("Lei 1", word(AnswerWord.MORE), word(AnswerWord.MORE))), recap.matched)
-        assertEquals(listOf(RecapCard("Lei 2", word(AnswerWord.NEUTRAL), word(AnswerWord.MORE))), recap.close)
-        assertEquals(listOf(RecapCard("Lei 4", word(AnswerWord.LESS), word(AnswerWord.MORE))), recap.missed)
+        assertEquals(listOf(RecapCard(RecapPrompt.Text("Lei 1"), word(AnswerWord.MORE), word(AnswerWord.MORE))), recap.matched)
+        assertEquals(listOf(RecapCard(RecapPrompt.Text("Lei 2"), word(AnswerWord.NEUTRAL), word(AnswerWord.MORE))), recap.close)
+        assertEquals(listOf(RecapCard(RecapPrompt.Text("Lei 4"), word(AnswerWord.LESS), word(AnswerWord.MORE))), recap.missed)
         assertEquals(1, recap.skipped)
         assertEquals(recap.close, recap.cardsOf(GameOutcome.CLOSE))
     }
@@ -118,8 +118,8 @@ class GameRecapTest {
 
         val recap = recapOf(QuestoQuelloRules, pairs, s, gender = null)
 
-        assertEquals(listOf(RecapCard("Pizza o Sushi?", text("Pizza"), text("Pizza"))), recap.matched)
-        assertEquals(listOf(RecapCard("Mare o Montagna?", text("Montagna"), null)), recap.missed)
+        assertEquals(listOf(RecapCard(RecapPrompt.Choice("Pizza", "Sushi"), text("Pizza"), text("Pizza"))), recap.matched)
+        assertEquals(listOf(RecapCard(RecapPrompt.Choice("Mare", "Montagna"), text("Montagna"), null)), recap.missed)
         assertTrue(recap.close.isEmpty())
         assertEquals(0, recap.skipped)
     }
@@ -149,8 +149,8 @@ class GameRecapTest {
 
         val recap = recapOf(TrentaseiRules, questions, s, Gender.MALE)
 
-        assertEquals(listOf(RecapCard(TrentaseiNotes.shortQuestion(long), text("La scuola"), text("Lo sport"))), recap.close)
-        val prompt = recap.close.single().prompt
+        assertEquals(listOf(RecapCard(RecapPrompt.Text(TrentaseiNotes.shortQuestion(long)), text("La scuola"), text("Lo sport"))), recap.close)
+        val prompt = (recap.close.single().prompt as RecapPrompt.Text).text
         assertTrue(prompt.endsWith("…"))
         assertTrue(recap.matched.isEmpty())
         assertTrue(recap.missed.isEmpty())
@@ -184,8 +184,8 @@ class GameRecapTest {
 
         val recap = Recap.build(QuestoQuelloRules, pairs, answers, skipped = 3)
 
-        assertEquals(listOf(RecapCard("Pizza o Sushi?", text("Pizza"), text("Pizza"))), recap.matched)
-        assertEquals(listOf(RecapCard("Mare o Montagna?", text("Montagna"), text("Mare"))), recap.missed)
+        assertEquals(listOf(RecapCard(RecapPrompt.Choice("Pizza", "Sushi"), text("Pizza"), text("Pizza"))), recap.matched)
+        assertEquals(listOf(RecapCard(RecapPrompt.Choice("Mare", "Montagna"), text("Montagna"), text("Mare"))), recap.missed)
         assertTrue(recap.close.isEmpty())
         assertEquals(3, recap.skipped)
     }
@@ -199,7 +199,7 @@ class GameRecapTest {
 
         val recap = recapOf(PiuMenoRules, pm, s, Gender.MALE)
 
-        assertEquals(listOf("Lui 1", "Lui 2", "Lui 3", "Lui 4"), recap.missed.map { it.prompt })
+        assertEquals(listOf("Lui 1", "Lui 2", "Lui 3", "Lui 4"), recap.missed.map { (it.prompt as RecapPrompt.Text).text })
         assertEquals(0, recap.skipped)
     }
 
@@ -217,7 +217,7 @@ class GameRecapTest {
         assertEquals(text("boh"), RegaliRules.answerLabel(gift, "boh"))
         val question = TrentaseiQuestion(id = "q36-01", number = 1, set = 1, forMale = "a", forFemale = "b")
         assertEquals(text("Roma"), TrentaseiRules.answerLabel(question, "Roma"))
-        assertEquals(text(TrentaseiRules.SPOKEN), TrentaseiRules.answerLabel(question, TrentaseiRules.SPOKEN))
+        assertEquals(word(AnswerWord.SPOKEN), TrentaseiRules.answerLabel(question, TrentaseiRules.SPOKEN))
     }
 
     @Test

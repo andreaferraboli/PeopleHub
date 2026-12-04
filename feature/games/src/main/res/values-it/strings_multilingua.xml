@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fine partita nella lingua di gioco: i fatti nuovi e le carte di Questo o quello nel riepilogo -->
+    <string name="games_fact_more">Più: %1$s</string>
+    <string name="games_fact_less">Meno: %1$s</string>
+    <string name="games_fact_yes">Sì: %1$s</string>
+    <string name="games_fact_no">No: %1$s</string>
+    <string name="games_fact_prefers">%1$s più di %2$s</string>
+    <string name="games_recap_choice">%1$s o %2$s?</string>
+</resources>

@@ -83,6 +83,37 @@ class CrossLanguageAnswersTest {
     }
 
     @Test
+    fun `the end screen facts are worded from the card played, the saved fact from the Italian one`() {
+        val state = questoQuello(QuestoQuelloRules.B, QuestoQuelloRules.B)
+
+        assertEquals(listOf(GameFact.Prefers(chosen = "Sushi (en)", other = "Pizza (en)")), SessionAnswers.facts(QuestoQuelloRules, listOf(pairEn), state))
+        assertEquals(
+            "Sushi più di Pizza",
+            build(QuestoQuelloRules, pairEn, pairIt, state, "s1", 0L).fact,
+        )
+        assertEquals(QuestoQuelloRules.fact(pairIt, QuestoQuelloRules.B), GameFact.Prefers("Sushi", "Pizza").saved)
+
+        val pm = perCard(PiuMenoRules.order, PiuMenoRules.MORE, PiuMenoRules.LESS)
+        assertEquals(listOf(GameFact.More("makes you laugh")), SessionAnswers.facts(PiuMenoRules, listOf(cardEn), pm))
+        assertEquals("Più: ti fa ridere", build(PiuMenoRules, cardEn, cardIt, pm, "s1", 0L).fact)
+    }
+
+    @Test
+    fun `the recap of Questo o quello gives the two sides played, the saved prompt stays Italian`() {
+        assertEquals(RecapPrompt.Choice("Pizza (en)", "Sushi (en)"), QuestoQuelloRules.recapPrompt(pairEn, "Pizza o Sushi?"))
+        assertEquals("Pizza o Sushi?", QuestoQuelloRules.prompt(pairIt, Gender.FEMALE))
+        assertEquals(RecapPrompt.Text("Lei ride"), PiuMenoRules.recapPrompt(cardEn.copy(forFemale = "Lei ride"), "Lei ride"))
+    }
+
+    @Test
+    fun `the spoken answer is shown as a word and saved as the Italian text`() {
+        assertEquals(RecapAnswer.Word(AnswerWord.SPOKEN), TrentaseiRules.answerLabel(questionEn, TrentaseiRules.SPOKEN))
+        val answer =
+            build(TrentaseiRules, questionEn, questionIt, perCard(TrentaseiRules.order, TrentaseiRules.SPOKEN, "Einstein"), "s1", 0L)
+        assertEquals("(detta a voce)", answer.real)
+    }
+
+    @Test
     fun `a free answer given in English is saved as typed, under the Italian question in the person's gender`() {
         val answer = build(TrentaseiRules, questionEn, questionIt, perCard(TrentaseiRules.order, "My grandmother", "Einstein"), "s1", 0L)
 
