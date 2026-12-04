@@ -62,7 +62,10 @@ interface GameRules<C> {
     ): String?
 }
 
-/** Più/Meno: "piu" | "indiff" | "meno", adjacent answers are close, opposite ones a miss. */
+/**
+ * Più/Meno: "piu" | "indiff" | "meno", adjacent answers are close, opposite ones a miss. Played by
+ * block: the person votes every card, then Andrea guesses them all, then the reveals.
+ */
 object PiuMenoRules : GameRules<PiuMenoCard> {
     const val MORE: String = "piu"
     const val NEUTRAL: String = "indiff"
@@ -72,7 +75,7 @@ object PiuMenoRules : GameRules<PiuMenoCard> {
     val scale: List<String> = listOf(LESS, NEUTRAL, MORE)
 
     override val type: GameType = GameType.PIU_MENO
-    override val order: TurnOrder = TurnOrder.PER_CARD
+    override val order: TurnOrder = TurnOrder.BLOCK
 
     override fun itemId(card: PiuMenoCard): String = card.id
 

@@ -66,27 +66,33 @@ class GameRecapTest {
 
     private fun text(t: String) = RecapAnswer.Text(t)
 
-    /** One Più/Meno turn: the person answers [real], Andrea guesses [guess], then the reveal is left. */
-    private fun RitualState.perCardTurn(
-        real: String,
-        guess: String,
+    /**
+     * A whole Più/Meno game by block: the person votes [reals] in order (`null` = skipped), then Andrea
+     * guesses [guesses] on the cards the person answered, then every reveal is left.
+     */
+    private fun RitualState.blockGame(
+        reals: List<String?>,
+        guesses: List<String>,
         scorer: Scorer,
     ): RitualState {
         var s = Ritual.unlock(this)
-        s = Ritual.answer(s, real, scorer)
+        reals.forEach { real -> s = if (real == null) Ritual.skip(s) else Ritual.answer(s, real, scorer) }
         s = Ritual.unlock(s)
-        s = Ritual.answer(s, guess, scorer)
-        return Ritual.next(s)
+        guesses.forEach { guess -> s = Ritual.answer(s, guess, scorer) }
+        while (s.phase is RitualPhase.Reveal) s = Ritual.next(s)
+        return s
     }
 
     @Test
     fun `cards are grouped by outcome in play order with readable answers, skipped ones only counted`() {
         val scorer = scorerOf(PiuMenoRules, pm)
         var s = Ritual.shuffleDone(Ritual.start(PiuMenoRules.order, pm.map(PiuMenoRules::needsGuess)))
-        s = s.perCardTurn(PiuMenoRules.MORE, PiuMenoRules.MORE, scorer)
-        s = s.perCardTurn(PiuMenoRules.NEUTRAL, PiuMenoRules.MORE, scorer)
-        s = Ritual.skip(Ritual.unlock(s))
-        s = s.perCardTurn(PiuMenoRules.LESS, PiuMenoRules.MORE, scorer)
+        s =
+            s.blockGame(
+                reals = listOf(PiuMenoRules.MORE, PiuMenoRules.NEUTRAL, null, PiuMenoRules.LESS),
+                guesses = List(3) { PiuMenoRules.MORE },
+                scorer = scorer,
+            )
         assertEquals(RitualPhase.Finished, s.phase)
 
         val recap = recapOf(PiuMenoRules, pm, s, Gender.FEMALE)
@@ -188,7 +194,8 @@ class GameRecapTest {
     fun `answers in the same group keep their play order`() {
         val scorer = scorerOf(PiuMenoRules, pm)
         var s = Ritual.shuffleDone(Ritual.start(PiuMenoRules.order, pm.map(PiuMenoRules::needsGuess)))
-        repeat(pm.size) { s = s.perCardTurn(PiuMenoRules.LESS, PiuMenoRules.MORE, scorer) }
+        s = s.blockGame(reals = List(pm.size) { PiuMenoRules.LESS }, guesses = List(pm.size) { PiuMenoRules.MORE }, scorer = scorer)
+        assertEquals(RitualPhase.Finished, s.phase)
 
         val recap = recapOf(PiuMenoRules, pm, s, Gender.MALE)
 

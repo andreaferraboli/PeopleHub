@@ -11,7 +11,6 @@
     <string name="games_piu_meno_spicy">Spicy card</string>
 
     <!-- Più/Meno: the reveal -->
-    <string name="games_piu_meno_flip">Turn the card</string>
     <string name="games_piu_meno_answer_a11y">%1$s: %2$s</string>
     <string name="games_piu_meno_no_answer">no answer</string>
 </resources>
