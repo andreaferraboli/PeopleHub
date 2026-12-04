@@ -14,6 +14,7 @@ import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
 import com.peoplehub.core.domain.util.GameHistory
 import com.peoplehub.core.ui.state.UiState
+import com.peoplehub.feature.games.deck.LocalizedDeck
 import com.peoplehub.feature.games.engine.GameRecap
 import com.peoplehub.feature.games.engine.GameRules
 import com.peoplehub.feature.games.engine.Recap
@@ -154,8 +155,11 @@ abstract class RitualViewModel<C>(
     /** Round counts offered in the setup. */
     protected open val roundOptions: List<Int> = listOf(10, 15, 20)
 
-    /** Loads the whole deck of the game. */
-    protected abstract suspend fun loadCards(): Result<List<C>>
+    /**
+     * Loads the whole deck of the game: the cards in the app's language, which are played and shown
+     * (reveals, recap), and the Italian ones with the same ids, which are what gets saved.
+     */
+    protected abstract suspend fun loadCards(): Result<LocalizedDeck<List<C>>>
 
     /** The category used for the setup filter. */
     protected abstract fun categoryOf(card: C): String
@@ -234,6 +238,10 @@ abstract class RitualViewModel<C>(
     }
 
     private val deck = MutableStateFlow<Result<List<C>>?>(null)
+
+    /** The Italian card of each item id: answers are saved from it, whatever the language of play. */
+    private var canonical: Map<String, C> = emptyMap()
+
     private val session = MutableStateFlow(Session<C>())
     private val reloads = MutableStateFlow(0)
     private val exit = MutableStateFlow(ExitStatus.NONE)
@@ -358,7 +366,14 @@ abstract class RitualViewModel<C>(
     private fun ensureDeck() {
         if (deckRequested) return
         deckRequested = true
-        viewModelScope.launch { deck.value = runCatching { loadCards().getOrThrow() } }
+        viewModelScope.launch {
+            deck.value =
+                runCatching {
+                    val cards = loadCards().getOrThrow()
+                    canonical = cards.canonical.associateBy(rules::itemId)
+                    cards.play
+                }
+        }
     }
 
     /** Starts the failed reads again: the person and, when it failed, the deck. */
@@ -597,6 +612,8 @@ abstract class RitualViewModel<C>(
         ritual: RitualState,
     ): GameResult {
         val answers = buildAnswers(s, ritual)
+        // The recap shows the cards as they were played, in the app's language.
+        val shown = buildAnswers(s, ritual, inPlayLanguage = true)
         return GameResult(
             percent = SessionAnswers.percentOf(ritual),
             score = ritual.score,
@@ -604,13 +621,18 @@ abstract class RitualViewModel<C>(
             answered = answers.size,
             facts = answers.mapNotNull { it.fact },
             save = SaveStatus.IDLE,
-            recap = Recap.build(rules, s.cards, answers, skipped = ritual.items.count { it.skipped }),
+            recap = Recap.build(rules, s.cards, shown, skipped = ritual.items.count { it.skipped }),
         )
     }
 
+    /**
+     * The answers of the game, with category, prompt and fact from the Italian cards (what is saved), or
+     * from the cards as played when [inPlayLanguage].
+     */
     private fun buildAnswers(
         s: Session<C>,
         ritual: RitualState,
+        inPlayLanguage: Boolean = false,
     ) = SessionAnswers.build(
         rules = rules,
         cards = s.cards,
@@ -619,6 +641,7 @@ abstract class RitualViewModel<C>(
         sessionId = s.sessionId,
         gender = latestPerson?.gender,
         startedAt = s.startedAt,
+        canonical = { card -> if (inPlayLanguage) card else canonical[rules.itemId(card)] ?: card },
     )
 
     /**

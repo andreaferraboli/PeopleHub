@@ -16,7 +16,13 @@ object SessionAnswers {
      * recent first), and gets the stable id [answerId], so saving the same game again rewrites the
      * same documents instead of adding new ones.
      *
+     * Category, prompt and fact come from the [canonical] card of each card played: the Italian card
+     * with the same id, so the history (and the interests and notes built from it) stays in Italian
+     * whatever the language of play, and the same card played in two languages is one card. The
+     * person's free text is saved as typed.
+     *
      * @param cards the cards of the game, aligned with `state.items`.
+     * @param canonical the Italian card of a card played; the card itself by default (an Italian game).
      */
     fun <C> build(
         rules: GameRules<C>,
@@ -26,24 +32,26 @@ object SessionAnswers {
         sessionId: String,
         gender: Gender?,
         startedAt: Long,
+        canonical: (C) -> C = { it },
     ): List<GameAnswer> =
         state.answeredIndices.mapNotNull { i ->
             val card = cards.getOrNull(i) ?: return@mapNotNull null
             val item = state.items[i]
             val real = item.real ?: return@mapNotNull null
             val itemId = rules.itemId(card)
+            val saved = canonical(card)
             GameAnswer(
                 id = answerId(sessionId, itemId),
                 personId = personId,
                 sessionId = sessionId,
                 game = rules.type,
                 itemId = itemId,
-                category = rules.category(card),
-                prompt = rules.prompt(card, gender),
+                category = rules.category(saved),
+                prompt = rules.prompt(saved, gender),
                 real = real,
                 guess = if (item.needsGuess) item.guess else null,
                 outcome = if (item.needsGuess) item.outcome else null,
-                fact = rules.fact(card, real),
+                fact = rules.fact(saved, real),
                 at = startedAt + i,
             )
         }
