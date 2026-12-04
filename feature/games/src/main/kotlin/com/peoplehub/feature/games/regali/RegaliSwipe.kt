@@ -58,6 +58,7 @@ import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.SwipeAnswerCard
 import com.peoplehub.feature.games.ui.SwipeStamp
 import com.peoplehub.feature.games.ui.SwipeStamps
+import com.peoplehub.feature.games.ui.categoryLabel
 import com.peoplehub.feature.games.ui.rememberSwipeAnswerState
 
 /** Cards visible in the stack: the one on top and the two behind it. */
@@ -292,7 +293,7 @@ private fun GiftCardFace(
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis,
             )
-            CategoryChip(label = card.category)
+            CategoryChip(label = categoryLabel(card.category))
         }
     }
 }

@@ -83,7 +83,9 @@ fun GameSetupContent(
             modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                // The bottom room keeps the start button's glow inside the scroll viewport, which
+                // clips at its edge.
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = GLOW_ROOM),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Row(
@@ -125,7 +127,13 @@ fun GameSetupContent(
             ReplayOption(
                 setup = setup,
                 personName = person.firstName,
-                scope = scope ?: setup.selectedCategories.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: title,
+                scope =
+                    scope
+                        ?: setup.selectedCategories
+                            .map { categoryLabel(it) }
+                            .takeIf { it.isNotEmpty() }
+                            ?.joinToString(", ")
+                        ?: title,
                 onToggle = onSetReplay,
                 // The 36 questions count their questions in their own picker.
                 showNewCount = showRounds,
@@ -148,6 +156,9 @@ fun GameSetupContent(
         )
     }
 }
+
+/** Space under the start button for its accent glow (offset 14dp, blur 34dp). */
+private val GLOW_ROOM = 40.dp
 
 /**
  * The cards already played with the person: how many new ones the choice leaves (or, when none, that
@@ -325,7 +336,7 @@ fun CategoryPicker(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             TagChip(label = stringResource(R.string.games_all_categories), selected = selected.isEmpty(), onClick = onAll)
             categories.forEach { category ->
-                TagChip(label = category, selected = category in selected, onClick = { onToggle(category) })
+                TagChip(label = categoryLabel(category), selected = category in selected, onClick = { onToggle(category) })
             }
         }
     }
