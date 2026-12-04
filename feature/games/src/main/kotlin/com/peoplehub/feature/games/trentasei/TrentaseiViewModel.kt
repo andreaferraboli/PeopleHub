@@ -6,6 +6,7 @@ import com.peoplehub.core.domain.usecase.ObservePersonUseCase
 import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
 import com.peoplehub.feature.games.deck.DeckSource
+import com.peoplehub.feature.games.deck.LocalizedDeck
 import com.peoplehub.feature.games.deck.TrentaseiQuestion
 import com.peoplehub.feature.games.engine.TrentaseiRules
 import com.peoplehub.feature.games.play.GameSetup
@@ -42,7 +43,8 @@ class TrentaseiViewModel
             observeGameAnswers,
             clock,
         ) {
-        override suspend fun loadCards(): Result<List<TrentaseiQuestion>> = decks.trentasei().map { it.questions }
+        override suspend fun loadCards(): Result<LocalizedDeck<List<TrentaseiQuestion>>> =
+            decks.trentasei().map { deck -> deck.map { it.questions } }
 
         override fun categoryOf(card: TrentaseiQuestion): String = "Set ${card.set}"
 
