@@ -66,7 +66,7 @@ import com.peoplehub.feature.games.play.AnswerTurn
 import com.peoplehub.feature.games.ui.CountdownRing
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameHaptics
-import com.peoplehub.feature.games.ui.GameLottie
+import com.peoplehub.feature.games.ui.HeartsBloom
 
 /** Seconds of an activity whose card has no timer of its own. */
 private const val DEFAULT_ACTIVITY_SECONDS = 60
@@ -380,7 +380,7 @@ private fun ActivityTurn(
                 stroke = RING_STROKE,
             )
             if (timeUp) {
-                GameLottie(res = R.raw.lottie_hearts, modifier = Modifier.matchParentSize(), restingProgress = 0f)
+                HeartsBloom(modifier = Modifier.matchParentSize(), accent = turn.accent.fill)
             }
         }
         when {
