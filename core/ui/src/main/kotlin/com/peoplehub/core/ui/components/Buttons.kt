@@ -125,6 +125,10 @@ fun VellutoButton(
 /**
  * A soft coloured glow drawn behind its parent's bounds. [pulse] (0..1) modulates its strength in
  * the draw phase only, so a breathing glow never recomposes.
+ *
+ * The breath scales the shadow colour inside [softShadow], not a `graphicsLayer` alpha: a layer with
+ * alpha < 1 is rendered offscreen in a buffer the size of the button, which cut the glow to a
+ * hard-edged rectangle around the pill.
  */
 @Composable
 private fun BoxScope.GlowBehind(
@@ -132,13 +136,8 @@ private fun BoxScope.GlowBehind(
     spec: ShadowSpec,
     pulse: State<Float>?,
 ) {
-    Box(
-        modifier =
-            Modifier
-                .matchParentSize()
-                .graphicsLayer { alpha = BREATH_MIN + (1f - BREATH_MIN) * (pulse?.value ?: 1f) }
-                .softShadow(color, CircleShape, spec),
-    )
+    val strength: (() -> Float)? = pulse?.let { { BREATH_MIN + (1f - BREATH_MIN) * it.value } }
+    Box(modifier = Modifier.matchParentSize().softShadow(color, CircleShape, spec, strength))
 }
 
 private const val BREATH_MIN = 0.65f

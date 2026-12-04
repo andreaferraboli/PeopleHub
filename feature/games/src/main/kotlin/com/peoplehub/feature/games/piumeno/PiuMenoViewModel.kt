@@ -6,6 +6,7 @@ import com.peoplehub.core.domain.usecase.ObservePersonUseCase
 import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
 import com.peoplehub.feature.games.deck.DeckSource
+import com.peoplehub.feature.games.deck.LocalizedDeck
 import com.peoplehub.feature.games.deck.PiuMenoCard
 import com.peoplehub.feature.games.engine.PiuMenoRules
 import com.peoplehub.feature.games.play.RitualViewModel
@@ -14,8 +15,8 @@ import java.time.Clock
 import javax.inject.Inject
 
 /**
- * "Più/Meno": one statement per card, the person votes more / indifferent / less, Andrea guesses
- * the vote on the same card, then the reveal ([PiuMenoRules], one card at a time).
+ * "Più/Meno": one statement per card, the person votes more / indifferent / less on every card,
+ * then Andrea guesses the votes, then the reveals in sequence ([PiuMenoRules], block order).
  */
 @HiltViewModel
 class PiuMenoViewModel
@@ -37,7 +38,7 @@ class PiuMenoViewModel
             observeGameAnswers,
             clock,
         ) {
-        override suspend fun loadCards(): Result<List<PiuMenoCard>> = decks.piuMeno().map { it.cards }
+        override suspend fun loadCards(): Result<LocalizedDeck<List<PiuMenoCard>>> = decks.piuMeno().map { deck -> deck.map { it.cards } }
 
         override fun categoryOf(card: PiuMenoCard): String = card.category
 

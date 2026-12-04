@@ -62,7 +62,7 @@ import com.peoplehub.feature.games.engine.QuestoQuelloRules
 import com.peoplehub.feature.games.play.RevealTurn
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameHaptics
-import com.peoplehub.feature.games.ui.GameLottie
+import com.peoplehub.feature.games.ui.HeartsBloom
 import com.peoplehub.feature.games.ui.OutcomeCelebration
 import com.peoplehub.feature.games.ui.SegmentProgress
 import com.peoplehub.feature.games.ui.outcomeStyle
@@ -255,10 +255,9 @@ private fun RevealPair(turn: RevealTurn<QuestoQuelloPair>) {
             )
         }
         if (landed && celebration == Celebration.HEARTS) {
-            GameLottie(
-                res = R.raw.lottie_hearts,
+            HeartsBloom(
                 modifier = Modifier.align(if (personOnTop) Alignment.TopCenter else Alignment.BottomCenter).size(200.dp),
-                restingProgress = 0f,
+                accent = turn.accent.fill,
             )
         }
         if (landed) {

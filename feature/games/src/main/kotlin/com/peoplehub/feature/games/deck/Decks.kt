@@ -4,8 +4,9 @@ import com.peoplehub.core.domain.model.Gender
 import kotlinx.serialization.Serializable
 
 /**
- * The card decks of the four games, read from `assets/games/<name>.json` (Italian only). The field
- * names mirror the JSON files one to one: see the games contract for the format.
+ * The card decks of the four games, read from `assets/games/<name>.json` (Italian, the canonical deck)
+ * and `assets/games/en/<name>.json` (English: same structure and ids, only the text translated). The
+ * field names mirror the JSON files one to one: see the games contract for the format.
  */
 @Serializable
 data class PiuMenoDeck(
@@ -98,6 +99,19 @@ data class GiftCard(
     val title: String,
     val spicy: Boolean = false,
 )
+
+/**
+ * A deck as it is played, in the app's language, and the Italian deck it was translated from. The
+ * cards of [play] keep the ids, order and non-text fields of [canonical]; everything saved about the
+ * person (category, prompt, fact) is taken from the [canonical] card with the same id.
+ */
+data class LocalizedDeck<D>(
+    val play: D,
+    val canonical: D,
+) {
+    /** Applies [transform] to both decks, e.g. to take their cards. */
+    fun <R> map(transform: (D) -> R): LocalizedDeck<R> = LocalizedDeck(transform(play), transform(canonical))
+}
 
 /**
  * The text of a gendered card for the person answering: [forFemale] for a woman, [forMale]

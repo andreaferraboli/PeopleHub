@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Display names of the deck categories (the decks and the saved answers keep the Italian name). -->
+    <string name="games_category_abitudini">Abitudini</string>
+    <string name="games_category_amore">Amore</string>
+    <string name="games_category_aspetto">Aspetto</string>
+    <string name="games_category_benessere">Benessere</string>
+    <string name="games_category_carattere">Carattere</string>
+    <string name="games_category_casa">Casa</string>
+    <string name="games_category_cibo">Cibo</string>
+    <string name="games_category_cibo_vino">Cibo e vino</string>
+    <string name="games_category_comunicazione">Comunicazione</string>
+    <string name="games_category_esperienze">Esperienze</string>
+    <string name="games_category_fatto_a_mano">Fatto a mano</string>
+    <string name="games_category_film_serie">Film e serie</string>
+    <string name="games_category_libri_cultura">Libri e cultura</string>
+    <string name="games_category_musica">Musica</string>
+    <string name="games_category_oggetti">Oggetti</string>
+    <string name="games_category_piccante">Piccante</string>
+    <string name="games_category_romanticismo">Romanticismo</string>
+    <string name="games_category_tecnologia">Tecnologia</string>
+    <string name="games_category_tempo_libero">Tempo libero</string>
+    <string name="games_category_viaggi">Viaggi</string>
+    <string name="games_category_vita_insieme">Vita insieme</string>
+    <string name="games_category_weekend">Weekend</string>
+</resources>

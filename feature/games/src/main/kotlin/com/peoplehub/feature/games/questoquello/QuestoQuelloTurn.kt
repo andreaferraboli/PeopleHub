@@ -61,6 +61,7 @@ import com.peoplehub.feature.games.play.AnswerTurn
 import com.peoplehub.feature.games.ui.CountdownRing
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameHaptics
+import com.peoplehub.feature.games.ui.categoryLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -166,7 +167,7 @@ private fun TurnHeader(
             ringColor = if (turn.player == Player.PERSON) turn.accent.fill else null,
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            CapsLabel(text = turn.card.category)
+            CapsLabel(text = categoryLabel(turn.card.category))
             Text(
                 text = who,
                 style = MaterialTheme.typography.titleMedium,

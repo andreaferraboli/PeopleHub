@@ -166,16 +166,25 @@ rewrites the same documents.
 | `personId` | string | the person who answered |
 | `sessionId` | string (UUID) | the match; every answer of one match shares it |
 | `game` | string | `piu_meno`, `questo_quello`, `trentasei` or `regali` |
-| `itemId` | string | the card's id in its deck, e.g. `pm-042` |
+| `itemId` | string | the card's id in its deck, e.g. `pm-042`: the same in every language, the key of the merge |
 | `category` | string | Italian category the answer is projected under, e.g. `Cibo`, `Partner · Carattere` |
-| `prompt` | string | the text shown, already in the person's gender |
+| `prompt` | string | the card's Italian text, already in the person's gender (also when it was played in English) |
 | `real` | string or null | the person's answer: a code (`a`/`b`, `piu`/`indiff`/`meno`, `yes`/`no`/`maybe`) or free text |
 | `guess` | string or null | the user's guess; null for the activities without a guessing phase and for cards left unguessed when the match was ended early |
 | `outcome` | `"match"`, `"close"`, `"miss"` or null | how the guess matched; null for the activities and for cards not guessed or judged yet |
-| `fact` | string or null | the text projected into the person's `interests`; null = nothing to project |
+| `fact` | string or null | the Italian text projected into the person's `interests`; null = nothing to project |
 | `at` | number (epoch millis) | when the answer was given |
 
 Deleting a person tombstones their game answers, like their check-ins; a backup "replace" does not (they are not in the backup).
+
+**Languages.** The games are played in the app's language: the Italian decks in `assets/games/` are
+canonical and `assets/games/en/` holds their English translation (same ids and non-text fields, only the
+text translated; a card missing there is played in Italian). Whatever the language of play, `category`,
+`prompt` and `fact` are always written from the **Italian** card with the same `itemId`, so `interests`
+and `notes` stay in Italian only; the person's free text (`real` and `guess` of the 36 questions) is
+saved as typed. Since the id does not depend on the language, the same card played once in Italian and
+once in English is one card everywhere below (one fact, one notes line, the latest answer), never two
+copies in two languages. The app's reveals and end-of-game recap show the cards in the language played.
 
 **Projection into `interests`.** At the end of a match the app rewrites the game entries of the
 person's `interests` from their **whole** game history (`GameProjection` in `core:domain`):

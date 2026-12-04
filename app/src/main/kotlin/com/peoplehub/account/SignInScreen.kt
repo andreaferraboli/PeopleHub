@@ -86,7 +86,9 @@ private fun SignInContent(
                     Modifier
                         .padding(innerPadding)
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState())
+                        // Room for the sign-in button's glow inside the scroll viewport.
+                        .padding(bottom = 40.dp),
                 verticalArrangement = Arrangement.spacedBy(spacing.l),
             ) {
                 ScreenHero(

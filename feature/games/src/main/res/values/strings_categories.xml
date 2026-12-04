@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Display names of the deck categories (the decks and the saved answers keep the Italian name). -->
+    <string name="games_category_abitudini">Habits</string>
+    <string name="games_category_amore">Love</string>
+    <string name="games_category_aspetto">Looks</string>
+    <string name="games_category_benessere">Wellness</string>
+    <string name="games_category_carattere">Personality</string>
+    <string name="games_category_casa">Home</string>
+    <string name="games_category_cibo">Food</string>
+    <string name="games_category_cibo_vino">Food &amp; wine</string>
+    <string name="games_category_comunicazione">Communication</string>
+    <string name="games_category_esperienze">Experiences</string>
+    <string name="games_category_fatto_a_mano">Handmade</string>
+    <string name="games_category_film_serie">Movies &amp; TV</string>
+    <string name="games_category_libri_cultura">Books &amp; culture</string>
+    <string name="games_category_musica">Music</string>
+    <string name="games_category_oggetti">Things</string>
+    <string name="games_category_piccante">Spicy</string>
+    <string name="games_category_romanticismo">Romance</string>
+    <string name="games_category_tecnologia">Tech</string>
+    <string name="games_category_tempo_libero">Free time</string>
+    <string name="games_category_viaggi">Travel</string>
+    <string name="games_category_vita_insieme">Life together</string>
+    <string name="games_category_weekend">Weekend</string>
+</resources>

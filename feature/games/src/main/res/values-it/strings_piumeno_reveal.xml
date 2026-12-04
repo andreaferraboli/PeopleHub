@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Più/Meno a blocchi: righe del passaggio del telefono -->
+    <string name="games_piumeno_handoff_person_one">1 carta: più, indifferente o meno?</string>
+    <string name="games_piumeno_handoff_person_many">%1$d carte: più, indifferente o meno?</string>
+    <string name="games_piumeno_handoff_andrea_one">1 carta da indovinare</string>
+    <string name="games_piumeno_handoff_andrea_many">%1$d carte da indovinare</string>
+    <string name="games_piumeno_counter">%1$d / %2$d</string>
+
+    <!-- Più/Meno: il reveal sulla scala -->
+    <string name="games_piumeno_reveal_drumroll">Rullo di tamburi…</string>
+    <string name="games_piumeno_reveal_almost">Quasi!</string>
+    <string name="games_piumeno_reveal_tap_skip">Tocca per saltare l\'attesa</string>
+    <string name="games_piumeno_reveal_skip_a11y">Mostra subito le risposte</string>
+    <string name="games_piumeno_reveal_match_1">Stessa lunghezza d\'onda.</string>
+    <string name="games_piumeno_reveal_match_2">Leggi %1$s come un libro aperto.</string>
+    <string name="games_piumeno_reveal_match_3">Due teste, una risposta.</string>
+    <string name="games_piumeno_reveal_close_1">A un passo. Così vicino!</string>
+    <string name="games_piumeno_reveal_close_2">Vi separa una tacca.</string>
+    <string name="games_piumeno_reveal_close_3">Fuochino, fuochino…</string>
+    <string name="games_piumeno_reveal_miss_1">Agli antipodi. Interessante…</string>
+    <string name="games_piumeno_reveal_miss_2">Sicuro di conoscere %1$s?</string>
+    <string name="games_piumeno_reveal_miss_3">Ne parlate stasera, vero?</string>
+    <string name="games_piumeno_reveal_no_guess">Stavolta niente risposta.</string>
+</resources>

@@ -7,9 +7,9 @@ enum class Player { PERSON, ANDREA }
 
 /**
  * How the turns alternate.
- * - [PER_CARD]: for every card the person answers, Andrea guesses, then the reveal (Più/Meno, 36).
+ * - [PER_CARD]: for every card the person answers, Andrea guesses, then the reveal (36 domande).
  * - [BLOCK]: the person answers every card, then Andrea guesses every card, then all the reveals in
- *   sequence (Questo o quello, Swipe regali).
+ *   sequence (Più/Meno, Questo o quello, Swipe regali).
  */
 enum class TurnOrder { PER_CARD, BLOCK }
 

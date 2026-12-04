@@ -14,10 +14,12 @@ import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
 import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.feature.games.deck.DeckSource
+import com.peoplehub.feature.games.deck.LocalizedDeck
 import com.peoplehub.feature.games.deck.QuestoQuelloChoice
 import com.peoplehub.feature.games.deck.QuestoQuelloDeck
 import com.peoplehub.feature.games.deck.QuestoQuelloPair
 import com.peoplehub.feature.games.engine.QuestoQuelloRules
+import com.peoplehub.feature.games.engine.RecapAnswer
 import com.peoplehub.feature.games.navigation.GamePlayRoute
 import com.peoplehub.feature.games.questoquello.QuestoQuelloViewModel
 import io.mockk.coEvery
@@ -94,6 +96,8 @@ class RitualViewModelTest {
     private fun pair(n: Int) =
         QuestoQuelloPair(id = "qq-$n", category = "Cibo", a = QuestoQuelloChoice("A$n"), b = QuestoQuelloChoice("B$n"))
 
+    private fun inEnglish(choice: QuestoQuelloChoice) = choice.copy(label = "En${choice.label}")
+
     private fun answer(
         itemId: String,
         outcome: GameOutcome?,
@@ -125,9 +129,19 @@ class RitualViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun TestScope.viewModel(deckSize: Int): QuestoQuelloViewModel {
+    /** @param english plays a translation of the deck ("En" before every label), the app being in English. */
+    private fun TestScope.viewModel(
+        deckSize: Int,
+        english: Boolean = false,
+    ): QuestoQuelloViewModel {
         val deck = QuestoQuelloDeck(pairs = (1..deckSize).map(::pair))
-        val decks = mockk<DeckSource> { coEvery { questoQuello() } returns Result.success(deck) }
+        val played =
+            if (!english) {
+                deck
+            } else {
+                deck.copy(pairs = deck.pairs.map { it.copy(a = inEnglish(it.a), b = inEnglish(it.b)) })
+            }
+        val decks = mockk<DeckSource> { coEvery { questoQuello() } returns Result.success(LocalizedDeck(played, deck)) }
         val vm =
             QuestoQuelloViewModel(
                 mockk<SavedStateHandle>(relaxed = true),
@@ -252,6 +266,26 @@ class RitualViewModelTest {
             history.snapshot.value = emptyList()
             assertEquals(3, vm.setup().newCount)
             assertEquals(0, vm.setup().playedCount)
+        }
+
+    @Test
+    fun `a match played in English saves the Italian cards and shows the English ones in the recap`() =
+        runTest(dispatcher) {
+            val vm = viewModel(deckSize = 3, english = true)
+            vm.start()
+            assertTrue(vm.data().cards.all { it.a.label.startsWith("En") })
+            vm.playMatch()
+            assertEquals(SaveStatus.SAVED, vm.data().result?.save)
+
+            val saved = history.stored.values.sortedBy { it.itemId }
+            assertEquals(listOf("A1 o B1?", "A2 o B2?", "A3 o B3?"), saved.map { it.prompt })
+            assertEquals(listOf("A1 più di B1", "A2 più di B2", "A3 più di B3"), saved.map { it.fact })
+            assertTrue(saved.all { it.category == "Cibo" })
+            val result = vm.data().result
+            val recap = result?.recap?.missed.orEmpty()
+            assertEquals(setOf("EnA1 o EnB1?", "EnA2 o EnB2?", "EnA3 o EnB3?"), recap.map { it.prompt }.toSet())
+            val reals = recap.map { it.real }
+            assertEquals(setOf(RecapAnswer.Text("EnA1"), RecapAnswer.Text("EnA2"), RecapAnswer.Text("EnA3")), reals.toSet())
         }
 
     private companion object {

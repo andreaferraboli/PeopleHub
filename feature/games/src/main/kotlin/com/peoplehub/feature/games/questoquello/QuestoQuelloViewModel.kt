@@ -6,6 +6,7 @@ import com.peoplehub.core.domain.usecase.ObservePersonUseCase
 import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
 import com.peoplehub.feature.games.deck.DeckSource
+import com.peoplehub.feature.games.deck.LocalizedDeck
 import com.peoplehub.feature.games.deck.QuestoQuelloPair
 import com.peoplehub.feature.games.engine.QuestoQuelloRules
 import com.peoplehub.feature.games.play.RitualViewModel
@@ -38,7 +39,8 @@ class QuestoQuelloViewModel
             observeGameAnswers,
             clock,
         ) {
-        override suspend fun loadCards(): Result<List<QuestoQuelloPair>> = decks.questoQuello().map { it.pairs }
+        override suspend fun loadCards(): Result<LocalizedDeck<List<QuestoQuelloPair>>> =
+            decks.questoQuello().map { deck -> deck.map { it.pairs } }
 
         override fun categoryOf(card: QuestoQuelloPair): String = card.category
 

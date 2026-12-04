@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "q36-01",
+      "number": 1,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Given the choice of anyone in the world, whom would you want as a dinner guest?",
+      "forFemale": "Given the choice of anyone in the world, whom would you want as a dinner guest?"
+    },
+    {
+      "id": "q36-02",
+      "number": 2,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Would you like to be famous? In what way?",
+      "forFemale": "Would you like to be famous? In what way?"
+    },
+    {
+      "id": "q36-03",
+      "number": 3,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Before making a telephone call, do you ever rehearse what you are going to say? Why?",
+      "forFemale": "Before making a telephone call, do you ever rehearse what you are going to say? Why?"
+    },
+    {
+      "id": "q36-04",
+      "number": 4,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What would constitute a \"perfect\" day for you?",
+      "forFemale": "What would constitute a \"perfect\" day for you?"
+    },
+    {
+      "id": "q36-05",
+      "number": 5,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "When did you last sing to yourself? To someone else?",
+      "forFemale": "When did you last sing to yourself? To someone else?"
+    },
+    {
+      "id": "q36-06",
+      "number": 6,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "If you were able to live to the age of 90 and retain either the mind or body of a 30-year-old for the last 60 years of your life, which would you want?",
+      "forFemale": "If you were able to live to the age of 90 and retain either the mind or body of a 30-year-old for the last 60 years of your life, which would you want?"
+    },
+    {
+      "id": "q36-07",
+      "number": 7,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Do you have a secret hunch about how you will die?",
+      "forFemale": "Do you have a secret hunch about how you will die?"
+    },
+    {
+      "id": "q36-08",
+      "number": 8,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Name three things you think you and the person in front of you have in common.",
+      "forFemale": "Name three things you think you and the person in front of you have in common."
+    },
+    {
+      "id": "q36-09",
+      "number": 9,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "For what in your life do you feel most grateful?",
+      "forFemale": "For what in your life do you feel most grateful?"
+    },
+    {
+      "id": "q36-10",
+      "number": 10,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "If you could change anything about the way you were raised, what would it be?",
+      "forFemale": "If you could change anything about the way you were raised, what would it be?"
+    },
+    {
+      "id": "q36-11",
+      "number": 11,
+      "set": 1,
+      "kind": "activity",
+      "timerSeconds": 240,
+      "forMale": "You have four minutes: tell the person in front of you your life story in as much detail as you can.",
+      "forFemale": "You have four minutes: tell the person in front of you your life story in as much detail as you can."
+    },
+    {
+      "id": "q36-12",
+      "number": 12,
+      "set": 1,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "If you could wake up tomorrow having gained any one quality or ability, what would it be?",
+      "forFemale": "If you could wake up tomorrow having gained any one quality or ability, what would it be?"
+    },
+    {
+      "id": "q36-13",
+      "number": 13,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "If a crystal ball could tell you the truth about yourself, your life, the future or anything else, what would you want to know?",
+      "forFemale": "If a crystal ball could tell you the truth about yourself, your life, the future or anything else, what would you want to know?"
+    },
+    {
+      "id": "q36-14",
+      "number": 14,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Is there something that you've dreamed of doing for a long time? Why haven't you done it?",
+      "forFemale": "Is there something that you've dreamed of doing for a long time? Why haven't you done it?"
+    },
+    {
+      "id": "q36-15",
+      "number": 15,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What is the greatest accomplishment of your life?",
+      "forFemale": "What is the greatest accomplishment of your life?"
+    },
+    {
+      "id": "q36-16",
+      "number": 16,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What do you value most in a friendship?",
+      "forFemale": "What do you value most in a friendship?"
+    },
+    {
+      "id": "q36-17",
+      "number": 17,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What is your most treasured memory?",
+      "forFemale": "What is your most treasured memory?"
+    },
+    {
+      "id": "q36-18",
+      "number": 18,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What is your most terrible memory?",
+      "forFemale": "What is your most terrible memory?"
+    },
+    {
+      "id": "q36-19",
+      "number": 19,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "If you knew that in one year you would die suddenly, would you change anything about the way you are now living? Why?",
+      "forFemale": "If you knew that in one year you would die suddenly, would you change anything about the way you are now living? Why?"
+    },
+    {
+      "id": "q36-20",
+      "number": 20,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What does friendship mean to you?",
+      "forFemale": "What does friendship mean to you?"
+    },
+    {
+      "id": "q36-21",
+      "number": 21,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What roles do love and affection play in your life?",
+      "forFemale": "What roles do love and affection play in your life?"
+    },
+    {
+      "id": "q36-22",
+      "number": 22,
+      "set": 2,
+      "kind": "activity",
+      "timerSeconds": 300,
+      "forMale": "Take turns saying one positive thing you see in the other person, until you have each said five.",
+      "forFemale": "Take turns saying one positive thing you see in the other person, until you have each said five."
+    },
+    {
+      "id": "q36-23",
+      "number": 23,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "How close and warm is your family? Do you feel your childhood was happier than most other people's?",
+      "forFemale": "How close and warm is your family? Do you feel your childhood was happier than most other people's?"
+    },
+    {
+      "id": "q36-24",
+      "number": 24,
+      "set": 2,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "How do you feel about your relationship with your mother?",
+      "forFemale": "How do you feel about your relationship with your mother?"
+    },
+    {
+      "id": "q36-25",
+      "number": 25,
+      "set": 3,
+      "kind": "activity",
+      "timerSeconds": 180,
+      "forMale": "Take turns saying three true \"we\" statements, for example: \"We are both in this room and we feel...\".",
+      "forFemale": "Take turns saying three true \"we\" statements, for example: \"We are both in this room and we feel...\"."
+    },
+    {
+      "id": "q36-26",
+      "number": 26,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Complete this sentence: \"I wish I had someone with whom I could share...\"",
+      "forFemale": "Complete this sentence: \"I wish I had someone with whom I could share...\""
+    },
+    {
+      "id": "q36-27",
+      "number": 27,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "If you were going to become a close friend of the person in front of you, what would be important for them to know about you?",
+      "forFemale": "If you were going to become a close friend of the person in front of you, what would be important for them to know about you?"
+    },
+    {
+      "id": "q36-28",
+      "number": 28,
+      "set": 3,
+      "kind": "activity",
+      "timerSeconds": 180,
+      "forMale": "Tell the person in front of you what you like about them, being as honest as you can: things you might not say to someone you've just met.",
+      "forFemale": "Tell the person in front of you what you like about them, being as honest as you can: things you might not say to someone you've just met."
+    },
+    {
+      "id": "q36-29",
+      "number": 29,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Share an embarrassing moment in your life.",
+      "forFemale": "Share an embarrassing moment in your life."
+    },
+    {
+      "id": "q36-30",
+      "number": 30,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "When did you last cry in front of another person? By yourself?",
+      "forFemale": "When did you last cry in front of another person? By yourself?"
+    },
+    {
+      "id": "q36-31",
+      "number": 31,
+      "set": 3,
+      "kind": "activity",
+      "timerSeconds": 60,
+      "forMale": "Tell the person in front of you something you already like about them.",
+      "forFemale": "Tell the person in front of you something you already like about them."
+    },
+    {
+      "id": "q36-32",
+      "number": 32,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What, if anything, is too serious to be joked about?",
+      "forFemale": "What, if anything, is too serious to be joked about?"
+    },
+    {
+      "id": "q36-33",
+      "number": 33,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "If you were to die this evening with no opportunity to talk to anyone, what would you most regret not having told someone? Why haven't you told them yet?",
+      "forFemale": "If you were to die this evening with no opportunity to talk to anyone, what would you most regret not having told someone? Why haven't you told them yet?"
+    },
+    {
+      "id": "q36-34",
+      "number": 34,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Your house, containing everything you own, catches fire. After saving the people you love and your pets, you have time to make one last dash to save a single item. What would it be? Why?",
+      "forFemale": "Your house, containing everything you own, catches fire. After saving the people you love and your pets, you have time to make one last dash to save a single item. What would it be? Why?"
+    },
+    {
+      "id": "q36-35",
+      "number": 35,
+      "set": 3,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Of all the people in your family, whose death would you find most disturbing? Why?",
+      "forFemale": "Of all the people in your family, whose death would you find most disturbing? Why?"
+    },
+    {
+      "id": "q36-36",
+      "number": 36,
+      "set": 3,
+      "kind": "activity",
+      "timerSeconds": 480,
+      "forMale": "Share a personal problem and ask the person in front of you how they would handle it. Then ask them to tell you how it seems you are feeling about that problem.",
+      "forFemale": "Share a personal problem and ask the person in front of you how they would handle it. Then ask them to tell you how it seems you are feeling about that problem."
+    }
+  ]
+}

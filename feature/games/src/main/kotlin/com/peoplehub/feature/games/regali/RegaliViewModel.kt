@@ -7,6 +7,7 @@ import com.peoplehub.core.domain.usecase.SaveGameSessionUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
 import com.peoplehub.feature.games.deck.DeckSource
 import com.peoplehub.feature.games.deck.GiftCard
+import com.peoplehub.feature.games.deck.LocalizedDeck
 import com.peoplehub.feature.games.engine.RegaliRules
 import com.peoplehub.feature.games.play.RitualViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,7 +39,7 @@ class RegaliViewModel
             observeGameAnswers,
             clock,
         ) {
-        override suspend fun loadCards(): Result<List<GiftCard>> = decks.regali().map { it.gifts }
+        override suspend fun loadCards(): Result<LocalizedDeck<List<GiftCard>>> = decks.regali().map { deck -> deck.map { it.gifts } }
 
         override fun categoryOf(card: GiftCard): String = card.category
 

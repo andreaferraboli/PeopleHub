@@ -10,21 +10,32 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Loads the game decks. An interface so ViewModels stay free of Android types and tests can fake it. */
+/**
+ * Loads the game decks, each in the app's language ([LocalizedDeck.play]) together with the Italian
+ * deck it was translated from ([LocalizedDeck.canonical], what gets saved). An interface so ViewModels
+ * stay free of Android types and tests can fake it.
+ */
 interface DeckSource {
-    suspend fun piuMeno(): Result<PiuMenoDeck>
+    suspend fun piuMeno(): Result<LocalizedDeck<PiuMenoDeck>>
 
-    suspend fun questoQuello(): Result<QuestoQuelloDeck>
+    suspend fun questoQuello(): Result<LocalizedDeck<QuestoQuelloDeck>>
 
-    suspend fun trentasei(): Result<TrentaseiDeck>
+    suspend fun trentasei(): Result<LocalizedDeck<TrentaseiDeck>>
 
-    suspend fun regali(): Result<RegaliDeck>
+    suspend fun regali(): Result<LocalizedDeck<RegaliDeck>>
 }
 
-/** Reads the decks from `assets/games/` once per process and keeps the parsed result in memory. */
+/**
+ * Reads the decks from `assets/games/` (Italian, always) and, when the app is not in Italian, the
+ * translation in `assets/games/en/` ([DeckLocalization]); the parsed result stays in memory, per
+ * language. The language is the current default locale, which the app sets to the language chosen in
+ * the settings (or the device's). A missing or unreadable translation plays the Italian deck; a missing
+ * or unreadable Italian deck is a failure.
+ */
 @Singleton
 internal class AssetDeckSource
     @Inject
@@ -34,29 +45,51 @@ internal class AssetDeckSource
         private val mutex = Mutex()
         private val cache = mutableMapOf<String, Any>()
 
-        override suspend fun piuMeno(): Result<PiuMenoDeck> = load("piu_meno", DeckParser::parsePiuMeno)
+        override suspend fun piuMeno(): Result<LocalizedDeck<PiuMenoDeck>> =
+            load("piu_meno", DeckParser::parsePiuMeno, DeckLocalization::piuMeno)
 
-        override suspend fun questoQuello(): Result<QuestoQuelloDeck> = load("questo_quello", DeckParser::parseQuestoQuello)
+        override suspend fun questoQuello(): Result<LocalizedDeck<QuestoQuelloDeck>> =
+            load("questo_quello", DeckParser::parseQuestoQuello, DeckLocalization::questoQuello)
 
-        override suspend fun trentasei(): Result<TrentaseiDeck> = load("trentasei", DeckParser::parseTrentasei)
+        override suspend fun trentasei(): Result<LocalizedDeck<TrentaseiDeck>> =
+            load("trentasei", DeckParser::parseTrentasei, DeckLocalization::trentasei)
 
-        override suspend fun regali(): Result<RegaliDeck> = load("regali", DeckParser::parseRegali)
+        override suspend fun regali(): Result<LocalizedDeck<RegaliDeck>> =
+            load("regali", DeckParser::parseRegali, DeckLocalization::regali)
 
         private suspend fun <T : Any> load(
             name: String,
             parse: (String) -> Result<T>,
-        ): Result<T> =
+            localize: (T, T?) -> T,
+        ): Result<LocalizedDeck<T>> =
             mutex.withLock {
+                val folder = DeckLocalization.translationFolder(Locale.getDefault().language)
+                val key = "${folder.orEmpty()}/$name"
+
                 @Suppress("UNCHECKED_CAST")
-                val cached = cache[name] as T?
+                val cached = cache[key] as LocalizedDeck<T>?
                 if (cached != null) return@withLock Result.success(cached)
-                val parsed =
+                val loaded =
                     withContext(Dispatchers.IO) {
-                        runCatching {
-                            context.assets.open("games/$name.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
-                        }.mapCatching { parse(it).getOrThrow() }
+                        read("games/$name.json", parse).map { canonical ->
+                            val translated = folder?.let { read("games/$it/$name.json", parse).getOrNull() }
+                            LocalizedDeck(play = localize(canonical, translated), canonical = canonical)
+                        }
                     }
-                parsed.onSuccess { cache[name] = it }
+                loaded.onSuccess { cache[key] = it }
+            }
+
+        private fun <T : Any> read(
+            path: String,
+            parse: (String) -> Result<T>,
+        ): Result<T> =
+            runCatching {
+                val text =
+                    context.assets
+                        .open(path)
+                        .use { it.readBytes() }
+                        .toString(Charsets.UTF_8)
+                parse(text).getOrThrow()
             }
     }
 

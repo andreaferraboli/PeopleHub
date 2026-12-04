@@ -2,6 +2,7 @@ package com.peoplehub.feature.games.trentasei
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -71,6 +72,9 @@ private const val VERDICT_FADE_MILLIS = 380
 private val CARD_HEIGHT_SIDE_BY_SIDE = 240.dp
 private val CARD_HEIGHT_STACKED = 380.dp
 
+/** Space under the "Next" button for its accent glow (offset 14dp, blur 34dp). */
+private val GLOW_ROOM = 40.dp
+
 /**
  * The reveal of a question: the sealed card turns to show the person's answer and Andrea's guess,
  * then the person judges how close it was (Presa / Vicina / Per niente). The verdict plays the
@@ -105,7 +109,8 @@ internal fun TrentaseiReveal(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = spacing.xl, vertical = spacing.m),
+                    // The bottom room keeps the "Next" button's glow inside the scroll viewport.
+                    .padding(start = spacing.xl, end = spacing.xl, top = spacing.m, bottom = GLOW_ROOM),
             verticalArrangement = Arrangement.spacedBy(spacing.l),
         ) {
             CapsLabel(text = stringResource(R.string.games_trentasei_question_number, card.number, TrentaseiRules.roman(card.set)))
@@ -134,12 +139,16 @@ internal fun TrentaseiReveal(
             AnimatedContent(
                 targetState = item.outcome,
                 transitionSpec = {
-                    if (reduced) {
-                        fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                    } else {
-                        (fadeIn(tween(VERDICT_FADE_MILLIS)) + scaleIn(tween(VERDICT_FADE_MILLIS), initialScale = 0.92f)) togetherWith
-                            fadeOut(tween(VERDICT_FADE_MILLIS / 2))
-                    }
+                    val swap =
+                        if (reduced) {
+                            fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                        } else {
+                            (fadeIn(tween(VERDICT_FADE_MILLIS)) + scaleIn(tween(VERDICT_FADE_MILLIS), initialScale = 0.92f)) togetherWith
+                                fadeOut(tween(VERDICT_FADE_MILLIS / 2))
+                        }
+                    // No clip: AnimatedContent clips to its bounds by default, which cut the "Next"
+                    // button's glow to a hard rectangle.
+                    swap using SizeTransform(clip = false)
                 },
                 label = "verdict",
             ) { outcome ->

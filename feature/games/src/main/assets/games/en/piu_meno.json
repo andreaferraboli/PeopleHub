@@ -1,0 +1,770 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "pm-001",
+      "category": "Carattere",
+      "emoji": "😂",
+      "forMale": "Your girlfriend makes you laugh until you cry",
+      "forFemale": "Your boyfriend makes you laugh until you cry",
+      "trait": "makes you laugh until you cry",
+      "spicy": false
+    },
+    {
+      "id": "pm-002",
+      "category": "Carattere",
+      "emoji": "🧠",
+      "forMale": "Your girlfriend is way smarter than you",
+      "forFemale": "Your boyfriend is way smarter than you",
+      "trait": "is way smarter than you",
+      "spicy": false
+    },
+    {
+      "id": "pm-003",
+      "category": "Carattere",
+      "emoji": "🔥",
+      "forMale": "Your girlfriend is strong-willed and never agrees with you just to keep the peace",
+      "forFemale": "Your boyfriend is strong-willed and never agrees with you just to keep the peace",
+      "trait": "is strong-willed",
+      "spicy": false
+    },
+    {
+      "id": "pm-004",
+      "category": "Carattere",
+      "emoji": "😇",
+      "forMale": "Your girlfriend is too nice: says yes to everyone",
+      "forFemale": "Your boyfriend is too nice: says yes to everyone",
+      "trait": "says yes to everyone",
+      "spicy": false
+    },
+    {
+      "id": "pm-005",
+      "category": "Carattere",
+      "emoji": "🙈",
+      "forMale": "Your girlfriend is shy around strangers and only opens up with people she knows",
+      "forFemale": "Your boyfriend is shy around strangers and only opens up with people he knows",
+      "trait": "is shy around strangers",
+      "spicy": false
+    },
+    {
+      "id": "pm-006",
+      "category": "Carattere",
+      "emoji": "🌪️",
+      "forMale": "Your girlfriend changes plans at the last minute, every time",
+      "forFemale": "Your boyfriend changes plans at the last minute, every time",
+      "trait": "changes plans last minute",
+      "spicy": false
+    },
+    {
+      "id": "pm-007",
+      "category": "Carattere",
+      "emoji": "📏",
+      "forMale": "Your girlfriend is so tidy it borders on an obsession",
+      "forFemale": "Your boyfriend is so tidy it borders on an obsession",
+      "trait": "is a neat freak",
+      "spicy": false
+    },
+    {
+      "id": "pm-008",
+      "category": "Carattere",
+      "emoji": "😤",
+      "forMale": "Your girlfriend is proud and struggles to say sorry",
+      "forFemale": "Your boyfriend is proud and struggles to say sorry",
+      "trait": "struggles to say sorry",
+      "spicy": false
+    },
+    {
+      "id": "pm-009",
+      "category": "Carattere",
+      "emoji": "🥹",
+      "forMale": "Your girlfriend tears up watching a movie",
+      "forFemale": "Your boyfriend tears up watching a movie",
+      "trait": "tears up at movies",
+      "spicy": false
+    },
+    {
+      "id": "pm-010",
+      "category": "Carattere",
+      "emoji": "👀",
+      "forMale": "Your girlfriend is jealous but tries to hide it",
+      "forFemale": "Your boyfriend is jealous but tries to hide it",
+      "trait": "has a touch of jealousy",
+      "spicy": false
+    },
+    {
+      "id": "pm-011",
+      "category": "Carattere",
+      "emoji": "🎯",
+      "forMale": "Your girlfriend has an opinion on everything and shares it",
+      "forFemale": "Your boyfriend has an opinion on everything and shares it",
+      "trait": "has an opinion on everything",
+      "spicy": false
+    },
+    {
+      "id": "pm-012",
+      "category": "Romanticismo",
+      "emoji": "💐",
+      "forMale": "Your girlfriend brings you flowers for no reason",
+      "forFemale": "Your boyfriend brings you flowers for no reason",
+      "trait": "brings you flowers for no reason",
+      "spicy": false
+    },
+    {
+      "id": "pm-013",
+      "category": "Romanticismo",
+      "emoji": "💌",
+      "forMale": "Your girlfriend writes you long, romantic messages",
+      "forFemale": "Your boyfriend writes you long, romantic messages",
+      "trait": "writes you romantic messages",
+      "spicy": false
+    },
+    {
+      "id": "pm-014",
+      "category": "Romanticismo",
+      "emoji": "🕯️",
+      "forMale": "Your girlfriend sets up candlelit dinners at home",
+      "forFemale": "Your boyfriend sets up candlelit dinners at home",
+      "trait": "plans candlelit dinners",
+      "spicy": false
+    },
+    {
+      "id": "pm-015",
+      "category": "Romanticismo",
+      "emoji": "🎁",
+      "forMale": "Your girlfriend gives you small but very frequent gifts",
+      "forFemale": "Your boyfriend gives you small but very frequent gifts",
+      "trait": "gives you frequent little gifts",
+      "spicy": false
+    },
+    {
+      "id": "pm-016",
+      "category": "Romanticismo",
+      "emoji": "📅",
+      "forMale": "Your girlfriend remembers every anniversary, monthly ones included",
+      "forFemale": "Your boyfriend remembers every anniversary, monthly ones included",
+      "trait": "remembers every anniversary",
+      "spicy": false
+    },
+    {
+      "id": "pm-017",
+      "category": "Romanticismo",
+      "emoji": "🌅",
+      "forMale": "Your girlfriend takes you to watch the sunrise after a night out",
+      "forFemale": "Your boyfriend takes you to watch the sunrise after a night out",
+      "trait": "takes you to watch the sunrise",
+      "spicy": false
+    },
+    {
+      "id": "pm-018",
+      "category": "Romanticismo",
+      "emoji": "🎶",
+      "forMale": "Your girlfriend dedicates songs to you",
+      "forFemale": "Your boyfriend dedicates songs to you",
+      "trait": "dedicates songs to you",
+      "spicy": false
+    },
+    {
+      "id": "pm-019",
+      "category": "Romanticismo",
+      "emoji": "🤝",
+      "forMale": "Your girlfriend holds your hand even in the middle of a crowd",
+      "forFemale": "Your boyfriend holds your hand even in the middle of a crowd",
+      "trait": "holds your hand everywhere",
+      "spicy": false
+    },
+    {
+      "id": "pm-020",
+      "category": "Romanticismo",
+      "emoji": "💬",
+      "forMale": "Your girlfriend tells you “I love you” several times a day",
+      "forFemale": "Your boyfriend tells you “I love you” several times a day",
+      "trait": "tells you “I love you” several times a day",
+      "spicy": false
+    },
+    {
+      "id": "pm-021",
+      "category": "Romanticismo",
+      "emoji": "🎀",
+      "forMale": "Your girlfriend plans surprises for you without warning",
+      "forFemale": "Your boyfriend plans surprises for you without warning",
+      "trait": "plans surprises for you",
+      "spicy": false
+    },
+    {
+      "id": "pm-022",
+      "category": "Abitudini",
+      "emoji": "⏰",
+      "forMale": "Your girlfriend gets up at dawn even on Sundays",
+      "forFemale": "Your boyfriend gets up at dawn even on Sundays",
+      "trait": "gets up at dawn even on Sundays",
+      "spicy": false
+    },
+    {
+      "id": "pm-023",
+      "category": "Abitudini",
+      "emoji": "🌙",
+      "forMale": "Your girlfriend is a night owl and goes to bed at three in the morning",
+      "forFemale": "Your boyfriend is a night owl and goes to bed at three in the morning",
+      "trait": "goes to bed at 3 a.m.",
+      "spicy": false
+    },
+    {
+      "id": "pm-024",
+      "category": "Abitudini",
+      "emoji": "📱",
+      "forMale": "Your girlfriend spends hours on her phone scrolling social media",
+      "forFemale": "Your boyfriend spends hours on his phone scrolling social media",
+      "trait": "spends hours on social media",
+      "spicy": false
+    },
+    {
+      "id": "pm-025",
+      "category": "Abitudini",
+      "emoji": "🍹",
+      "forMale": "Your girlfriend wants an aperitivo every evening",
+      "forFemale": "Your boyfriend wants an aperitivo every evening",
+      "trait": "wants a drink every evening",
+      "spicy": false
+    },
+    {
+      "id": "pm-026",
+      "category": "Abitudini",
+      "emoji": "🚬",
+      "forMale": "Your girlfriend smokes",
+      "forFemale": "Your boyfriend smokes",
+      "trait": "smokes",
+      "spicy": false
+    },
+    {
+      "id": "pm-027",
+      "category": "Abitudini",
+      "emoji": "🧹",
+      "forMale": "Your girlfriend cleans the house every weekend",
+      "forFemale": "Your boyfriend cleans the house every weekend",
+      "trait": "cleans the house every weekend",
+      "spicy": false
+    },
+    {
+      "id": "pm-028",
+      "category": "Abitudini",
+      "emoji": "🍳",
+      "forMale": "Your girlfriend cooks every day",
+      "forFemale": "Your boyfriend cooks every day",
+      "trait": "cooks every day",
+      "spicy": false
+    },
+    {
+      "id": "pm-029",
+      "category": "Abitudini",
+      "emoji": "📦",
+      "forMale": "Your girlfriend shops online nonstop and packages arrive every day",
+      "forFemale": "Your boyfriend shops online nonstop and packages arrive every day",
+      "trait": "shops online nonstop",
+      "spicy": false
+    },
+    {
+      "id": "pm-030",
+      "category": "Abitudini",
+      "emoji": "☕",
+      "forMale": "Your girlfriend drinks coffee by the gallon",
+      "forFemale": "Your boyfriend drinks coffee by the gallon",
+      "trait": "drinks coffee by the gallon",
+      "spicy": false
+    },
+    {
+      "id": "pm-031",
+      "category": "Abitudini",
+      "emoji": "🎮",
+      "forMale": "Your girlfriend spends evenings playing video games",
+      "forFemale": "Your boyfriend spends evenings playing video games",
+      "trait": "plays video games every night",
+      "spicy": false
+    },
+    {
+      "id": "pm-032",
+      "category": "Vita insieme",
+      "emoji": "🏠",
+      "forMale": "Your girlfriend would want to move in together after just a few months",
+      "forFemale": "Your boyfriend would want to move in together after just a few months",
+      "trait": "wants to move in together soon",
+      "spicy": false
+    },
+    {
+      "id": "pm-033",
+      "category": "Vita insieme",
+      "emoji": "🐶",
+      "forMale": "Your girlfriend wants a dog at home",
+      "forFemale": "Your boyfriend wants a dog at home",
+      "trait": "wants a dog at home",
+      "spicy": false
+    },
+    {
+      "id": "pm-034",
+      "category": "Vita insieme",
+      "emoji": "👶",
+      "forMale": "Your girlfriend dreams of a big family",
+      "forFemale": "Your boyfriend dreams of a big family",
+      "trait": "dreams of a big family",
+      "spicy": false
+    },
+    {
+      "id": "pm-035",
+      "category": "Vita insieme",
+      "emoji": "🛋️",
+      "forMale": "Your girlfriend spends the weekend on the couch with a series",
+      "forFemale": "Your boyfriend spends the weekend on the couch with a series",
+      "trait": "lives for couch weekends",
+      "spicy": false
+    },
+    {
+      "id": "pm-036",
+      "category": "Vita insieme",
+      "emoji": "🧳",
+      "forMale": "Your girlfriend wants to take off every month with a backpack",
+      "forFemale": "Your boyfriend wants to take off every month with a backpack",
+      "trait": "wants to travel every month",
+      "spicy": false
+    },
+    {
+      "id": "pm-037",
+      "category": "Vita insieme",
+      "emoji": "👨‍👩‍👧",
+      "forMale": "Your girlfriend has lunch with the family every Sunday and brings you along",
+      "forFemale": "Your boyfriend has lunch with the family every Sunday and brings you along",
+      "trait": "has Sunday lunch with the family",
+      "spicy": false
+    },
+    {
+      "id": "pm-038",
+      "category": "Vita insieme",
+      "emoji": "💶",
+      "forMale": "Your girlfriend is careful with money and keeps a monthly budget",
+      "forFemale": "Your boyfriend is careful with money and keeps a monthly budget",
+      "trait": "keeps a monthly budget",
+      "spicy": false
+    },
+    {
+      "id": "pm-039",
+      "category": "Vita insieme",
+      "emoji": "🌍",
+      "forMale": "Your girlfriend would like to move abroad",
+      "forFemale": "Your boyfriend would like to move abroad",
+      "trait": "wants to live abroad",
+      "spicy": false
+    },
+    {
+      "id": "pm-040",
+      "category": "Vita insieme",
+      "emoji": "🛏️",
+      "forMale": "Your girlfriend snores a little at night",
+      "forFemale": "Your boyfriend snores a little at night",
+      "trait": "snores a little at night",
+      "spicy": false
+    },
+    {
+      "id": "pm-041",
+      "category": "Vita insieme",
+      "emoji": "🧺",
+      "forMale": "Your girlfriend splits the chores exactly 50/50, down to the gram",
+      "forFemale": "Your boyfriend splits the chores exactly 50/50, down to the gram",
+      "trait": "splits chores down to the gram",
+      "spicy": false
+    },
+    {
+      "id": "pm-042",
+      "category": "Aspetto",
+      "emoji": "💪",
+      "forMale": "Your girlfriend has a body sculpted by the gym",
+      "forFemale": "Your boyfriend has a body sculpted by the gym",
+      "trait": "has a sculpted body",
+      "spicy": false
+    },
+    {
+      "id": "pm-043",
+      "category": "Aspetto",
+      "emoji": "💇",
+      "forMale": "Your girlfriend has really long hair",
+      "forFemale": "Your boyfriend has really long hair",
+      "trait": "has really long hair",
+      "spicy": false
+    },
+    {
+      "id": "pm-044",
+      "category": "Aspetto",
+      "emoji": "📐",
+      "forMale": "Your girlfriend is a head taller than you",
+      "forFemale": "Your boyfriend is a head taller than you",
+      "trait": "is taller than you",
+      "spicy": false
+    },
+    {
+      "id": "pm-045",
+      "category": "Aspetto",
+      "emoji": "👗",
+      "forMale": "Your girlfriend cares a lot about her look and follows fashion",
+      "forFemale": "Your boyfriend cares a lot about his look and follows fashion",
+      "trait": "cares a lot about looks",
+      "spicy": false
+    },
+    {
+      "id": "pm-046",
+      "category": "Aspetto",
+      "emoji": "👟",
+      "forMale": "Your girlfriend goes around in sweatpants and sneakers: comfort first",
+      "forFemale": "Your boyfriend goes around in sweatpants and sneakers: comfort first",
+      "trait": "goes around in sweats and sneakers",
+      "spicy": false
+    },
+    {
+      "id": "pm-047",
+      "category": "Aspetto",
+      "emoji": "🎨",
+      "forMale": "Your girlfriend has clearly visible tattoos",
+      "forFemale": "Your boyfriend has clearly visible tattoos",
+      "trait": "has visible tattoos",
+      "spicy": false
+    },
+    {
+      "id": "pm-048",
+      "category": "Aspetto",
+      "emoji": "✂️",
+      "forMale": "Your girlfriend changes look or hair color every season",
+      "forFemale": "Your boyfriend changes look or hair color every season",
+      "trait": "changes look every season",
+      "spicy": false
+    },
+    {
+      "id": "pm-049",
+      "category": "Aspetto",
+      "emoji": "😁",
+      "forMale": "Your girlfriend has a smile that lights up the room",
+      "forFemale": "Your boyfriend has a smile that lights up the room",
+      "trait": "has a smile that lights up the room",
+      "spicy": false
+    },
+    {
+      "id": "pm-050",
+      "category": "Aspetto",
+      "emoji": "🪞",
+      "forMale": "Your girlfriend takes an hour in the bathroom to get ready",
+      "forFemale": "Your boyfriend takes an hour in the bathroom to get ready",
+      "trait": "takes an hour to get ready",
+      "spicy": false
+    },
+    {
+      "id": "pm-051",
+      "category": "Aspetto",
+      "emoji": "👓",
+      "forMale": "Your girlfriend wears glasses",
+      "forFemale": "Your boyfriend wears glasses",
+      "trait": "wears glasses",
+      "spicy": false
+    },
+    {
+      "id": "pm-052",
+      "category": "Comunicazione",
+      "emoji": "🗣️",
+      "forMale": "Your girlfriend always says what she thinks, even when it's uncomfortable",
+      "forFemale": "Your boyfriend always says what he thinks, even when it's uncomfortable",
+      "trait": "always speaks their mind",
+      "spicy": false
+    },
+    {
+      "id": "pm-053",
+      "category": "Comunicazione",
+      "emoji": "🤐",
+      "forMale": "Your girlfriend goes silent for hours when she's angry",
+      "forFemale": "Your boyfriend goes silent for hours when he's angry",
+      "trait": "goes silent when angry",
+      "spicy": false
+    },
+    {
+      "id": "pm-054",
+      "category": "Comunicazione",
+      "emoji": "📞",
+      "forMale": "Your girlfriend calls you instead of texting",
+      "forFemale": "Your boyfriend calls you instead of texting",
+      "trait": "calls you instead of texting",
+      "spicy": false
+    },
+    {
+      "id": "pm-055",
+      "category": "Comunicazione",
+      "emoji": "🎤",
+      "forMale": "Your girlfriend tells you every detail of the day, skipping nothing",
+      "forFemale": "Your boyfriend tells you every detail of the day, skipping nothing",
+      "trait": "tells you every detail of the day",
+      "spicy": false
+    },
+    {
+      "id": "pm-056",
+      "category": "Comunicazione",
+      "emoji": "👂",
+      "forMale": "Your girlfriend listens to you without ever interrupting",
+      "forFemale": "Your boyfriend listens to you without ever interrupting",
+      "trait": "listens without interrupting",
+      "spicy": false
+    },
+    {
+      "id": "pm-057",
+      "category": "Comunicazione",
+      "emoji": "💭",
+      "forMale": "Your girlfriend asks you every day “what are you thinking about?”",
+      "forFemale": "Your boyfriend asks you every day “what are you thinking about?”",
+      "trait": "asks every day “what are you thinking about?”",
+      "spicy": false
+    },
+    {
+      "id": "pm-058",
+      "category": "Comunicazione",
+      "emoji": "⚖️",
+      "forMale": "Your girlfriend argues loudly but makes up in five minutes",
+      "forFemale": "Your boyfriend argues loudly but makes up in five minutes",
+      "trait": "fights loud but makes up fast",
+      "spicy": false
+    },
+    {
+      "id": "pm-059",
+      "category": "Comunicazione",
+      "emoji": "🎙️",
+      "forMale": "Your girlfriend sends five-minute voice messages",
+      "forFemale": "Your boyfriend sends five-minute voice messages",
+      "trait": "sends five-minute voice messages",
+      "spicy": false
+    },
+    {
+      "id": "pm-060",
+      "category": "Comunicazione",
+      "emoji": "🔍",
+      "forMale": "Your girlfriend always tells you the truth, even when it hurts",
+      "forFemale": "Your boyfriend always tells you the truth, even when it hurts",
+      "trait": "always tells the truth, even if it hurts",
+      "spicy": false
+    },
+    {
+      "id": "pm-061",
+      "category": "Comunicazione",
+      "emoji": "😶",
+      "forMale": "Your girlfriend sulks and waits for you to guess why",
+      "forFemale": "Your boyfriend sulks and waits for you to guess why",
+      "trait": "sulks and waits for you to guess why",
+      "spicy": false
+    },
+    {
+      "id": "pm-062",
+      "category": "Tempo libero",
+      "emoji": "🏃",
+      "forMale": "Your girlfriend works out almost every day",
+      "forFemale": "Your boyfriend works out almost every day",
+      "trait": "works out almost every day",
+      "spicy": false
+    },
+    {
+      "id": "pm-063",
+      "category": "Tempo libero",
+      "emoji": "🏔️",
+      "forMale": "Your girlfriend loves mountain hikes with a dawn wake-up",
+      "forFemale": "Your boyfriend loves mountain hikes with a dawn wake-up",
+      "trait": "loves dawn hikes in the mountains",
+      "spicy": false
+    },
+    {
+      "id": "pm-064",
+      "category": "Tempo libero",
+      "emoji": "🎸",
+      "forMale": "Your girlfriend plays an instrument and gives you private concerts",
+      "forFemale": "Your boyfriend plays an instrument and gives you private concerts",
+      "trait": "plays an instrument",
+      "spicy": false
+    },
+    {
+      "id": "pm-065",
+      "category": "Tempo libero",
+      "emoji": "📚",
+      "forMale": "Your girlfriend reads a book a week",
+      "forFemale": "Your boyfriend reads a book a week",
+      "trait": "reads a book a week",
+      "spicy": false
+    },
+    {
+      "id": "pm-066",
+      "category": "Tempo libero",
+      "emoji": "💃",
+      "forMale": "Your girlfriend loves dancing until late",
+      "forFemale": "Your boyfriend loves dancing until late",
+      "trait": "loves dancing until late",
+      "spicy": false
+    },
+    {
+      "id": "pm-067",
+      "category": "Tempo libero",
+      "emoji": "🍝",
+      "forMale": "Your girlfriend wants to eat out almost every night",
+      "forFemale": "Your boyfriend wants to eat out almost every night",
+      "trait": "wants to eat out almost every night",
+      "spicy": false
+    },
+    {
+      "id": "pm-068",
+      "category": "Tempo libero",
+      "emoji": "🎲",
+      "forMale": "Your girlfriend hosts board game nights with friends",
+      "forFemale": "Your boyfriend hosts board game nights with friends",
+      "trait": "hosts board game nights",
+      "spicy": false
+    },
+    {
+      "id": "pm-069",
+      "category": "Tempo libero",
+      "emoji": "🏖️",
+      "forMale": "Your girlfriend lives at the beach: all day under the umbrella",
+      "forFemale": "Your boyfriend lives at the beach: all day under the umbrella",
+      "trait": "lives all day under the beach umbrella",
+      "spicy": false
+    },
+    {
+      "id": "pm-070",
+      "category": "Tempo libero",
+      "emoji": "🎬",
+      "forMale": "Your girlfriend drags you to the movies every week",
+      "forFemale": "Your boyfriend drags you to the movies every week",
+      "trait": "drags you to the movies every week",
+      "spicy": false
+    },
+    {
+      "id": "pm-071",
+      "category": "Tempo libero",
+      "emoji": "🧘",
+      "forMale": "Your girlfriend does yoga or meditation every morning",
+      "forFemale": "Your boyfriend does yoga or meditation every morning",
+      "trait": "does yoga every morning",
+      "spicy": false
+    },
+    {
+      "id": "pm-072",
+      "category": "Piccante",
+      "emoji": "😘",
+      "forMale": "Your girlfriend kisses in a way that makes you forget where you are",
+      "forFemale": "Your boyfriend kisses in a way that makes you forget where you are",
+      "trait": "kisses breathtakingly",
+      "spicy": true
+    },
+    {
+      "id": "pm-073",
+      "category": "Piccante",
+      "emoji": "🔥",
+      "forMale": "Your girlfriend always takes the initiative in the bedroom",
+      "forFemale": "Your boyfriend always takes the initiative in the bedroom",
+      "trait": "takes the initiative in the bedroom",
+      "spicy": true
+    },
+    {
+      "id": "pm-074",
+      "category": "Piccante",
+      "emoji": "🛁",
+      "forMale": "Your girlfriend suggests a hot bath together, with candles",
+      "forFemale": "Your boyfriend suggests a hot bath together, with candles",
+      "trait": "suggests candlelit baths together",
+      "spicy": true
+    },
+    {
+      "id": "pm-075",
+      "category": "Piccante",
+      "emoji": "💋",
+      "forMale": "Your girlfriend showers you with kisses the moment you meet, even in public",
+      "forFemale": "Your boyfriend showers you with kisses the moment you meet, even in public",
+      "trait": "showers you with kisses in public",
+      "spicy": true
+    },
+    {
+      "id": "pm-076",
+      "category": "Piccante",
+      "emoji": "🌶️",
+      "forMale": "Your girlfriend sends you naughty messages at the most inappropriate times",
+      "forFemale": "Your boyfriend sends you naughty messages at the most inappropriate times",
+      "trait": "sends naughty messages out of the blue",
+      "spicy": true
+    },
+    {
+      "id": "pm-077",
+      "category": "Piccante",
+      "emoji": "👁️",
+      "forMale": "Your girlfriend looks at you in a way that says everything without saying anything",
+      "forFemale": "Your boyfriend looks at you in a way that says everything without saying anything",
+      "trait": "has looks that say it all",
+      "spicy": true
+    },
+    {
+      "id": "pm-078",
+      "category": "Piccante",
+      "emoji": "🎭",
+      "forMale": "Your girlfriend loves role-play and costumes",
+      "forFemale": "Your boyfriend loves role-play and costumes",
+      "trait": "loves role-play",
+      "spicy": true
+    },
+    {
+      "id": "pm-079",
+      "category": "Piccante",
+      "emoji": "🍷",
+      "forMale": "Your girlfriend can turn a dinner into a steamy night",
+      "forFemale": "Your boyfriend can turn a dinner into a steamy night",
+      "trait": "turns a dinner into a steamy night",
+      "spicy": true
+    },
+    {
+      "id": "pm-080",
+      "category": "Piccante",
+      "emoji": "🌅",
+      "forMale": "Your girlfriend loves intimate cuddles early in the morning",
+      "forFemale": "Your boyfriend loves intimate cuddles early in the morning",
+      "trait": "loves intimate cuddles in the morning",
+      "spicy": true
+    },
+    {
+      "id": "pm-081",
+      "category": "Piccante",
+      "emoji": "💆",
+      "forMale": "Your girlfriend gives you massages that always end up somewhere else",
+      "forFemale": "Your boyfriend gives you massages that always end up somewhere else",
+      "trait": "gives massages that end up somewhere else",
+      "spicy": true
+    },
+    {
+      "id": "pm-082",
+      "category": "Piccante",
+      "emoji": "🌲",
+      "forMale": "Your girlfriend loves being daring in unusual places",
+      "forFemale": "Your boyfriend loves being daring in unusual places",
+      "trait": "loves daring in unusual places",
+      "spicy": true
+    },
+    {
+      "id": "pm-083",
+      "category": "Piccante",
+      "emoji": "🎀",
+      "forMale": "Your girlfriend shows up in new lingerie as a surprise",
+      "forFemale": "Your boyfriend shows up in new lingerie as a surprise",
+      "trait": "surprises you with new lingerie",
+      "spicy": true
+    },
+    {
+      "id": "pm-084",
+      "category": "Piccante",
+      "emoji": "🕯️",
+      "forMale": "Your girlfriend loves dim lights and the right music",
+      "forFemale": "Your boyfriend loves dim lights and the right music",
+      "trait": "loves dim lights and the right music",
+      "spicy": true
+    },
+    {
+      "id": "pm-085",
+      "category": "Piccante",
+      "emoji": "🥂",
+      "forMale": "Your girlfriend whispers things in your ear that you don't say out loud",
+      "forFemale": "Your boyfriend whispers things in your ear that you don't say out loud",
+      "trait": "whispers things you don't say out loud",
+      "spicy": true
+    }
+  ]
+}

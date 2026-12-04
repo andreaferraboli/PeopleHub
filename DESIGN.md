@@ -127,7 +127,11 @@ Titles are two-tone: `DisplayTitle` / `accentTitle()` set the accent part in ita
   dialogs and sheets 30, buttons full pill.
 - `VellutoElevation` (CSS-like coloured shadows via `Modifier.softShadow`): `Card` 0/14/30,
   `Raised` 0/20/40, `Hero` 0/24/46, `Nav` 0/20/40, `Glow` 0/14/34 (accent), `GlowSmall` 0/6/18.
-  API < 28 renders them flat (framework limitation), which is acceptable.
+  API < 28 approximates the blur with stacked outlines (shadow layers are not drawn there).
+  The shadow spills outside the element: never animate it with a `graphicsLayer` alpha (offscreen
+  buffer the size of the element, the glow turns into a hard rectangle; use `softShadow(strength =)`),
+  and keep it out of clipping ancestors: ~40dp of bottom padding under a primary pill that ends a
+  scrolling column, `SizeTransform(clip = false)` on an `AnimatedContent` that holds one.
 
 ### Motion
 
