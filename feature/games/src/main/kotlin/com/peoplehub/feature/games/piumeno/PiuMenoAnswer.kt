@@ -83,7 +83,9 @@ private const val DEAL_SCALE = 0.84f
  *   and answers, below it springs back (no fling, so a flick never answers by accident);
  * - the three-way selector (meno / indifferente / più): the pill slides under the choice and the
  *   card leans that way; "Conferma" or a second tap on the chosen option sends it.
- * The card also exposes the three answers as accessibility actions.
+ * The card also exposes the three answers as accessibility actions. The game goes by block, so this
+ * content stays composed from card to card: every piece of state is keyed on the card, and the next
+ * one is dealt in as soon as the previous one has flown away.
  */
 @Composable
 internal fun PiuMenoAnswer(
@@ -99,6 +101,15 @@ internal fun PiuMenoAnswer(
     val dealPx = with(LocalDensity.current) { DealOffset.toPx() }
     val isPerson = turn.player == Player.PERSON
     val answers = PiuMenoSwipe.answers
+    // Andrea goes only through the cards the person answered.
+    val (position, total) =
+        when (turn.player) {
+            Player.PERSON -> turn.index to turn.total
+            Player.ANDREA -> {
+                val answered = turn.ritual.answeredIndices
+                answered.indexOf(turn.index).coerceAtLeast(0) to answered.size
+            }
+        }
 
     val swipe = rememberSwipeAnswerState(turn.index, turn.player)
     val deal = remember(turn.index, turn.player) { Animatable(if (reduced) 1f else 0f) }
@@ -134,7 +145,7 @@ internal fun PiuMenoAnswer(
         modifier = modifier.fillMaxSize().padding(horizontal = s.gutter, vertical = s.m),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TurnHeader(turn = turn, isPerson = isPerson)
+        TurnHeader(turn = turn, isPerson = isPerson, position = position, total = total)
         Box(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentAlignment = Alignment.Center,
@@ -211,11 +222,16 @@ internal fun PiuMenoAnswer(
     }
 }
 
-/** Who answers now: the person ("Cosa ne pensi?") or Andrea ("Cosa ha risposto <nome>?"). */
+/**
+ * Who answers now: the person ("Cosa ne pensi?") or Andrea ("Cosa ha risposto <nome>?"), and the
+ * card count of this turn ("3 / 10").
+ */
 @Composable
 private fun TurnHeader(
     turn: AnswerTurn<PiuMenoCard>,
     isPerson: Boolean,
+    position: Int,
+    total: Int,
 ) {
     val c = PeopleHubTheme.colors
     Row(
@@ -257,6 +273,11 @@ private fun TurnHeader(
                 modifier = Modifier.semantics { heading() },
             )
         }
+        Text(
+            text = stringResource(R.string.games_piumeno_counter, position + 1, total),
+            style = PeopleHubTheme.type.kpiTile,
+            color = c.text,
+        )
     }
 }
 

@@ -19,7 +19,7 @@
 
     <!-- Nomi e regole dei giochi -->
     <string name="games_name_piu_meno">Più o meno</string>
-    <string name="games_desc_piu_meno">Un\'affermazione per carta: più, indifferente o meno? Risponde, tu indovini, poi il reveal.</string>
+    <string name="games_desc_piu_meno">Un\'affermazione per carta: più, indifferente o meno? Risponde a tutte, poi tu le indovini tutte, poi i reveal.</string>
     <string name="games_name_questo_quello">Questo o quello</string>
     <string name="games_desc_questo_quello">A raffica: cinque secondi per coppia. Sceglie tutte le coppie, poi tu le indovini tutte.</string>
     <string name="games_name_trentasei">36 domande</string>

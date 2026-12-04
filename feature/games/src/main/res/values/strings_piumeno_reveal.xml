@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Più/Meno by block: hand-off lines -->
+    <string name="games_piumeno_handoff_person_one">1 card: more, indifferent or less?</string>
+    <string name="games_piumeno_handoff_person_many">%1$d cards: more, indifferent or less?</string>
+    <string name="games_piumeno_handoff_andrea_one">1 card to guess</string>
+    <string name="games_piumeno_handoff_andrea_many">%1$d cards to guess</string>
+    <string name="games_piumeno_counter">%1$d / %2$d</string>
+
+    <!-- Più/Meno: the reveal on the scale -->
+    <string name="games_piumeno_reveal_drumroll">Drum roll…</string>
+    <string name="games_piumeno_reveal_almost">Almost!</string>
+    <string name="games_piumeno_reveal_tap_skip">Tap to skip ahead</string>
+    <string name="games_piumeno_reveal_skip_a11y">Show the answers now</string>
+    <string name="games_piumeno_reveal_match_1">Same wavelength.</string>
+    <string name="games_piumeno_reveal_match_2">You read %1$s like an open book.</string>
+    <string name="games_piumeno_reveal_match_3">Two minds, one answer.</string>
+    <string name="games_piumeno_reveal_close_1">One step away. So close!</string>
+    <string name="games_piumeno_reveal_close_2">Just a notch apart.</string>
+    <string name="games_piumeno_reveal_close_3">Warm, very warm…</string>
+    <string name="games_piumeno_reveal_miss_1">Opposite ends of the scale. Interesting…</string>
+    <string name="games_piumeno_reveal_miss_2">Are you sure you know %1$s?</string>
+    <string name="games_piumeno_reveal_miss_3">Worth a little chat tonight.</string>
+    <string name="games_piumeno_reveal_no_guess">No guess this time.</string>
+</resources>

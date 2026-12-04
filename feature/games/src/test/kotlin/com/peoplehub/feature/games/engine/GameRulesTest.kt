@@ -62,6 +62,38 @@ class GameRulesTest {
     }
 
     @Test
+    fun `piu meno - plays by block like questo o quello and the gifts, the 36 questions per card`() {
+        assertEquals(TurnOrder.BLOCK, PiuMenoRules.order)
+        assertEquals(TurnOrder.BLOCK, QuestoQuelloRules.order)
+        assertEquals(TurnOrder.BLOCK, RegaliRules.order)
+        assertEquals(TurnOrder.PER_CARD, TrentaseiRules.order)
+    }
+
+    @Test
+    fun `piu meno by block - every vote, then every guess, then the reveals with match, close and miss`() {
+        val cards = listOf(pm, pm.copy(id = "pm-002"), pm.copy(id = "pm-003"))
+        val scorer: Scorer = { i, real, guess -> PiuMenoRules.score(cards[i], real, guess) }
+        var s = Ritual.shuffleDone(Ritual.start(PiuMenoRules.order, cards.map(PiuMenoRules::needsGuess)))
+        assertEquals(RitualPhase.HandOff(Player.PERSON, 0), s.phase)
+        s = Ritual.unlock(s)
+        listOf(PiuMenoRules.MORE, PiuMenoRules.NEUTRAL, PiuMenoRules.LESS).forEach { s = Ritual.answer(s, it, scorer) }
+        // Nothing is revealed before Andrea has guessed every card.
+        assertEquals(RitualPhase.HandOff(Player.ANDREA, 0), s.phase)
+        assertTrue(s.items.all { it.guess == null && it.outcome == null })
+        s = Ritual.unlock(s)
+        listOf(PiuMenoRules.MORE, PiuMenoRules.LESS, PiuMenoRules.MORE).forEach { s = Ritual.answer(s, it, scorer) }
+        assertEquals(RitualPhase.Reveal(0), s.phase)
+        assertEquals(listOf(GameOutcome.MATCH, GameOutcome.CLOSE, GameOutcome.MISS), s.items.map { it.outcome })
+        s = Ritual.next(s)
+        assertEquals(RitualPhase.Reveal(1), s.phase)
+        s = Ritual.next(s)
+        assertEquals(RitualPhase.Reveal(2), s.phase)
+        s = Ritual.next(s)
+        assertEquals(RitualPhase.Finished, s.phase)
+        assertEquals(1.5, s.score)
+    }
+
+    @Test
     fun `questo o quello - match or miss, fact names the pick first`() {
         assertEquals(GameOutcome.MATCH, QuestoQuelloRules.score(qq, "a", "a"))
         assertEquals(GameOutcome.MISS, QuestoQuelloRules.score(qq, "a", "b"))
@@ -96,11 +128,15 @@ class GameRulesTest {
         val cards = listOf(pm, pm.copy(id = "pm-002", trait = "cucina"), pm.copy(id = "pm-003"))
         var s = Ritual.unlock(Ritual.shuffleDone(Ritual.start(PiuMenoRules.order, cards.map(PiuMenoRules::needsGuess))))
         val scorer: Scorer = { i, real, guess -> PiuMenoRules.score(cards[i], real, guess) }
-        s = Ritual.answer(Ritual.unlock(Ritual.answer(s, "piu", scorer)), "indiff", scorer)
-        s = Ritual.next(s)
-        s = Ritual.answer(Ritual.unlock(Ritual.answer(Ritual.unlock(s), "meno", scorer)), "meno", scorer)
-        s = Ritual.next(s)
-        s = Ritual.answer(Ritual.unlock(s), "piu", scorer)
+        // Block order: the person votes every card, then Andrea guesses the first two and leaves the game.
+        s = Ritual.answer(s, "piu", scorer)
+        s = Ritual.answer(s, "meno", scorer)
+        s = Ritual.answer(s, "piu", scorer)
+        assertEquals(RitualPhase.HandOff(Player.ANDREA, 0), s.phase)
+        s = Ritual.unlock(s)
+        s = Ritual.answer(s, "indiff", scorer)
+        s = Ritual.answer(s, "meno", scorer)
+        assertEquals(RitualPhase.Answer(Player.ANDREA, 2), s.phase)
 
         val answers =
             SessionAnswers.build(PiuMenoRules, cards, s, "p1", "sess", Gender.MALE, startedAt = 1_000L)

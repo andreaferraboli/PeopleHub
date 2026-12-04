@@ -11,7 +11,6 @@
     <string name="games_piu_meno_spicy">Carta piccante</string>
 
     <!-- Più/Meno: il reveal -->
-    <string name="games_piu_meno_flip">Gira la carta</string>
     <string name="games_piu_meno_answer_a11y">%1$s: %2$s</string>
     <string name="games_piu_meno_no_answer">nessuna risposta</string>
 </resources>

@@ -19,7 +19,7 @@
 
     <!-- Game names and rules (shared by the hub cards and the setup screens) -->
     <string name="games_name_piu_meno">More or less</string>
-    <string name="games_desc_piu_meno">A statement per card: more, indifferent or less? They answer, you guess, then the reveal.</string>
+    <string name="games_desc_piu_meno">A statement per card: more, indifferent or less? They answer them all, then you guess them all, then the reveals.</string>
     <string name="games_name_questo_quello">This or that</string>
     <string name="games_desc_questo_quello">Rapid fire: five seconds per pair. They choose them all, then you guess them all.</string>
     <string name="games_name_trentasei">36 questions</string>
