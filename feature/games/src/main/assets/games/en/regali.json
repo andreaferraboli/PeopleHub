@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "gifts": [
+    {
+      "id": "rg-001",
+      "category": "Esperienze",
+      "emoji": "🎟️",
+      "title": "Tickets to your favorite artist's concert",
+      "spicy": false
+    },
+    {
+      "id": "rg-002",
+      "category": "Esperienze",
+      "emoji": "🎈",
+      "title": "A hot air balloon ride at sunrise",
+      "spicy": false
+    },
+    {
+      "id": "rg-003",
+      "category": "Esperienze",
+      "emoji": "🍝",
+      "title": "A cooking class to take together",
+      "spicy": false
+    },
+    {
+      "id": "rg-004",
+      "category": "Esperienze",
+      "emoji": "🏎️",
+      "title": "A day of sports car driving on a track",
+      "spicy": false
+    },
+    {
+      "id": "rg-005",
+      "category": "Esperienze",
+      "emoji": "🎭",
+      "title": "An evening at the theater with dinner beforehand",
+      "spicy": false
+    },
+    {
+      "id": "rg-006",
+      "category": "Esperienze",
+      "emoji": "🪂",
+      "title": "A tandem skydive",
+      "spicy": false
+    },
+    {
+      "id": "rg-007",
+      "category": "Esperienze",
+      "emoji": "📸",
+      "title": "A professional photo shoot",
+      "spicy": false
+    },
+    {
+      "id": "rg-008",
+      "category": "Esperienze",
+      "emoji": "🎨",
+      "title": "A pottery or painting class for two",
+      "spicy": false
+    },
+    {
+      "id": "rg-009",
+      "category": "Oggetti",
+      "emoji": "⌚",
+      "title": "An elegant watch that lasts a lifetime",
+      "spicy": false
+    },
+    {
+      "id": "rg-010",
+      "category": "Oggetti",
+      "emoji": "👜",
+      "title": "A well-made leather bag or backpack",
+      "spicy": false
+    },
+    {
+      "id": "rg-011",
+      "category": "Oggetti",
+      "emoji": "🕶️",
+      "title": "A pair of quality sunglasses",
+      "spicy": false
+    },
+    {
+      "id": "rg-012",
+      "category": "Oggetti",
+      "emoji": "🧣",
+      "title": "A super soft cashmere scarf",
+      "spicy": false
+    },
+    {
+      "id": "rg-013",
+      "category": "Oggetti",
+      "emoji": "💍",
+      "title": "A simple piece of jewelry with a meaning just for you two",
+      "spicy": false
+    },
+    {
+      "id": "rg-014",
+      "category": "Oggetti",
+      "emoji": "🪴",
+      "title": "A rare plant with a nice pot",
+      "spicy": false
+    },
+    {
+      "id": "rg-015",
+      "category": "Oggetti",
+      "emoji": "🕯️",
+      "title": "A set of handmade scented candles",
+      "spicy": false
+    },
+    {
+      "id": "rg-016",
+      "category": "Oggetti",
+      "emoji": "🧳",
+      "title": "A sturdy suitcase for upcoming trips",
+      "spicy": false
+    },
+    {
+      "id": "rg-017",
+      "category": "Cibo e vino",
+      "emoji": "🍷",
+      "title": "A bottle of fine wine to open together",
+      "spicy": false
+    },
+    {
+      "id": "rg-018",
+      "category": "Cibo e vino",
+      "emoji": "🧀",
+      "title": "A basket of artisan cheeses and cured meats",
+      "spicy": false
+    },
+    {
+      "id": "rg-019",
+      "category": "Cibo e vino",
+      "emoji": "🍫",
+      "title": "A box of chocolates from a historic pastry shop",
+      "spicy": false
+    },
+    {
+      "id": "rg-020",
+      "category": "Cibo e vino",
+      "emoji": "🍣",
+      "title": "A dinner at a Michelin-starred restaurant",
+      "spicy": false
+    },
+    {
+      "id": "rg-021",
+      "category": "Cibo e vino",
+      "emoji": "🫒",
+      "title": "Olive oil and local products from a small producer",
+      "spicy": false
+    },
+    {
+      "id": "rg-022",
+      "category": "Cibo e vino",
+      "emoji": "☕",
+      "title": "A monthly subscription to coffee beans from around the world",
+      "spicy": false
+    },
+    {
+      "id": "rg-023",
+      "category": "Cibo e vino",
+      "emoji": "🍰",
+      "title": "A custom cake with a dedication",
+      "spicy": false
+    },
+    {
+      "id": "rg-024",
+      "category": "Benessere",
+      "emoji": "💆",
+      "title": "A relaxing couples massage",
+      "spicy": false
+    },
+    {
+      "id": "rg-025",
+      "category": "Benessere",
+      "emoji": "🧖",
+      "title": "A spa day with a thermal circuit",
+      "spicy": false
+    },
+    {
+      "id": "rg-026",
+      "category": "Benessere",
+      "emoji": "🧘",
+      "title": "A series of yoga or pilates classes",
+      "spicy": false
+    },
+    {
+      "id": "rg-027",
+      "category": "Benessere",
+      "emoji": "🛁",
+      "title": "A bath kit with salts, oils and candles",
+      "spicy": false
+    },
+    {
+      "id": "rg-028",
+      "category": "Benessere",
+      "emoji": "😴",
+      "title": "An ergonomic pillow or a weighted blanket",
+      "spicy": false
+    },
+    {
+      "id": "rg-029",
+      "category": "Benessere",
+      "emoji": "🏋️",
+      "title": "A month of personal training",
+      "spicy": false
+    },
+    {
+      "id": "rg-030",
+      "category": "Benessere",
+      "emoji": "🌿",
+      "title": "A digital detox weekend at a farm stay",
+      "spicy": false
+    },
+    {
+      "id": "rg-031",
+      "category": "Tecnologia",
+      "emoji": "🎧",
+      "title": "Noise-cancelling headphones",
+      "spicy": false
+    },
+    {
+      "id": "rg-032",
+      "category": "Tecnologia",
+      "emoji": "📱",
+      "title": "A nice case and accessories for the phone",
+      "spicy": false
+    },
+    {
+      "id": "rg-033",
+      "category": "Tecnologia",
+      "emoji": "🎮",
+      "title": "A two-player game for the console",
+      "spicy": false
+    },
+    {
+      "id": "rg-034",
+      "category": "Tecnologia",
+      "emoji": "📷",
+      "title": "An instant camera with plenty of film",
+      "spicy": false
+    },
+    {
+      "id": "rg-035",
+      "category": "Tecnologia",
+      "emoji": "🔊",
+      "title": "A Bluetooth speaker with concert-quality sound",
+      "spicy": false
+    },
+    {
+      "id": "rg-036",
+      "category": "Tecnologia",
+      "emoji": "⌚",
+      "title": "A smartwatch for sports and health",
+      "spicy": false
+    },
+    {
+      "id": "rg-037",
+      "category": "Tecnologia",
+      "emoji": "📚",
+      "title": "An e-reader with an adjustable light",
+      "spicy": false
+    },
+    {
+      "id": "rg-038",
+      "category": "Fatto a mano",
+      "emoji": "💌",
+      "title": "A long handwritten letter",
+      "spicy": false
+    },
+    {
+      "id": "rg-039",
+      "category": "Fatto a mano",
+      "emoji": "🎞️",
+      "title": "A photo album of your best moments",
+      "spicy": false
+    },
+    {
+      "id": "rg-040",
+      "category": "Fatto a mano",
+      "emoji": "🎶",
+      "title": "A dedicated playlist with the songs of your story",
+      "spicy": false
+    },
+    {
+      "id": "rg-041",
+      "category": "Fatto a mano",
+      "emoji": "🧶",
+      "title": "A hand-knitted scarf or sweater",
+      "spicy": false
+    },
+    {
+      "id": "rg-042",
+      "category": "Fatto a mano",
+      "emoji": "🖼️",
+      "title": "A painting or a drawing made for them",
+      "spicy": false
+    },
+    {
+      "id": "rg-043",
+      "category": "Fatto a mano",
+      "emoji": "🎫",
+      "title": "A booklet of coupons to redeem (dinner, massage, a night of their choice)",
+      "spicy": false
+    },
+    {
+      "id": "rg-044",
+      "category": "Fatto a mano",
+      "emoji": "🍪",
+      "title": "A box of homemade cookies",
+      "spicy": false
+    },
+    {
+      "id": "rg-045",
+      "category": "Viaggi",
+      "emoji": "🗼",
+      "title": "A weekend in Paris",
+      "spicy": false
+    },
+    {
+      "id": "rg-046",
+      "category": "Viaggi",
+      "emoji": "🏝️",
+      "title": "A week on a Greek island",
+      "spicy": false
+    },
+    {
+      "id": "rg-047",
+      "category": "Viaggi",
+      "emoji": "🚂",
+      "title": "A scenic train trip",
+      "spicy": false
+    },
+    {
+      "id": "rg-048",
+      "category": "Viaggi",
+      "emoji": "⛺",
+      "title": "A night in a glamping tent in the woods",
+      "spicy": false
+    },
+    {
+      "id": "rg-049",
+      "category": "Viaggi",
+      "emoji": "🌌",
+      "title": "A night in a treehouse or a dome with a view of the stars",
+      "spicy": false
+    },
+    {
+      "id": "rg-050",
+      "category": "Viaggi",
+      "emoji": "🏔️",
+      "title": "A weekend in a mountain hut",
+      "spicy": false
+    },
+    {
+      "id": "rg-051",
+      "category": "Viaggi",
+      "emoji": "🛳️",
+      "title": "A mini cruise in the Mediterranean",
+      "spicy": false
+    },
+    {
+      "id": "rg-052",
+      "category": "Libri e cultura",
+      "emoji": "📖",
+      "title": "The book they've always said they wanted to read, with a dedication",
+      "spicy": false
+    },
+    {
+      "id": "rg-053",
+      "category": "Libri e cultura",
+      "emoji": "🎻",
+      "title": "A subscription to a theater or music season",
+      "spicy": false
+    },
+    {
+      "id": "rg-054",
+      "category": "Libri e cultura",
+      "emoji": "🖋️",
+      "title": "A nice fountain pen with a notebook",
+      "spicy": false
+    },
+    {
+      "id": "rg-055",
+      "category": "Libri e cultura",
+      "emoji": "🏛️",
+      "title": "A pass to the city's museums",
+      "spicy": false
+    },
+    {
+      "id": "rg-056",
+      "category": "Libri e cultura",
+      "emoji": "🗺️",
+      "title": "A scratch-off world map for the places you've visited",
+      "spicy": false
+    },
+    {
+      "id": "rg-057",
+      "category": "Libri e cultura",
+      "emoji": "🎬",
+      "title": "A year-long pass to the art-house cinema",
+      "spicy": false
+    },
+    {
+      "id": "rg-058",
+      "category": "Libri e cultura",
+      "emoji": "🔭",
+      "title": "An evening at the astronomical observatory",
+      "spicy": false
+    },
+    {
+      "id": "rg-059",
+      "category": "Piccante",
+      "emoji": "🎀",
+      "title": "An elegant lingerie set",
+      "spicy": true
+    },
+    {
+      "id": "rg-060",
+      "category": "Piccante",
+      "emoji": "🍾",
+      "title": "A night in a hotel with a hot tub and champagne",
+      "spicy": true
+    },
+    {
+      "id": "rg-061",
+      "category": "Piccante",
+      "emoji": "🕯️",
+      "title": "A massage kit with scented oils and candles",
+      "spicy": true
+    },
+    {
+      "id": "rg-062",
+      "category": "Piccante",
+      "emoji": "🎲",
+      "title": "A card game for couples, the bold edition",
+      "spicy": true
+    },
+    {
+      "id": "rg-063",
+      "category": "Piccante",
+      "emoji": "💆",
+      "title": "A wellness weekend for two, with a private room",
+      "spicy": true
+    },
+    {
+      "id": "rg-064",
+      "category": "Piccante",
+      "emoji": "🌹",
+      "title": "A surprise dinner followed by a night in a suite",
+      "spicy": true
+    },
+    {
+      "id": "rg-065",
+      "category": "Piccante",
+      "emoji": "🎭",
+      "title": "A costume for a themed night",
+      "spicy": true
+    },
+    {
+      "id": "rg-066",
+      "category": "Piccante",
+      "emoji": "📜",
+      "title": "A book of erotic stories to read together",
+      "spicy": true
+    },
+    {
+      "id": "rg-067",
+      "category": "Piccante",
+      "emoji": "🛏️",
+      "title": "A set of silk sheets",
+      "spicy": true
+    }
+  ]
+}
