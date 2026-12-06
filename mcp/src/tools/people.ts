@@ -248,7 +248,7 @@ export const upcomingBirthdays = defineTool({
 const personFields = {
   lastName: z.string().max(200).optional(),
   birthday: dayString.nullable().optional().describe('Birthday YYYY-MM-DD (null to clear).'),
-  notes: z.string().max(20_000).optional(),
+  notes: z.string().max(200_000).optional(),
   tags: z.array(z.string().max(100)).max(100).optional().describe('Full tag list (replaces the existing one).'),
   interests: z.array(interestSchema).max(200).optional().describe('Full list of {key, value} interests (replaces the existing one).'),
   warningDays: z.number().int().min(1).max(3650).nullable().optional().describe('Per-person warning threshold (days); null together with criticalDays = use global.'),
