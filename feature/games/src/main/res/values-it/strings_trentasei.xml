@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="games_trentasei_deck">Mazzo</string>
+    <string name="games_trentasei_classic">Classico</string>
+    <string name="games_trentasei_bonus">Fuori copione</string>
+    <string name="games_trentasei_bonus_hint">24 domande su ricordi buffi, piccole manie e storie vere da indovinare.</string>
+    <string name="games_trentasei_bonus_number">Fuori copione · Domanda %1$d</string>
     <!-- Setup -->
     <string name="games_trentasei_start_from">Riparti da</string>
     <string name="games_trentasei_set_option">Set %1$s</string>

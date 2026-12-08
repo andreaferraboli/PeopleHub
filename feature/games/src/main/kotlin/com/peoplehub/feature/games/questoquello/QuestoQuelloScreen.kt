@@ -5,28 +5,35 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.peoplehub.core.domain.model.GameType
+import com.peoplehub.core.ui.components.CapsLabel
+import com.peoplehub.core.ui.components.SegmentedPill
+import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.feature.games.R
 import com.peoplehub.feature.games.deck.QuestoQuelloChoice
+import com.peoplehub.feature.games.engine.RitualPhase
 import com.peoplehub.feature.games.play.GameScreen
 import com.peoplehub.feature.games.ui.blockHandOffLine
 
-/** Seconds each player has for one pair. */
-internal const val SECONDS_PER_PAIR: Int = 5
+/** Seconds for each player, with zero used for a round without a timer. */
+private val Paces = listOf(5, 12, 0)
 
 /**
- * "Questo o quello" a raffica: the person picks a side of every pair in a row (five seconds each),
+ * "Questo o quello": the person picks a side of every pair at the chosen pace,
  * then the phone goes to Andrea, who guesses the same pairs, then the reveals run in sequence.
  */
 @Composable
@@ -35,6 +42,9 @@ fun QuestoQuelloScreen(
     onOpenPerson: (String) -> Unit,
     viewModel: QuestoQuelloViewModel = hiltViewModel(),
 ) {
+    var paceIndex by rememberSaveable { mutableIntStateOf(0) }
+    val seconds = Paces[paceIndex]
+    val pace = paceLabel(seconds)
     GameScreen(
         viewModel = viewModel,
         type = GameType.QUESTO_QUELLO,
@@ -42,21 +52,47 @@ fun QuestoQuelloScreen(
         description = stringResource(R.string.games_desc_questo_quello),
         onExit = onExit,
         onOpenPerson = onOpenPerson,
-        answerContent = { turn ->
-            QuestoQuelloTurn(turn = turn, onPick = viewModel::onAnswer, onTimeout = viewModel::onSkip)
+        setupExtra = {
+            Column(verticalArrangement = Arrangement.spacedBy(PeopleHubTheme.spacing.s)) {
+                CapsLabel(text = stringResource(R.string.games_questo_quello_pace))
+                SegmentedPill(
+                    options = Paces.map { paceLabel(it) },
+                    selectedIndex = paceIndex,
+                    onSelect = { paceIndex = it },
+                )
+            }
         },
-        revealContent = { turn -> QuestoQuelloReveal(turn = turn, onNext = viewModel::onNext) },
-        handOffSubtitle = { player, ritual ->
-            blockHandOffLine(
-                player = player,
-                personCount = ritual.items.size,
-                andreaCount = QuestoQuelloSequence.playable(ritual).size,
-                personLine = R.plurals.games_questo_quello_handoff_person,
-                andreaLine = R.plurals.games_questo_quello_handoff_andrea,
+        answerContent = { turn ->
+            val phase = RitualPhase.Answer(turn.player, turn.index)
+            QuestoQuelloTurn(
+                turn = turn,
+                seconds = seconds,
+                onPick = { viewModel.onAnswerTurn(phase, it) },
+                onSkip = { viewModel.onAnswerTurn(phase, null) },
             )
+        },
+        revealContent = { turn -> QuestoQuelloReveal(turn = turn, timed = seconds > 0, onNext = viewModel::onNext) },
+        handOffSubtitle = { player, ritual ->
+            val cards =
+                blockHandOffLine(
+                    player = player,
+                    personCount = ritual.items.size,
+                    andreaCount = QuestoQuelloSequence.playable(ritual).size,
+                    personLine = R.plurals.games_questo_quello_handoff_person,
+                    andreaLine = R.plurals.games_questo_quello_handoff_andrea,
+                )
+            stringResource(R.string.games_questo_quello_handoff_pace, cards, pace)
         },
     )
 }
+
+@Composable
+private fun paceLabel(seconds: Int): String =
+    if (seconds == 0) {
+        stringResource(R.string.games_questo_quello_untimed)
+    } else {
+        stringResource(R.string.games_questo_quello_seconds, seconds)
+    }
 
 /**
  * The big emoji and the label of one side of a pair, centred in its half.
@@ -83,9 +119,10 @@ internal fun ChoiceFace(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (choice.emoji.isNotBlank()) {
+            val emojiSize = with(LocalDensity.current) { 56.dp.toSp() }
             Text(
                 text = choice.emoji,
-                style = MaterialTheme.typography.displayLarge.copy(fontSize = EMOJI_SIZE_SP.sp, lineHeight = EMOJI_SIZE_SP.sp),
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = emojiSize, lineHeight = emojiSize),
                 modifier = Modifier.clearAndSetSemantics { },
             )
         }
@@ -94,12 +131,9 @@ internal fun ChoiceFace(
             style = MaterialTheme.typography.headlineMedium,
             color = content,
             textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
-private const val EMOJI_SIZE_SP = 72
 private const val EMOJI_SCALE_BASE = 0.7f
 private const val EMOJI_SCALE_RANGE = 0.6f

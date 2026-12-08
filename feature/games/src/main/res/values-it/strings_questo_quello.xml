@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="games_questo_quello_pace">Ritmo di gioco</string>
+    <string name="games_questo_quello_seconds">%1$d s</string>
+    <string name="games_questo_quello_untimed">Senza timer</string>
+    <string name="games_questo_quello_handoff_pace">%1$s · %2$s</string>
     <!-- Questo o quello: hand-off lines -->
     <plurals name="games_questo_quello_handoff_person">
-        <item quantity="one">%1$d coppia, 5 secondi: d\'istinto</item>
-        <item quantity="many">%1$d coppie, 5 secondi ciascuna: d\'istinto</item>
-        <item quantity="other">%1$d coppie, 5 secondi ciascuna: d\'istinto</item>
+        <item quantity="one">%1$d coppia</item>
+        <item quantity="many">%1$d coppie</item>
+        <item quantity="other">%1$d coppie</item>
     </plurals>
     <plurals name="games_questo_quello_handoff_andrea">
-        <item quantity="one">%1$d coppia da indovinare, 5 secondi</item>
-        <item quantity="many">%1$d coppie da indovinare, 5 secondi ciascuna</item>
-        <item quantity="other">%1$d coppie da indovinare, 5 secondi ciascuna</item>
+        <item quantity="one">%1$d coppia da indovinare</item>
+        <item quantity="many">%1$d coppie da indovinare</item>
+        <item quantity="other">%1$d coppie da indovinare</item>
     </plurals>
 
     <!-- Questo o quello: the turn -->

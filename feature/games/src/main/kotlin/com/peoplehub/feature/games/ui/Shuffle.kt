@@ -1,5 +1,6 @@
 package com.peoplehub.feature.games.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +25,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
@@ -51,6 +54,7 @@ private const val FAN_SPREAD_DP = 34f
 @Composable
 fun ShuffleScreen(
     accent: GameAccent,
+    @DrawableRes artwork: Int,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -91,13 +95,22 @@ fun ShuffleScreen(
                 Box(modifier = Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
                     spread.forEachIndexed { i, a ->
                         val centered = i - (FAN_CARDS - 1) / 2f
+                        val topCard = i == spread.lastIndex
+                        val faceUp by remember(a) { derivedStateOf { a.value >= 0.5f } }
                         CardBack(
                             accent = accent,
+                            artwork = artwork.takeIf { topCard && faceUp },
                             modifier =
                                 Modifier.graphicsLayer {
                                     val p = a.value
                                     rotationZ = centered * FAN_SPREAD_DEG * p
-                                    rotationY = -centered * 9f * p
+                                    rotationY =
+                                        if (topCard) {
+                                            val halfTurn = if (faceUp) 0f else 180f
+                                            (1f - p.coerceIn(0f, 1f)) * 180f - halfTurn
+                                        } else {
+                                            -centered * 9f * p
+                                        }
                                     translationX = centered * FAN_SPREAD_DP * p * density
                                     translationY = kotlin.math.abs(centered) * 10f * p * density
                                     cameraDistance = 12f * density
@@ -128,20 +141,26 @@ fun ShuffleScreen(
 fun CardBack(
     accent: GameAccent,
     modifier: Modifier = Modifier,
+    @DrawableRes artwork: Int? = null,
 ) {
     val c = PeopleHubTheme.colors
     Box(
         modifier =
             modifier
                 .size(width = 150.dp, height = 214.dp)
+                .clip(VellutoShapes.CardSmall)
                 .background(Brush.linearGradient(listOf(accent.fill, c.heroBg)), VellutoShapes.CardSmall)
                 .border(1.dp, c.hi, VellutoShapes.CardSmall),
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .size(54.dp)
-                .border(2.dp, accent.onFill.copy(alpha = 0.5f), VellutoShapes.Pill),
-        )
+        if (artwork == null) {
+            Box(
+                Modifier
+                    .size(54.dp)
+                    .border(2.dp, accent.onFill.copy(alpha = 0.5f), VellutoShapes.Pill),
+            )
+        } else {
+            GameArtwork(artwork, Modifier.matchParentSize().padding(3.dp).clip(VellutoShapes.CardSmall))
+        }
     }
 }

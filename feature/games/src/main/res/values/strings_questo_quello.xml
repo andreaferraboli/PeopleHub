@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="games_questo_quello_pace">Pace</string>
+    <string name="games_questo_quello_seconds">%1$d s</string>
+    <string name="games_questo_quello_untimed">Untimed</string>
+    <string name="games_questo_quello_handoff_pace">%1$s · %2$s</string>
     <!-- Questo o quello: hand-off lines -->
     <plurals name="games_questo_quello_handoff_person">
-        <item quantity="one">%1$d pair, 5 seconds: go with your gut</item>
-        <item quantity="other">%1$d pairs, 5 seconds each: go with your gut</item>
+        <item quantity="one">%1$d pair</item>
+        <item quantity="other">%1$d pairs</item>
     </plurals>
     <plurals name="games_questo_quello_handoff_andrea">
-        <item quantity="one">%1$d pair to guess, 5 seconds</item>
-        <item quantity="other">%1$d pairs to guess, 5 seconds each</item>
+        <item quantity="one">%1$d pair to guess</item>
+        <item quantity="other">%1$d pairs to guess</item>
     </plurals>
 
     <!-- Questo o quello: the turn -->

@@ -461,6 +461,296 @@
         "A village festival I can hear from a distance",
         "A little exhibition behind a half-open door"
       ]
+    },
+    {
+      "id": "in-043",
+      "category": "Indizi · Rituali",
+      "prompt": "An odd sock emerges from the washing machine. What fate awaits it?",
+      "subject": "What happens to an odd sock",
+      "options": [
+        "Put it in a box to await its partner",
+        "Pair it with the first other survivor",
+        "Put it to work as a cleaning rag",
+        "Search inside every sheet"
+      ]
+    },
+    {
+      "id": "in-044",
+      "category": "Indizi · Rituali",
+      "prompt": "You have to shut your book suddenly and your bookmark has vanished. What keeps your place?",
+      "subject": "How they mark a page in a pinch",
+      "options": [
+        "Whatever receipt is within reach",
+        "Fold down a corner",
+        "Write down the page number",
+        "Put the open book face down"
+      ]
+    },
+    {
+      "id": "in-045",
+      "category": "Indizi · Rituali",
+      "prompt": "The oven timer goes off but the cake needs two more minutes. How do you keep yourself from forgetting it?",
+      "subject": "How they handle a kitchen timer",
+      "options": [
+        "Set another timer",
+        "Stand there watching through the glass",
+        "Do one quick thing next to the oven",
+        "Switch it off and let the residual heat do the rest"
+      ]
+    },
+    {
+      "id": "in-046",
+      "category": "Indizi · Rituali",
+      "prompt": "There’s one spoonful left of the best sauce at dinner. How do you do it justice?",
+      "subject": "How they use the last of a great sauce",
+      "options": [
+        "Mop it up with bread",
+        "Pour it over my last bite",
+        "Keep it for tomorrow’s sandwich",
+        "Pass it to whoever liked it most"
+      ]
+    },
+    {
+      "id": "in-047",
+      "category": "Indizi · Rituali",
+      "prompt": "Tomorrow you can sleep as long as you like. What happens to your alarm?",
+      "subject": "Their alarm when there is no rush",
+      "options": [
+        "Turn it off altogether",
+        "Leave one set for much later",
+        "Set it half an hour later than usual",
+        "Get up at the usual time and decide then"
+      ]
+    },
+    {
+      "id": "in-048",
+      "category": "Indizi · Rituali",
+      "prompt": "You have a mountain of things to put away and a chair occupied by a second mountain. Where do you start?",
+      "subject": "Their first move when clutter piles up",
+      "options": [
+        "Clear a surface to work on",
+        "Take out anything that needs throwing away",
+        "Sort things into groups",
+        "Finish one small corner from start to finish"
+      ]
+    },
+    {
+      "id": "in-049",
+      "category": "Indizi · Rituali",
+      "prompt": "You come back with everything on the list and zero accidental extras. What officially ends the mission?",
+      "subject": "How they finish a grocery trip",
+      "options": [
+        "Empty every bag straight away",
+        "Give myself the first taste",
+        "Tick off the final thing on the list",
+        "Fold the bags and put them back"
+      ]
+    },
+    {
+      "id": "in-050",
+      "category": "Indizi · Rituali",
+      "prompt": "You go out without a jacket and, for the first time in months, live to enjoy it. What do you do differently that day?",
+      "subject": "What they do on the first warm day",
+      "options": [
+        "Take the long way home",
+        "Eat outside",
+        "Throw the windows open when I get back",
+        "Change my plans for the evening"
+      ]
+    },
+    {
+      "id": "in-051",
+      "category": "Indizi · Curiosità",
+      "prompt": "The receipt for your life shows one useless but accurate statistic. Which one do you check?",
+      "subject": "The personal statistic they would look up",
+      "options": [
+        "How often I’ve looked for my keys",
+        "How far I’ve walked",
+        "Which word I use most",
+        "How often I’ve replayed the same song",
+        "How many places I’ve called home"
+      ]
+    },
+    {
+      "id": "in-052",
+      "category": "Indizi · Curiosità",
+      "prompt": "A dish on a menu has a name that sounds made up on the spot. What would you like to know about it?",
+      "subject": "What intrigues them about a mysterious dish",
+      "options": [
+        "Who gave it that name",
+        "Where it comes from",
+        "Which ingredient makes it special",
+        "Whether someone could make it at home"
+      ]
+    },
+    {
+      "id": "in-053",
+      "category": "Indizi · Curiosità",
+      "prompt": "You get one day to solve a mystery in your own home once and for all. Which one is worth investigating?",
+      "subject": "The household mystery they would solve",
+      "options": [
+        "Where that evening noise comes from",
+        "Why one room is always colder",
+        "What keeps knocking out the Wi-Fi",
+        "Where all the pens end up"
+      ]
+    },
+    {
+      "id": "in-054",
+      "category": "Indizi · Curiosità",
+      "prompt": "From a train window you see something for three seconds that is worth looking up. What would stick in your head until you found an answer?",
+      "subject": "What catches their eye from a train",
+      "options": [
+        "A faded sign above a bricked-up door",
+        "A lone building in the middle of fields",
+        "A huge machine I’ve never seen before",
+        "An unusual pattern in the landscape"
+      ]
+    },
+    {
+      "id": "in-055",
+      "category": "Indizi · Curiosità",
+      "prompt": "Someone shows you a photo taken on your street exactly a hundred years ago. What do you look for first?",
+      "subject": "What they look for in an old street photo",
+      "options": [
+        "Whether my home was there already",
+        "What the shops sold",
+        "How people got around",
+        "Which detail is still exactly the same"
+      ]
+    },
+    {
+      "id": "in-056",
+      "category": "Indizi · Curiosità",
+      "prompt": "Someone tells you they have read a book seven times. What do you find yourself asking?",
+      "subject": "What they ask a devoted reader",
+      "options": [
+        "Which page they turn to first",
+        "When they first read it",
+        "What they understand differently now",
+        "Who they’d lend it to"
+      ]
+    },
+    {
+      "id": "in-057",
+      "category": "Indizi · Curiosità",
+      "prompt": "You get a free counter for a week and can have it track one thing. What makes it onto the chart?",
+      "subject": "The small habit they would track",
+      "options": [
+        "Minutes spent choosing what to watch",
+        "Things bought and left unopened",
+        "Times I’m first to strike up a conversation",
+        "Things I fix instead of replacing"
+      ]
+    },
+    {
+      "id": "in-058",
+      "category": "Indizi · Curiosità",
+      "prompt": "A library opens up a shelf of unlabelled folders, inventories and letters. What do you hope to find?",
+      "subject": "What they hope to find in a library archive",
+      "options": [
+        "Old menus with their prices",
+        "Letters with unreadable signatures",
+        "Maps covered in corrections",
+        "Photos of a forgotten celebration"
+      ]
+    },
+    {
+      "id": "in-059",
+      "category": "Indizi · Scelte",
+      "prompt": "A bakery says the entire selection is changing tomorrow. What do you take home today?",
+      "subject": "Their pick when it’s the last chance",
+      "options": [
+        "The thing I always get",
+        "The one I’ve kept meaning to try",
+        "A small selection to share",
+        "The thing I’d love to learn to bake"
+      ]
+    },
+    {
+      "id": "in-060",
+      "category": "Indizi · Scelte",
+      "prompt": "You have a voucher to spend on something you’ll use almost every day. Which annoyance do you get rid of?",
+      "subject": "The small upgrade they would notice every day",
+      "options": [
+        "A charging cable that’s too short",
+        "A light that never shines where I need it",
+        "A bottle that leaks in my bag",
+        "Slippers that never keep my feet warm"
+      ]
+    },
+    {
+      "id": "in-061",
+      "category": "Indizi · Scelte",
+      "prompt": "You’re getting home with more things than your arms can carry. What help do you ask for first?",
+      "subject": "What help they want with their hands full",
+      "options": [
+        "Hold the door",
+        "Take the most fragile things",
+        "Clear somewhere to put it all down",
+        "Get the keys out of my pocket"
+      ]
+    },
+    {
+      "id": "in-062",
+      "category": "Indizi · Scelte",
+      "prompt": "You get a one-use “skip a hassle” voucher. What do you spend it on?",
+      "subject": "The hassle they would skip",
+      "options": [
+        "Coordinating everyone’s schedules",
+        "Making a phone call I keep putting off",
+        "Folding a week’s worth of laundry",
+        "Returning something with too many steps",
+        "Comparing plans and prices"
+      ]
+    },
+    {
+      "id": "in-063",
+      "category": "Indizi · Scelte",
+      "prompt": "Each market stall has one sign, and you haven’t time for all of them. Which one makes you slow down?",
+      "subject": "What gets them to stop at a stall",
+      "options": [
+        "“Touch, try, turn the knobs”",
+        "“Fruit you won’t find in a supermarket”",
+        "“Bring something that broke”",
+        "“The neighbourhood in photographs”"
+      ]
+    },
+    {
+      "id": "in-064",
+      "category": "Indizi · Scelte",
+      "prompt": "Someone has planned a surprise afternoon. What detail would you rather know so you don’t arrive completely unprepared?",
+      "subject": "What they want to know about a surprise plan",
+      "options": [
+        "Whether there’ll be a lot of walking",
+        "Who else will be there",
+        "Roughly when we’ll be back",
+        "Whether I should bring anything"
+      ]
+    },
+    {
+      "id": "in-065",
+      "category": "Indizi · Scelte",
+      "prompt": "Something small falls behind a heavy piece of furniture. Which thing would actually make you move it?",
+      "subject": "The thing worth moving furniture for",
+      "options": [
+        "A note written by someone I care about",
+        "The hard-to-replace piece of a game",
+        "A printed photo",
+        "A coin I keep as a souvenir"
+      ]
+    },
+    {
+      "id": "in-066",
+      "category": "Indizi · Scelte",
+      "prompt": "You bump into someone you care about and both find yourselves ten minutes early, standing in the cold. What do you suggest?",
+      "subject": "How they would use ten unexpected minutes",
+      "options": [
+        "A coffee at the counter",
+        "A quick lap of the block",
+        "A look around a nearby shop",
+        "Stay and finish the story we just started"
+      ]
     }
   ]
 }

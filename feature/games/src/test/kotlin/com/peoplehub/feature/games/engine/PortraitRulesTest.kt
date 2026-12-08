@@ -47,6 +47,26 @@ class PortraitRulesTest {
     }
 
     @Test
+    fun `the fifth choice is scored and saved with its canonical label`() {
+        val canonical = italian.copy(options = italian.options + listOf("Una merenda", "Ascoltare un disco"))
+        val translated = english.copy(options = english.options + listOf("A snack", "Play a record"))
+        val clues = PortraitRules(GameType.INDIZI)
+        val priorities = PortraitRules(GameType.PRIORITA)
+        val scorer: Scorer = { _, real, guess -> priorities.score(translated, real, guess) }
+        val guestTurn = Ritual.unlock(Ritual.shuffleDone(Ritual.start(priorities.order, listOf(true))))
+        val hostTurn = Ritual.unlock(Ritual.answer(guestTurn, "4,1", scorer))
+        val finished = Ritual.next(Ritual.answer(hostTurn, "4,3", scorer))
+        val saved = SessionAnswers.build(priorities, listOf(translated), finished, "p1", "s1", null, 0L) { canonical }.single()
+
+        assertEquals(GameOutcome.MATCH, clues.score(translated, "4", "4"))
+        assertEquals("Primi minuti al rientro: Ascoltare un disco", clues.fact(canonical, "4"))
+        assertEquals(GameOutcome.CLOSE, saved.outcome)
+        assertEquals("4,1", saved.real)
+        assertEquals("Primi minuti al rientro: Ascoltare un disco → Una passeggiata", saved.fact)
+        assertNull(priorities.fact(canonical, "5,1"))
+    }
+
+    @Test
     fun `the ranking recap stays in English and the profile fact uses Italian labels`() {
         val rules = PortraitRules(GameType.PRIORITA)
         val cards = listOf(english)

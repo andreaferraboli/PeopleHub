@@ -324,6 +324,222 @@
       "timerSeconds": 480,
       "forMale": "Racconta un problema personale e chiedi alla persona che hai davanti come lo affronterebbe. Poi chiedile di dirti come ti sembra che tu stia vivendo quel problema.",
       "forFemale": "Racconta un problema personale e chiedi alla persona che hai davanti come lo affronterebbe. Poi chiedile di dirti come ti sembra che tu stia vivendo quel problema."
+    },
+    {
+      "id": "q36-37",
+      "number": 37,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale parola hai pronunciato male per anni prima che qualcuno ti correggesse? Dove l’hai scoperto?",
+      "forFemale": "Quale parola hai pronunciato male per anni prima che qualcuno ti correggesse? Dove l’hai scoperto?"
+    },
+    {
+      "id": "q36-38",
+      "number": 38,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Qual è il complimento più strano che hai ricevuto e che, a pensarci, ti descrive davvero bene?",
+      "forFemale": "Qual è il complimento più strano che hai ricevuto e che, a pensarci, ti descrive davvero bene?"
+    },
+    {
+      "id": "q36-39",
+      "number": 39,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale piccola cosa fai in un ordine tutto tuo? Quale passaggio gli altri capirebbero meno?",
+      "forFemale": "Quale piccola cosa fai in un ordine tutto tuo? Quale passaggio gli altri capirebbero meno?"
+    },
+    {
+      "id": "q36-40",
+      "number": 40,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Ripensa all’ultimo acquisto che ha fatto ridere qualcuno. Che cos’era, e l’hai poi usato?",
+      "forFemale": "Ripensa all’ultimo acquisto che ha fatto ridere qualcuno. Che cos’era, e l’hai poi usato?"
+    },
+    {
+      "id": "q36-41",
+      "number": 41,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Di quale cosa stranamente specifica ti chiedono sempre un consiglio? Che consiglio finisci per dare?",
+      "forFemale": "Di quale cosa stranamente specifica ti chiedono sempre un consiglio? Che consiglio finisci per dare?"
+    },
+    {
+      "id": "q36-42",
+      "number": 42,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale piccolo contrattempo hai risolto con un oggetto improbabile? Cos’hai usato e perché ha funzionato?",
+      "forFemale": "Quale piccolo contrattempo hai risolto con un oggetto improbabile? Cos’hai usato e perché ha funzionato?"
+    },
+    {
+      "id": "q36-43",
+      "number": 43,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Su quale faccenda minuscola hai un’opinione più forte del previsto? Come te ne sei accorto?",
+      "forFemale": "Su quale faccenda minuscola hai un’opinione più forte del previsto? Come te ne sei accorto?"
+    },
+    {
+      "id": "q36-44",
+      "number": 44,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale cosa avevi snobbato e ora difenderesti con una presentazione di tre diapositive? Chi ti ha fatto cambiare idea?",
+      "forFemale": "Quale cosa avevi snobbato e ora difenderesti con una presentazione di tre diapositive? Chi ti ha fatto cambiare idea?"
+    },
+    {
+      "id": "q36-45",
+      "number": 45,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale voce è finita su una tua lista della spesa senza che tu riuscissi a ricordare cosa volesse dire?",
+      "forFemale": "Quale voce è finita su una tua lista della spesa senza che tu riuscissi a ricordare cosa volesse dire?"
+    },
+    {
+      "id": "q36-46",
+      "number": 46,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale tipo di guasto ti fa venire voglia di riparare subito la cosa, anche se fino a un minuto prima stavi facendo altro?",
+      "forFemale": "Quale tipo di guasto ti fa venire voglia di riparare subito la cosa, anche se fino a un minuto prima stavi facendo altro?"
+    },
+    {
+      "id": "q36-47",
+      "number": 47,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale uscita hai accettato più per la compagnia che per il programma? Che cosa ti ha sorpreso?",
+      "forFemale": "Quale uscita hai accettato più per la compagnia che per il programma? Che cosa ti ha sorpreso?"
+    },
+    {
+      "id": "q36-48",
+      "number": 48,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quando una serata in gruppo ti piace davvero, qual è la prima cosa che smetti di controllare?",
+      "forFemale": "Quando una serata in gruppo ti piace davvero, qual è la prima cosa che smetti di controllare?"
+    },
+    {
+      "id": "q36-49",
+      "number": 49,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Chi ti ha fatto sentire a casa offrendoti una cosa banalissima? Che cosa ti ha offerto?",
+      "forFemale": "Chi ti ha fatto sentire a casa offrendoti una cosa banalissima? Che cosa ti ha offerto?"
+    },
+    {
+      "id": "q36-50",
+      "number": 50,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale frase di incoraggiamento ti aiuta davvero quando ti blocchi? Chi te l’ha detta per primo, se lo ricordi?",
+      "forFemale": "Quale frase di incoraggiamento ti aiuta davvero quando ti blocchi? Chi te l’ha detta per primo, se lo ricordi?"
+    },
+    {
+      "id": "q36-51",
+      "number": 51,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale aiuto avevi rifiutato per educazione, per poi pensare «E invece mi faceva proprio comodo»?",
+      "forFemale": "Quale aiuto avevi rifiutato per educazione, per poi pensare «E invece mi faceva proprio comodo»?"
+    },
+    {
+      "id": "q36-52",
+      "number": 52,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale compito prendi quasi sempre in carico nei programmi di gruppo? Ti piace farlo o lo faresti volentieri a turno?",
+      "forFemale": "Quale compito prendi quasi sempre in carico nei programmi di gruppo? Ti piace farlo o lo faresti volentieri a turno?"
+    },
+    {
+      "id": "q36-53",
+      "number": 53,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Che cosa nella tua routine funziona meglio da quando hai smesso di farlo come ti avevano insegnato?",
+      "forFemale": "Che cosa nella tua routine funziona meglio da quando hai smesso di farlo come ti avevano insegnato?"
+    },
+    {
+      "id": "q36-54",
+      "number": 54,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale abilità hai imparato solo quanto basta per cavartela? Che cosa ti piacerebbe saper fare un po’ meglio?",
+      "forFemale": "Quale abilità hai imparato solo quanto basta per cavartela? Che cosa ti piacerebbe saper fare un po’ meglio?"
+    },
+    {
+      "id": "q36-55",
+      "number": 55,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale segnale tutto tuo ti dice che è ora di prenderti una pausa? Come lo riconosci?",
+      "forFemale": "Quale segnale tutto tuo ti dice che è ora di prenderti una pausa? Come lo riconosci?"
+    },
+    {
+      "id": "q36-56",
+      "number": 56,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Che cosa hai iniziato a fare per una scadenza e hai continuato a fare solo perché ti piaceva?",
+      "forFemale": "Che cosa hai iniziato a fare per una scadenza e hai continuato a fare solo perché ti piaceva?"
+    },
+    {
+      "id": "q36-57",
+      "number": 57,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale cosa quotidiana preferisci fare in casa anziché comprare? Se non ti è ancora successo, che cosa proveresti a fare?",
+      "forFemale": "Quale cosa quotidiana preferisci fare in casa anziché comprare? Se non ti è ancora successo, che cosa proveresti a fare?"
+    },
+    {
+      "id": "q36-58",
+      "number": 58,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Che cosa hai fatto di recente che ti ha dato gusto pur essendo venuto male? Di preciso, quale parte ti è piaciuta?",
+      "forFemale": "Che cosa hai fatto di recente che ti ha dato gusto pur essendo venuto male? Di preciso, quale parte ti è piaciuta?"
+    },
+    {
+      "id": "q36-59",
+      "number": 59,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale prova convincerebbe chi ti conosce solo di sfuggita che hai un lato insospettabile? Racconta un episodio.",
+      "forFemale": "Quale prova convincerebbe chi ti conosce solo di sfuggita che hai un lato insospettabile? Racconta un episodio."
+    },
+    {
+      "id": "q36-60",
+      "number": 60,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Quale pezzo di tempo libero vorresti avere di nuovo una volta al mese? Che attività ci rimetteresti dentro?",
+      "forFemale": "Quale pezzo di tempo libero vorresti avere di nuovo una volta al mese? Che attività ci rimetteresti dentro?"
     }
   ]
 }

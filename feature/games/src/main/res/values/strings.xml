@@ -19,9 +19,9 @@
     <string name="games_name_piu_meno">More or less</string>
     <string name="games_desc_piu_meno">A statement per card: more, indifferent or less? They answer them all, then you guess them all, then the reveals.</string>
     <string name="games_name_questo_quello">This or that</string>
-    <string name="games_desc_questo_quello">Rapid fire: five seconds per pair. They choose them all, then you guess them all.</string>
+    <string name="games_desc_questo_quello">Two choices per card. They choose, then you guess. Race the clock or play at your own pace.</string>
     <string name="games_name_trentasei">36 questions</string>
-    <string name="games_desc_trentasei">The 36 questions that bring people closer, in three sets. They answer, you guess, they judge.</string>
+    <string name="games_desc_trentasei">The classic three sets and the Off Script deck. One person answers and the other tries to guess.</string>
     <string name="games_name_regali">Gift swipe</string>
     <string name="games_desc_regali">Swipe gift ideas: right yes, left no, up maybe. Then you try to swipe like them.</string>
 

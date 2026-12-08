@@ -461,6 +461,295 @@
         "Three milestones marked on the calendar",
         "Tell each other what we can do now"
       ]
+    },
+    {
+      "id": "pr-043",
+      "category": "Coppia · Cura",
+      "prompt": "Everyone at the table is talking at once and you’re about to give up on telling a story you were excited to share. What would help from your partner?",
+      "subject": "How they like to be brought into a conversation",
+      "options": [
+        "Draw the table’s attention to me",
+        "Ask me to finish later, just the two of us",
+        "Ask me about the point I was making",
+        "Let me decide whether to pick it up again"
+      ]
+    },
+    {
+      "id": "pr-044",
+      "category": "Coppia · Cura",
+      "prompt": "It’s late and your mind keeps replaying a conversation from six hours ago. What would help you switch off?",
+      "subject": "What helps when they overthink at night",
+      "options": [
+        "Write down the two thoughts that keep repeating",
+        "Tell the story once and leave it there",
+        "Do something quiet together",
+        "Agree to talk about it tomorrow"
+      ]
+    },
+    {
+      "id": "pr-045",
+      "category": "Coppia · Cura",
+      "prompt": "You’re out together, everything has gone on longer than expected, and you’re running out of energy. What would put you at ease?",
+      "subject": "How they prefer to ask for a break",
+      "options": [
+        "Quickly choose somewhere quiet",
+        "Ask me privately how much longer I want to stay",
+        "Have a short phrase that means I’m ready to leave",
+        "Find a way for us to leave on our own schedules"
+      ]
+    },
+    {
+      "id": "pr-046",
+      "category": "Coppia · Cura",
+      "prompt": "You finally finished an annoying task you’d been putting off for days. Which response would show that someone understood how much it weighed on you?",
+      "subject": "What makes a small effort feel seen",
+      "options": [
+        "A timely “I know what that took”",
+        "Help with the next thing",
+        "Ten minutes to tell them how it went",
+        "A short break together"
+      ]
+    },
+    {
+      "id": "pr-047",
+      "category": "Coppia · Cura",
+      "prompt": "You wake up croaking and have no energy to explain how you feel. What help would be most welcome?",
+      "subject": "What helps on a morning they feel under the weather",
+      "options": [
+        "A drink ready within reach",
+        "Take care of the first thing that can be rescheduled",
+        "Ask exactly what I need",
+        "Let me sleep without checking on me every hour"
+      ]
+    },
+    {
+      "id": "pr-048",
+      "category": "Coppia · Cura",
+      "prompt": "You show your partner something you’re making that still has a long way to go. What sort of feedback would you want first?",
+      "subject": "What feedback they want first",
+      "options": [
+        "A detail that’s already working",
+        "A question about what I want it to become",
+        "A practical tip on one specific part",
+        "Their first honest reaction"
+      ]
+    },
+    {
+      "id": "pr-049",
+      "category": "Coppia · Cura",
+      "prompt": "Your partner asks a favour when you’re in the middle of something. What would make it easiest to give an honest answer?",
+      "subject": "How they prefer to be asked for a favour",
+      "options": [
+        "Tell me straight away when it’s needed",
+        "Ask if there’s a smaller part I could take on",
+        "Give me a minute to work out how long it takes",
+        "Tell me what the fallback plan is"
+      ]
+    },
+    {
+      "id": "pr-050",
+      "category": "Coppia · Cura",
+      "prompt": "You decided to try something together and two attempts in, it feels like you’re getting worse. What would make you want another go?",
+      "subject": "What makes them want to try again",
+      "options": [
+        "Break it down to one step",
+        "Laugh about it and try again another day",
+        "Compare the first attempt with the last",
+        "Ask someone to show us how it’s done"
+      ]
+    },
+    {
+      "id": "pr-051",
+      "category": "Coppia · Quotidiano",
+      "prompt": "You’ve bought the same item three times because each of you was sure you were out. What change would you try first?",
+      "subject": "How they would avoid duplicate groceries",
+      "options": [
+        "One shared checklist",
+        "A fixed place to keep spares",
+        "A photo before going shopping",
+        "A message from the shop"
+      ]
+    },
+    {
+      "id": "pr-052",
+      "category": "Coppia · Quotidiano",
+      "prompt": "One of you wants a cool room, the other could sleep under three blankets in June. Which compromise would you try?",
+      "subject": "Their sleeping-temperature compromise",
+      "options": [
+        "Separate covers",
+        "Air out the room before bed",
+        "Give each person the side that suits them",
+        "Keep an extra blanket within reach"
+      ]
+    },
+    {
+      "id": "pr-053",
+      "category": "Coppia · Quotidiano",
+      "prompt": "You spent twenty minutes choosing what to watch and now only have time for a short episode. What gets the evening going?",
+      "subject": "How they pick something to watch when it’s late",
+      "options": [
+        "Put on the first thing we both accept",
+        "Rewatch something we know we like",
+        "Let whoever gave way last time choose",
+        "Put the screens away and do something else"
+      ]
+    },
+    {
+      "id": "pr-054",
+      "category": "Coppia · Quotidiano",
+      "prompt": "You need to leave together and are both by the door looking for different things. What would you have ready next time?",
+      "subject": "Their solution to a jam by the front door",
+      "options": [
+        "A tray for keys and headphones",
+        "Two bags packed by the door",
+        "A short list of the things we both need",
+        "Somewhere to note what’s missing"
+      ]
+    },
+    {
+      "id": "pr-055",
+      "category": "Coppia · Quotidiano",
+      "prompt": "Your guests cancel an hour before dinner. The table’s laid and you’ve cooked for four. What do you do first?",
+      "subject": "What they do when dinner plans fall through",
+      "options": [
+        "Eat together using the nice things already out",
+        "Give a portion to someone nearby",
+        "Save the leftovers for another evening",
+        "Set a new date before we forget"
+      ]
+    },
+    {
+      "id": "pr-056",
+      "category": "Coppia · Quotidiano",
+      "prompt": "The drying rack is full. Your partner comes out with five dripping shirts and no plan B. What do you want to try?",
+      "subject": "How they handle a full drying rack",
+      "options": [
+        "Make room by folding what’s already dry",
+        "Use hangers for the extra shirts",
+        "Open a second drying rack wherever it fits",
+        "Put the wettest clothes outside"
+      ]
+    },
+    {
+      "id": "pr-057",
+      "category": "Coppia · Quotidiano",
+      "prompt": "A parcel arrives with no sender you recognise. Is it something ordered weeks ago or a gift? What’s your first move?",
+      "subject": "Their first move with a mystery parcel",
+      "options": [
+        "Message my partner and wait to open it together",
+        "Check old order emails",
+        "Take a picture before unwrapping it",
+        "Read any note or find a sender on the label"
+      ]
+    },
+    {
+      "id": "pr-058",
+      "category": "Coppia · Quotidiano",
+      "prompt": "You’re halfway through a sentence at dinner when a screen lights up and takes over. What would be a realistic habit to try?",
+      "subject": "How they would keep screens out of dinner",
+      "options": [
+        "Put both phones out of reach after the first course",
+        "Agree which notifications can interrupt us",
+        "Take five minutes to check everything first",
+        "Say when we’ve become distracted"
+      ]
+    },
+    {
+      "id": "pr-059",
+      "category": "Coppia · Progetti",
+      "prompt": "You have two days off. One of you wants to see everything, the other wants at least one breakfast without a deadline. What would you settle before leaving?",
+      "subject": "Their compromise for a trip at two speeds",
+      "options": [
+        "One booking each day at most",
+        "A couple of hours to do our own things",
+        "A list of things we can skip",
+        "One morning with nothing planned"
+      ]
+    },
+    {
+      "id": "pr-060",
+      "category": "Coppia · Progetti",
+      "prompt": "A project that was meant to take one afternoon has already taken over two rooms and won’t stand up. How do you decide what to save?",
+      "subject": "What they salvage from an overambitious project",
+      "options": [
+        "Aim for a simpler version",
+        "Keep what works and dismantle the rest",
+        "Find someone who can help us",
+        "Write down what happened for a second attempt"
+      ]
+    },
+    {
+      "id": "pr-061",
+      "category": "Coppia · Progetti",
+      "prompt": "A place you both enjoyed staying at makes room for guests to leave a small contribution. What would you like to leave behind?",
+      "subject": "What they would leave for the next visitors",
+      "options": [
+        "A map with three spots we found on foot",
+        "A recipe for something we ate together",
+        "A useful tip for anyone arriving late",
+        "A printed photo with the date"
+      ]
+    },
+    {
+      "id": "pr-062",
+      "category": "Coppia · Progetti",
+      "prompt": "For the first time, you’re buying one thing you’ll both use often. What would weigh most in your decision?",
+      "subject": "How they choose something they’ll both use",
+      "options": [
+        "It can be repaired easily",
+        "It works for two different people",
+        "It doesn’t need much maintenance",
+        "We can try it before paying",
+        "It can survive a few moves"
+      ]
+    },
+    {
+      "id": "pr-063",
+      "category": "Coppia · Progetti",
+      "prompt": "You hosted such an elaborate dinner that you only got to sit down for dessert. If you have another go, what would you decide a week ahead?",
+      "subject": "What they’d change after a dinner that took over",
+      "options": [
+        "A main dish we can make ahead",
+        "Fewer courses and comfortable chairs",
+        "One small thing to ask each guest to bring",
+        "An evening with more time before people arrive"
+      ]
+    },
+    {
+      "id": "pr-064",
+      "category": "Coppia · Progetti",
+      "prompt": "A year from now you could go back somewhere you both loved. What would you pin down now to remember why it’s worth it?",
+      "subject": "How they plan a meaningful return",
+      "options": [
+        "The time of year when it’s at its best",
+        "The name of someone to ask what’s changed",
+        "The street we didn’t get to explore",
+        "The little ritual I’d like to repeat there"
+      ]
+    },
+    {
+      "id": "pr-065",
+      "category": "Coppia · Progetti",
+      "prompt": "While clearing your phone you find 300 photos of a project you made together, most nearly identical. What would you save somewhere easy to find?",
+      "subject": "What record they keep of a shared project",
+      "options": [
+        "A side-by-side before and after",
+        "A photo of the mistake we fixed",
+        "Three photos with one line of context each",
+        "A photo of the outcome with both of us there"
+      ]
+    },
+    {
+      "id": "pr-066",
+      "category": "Coppia · Progetti",
+      "prompt": "You spend a year trying new things and decide to keep one small thing that worked. What goes on the calendar?",
+      "subject": "What they would turn into a new tradition",
+      "options": [
+        "An evening to cook something we’ve never tried",
+        "The same walk in different seasons",
+        "Inviting someone we didn’t make time for",
+        "A date to repair things we like using"
+      ]
     }
   ]
 }

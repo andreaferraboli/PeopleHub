@@ -29,7 +29,9 @@ object DeckParser {
                             val validText = listOf(card.id, card.prompt, card.subject, card.category).none(String::isBlank)
                             val validOptions =
                                 if (hasOptions) {
-                                    card.options.distinct().size == 3 && card.options.size == 3 && card.options.none(String::isBlank)
+                                    card.options.size in 3..5 &&
+                                        card.options.distinct().size == card.options.size &&
+                                        card.options.none(String::isBlank)
                                 } else {
                                     card.options.isEmpty()
                                 }

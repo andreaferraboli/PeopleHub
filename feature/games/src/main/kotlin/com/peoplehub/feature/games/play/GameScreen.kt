@@ -1,5 +1,6 @@
 package com.peoplehub.feature.games.play
 
+import androidx.annotation.DrawableRes
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -58,6 +59,7 @@ import com.peoplehub.feature.games.engine.TurnOrder
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameBackdrop
 import com.peoplehub.feature.games.ui.GameEndScreen
+import com.peoplehub.feature.games.ui.GameEntries
 import com.peoplehub.feature.games.ui.GameSetupContent
 import com.peoplehub.feature.games.ui.GamesTheme
 import com.peoplehub.feature.games.ui.HandOffScreen
@@ -149,6 +151,7 @@ fun <C> GameScreen(
 
     GamesTheme {
         val accent = gameAccent(type)
+        val artwork = GameEntries.first { it.type == type }.artwork
         val c = PeopleHubTheme.colors
         var confirmExit by rememberSaveable { mutableStateOf(false) }
         val snackbars = remember { SnackbarHostState() }
@@ -225,6 +228,7 @@ fun <C> GameScreen(
                                     showRounds = showRounds,
                                     showSpicy = showSpicy,
                                     requireGender = requireGender,
+                                    artwork = artwork,
                                     scope = setupScope(d.setup),
                                     extra = { setupExtra(d) },
                                 )
@@ -248,6 +252,7 @@ fun <C> GameScreen(
                                     answerContent = answerContent,
                                     revealContent = revealContent,
                                     handOffSubtitle = handOffSubtitle,
+                                    artwork = artwork,
                                 )
                             else -> LoadingView()
                         }
@@ -311,6 +316,7 @@ private fun <C> RitualPhases(
     answerContent: @Composable (AnswerTurn<C>) -> Unit,
     revealContent: @Composable (RevealTurn<C>) -> Unit,
     handOffSubtitle: @Composable (Player, RitualState) -> String?,
+    @DrawableRes artwork: Int,
 ) {
     val reduced = PeopleHubTheme.motion.reduced
     AnimatedContent(
@@ -327,7 +333,7 @@ private fun <C> RitualPhases(
         modifier = Modifier.fillMaxSize(),
     ) { phase ->
         when (phase) {
-            RitualPhase.Shuffle -> ShuffleScreen(accent = accent, onDone = viewModel::onShuffleDone)
+            RitualPhase.Shuffle -> ShuffleScreen(accent = accent, artwork = artwork, onDone = viewModel::onShuffleDone)
             is RitualPhase.HandOff ->
                 HandOffScreen(
                     person = data.person,

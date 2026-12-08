@@ -129,6 +129,7 @@ private fun ChapterIntro(
     val c = PeopleHubTheme.colors
     val spacing = PeopleHubTheme.spacing
     val roman = TrentaseiRules.roman(set)
+    val bonus = set == TrentaseiPlan.BONUS_SET
     Box(
         modifier = Modifier.fillMaxSize().radialGlow(accent.soft),
         contentAlignment = Alignment.Center,
@@ -148,8 +149,13 @@ private fun ChapterIntro(
             }
             SlowRise(step = 1) {
                 DisplayTitle(
-                    text = stringResource(R.string.games_trentasei_chapter, roman),
-                    accent = roman,
+                    text =
+                        if (bonus) {
+                            stringResource(R.string.games_trentasei_bonus)
+                        } else {
+                            stringResource(R.string.games_trentasei_chapter, roman)
+                        },
+                    accent = roman.takeUnless { bonus },
                     style = MaterialTheme.typography.displayMedium.copy(textAlign = TextAlign.Center),
                 )
             }
@@ -158,12 +164,14 @@ private fun ChapterIntro(
             }
             SlowRise(step = 3) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(spacing.s)) {
-                    Text(
-                        text = stringResource(chapterTitle(set)),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = c.text,
-                        textAlign = TextAlign.Center,
-                    )
+                    if (!bonus) {
+                        Text(
+                            text = stringResource(chapterTitle(set)),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = c.text,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                     Text(
                         text = stringResource(chapterDescription(set)),
                         style = MaterialTheme.typography.bodyMedium,
@@ -197,6 +205,7 @@ private fun chapterDescription(set: Int): Int =
     when (set) {
         1 -> R.string.games_trentasei_chapter_1_desc
         2 -> R.string.games_trentasei_chapter_2_desc
+        TrentaseiPlan.BONUS_SET -> R.string.games_trentasei_bonus_hint
         else -> R.string.games_trentasei_chapter_3_desc
     }
 
@@ -276,7 +285,7 @@ private fun QuestionTurn(
     }
     TurnColumn {
         CapsLabel(
-            text = stringResource(R.string.games_trentasei_question_number, card.number, TrentaseiRules.roman(card.set)),
+            text = questionLabel(card),
             modifier = Modifier.riseIn(0),
         )
         Text(

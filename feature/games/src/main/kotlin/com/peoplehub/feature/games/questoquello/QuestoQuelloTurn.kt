@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -60,6 +61,7 @@ import com.peoplehub.feature.games.engine.QuestoQuelloRules
 import com.peoplehub.feature.games.play.AnswerTurn
 import com.peoplehub.feature.games.ui.CountdownRing
 import com.peoplehub.feature.games.ui.GameAccent
+import com.peoplehub.feature.games.ui.GameArtwork
 import com.peoplehub.feature.games.ui.GameHaptics
 import com.peoplehub.feature.games.ui.categoryLabel
 import kotlinx.coroutines.delay
@@ -80,16 +82,17 @@ private val RingPlate = 84.dp
 
 /**
  * One player's rapid-fire turn: the pair split into two coloured halves (top `a`, bottom `b`) with
- * the five-second ring on the seam. A tap expands the chosen half to the whole area with a spring
- * and a light haptic, then [onPick] records it; at zero the pair is skipped with [onTimeout]. The
+ * the optional timer on the seam. A tap expands the chosen half to the whole area with a spring
+ * and a light haptic, then [onPick] records it; at zero the pair is skipped with [onSkip]. The
  * content stays composed across pairs (block order), so the hand-over to the next pair is animated
  * here, keyed on the pair index.
  */
 @Composable
 internal fun QuestoQuelloTurn(
     turn: AnswerTurn<QuestoQuelloPair>,
+    seconds: Int,
     onPick: (String) -> Unit,
-    onTimeout: () -> Unit,
+    onSkip: () -> Unit,
 ) {
     val spacing = PeopleHubTheme.spacing
     val reduced = PeopleHubTheme.motion.reduced
@@ -135,8 +138,9 @@ internal fun QuestoQuelloTurn(
                 accent = turn.accent,
                 index = shown.index,
                 active = shown.index == turn.index,
+                seconds = seconds,
                 onPick = onPick,
-                onTimeout = onTimeout,
+                onSkip = onSkip,
             )
         }
     }
@@ -194,8 +198,9 @@ private fun PairSplit(
     accent: GameAccent,
     index: Int,
     active: Boolean,
+    seconds: Int,
     onPick: (String) -> Unit,
-    onTimeout: () -> Unit,
+    onSkip: () -> Unit,
 ) {
     val c = PeopleHubTheme.colors
     val reduced = PeopleHubTheme.motion.reduced
@@ -207,11 +212,12 @@ private fun PairSplit(
     // Share of the area taken by the top half (a): 0.5 at rest, 1 or 0 once a side is chosen.
     val split = remember { Animatable(0.5f) }
     var heightPx by remember { mutableIntStateOf(0) }
-    val ringPlatePx = with(LocalDensity.current) { RingPlate.roundToPx() }
-    val ringAlpha by animateFloatAsState(
+    val seamSize = if (seconds > 0) RingPlate else 44.dp
+    val seamSizePx = with(LocalDensity.current) { seamSize.roundToPx() }
+    val seamAlpha by animateFloatAsState(
         targetValue = if (chosen == null) 1f else 0f,
         animationSpec = tween(if (reduced) 0 else PeopleHubTheme.motion.quickMillis),
-        label = "ringAlpha",
+        label = "seamAlpha",
     )
 
     val choose: (String) -> Unit = { side ->
@@ -232,50 +238,65 @@ private fun PairSplit(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().onSizeChanged { heightPx = it.height }) {
-        val share = split.value
-        Column(modifier = Modifier.fillMaxSize()) {
-            Half(
-                choice = pair.a,
-                container = accent.fill,
-                overlay = Color.Transparent,
-                content = accent.onFill,
-                emphasis = share,
-                enabled = chosen == null && active,
-                onClick = { choose(QuestoQuelloRules.A) },
-                modifier = Modifier.fillMaxWidth().weight(share.coerceAtLeast(MIN_WEIGHT)),
-            )
-            Spacer(Modifier.height(PeopleHubTheme.spacing.s))
-            Half(
-                choice = pair.b,
-                container = c.surface2,
-                overlay = accent.soft,
-                content = c.text,
-                emphasis = 1f - share,
-                enabled = chosen == null && active,
-                onClick = { choose(QuestoQuelloRules.B) },
-                modifier = Modifier.fillMaxWidth().weight((1f - share).coerceAtLeast(MIN_WEIGHT)),
-            )
-        }
-        if (heightPx > 0) {
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.TopCenter)
-                        .offset { IntOffset(0, (heightPx * split.value).roundToInt() - ringPlatePx / 2) }
-                        .graphicsLayer { alpha = ringAlpha }
-                        .size(RingPlate)
-                        .background(c.bg, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                CountdownRing(
-                    totalSeconds = SECONDS_PER_PAIR,
-                    restartKey = index,
-                    accent = accent.fill,
-                    onFinished = { if (chosen == null && isCurrent) onTimeout() },
-                    running = chosen == null && active,
-                    size = RingSize,
+    Column(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxWidth().weight(1f).onSizeChanged { heightPx = it.height }) {
+            val share = split.value
+            Column(modifier = Modifier.fillMaxSize()) {
+                Half(
+                    choice = pair.a,
+                    container = accent.fill,
+                    overlay = Color.Transparent,
+                    content = accent.onFill,
+                    emphasis = share,
+                    enabled = chosen == null && active,
+                    onClick = { choose(QuestoQuelloRules.A) },
+                    modifier = Modifier.fillMaxWidth().weight(share.coerceAtLeast(MIN_WEIGHT)),
                 )
+                Spacer(Modifier.height(PeopleHubTheme.spacing.s))
+                Half(
+                    choice = pair.b,
+                    container = c.surface2,
+                    overlay = accent.soft,
+                    content = c.text,
+                    emphasis = 1f - share,
+                    enabled = chosen == null && active,
+                    onClick = { choose(QuestoQuelloRules.B) },
+                    modifier = Modifier.fillMaxWidth().weight((1f - share).coerceAtLeast(MIN_WEIGHT)),
+                )
+            }
+            if (heightPx > 0) {
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .offset { IntOffset(0, (heightPx * split.value).roundToInt() - seamSizePx / 2) }
+                            .graphicsLayer { alpha = seamAlpha }
+                            .size(seamSize)
+                            .background(c.bg, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (seconds > 0) {
+                        CountdownRing(
+                            totalSeconds = seconds,
+                            restartKey = index,
+                            accent = accent.fill,
+                            onFinished = { if (chosen == null && isCurrent) onSkip() },
+                            running = chosen == null && active,
+                            size = RingSize,
+                        )
+                    } else {
+                        GameArtwork(R.drawable.games_fork, Modifier.matchParentSize().padding(3.dp).clip(CircleShape))
+                    }
+                }
+            }
+        }
+        if (seconds == 0) {
+            TextButton(
+                enabled = chosen == null && active,
+                onClick = { if (chosen == null && isCurrent) onSkip() },
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            ) {
+                Text(stringResource(R.string.games_skip))
             }
         }
     }
