@@ -469,6 +469,286 @@
       "emoji": "🛏️",
       "title": "A set of silk sheets",
       "spicy": true
+    },
+    {
+      "id": "rg-068",
+      "category": "Esperienze",
+      "emoji": "🎙️",
+      "title": "A recording studio session to make a song for fun",
+      "spicy": false
+    },
+    {
+      "id": "rg-069",
+      "category": "Esperienze",
+      "emoji": "📰",
+      "title": "A letterpress workshop using wooden type",
+      "spicy": false
+    },
+    {
+      "id": "rg-070",
+      "category": "Esperienze",
+      "emoji": "🐝",
+      "title": "A visit to a working apiary with a tasting of three honeys",
+      "spicy": false
+    },
+    {
+      "id": "rg-071",
+      "category": "Esperienze",
+      "emoji": "🌘",
+      "title": "A guided night walk to listen for owls and other birds of prey",
+      "spicy": false
+    },
+    {
+      "id": "rg-072",
+      "category": "Esperienze",
+      "emoji": "🎞️",
+      "title": "A ticket to a silent film with live music",
+      "spicy": false
+    },
+    {
+      "id": "rg-073",
+      "category": "Oggetti",
+      "emoji": "🥣",
+      "title": "A wheel-thrown bowl for sofa suppers",
+      "spicy": false
+    },
+    {
+      "id": "rg-074",
+      "category": "Oggetti",
+      "emoji": "🧦",
+      "title": "Socks embroidered with their pet’s face",
+      "spicy": false
+    },
+    {
+      "id": "rg-075",
+      "category": "Oggetti",
+      "emoji": "🧺",
+      "title": "A picnic blanket with a waterproof backing",
+      "spicy": false
+    },
+    {
+      "id": "rg-076",
+      "category": "Oggetti",
+      "emoji": "🔧",
+      "title": "A compact toolkit for tightening loose screws around the house",
+      "spicy": false
+    },
+    {
+      "id": "rg-077",
+      "category": "Oggetti",
+      "emoji": "🔦",
+      "title": "A hand-crank flashlight that works without batteries",
+      "spicy": false
+    },
+    {
+      "id": "rg-078",
+      "category": "Cibo e vino",
+      "emoji": "🥒",
+      "title": "Three crunchy pickles for a blind taste test",
+      "spicy": false
+    },
+    {
+      "id": "rg-079",
+      "category": "Cibo e vino",
+      "emoji": "🍄",
+      "title": "A kit for growing edible mushrooms on the windowsill",
+      "spicy": false
+    },
+    {
+      "id": "rg-080",
+      "category": "Cibo e vino",
+      "emoji": "🍵",
+      "title": "Three smoky or roasted teas with a short tasting guide",
+      "spicy": false
+    },
+    {
+      "id": "rg-081",
+      "category": "Cibo e vino",
+      "emoji": "🥖",
+      "title": "Breakfast delivered with bread that’s still warm",
+      "spicy": false
+    },
+    {
+      "id": "rg-082",
+      "category": "Cibo e vino",
+      "emoji": "🍕",
+      "title": "A pizza stone and peel for making pizza at home",
+      "spicy": false
+    },
+    {
+      "id": "rg-083",
+      "category": "Benessere",
+      "emoji": "🧩",
+      "title": "A quiet afternoon with a jigsaw and a snack ready to go",
+      "spicy": false
+    },
+    {
+      "id": "rg-084",
+      "category": "Benessere",
+      "emoji": "🌿",
+      "title": "A morning in a teaching garden learning how to prune",
+      "spicy": false
+    },
+    {
+      "id": "rg-085",
+      "category": "Benessere",
+      "emoji": "🪑",
+      "title": "A lightweight folding chair for reading outdoors",
+      "spicy": false
+    },
+    {
+      "id": "rg-086",
+      "category": "Benessere",
+      "emoji": "🌅",
+      "title": "An alarm clock that wakes you with gradually brightening light",
+      "spicy": false
+    },
+    {
+      "id": "rg-087",
+      "category": "Benessere",
+      "emoji": "🫧",
+      "title": "A pool pass for the quietest swim session of the day",
+      "spicy": false
+    },
+    {
+      "id": "rg-088",
+      "category": "Tecnologia",
+      "emoji": "🔎",
+      "title": "A clip-on macro lens for their phone camera",
+      "spicy": false
+    },
+    {
+      "id": "rg-089",
+      "category": "Tecnologia",
+      "emoji": "🏷️",
+      "title": "A mini label printer for boxes and jars",
+      "spicy": false
+    },
+    {
+      "id": "rg-090",
+      "category": "Tecnologia",
+      "emoji": "🕹️",
+      "title": "A DIY soldering kit for a retro game controller",
+      "spicy": false
+    },
+    {
+      "id": "rg-091",
+      "category": "Tecnologia",
+      "emoji": "🌡️",
+      "title": "A kitchen thermometer that beeps when the food is ready",
+      "spicy": false
+    },
+    {
+      "id": "rg-092",
+      "category": "Tecnologia",
+      "emoji": "📺",
+      "title": "An adapter for digitizing old videotapes",
+      "spicy": false
+    },
+    {
+      "id": "rg-093",
+      "category": "Fatto a mano",
+      "emoji": "🖼️",
+      "title": "A framed menu from a meal they still talk about",
+      "spicy": false
+    },
+    {
+      "id": "rg-094",
+      "category": "Fatto a mano",
+      "emoji": "🗺️",
+      "title": "A hand-drawn map of the stops on your first trip together",
+      "spicy": false
+    },
+    {
+      "id": "rg-095",
+      "category": "Fatto a mano",
+      "emoji": "🧵",
+      "title": "A keyring sewn from a piece of fabric that means something to them",
+      "spicy": false
+    },
+    {
+      "id": "rg-096",
+      "category": "Fatto a mano",
+      "emoji": "📖",
+      "title": "A pocket booklet of their signature sayings and when to use them",
+      "spicy": false
+    },
+    {
+      "id": "rg-097",
+      "category": "Fatto a mano",
+      "emoji": "🌶️",
+      "title": "Homemade spice blends mixed for the meals they cook most often",
+      "spicy": false
+    },
+    {
+      "id": "rg-098",
+      "category": "Viaggi",
+      "emoji": "🚲",
+      "title": "A cycle trip along a canal, with the train for the trip back",
+      "spicy": false
+    },
+    {
+      "id": "rg-099",
+      "category": "Viaggi",
+      "emoji": "⛴️",
+      "title": "A short ferry trip with lunch in the harbor on arrival",
+      "spicy": false
+    },
+    {
+      "id": "rg-100",
+      "category": "Viaggi",
+      "emoji": "♨️",
+      "title": "An off-season overnight stay in a little spa town",
+      "spicy": false
+    },
+    {
+      "id": "rg-101",
+      "category": "Viaggi",
+      "emoji": "📚",
+      "title": "A train day trip to visit three independent bookshops",
+      "spicy": false
+    },
+    {
+      "id": "rg-102",
+      "category": "Viaggi",
+      "emoji": "🏮",
+      "title": "A night in a small town during its lantern festival",
+      "spicy": false
+    },
+    {
+      "id": "rg-103",
+      "category": "Libri e cultura",
+      "emoji": "🗃️",
+      "title": "A copy of the local newspaper from the day they were born",
+      "spicy": false
+    },
+    {
+      "id": "rg-104",
+      "category": "Libri e cultura",
+      "emoji": "🏛️",
+      "title": "A tour of rooms normally closed to the public at a local museum",
+      "spicy": false
+    },
+    {
+      "id": "rg-105",
+      "category": "Libri e cultura",
+      "emoji": "🎧",
+      "title": "An audiobook from their childhood read by the original narrator",
+      "spicy": false
+    },
+    {
+      "id": "rg-106",
+      "category": "Libri e cultura",
+      "emoji": "✂️",
+      "title": "A kit for hand-binding a notebook of their own",
+      "spicy": false
+    },
+    {
+      "id": "rg-107",
+      "category": "Libri e cultura",
+      "emoji": "🥁",
+      "title": "A ticket to an orchestra’s open rehearsal",
+      "spicy": false
     }
   ]
 }

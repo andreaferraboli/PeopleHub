@@ -1,10 +1,14 @@
 package com.peoplehub.feature.games.trentasei
 
+import com.peoplehub.feature.games.deck.DeckParser
 import com.peoplehub.feature.games.deck.TrentaseiQuestion
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import java.io.File
 
 class TrentaseiPlanTest {
     private fun question(
@@ -25,15 +29,17 @@ class TrentaseiPlanTest {
     private val deck =
         listOf(
             question(13, 2),
+            question(38, TrentaseiPlan.BONUS_SET),
             question(2, 1),
             question(25, 3, activity = true),
             question(1, 1),
             question(12, 2),
             question(26, 3),
+            question(37, TrentaseiPlan.BONUS_SET),
         )
 
     @Test
-    fun `cards from the first set are the whole deck in question order`() {
+    fun `cards from the first set are the complete classic deck in question order`() {
         val cards = TrentaseiPlan.cardsFrom(deck, startSet = 1)
         assertEquals(listOf(1, 2, 12, 13, 25, 26), cards.map { it.number })
     }
@@ -82,5 +88,29 @@ class TrentaseiPlanTest {
 
         assertTrue(TrentaseiPlan.cardsFrom(deck, startSet = 3, played = played).isEmpty())
         assertEquals(listOf(25, 26), TrentaseiPlan.cardsFrom(deck, startSet = 3, played = played, replay = true).map { it.number })
+    }
+
+    @Test
+    fun `the bonus chapter skips played cards unless replay is enabled and never deals classic cards`() {
+        val played = setOf("q36-01", "q36-37")
+        val bonus = TrentaseiPlan.BONUS_SET
+
+        assertEquals(listOf(38), TrentaseiPlan.cardsFrom(deck, startSet = bonus, played = played).map { it.number })
+        assertEquals(listOf(37, 38), TrentaseiPlan.cardsFrom(deck, startSet = bonus, played = played, replay = true).map { it.number })
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["trentasei.json", "en/trentasei.json"])
+    fun `each asset contains 36 classic cards and 24 valid bonus questions`(path: String) {
+        val source = File("src/main/assets/games", path).readText(Charsets.UTF_8)
+        val deck = DeckParser.parseTrentasei(source).getOrThrow().questions
+        val classic = TrentaseiPlan.cardsFrom(deck, startSet = 1)
+        val bonus = TrentaseiPlan.cardsFrom(deck, startSet = TrentaseiPlan.BONUS_SET)
+        val numbers = (37..60).toList()
+
+        assertEquals((1..36).toList(), classic.map { it.number })
+        assertEquals(numbers, bonus.map { it.number })
+        assertEquals(numbers.map { "q36-$it" }, bonus.map { it.id })
+        assertTrue(bonus.all { it.kind == TrentaseiQuestion.KIND_GUESS && it.timerSeconds == null })
     }
 }

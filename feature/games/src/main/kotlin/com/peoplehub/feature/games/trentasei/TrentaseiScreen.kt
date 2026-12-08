@@ -15,6 +15,7 @@ import com.peoplehub.core.ui.components.SegmentedPill
 import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.feature.games.R
+import com.peoplehub.feature.games.deck.TrentaseiQuestion
 import com.peoplehub.feature.games.engine.TrentaseiRules
 import com.peoplehub.feature.games.play.GameScreen
 
@@ -49,7 +50,13 @@ fun TrentaseiScreen(
         showRounds = false,
         showSpicy = false,
         stageWarmth = STAGE_WARMTH,
-        setupScope = { setup -> stringResource(R.string.games_trentasei_scope, TrentaseiRules.roman(setup.startSet)) },
+        setupScope = { setup ->
+            if (setup.startSet == TrentaseiPlan.BONUS_SET) {
+                stringResource(R.string.games_trentasei_bonus)
+            } else {
+                stringResource(R.string.games_trentasei_scope, TrentaseiRules.roman(setup.startSet))
+            }
+        },
         setupExtra = { data ->
             StartSetPicker(
                 startSet = data.setup.startSet,
@@ -70,15 +77,25 @@ private fun StartSetPicker(
     modifier: Modifier = Modifier,
 ) {
     val c = PeopleHubTheme.colors
+    val bonus = startSet == TrentaseiPlan.BONUS_SET
+    val classicSet = if (bonus) SETS.first() else startSet
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PeopleHubTheme.spacing.sm)) {
-        CapsLabel(text = stringResource(R.string.games_trentasei_start_from))
+        CapsLabel(text = stringResource(R.string.games_trentasei_deck))
         SegmentedPill(
-            options = SETS.map { stringResource(R.string.games_trentasei_set_option, TrentaseiRules.roman(it)) },
-            selectedIndex = SETS.indexOf(startSet).coerceAtLeast(0),
-            onSelect = { onSelect(SETS[it]) },
+            options = listOf(stringResource(R.string.games_trentasei_classic), stringResource(R.string.games_trentasei_bonus)),
+            selectedIndex = if (bonus) 1 else 0,
+            onSelect = { onSelect(if (it == 1) TrentaseiPlan.BONUS_SET else classicSet) },
         )
+        if (!bonus) {
+            CapsLabel(text = stringResource(R.string.games_trentasei_start_from))
+            SegmentedPill(
+                options = SETS.map { stringResource(R.string.games_trentasei_set_option, TrentaseiRules.roman(it)) },
+                selectedIndex = SETS.indexOf(startSet).coerceAtLeast(0),
+                onSelect = { onSelect(SETS[it]) },
+            )
+        }
         Text(
-            text = stringResource(R.string.games_trentasei_resume_hint),
+            text = stringResource(if (bonus) R.string.games_trentasei_bonus_hint else R.string.games_trentasei_resume_hint),
             style = MaterialTheme.typography.bodySmall,
             color = c.text2,
         )
@@ -91,3 +108,11 @@ private fun StartSetPicker(
         }
     }
 }
+
+@Composable
+internal fun questionLabel(card: TrentaseiQuestion): String =
+    if (card.set == TrentaseiPlan.BONUS_SET) {
+        stringResource(R.string.games_trentasei_bonus_number, card.number - TrentaseiPlan.CLASSIC_QUESTION_COUNT)
+    } else {
+        stringResource(R.string.games_trentasei_question_number, card.number, TrentaseiRules.roman(card.set))
+    }

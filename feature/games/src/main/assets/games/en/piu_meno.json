@@ -765,6 +765,321 @@
       "forFemale": "Your boyfriend whispers things in your ear that you don't say out loud",
       "trait": "whispers things you don't say out loud",
       "spicy": true
+    },
+    {
+      "id": "pm-086",
+      "category": "Carattere",
+      "emoji": "🧦",
+      "forMale": "Your partner gives little mishaps names, from the missing sock to the sulking plant.",
+      "forFemale": "Your partner gives little mishaps names, from the missing sock to the sulking plant.",
+      "trait": "gives little mishaps funny names",
+      "spicy": false
+    },
+    {
+      "id": "pm-087",
+      "category": "Carattere",
+      "emoji": "🧁",
+      "forMale": "If a recipe goes wrong, your partner calls it an experiment and serves it anyway.",
+      "forFemale": "If a recipe goes wrong, your partner calls it an experiment and serves it anyway.",
+      "trait": "laughs off kitchen disasters",
+      "spicy": false
+    },
+    {
+      "id": "pm-088",
+      "category": "Carattere",
+      "emoji": "✏️",
+      "forMale": "Your partner keeps score, even when the only prize is the last cookie.",
+      "forFemale": "Your partner keeps score, even when the only prize is the last cookie.",
+      "trait": "keeps a running score for fun",
+      "spicy": false
+    },
+    {
+      "id": "pm-089",
+      "category": "Carattere",
+      "emoji": "🧑‍🍳",
+      "forMale": "When everyone freezes over the menu, your partner orders first to get things moving.",
+      "forFemale": "When everyone freezes over the menu, your partner orders first to get things moving.",
+      "trait": "breaks the ice when a group can’t decide",
+      "spicy": false
+    },
+    {
+      "id": "pm-090",
+      "category": "Carattere",
+      "emoji": "🎫",
+      "forMale": "Your partner chats with someone in line and comes back with half their life story.",
+      "forFemale": "Your partner chats with someone in line and comes back with half their life story.",
+      "trait": "strikes up conversations with strangers",
+      "spicy": false
+    },
+    {
+      "id": "pm-091",
+      "category": "Romanticismo",
+      "emoji": "📝",
+      "forMale": "Your partner leaves silly notes where you’ll find them hours later, even in the tea tin.",
+      "forFemale": "Your partner leaves silly notes where you’ll find them hours later, even in the tea tin.",
+      "trait": "hides little notes for you",
+      "spicy": false
+    },
+    {
+      "id": "pm-092",
+      "category": "Romanticismo",
+      "emoji": "🎧",
+      "forMale": "An unlikely song lands in your messages with a note: “This bit is us.”",
+      "forFemale": "An unlikely song lands in your messages with a note: “This bit is us.”",
+      "trait": "sends songs that capture something about you both",
+      "spicy": false
+    },
+    {
+      "id": "pm-093",
+      "category": "Romanticismo",
+      "emoji": "🌅",
+      "forMale": "Your partner suggests recreating your first date, including the worst thing you ordered.",
+      "forFemale": "Your partner suggests recreating your first date, including the worst thing you ordered.",
+      "trait": "recreates moments from your relationship",
+      "spicy": false
+    },
+    {
+      "id": "pm-094",
+      "category": "Romanticismo",
+      "emoji": "🥳",
+      "forMale": "Your partner makes an anniversary out of tiny milestones, like the day you built the bookcase.",
+      "forFemale": "Your partner makes an anniversary out of tiny milestones, like the day you built the bookcase.",
+      "trait": "makes a celebration out of tiny milestones",
+      "spicy": false
+    },
+    {
+      "id": "pm-095",
+      "category": "Romanticismo",
+      "emoji": "☔",
+      "forMale": "When rain ruins your plans, your partner sets the rug for an indoor picnic.",
+      "forFemale": "When rain ruins your plans, your partner sets the rug for an indoor picnic.",
+      "trait": "invents a date when plans fall through",
+      "spicy": false
+    },
+    {
+      "id": "pm-096",
+      "category": "Abitudini",
+      "emoji": "📱",
+      "forMale": "Your partner turns the phones face-down when a story deserves your full attention.",
+      "forFemale": "Your partner turns the phones face-down when a story deserves your full attention.",
+      "trait": "puts the phone away during a conversation",
+      "spicy": false
+    },
+    {
+      "id": "pm-097",
+      "category": "Abitudini",
+      "emoji": "🪟",
+      "forMale": "Your partner opens the window first thing, even when it feels like a freezer outside.",
+      "forFemale": "Your partner opens the window first thing, even when it feels like a freezer outside.",
+      "trait": "airs out the room first thing",
+      "spicy": false
+    },
+    {
+      "id": "pm-098",
+      "category": "Abitudini",
+      "emoji": "🧺",
+      "forMale": "Your partner checks pockets before doing the laundry and gives you an inventory of the loot.",
+      "forFemale": "Your partner checks pockets before doing the laundry and gives you an inventory of the loot.",
+      "trait": "checks pockets before doing laundry",
+      "spicy": false
+    },
+    {
+      "id": "pm-099",
+      "category": "Abitudini",
+      "emoji": "🎵",
+      "forMale": "Your partner puts on a song and sets a timer for the evening tidy-up.",
+      "forFemale": "Your partner puts on a song and sets a timer for the evening tidy-up.",
+      "trait": "makes tidying up a nightly music ritual",
+      "spicy": false
+    },
+    {
+      "id": "pm-100",
+      "category": "Abitudini",
+      "emoji": "🍞",
+      "forMale": "Your partner sets up breakfast the night before, mug already stationed by the kettle.",
+      "forFemale": "Your partner sets up breakfast the night before, mug already stationed by the kettle.",
+      "trait": "sets up breakfast the night before",
+      "spicy": false
+    },
+    {
+      "id": "pm-101",
+      "category": "Vita insieme",
+      "emoji": "🛠️",
+      "forMale": "Your partner reaches for the manual before asking for help with a mysterious screw.",
+      "forFemale": "Your partner reaches for the manual before asking for help with a mysterious screw.",
+      "trait": "reads the manual before assembling things",
+      "spicy": false
+    },
+    {
+      "id": "pm-102",
+      "category": "Vita insieme",
+      "emoji": "🛒",
+      "forMale": "Your partner sorts the grocery list by aisle like a heist map.",
+      "forFemale": "Your partner sorts the grocery list by aisle like a heist map.",
+      "trait": "organizes the grocery list by aisle",
+      "spicy": false
+    },
+    {
+      "id": "pm-103",
+      "category": "Vita insieme",
+      "emoji": "📦",
+      "forMale": "Your partner suggests a “maybe” box for things you can’t agree to keep or give away.",
+      "forFemale": "Your partner suggests a “maybe” box for things you can’t agree to keep or give away.",
+      "trait": "makes a “maybe” box for clutter you can’t decide on",
+      "spicy": false
+    },
+    {
+      "id": "pm-104",
+      "category": "Vita insieme",
+      "emoji": "🥶",
+      "forMale": "Your partner dates the containers, so nothing in the freezer becomes an archaeological find.",
+      "forFemale": "Your partner dates the containers, so nothing in the freezer becomes an archaeological find.",
+      "trait": "labels leftovers in the freezer",
+      "spicy": false
+    },
+    {
+      "id": "pm-105",
+      "category": "Vita insieme",
+      "emoji": "🪑",
+      "forMale": "When guests show up at short notice, your partner makes room with whatever chairs are around.",
+      "forFemale": "When guests show up at short notice, your partner makes room with whatever chairs are around.",
+      "trait": "improvises when guests drop by",
+      "spicy": false
+    },
+    {
+      "id": "pm-106",
+      "category": "Aspetto",
+      "emoji": "🧥",
+      "forMale": "Your partner asks for a second opinion on an outfit just to go downstairs for a package.",
+      "forFemale": "Your partner asks for a second opinion on an outfit just to go downstairs for a package.",
+      "trait": "asks for your opinion on what to wear",
+      "spicy": false
+    },
+    {
+      "id": "pm-107",
+      "category": "Aspetto",
+      "emoji": "🧢",
+      "forMale": "In group photos, your partner prefers a crooked candid over take ten of the posed shot.",
+      "forFemale": "In group photos, your partner prefers a crooked candid over take ten of the posed shot.",
+      "trait": "prefers candid photos",
+      "spicy": false
+    },
+    {
+      "id": "pm-108",
+      "category": "Aspetto",
+      "emoji": "🧦",
+      "forMale": "Your partner has a lucky accessory that reappears every time it matters.",
+      "forFemale": "Your partner has a lucky accessory that reappears every time it matters.",
+      "trait": "wears a lucky accessory on important days",
+      "spicy": false
+    },
+    {
+      "id": "pm-109",
+      "category": "Aspetto",
+      "emoji": "🧵",
+      "forMale": "Your partner wears damage like a trophy, with a bright patch and a story to go with it.",
+      "forFemale": "Your partner wears damage like a trophy, with a bright patch and a story to go with it.",
+      "trait": "uses visible patches to mend clothes",
+      "spicy": false
+    },
+    {
+      "id": "pm-110",
+      "category": "Aspetto",
+      "emoji": "👕",
+      "forMale": "Your partner suggests matching one small detail when the two of you go out.",
+      "forFemale": "Your partner suggests matching one small detail when the two of you go out.",
+      "trait": "suggests a small matching detail on outings",
+      "spicy": false
+    },
+    {
+      "id": "pm-111",
+      "category": "Comunicazione",
+      "emoji": "🧩",
+      "forMale": "When you vent, your partner asks “Listening ear or toolbox?” before giving advice.",
+      "forFemale": "When you vent, your partner asks “Listening ear or toolbox?” before giving advice.",
+      "trait": "asks whether you want advice or a listening ear",
+      "spicy": false
+    },
+    {
+      "id": "pm-112",
+      "category": "Comunicazione",
+      "emoji": "⏳",
+      "forMale": "When things get heated, your partner suggests ten minutes apart and a time to talk again.",
+      "forFemale": "When things get heated, your partner suggests ten minutes apart and a time to talk again.",
+      "trait": "suggests a break and a time to talk again",
+      "spicy": false
+    },
+    {
+      "id": "pm-113",
+      "category": "Comunicazione",
+      "emoji": "🖼️",
+      "forMale": "Your partner sends a photo of the meetup spot so even the lamppost is a clue.",
+      "forFemale": "Your partner sends a photo of the meetup spot so even the lamppost is a clue.",
+      "trait": "sends a visual landmark when meeting up",
+      "spicy": false
+    },
+    {
+      "id": "pm-114",
+      "category": "Comunicazione",
+      "emoji": "💬",
+      "forMale": "Your partner writes down the important stuff, even when you’re in the same room.",
+      "forFemale": "Your partner writes down the important stuff, even when you’re in the same room.",
+      "trait": "writes things out for important conversations",
+      "spicy": false
+    },
+    {
+      "id": "pm-115",
+      "category": "Comunicazione",
+      "emoji": "🔑",
+      "forMale": "At a party, your partner uses a code word to ask if it’s time to go.",
+      "forFemale": "At a party, your partner uses a code word to ask if it’s time to go.",
+      "trait": "uses a code word when you’re ready to leave a party",
+      "spicy": false
+    },
+    {
+      "id": "pm-116",
+      "category": "Tempo libero",
+      "emoji": "🗺️",
+      "forMale": "Your partner takes a detour on a walk to see a gloriously odd shop sign.",
+      "forFemale": "Your partner takes a detour on a walk to see a gloriously odd shop sign.",
+      "trait": "follows curiosities while out walking",
+      "spicy": false
+    },
+    {
+      "id": "pm-117",
+      "category": "Tempo libero",
+      "emoji": "🎬",
+      "forMale": "Your partner plans a movie night around a very specific theme like “late trains.”",
+      "forFemale": "Your partner plans a movie night around a very specific theme like “late trains.”",
+      "trait": "organizes movie nights around unusual themes",
+      "spicy": false
+    },
+    {
+      "id": "pm-118",
+      "category": "Tempo libero",
+      "emoji": "🚉",
+      "forMale": "On a free afternoon, your partner suggests getting off at a stop you’ve never tried.",
+      "forFemale": "On a free afternoon, your partner suggests getting off at a stop you’ve never tried.",
+      "trait": "explores a stop you’ve never visited",
+      "spicy": false
+    },
+    {
+      "id": "pm-119",
+      "category": "Tempo libero",
+      "emoji": "🃏",
+      "forMale": "Your partner asks for a board-game rematch as soon as the pieces are back in the box.",
+      "forFemale": "Your partner asks for a board-game rematch as soon as the pieces are back in the box.",
+      "trait": "asks for a rematch right away",
+      "spicy": false
+    },
+    {
+      "id": "pm-120",
+      "category": "Tempo libero",
+      "emoji": "📚",
+      "forMale": "Your partner browses a bookshop with you and asks you to pick their next book as a surprise.",
+      "forFemale": "Your partner browses a bookshop with you and asks you to pick their next book as a surprise.",
+      "trait": "swaps surprise book picks with you",
+      "spicy": false
     }
   ]
 }

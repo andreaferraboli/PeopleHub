@@ -251,6 +251,150 @@
       "category": "Album · Tradizioni",
       "prompt": "In a place where you spent a lot of time, what little rule did everyone follow even though it was never written down? How did you pick up on it?",
       "subject": "An unwritten rule"
+    },
+    {
+      "id": "al-043",
+      "category": "Album · Oggetti",
+      "prompt": "What was the one thing in the junk drawer that everybody noticed and nobody could explain? If you ever found out, what was it actually for?",
+      "subject": "The object nobody could explain"
+    },
+    {
+      "id": "al-044",
+      "category": "Album · Oggetti",
+      "prompt": "Was there a mug someone always claimed first? What did it look like, and who objected if it was already in use?",
+      "subject": "The coveted mug"
+    },
+    {
+      "id": "al-045",
+      "category": "Album · Oggetti",
+      "prompt": "Which appliance only worked if you knew a special trick, like pressing one corner or tapping it twice? What instructions would you have given a guest?",
+      "subject": "The button that needed coaxing"
+    },
+    {
+      "id": "al-046",
+      "category": "Album · Oggetti",
+      "prompt": "What was the first object someone handed you and said, “Your turn now”? What did you have to do with it?",
+      "subject": "The thing they trusted you with"
+    },
+    {
+      "id": "al-047",
+      "category": "Album · Oggetti",
+      "prompt": "What was saved for a special occasion so diligently that hardly anybody used it? Do you remember when it finally came out of the box?",
+      "subject": "The thing saved for best"
+    },
+    {
+      "id": "al-048",
+      "category": "Album · Oggetti",
+      "prompt": "What did everybody search for before it turned up in the least likely place? Where was it, and who found it?",
+      "subject": "The thing found in the wrong place"
+    },
+    {
+      "id": "al-049",
+      "category": "Album · Oggetti",
+      "prompt": "Do you remember getting something through a swap, however small? What did you trade for it, and would you do it again?",
+      "subject": "The swap you would make again"
+    },
+    {
+      "id": "al-050",
+      "category": "Album · Oggetti",
+      "prompt": "Is there a number you still remember because it was printed, carved or written on something you saw every day? What was it on?",
+      "subject": "The number you memorised"
+    },
+    {
+      "id": "al-051",
+      "category": "Album · Luoghi",
+      "prompt": "In a place where you often had to wait, was there one seat better than all the others? Where was it, and what made it strategic?",
+      "subject": "The best seat in the waiting area"
+    },
+    {
+      "id": "al-052",
+      "category": "Album · Luoghi",
+      "prompt": "What place did you know how to reach thanks to directions that only made sense to locals? How would you give them now to someone who has never been there?",
+      "subject": "Directions only locals understood"
+    },
+    {
+      "id": "al-053",
+      "category": "Album · Luoghi",
+      "prompt": "What street, courtyard or room looked completely different at a particular hour because the sun came round or a sign lit up? What did you go to see?",
+      "subject": "The place that changed with the light"
+    },
+    {
+      "id": "al-054",
+      "category": "Album · Luoghi",
+      "prompt": "When you went out to play, was there a spot that felt like the edge of another world even if it was only a few steps from home? Where was that boundary?",
+      "subject": "The boundary that mattered"
+    },
+    {
+      "id": "al-055",
+      "category": "Album · Luoghi",
+      "prompt": "Do you remember a perfect spot to sit off to the side and hear what was happening around you? What could you listen to from there?",
+      "subject": "The spot to listen to the world"
+    },
+    {
+      "id": "al-056",
+      "category": "Album · Luoghi",
+      "prompt": "What route made you feel you could find your way on your own for the first time? Which turn still made you hesitate?",
+      "subject": "The first route you knew alone"
+    },
+    {
+      "id": "al-057",
+      "category": "Album · Luoghi",
+      "prompt": "When a group scattered, where did you know everyone would eventually meet again? What was at that spot?",
+      "subject": "The place everyone came back to"
+    },
+    {
+      "id": "al-058",
+      "category": "Album · Luoghi",
+      "prompt": "What place did you revisit after a long time and smile at because of something new or something that had somehow stayed exactly the same?",
+      "subject": "A place that changed in a funny way"
+    },
+    {
+      "id": "al-059",
+      "category": "Album · Tradizioni",
+      "prompt": "How did you keep track of something together, whether it was points in a card game or days until someone arrived? What did you use to keep count?",
+      "subject": "The way you kept count"
+    },
+    {
+      "id": "al-060",
+      "category": "Album · Tradizioni",
+      "prompt": "Was there a sound, a look or an innocent phrase someone used to signal “let’s change the subject”? When did it come out?",
+      "subject": "The cue to change the subject"
+    },
+    {
+      "id": "al-061",
+      "category": "Album · Tradizioni",
+      "prompt": "When someone rang the bell early, what operation kicked in automatically? Where did the things cleared away at the last minute end up?",
+      "subject": "The last-minute tidy-up"
+    },
+    {
+      "id": "al-062",
+      "category": "Album · Tradizioni",
+      "prompt": "What rule did you use to divide something when there was less than expected? When did it work brilliantly or spark a debate?",
+      "subject": "The rule for sharing something scarce"
+    },
+    {
+      "id": "al-063",
+      "category": "Album · Tradizioni",
+      "prompt": "What made-up or mispronounced word did your group use as if it were perfectly normal? What did it mean, and who started saying it that way?",
+      "subject": "The word that belonged to your group"
+    },
+    {
+      "id": "al-064",
+      "category": "Album · Tradizioni",
+      "prompt": "What did someone predict with complete confidence whenever something particular happened, like the first thunderstorm or the start of a trip? Were they right?",
+      "subject": "The prediction someone always made"
+    },
+    {
+      "id": "al-065",
+      "category": "Album · Tradizioni",
+      "prompt": "When a person missed a get-together, was there something you always saved for them or told them about later? What was it?",
+      "subject": "The custom for whoever was missing"
+    },
+    {
+      "id": "al-066",
+      "category": "Album · Tradizioni",
+      "prompt": "What always happened just before your group actually left, even after everyone had said they were ready? Who usually did it?",
+      "subject": "The signal that it was really time to go"
     }
   ]
 }

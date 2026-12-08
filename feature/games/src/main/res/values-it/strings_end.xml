@@ -27,7 +27,7 @@
     <string name="games_recap_expand">Mostra le carte</string>
     <string name="games_recap_collapse">Nascondi le carte</string>
     <string name="games_recap_both">Entrambi</string>
-    <string name="games_recap_timeout">tempo scaduto</string>
+    <string name="games_recap_no_guess">Nessuna ipotesi</string>
     <plurals name="games_recap_skipped">
         <item quantity="one">%1$d carta saltata</item>
         <item quantity="many">%1$d carte saltate</item>

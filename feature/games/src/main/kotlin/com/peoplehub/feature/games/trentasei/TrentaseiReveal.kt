@@ -111,7 +111,7 @@ internal fun TrentaseiReveal(
                     .padding(start = spacing.xl, end = spacing.xl, top = spacing.m, bottom = VellutoElevation.GlowRoom),
             verticalArrangement = Arrangement.spacedBy(spacing.l),
         ) {
-            CapsLabel(text = stringResource(R.string.games_trentasei_question_number, card.number, TrentaseiRules.roman(card.set)))
+            CapsLabel(text = questionLabel(card))
             Text(
                 text = TrentaseiRules.prompt(card, turn.person.gender),
                 style = MaterialTheme.typography.titleLarge,
@@ -164,18 +164,20 @@ internal fun TrentaseiReveal(
 /** The front of the reveal card: the game's card back with a lock in its seal. */
 @Composable
 private fun SealedFace(accent: GameAccent) {
+    val c = PeopleHubTheme.colors
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CardBack(accent = accent, modifier = Modifier.fillMaxSize())
+        CardBack(accent = accent, artwork = R.drawable.games_letters, modifier = Modifier.fillMaxSize())
+        Box(Modifier.matchParentSize().background(c.bg.copy(alpha = 0.60f), VellutoShapes.CardSmall))
         Icon(
             imageVector = VellutoIcons.Lock,
             contentDescription = null,
-            tint = accent.onFill,
+            tint = c.text,
             modifier = Modifier.size(22.dp),
         )
         Text(
             text = stringResource(R.string.games_trentasei_sealed),
             style = MaterialTheme.typography.labelLarge,
-            color = accent.onFill,
+            color = c.text,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = PeopleHubTheme.spacing.xl),
         )
     }

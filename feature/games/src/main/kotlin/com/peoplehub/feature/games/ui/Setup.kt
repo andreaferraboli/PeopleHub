@@ -1,5 +1,6 @@
 package com.peoplehub.feature.games.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -72,6 +74,7 @@ fun GameSetupContent(
     showRounds: Boolean = true,
     showSpicy: Boolean = true,
     requireGender: Boolean = true,
+    @DrawableRes artwork: Int,
     scope: String? = null,
     extra: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -98,7 +101,16 @@ fun GameSetupContent(
             PersonAvatar(initials = person.initials, photoPath = person.photoPath, size = 52.dp, ringColor = accent.fill)
             CapsLabel(text = stringResource(R.string.games_with_person, person.firstName))
         }
-        Column(modifier = Modifier.riseIn(1), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        GameArtwork(
+            artwork = artwork,
+            modifier =
+                Modifier
+                    .riseIn(1)
+                    .fillMaxWidth()
+                    .height(140.dp)
+                    .clip(VellutoShapes.CardLarge),
+        )
+        Column(modifier = Modifier.riseIn(2), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DisplayTitle(text = title, style = MaterialTheme.typography.displayMedium)
             Text(text = description, style = MaterialTheme.typography.bodyMedium, color = c.text2)
         }

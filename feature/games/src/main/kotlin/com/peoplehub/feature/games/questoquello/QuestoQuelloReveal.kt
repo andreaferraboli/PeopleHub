@@ -1,5 +1,6 @@
 package com.peoplehub.feature.games.questoquello
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -103,11 +104,13 @@ private val MarkerSize = 44.dp
 @Composable
 internal fun QuestoQuelloReveal(
     turn: RevealTurn<QuestoQuelloPair>,
+    timed: Boolean,
     onNext: () -> Unit,
 ) {
     val c = PeopleHubTheme.colors
     val spacing = PeopleHubTheme.spacing
     val reduced = PeopleHubTheme.motion.reduced
+    val manualAdvance = reduced || !timed
     val pairs = QuestoQuelloSequence.playable(turn.ritual)
     val position = QuestoQuelloSequence.positionOf(pairs, turn.index)
     val celebration = QuestoQuelloSequence.celebrationOf(turn.ritual, turn.index)
@@ -119,8 +122,8 @@ internal fun QuestoQuelloReveal(
             next()
         }
     }
-    LaunchedEffect(turn.index, reduced) {
-        if (reduced) return@LaunchedEffect
+    LaunchedEffect(turn.index, manualAdvance) {
+        if (manualAdvance) return@LaunchedEffect
         delay(if (celebration == Celebration.BURST) HOLD_BURST_MILLIS else HOLD_MILLIS)
         advance()
     }
@@ -130,7 +133,7 @@ internal fun QuestoQuelloReveal(
             Modifier
                 .fillMaxSize()
                 .then(
-                    if (reduced) {
+                    if (manualAdvance) {
                         Modifier
                     } else {
                         Modifier.clickable(
@@ -175,9 +178,9 @@ internal fun QuestoQuelloReveal(
                 label = "reveal",
                 modifier = Modifier.fillMaxWidth().weight(1f),
             ) { shown ->
-                RevealPair(turn = shown)
+                RevealPair(turn = shown, timed = timed)
             }
-            if (reduced) {
+            if (manualAdvance) {
                 VellutoButton(text = nextLabel, onClick = advance, modifier = Modifier.fillMaxWidth())
             } else {
                 Text(
@@ -203,7 +206,10 @@ internal fun QuestoQuelloReveal(
  * on Andrea's guess, then the outcome on the seam with its effect (hearts or shake).
  */
 @Composable
-private fun RevealPair(turn: RevealTurn<QuestoQuelloPair>) {
+private fun RevealPair(
+    turn: RevealTurn<QuestoQuelloPair>,
+    timed: Boolean,
+) {
     val reduced = PeopleHubTheme.motion.reduced
     val easing = PeopleHubTheme.motion.easing
     val haptic = LocalHapticFeedback.current
@@ -262,9 +268,15 @@ private fun RevealPair(turn: RevealTurn<QuestoQuelloPair>) {
             )
         }
         if (landed) {
+            val missingGuess =
+                when {
+                    item.guess != null -> null
+                    timed -> R.string.games_questo_quello_timeout
+                    else -> R.string.games_recap_no_guess
+                }
             OutcomeBadge(
                 outcome = item.outcome,
-                timedOut = item.guess == null,
+                missingGuess = missingGuess,
                 modifier = Modifier.align(Alignment.Center),
             )
         }
@@ -346,7 +358,7 @@ private fun RevealHalf(
 @Composable
 private fun OutcomeBadge(
     outcome: GameOutcome?,
-    timedOut: Boolean,
+    @StringRes missingGuess: Int?,
     modifier: Modifier = Modifier,
 ) {
     val c = PeopleHubTheme.colors
@@ -358,8 +370,8 @@ private fun OutcomeBadge(
     val match = outcome == GameOutcome.MATCH
     val tone = outcomeStyle(if (match) GameOutcome.MATCH else GameOutcome.MISS)
     val label =
-        if (!match && timedOut) {
-            stringResource(tone.label) + " · " + stringResource(R.string.games_questo_quello_timeout)
+        if (!match && missingGuess != null) {
+            stringResource(tone.label) + " · " + stringResource(missingGuess)
         } else {
             stringResource(tone.label)
         }

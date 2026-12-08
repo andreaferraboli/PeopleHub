@@ -65,7 +65,11 @@ object DeckLocalization {
         canonical.copy(
             cards =
                 overlay(canonical.cards, translated?.cards, PortraitCard::id) { card, t ->
-                    card.copy(prompt = t.prompt, subject = t.subject, options = t.options)
+                    if (card.options.size == t.options.size) {
+                        card.copy(prompt = t.prompt, subject = t.subject, options = t.options)
+                    } else {
+                        card
+                    }
                 },
         )
 

@@ -324,6 +324,222 @@
       "timerSeconds": 480,
       "forMale": "Share a personal problem and ask the person in front of you how they would handle it. Then ask them to tell you how it seems you are feeling about that problem.",
       "forFemale": "Share a personal problem and ask the person in front of you how they would handle it. Then ask them to tell you how it seems you are feeling about that problem."
+    },
+    {
+      "id": "q36-37",
+      "number": 37,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What word did you mispronounce for years before someone corrected you? Where did you find out?",
+      "forFemale": "What word did you mispronounce for years before someone corrected you? Where did you find out?"
+    },
+    {
+      "id": "q36-38",
+      "number": 38,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What’s the strangest compliment you’ve received that, on reflection, describes you pretty well?",
+      "forFemale": "What’s the strangest compliment you’ve received that, on reflection, describes you pretty well?"
+    },
+    {
+      "id": "q36-39",
+      "number": 39,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What little thing do you do in your own particular order? Which step would make the least sense to anyone else?",
+      "forFemale": "What little thing do you do in your own particular order? Which step would make the least sense to anyone else?"
+    },
+    {
+      "id": "q36-40",
+      "number": 40,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Think of the last thing you bought that made someone laugh. What was it, and did you ever use it?",
+      "forFemale": "Think of the last thing you bought that made someone laugh. What was it, and did you ever use it?"
+    },
+    {
+      "id": "q36-41",
+      "number": 41,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What oddly specific thing do people always ask your advice about? What do you usually tell them?",
+      "forFemale": "What oddly specific thing do people always ask your advice about? What do you usually tell them?"
+    },
+    {
+      "id": "q36-42",
+      "number": 42,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What minor mishap did you solve with an unlikely object? What did you use, and why did it work?",
+      "forFemale": "What minor mishap did you solve with an unlikely object? What did you use, and why did it work?"
+    },
+    {
+      "id": "q36-43",
+      "number": 43,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What tiny issue do you have surprisingly strong feelings about? How did you find out?",
+      "forFemale": "What tiny issue do you have surprisingly strong feelings about? How did you find out?"
+    },
+    {
+      "id": "q36-44",
+      "number": 44,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What did you once dismiss but would now defend with a three-slide presentation? Who changed your mind?",
+      "forFemale": "What did you once dismiss but would now defend with a three-slide presentation? Who changed your mind?"
+    },
+    {
+      "id": "q36-45",
+      "number": 45,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What did you once find on your shopping list that you couldn’t remember writing or make sense of?",
+      "forFemale": "What did you once find on your shopping list that you couldn’t remember writing or make sense of?"
+    },
+    {
+      "id": "q36-46",
+      "number": 46,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What kind of breakage makes you want to stop whatever you’re doing and fix it immediately?",
+      "forFemale": "What kind of breakage makes you want to stop whatever you’re doing and fix it immediately?"
+    },
+    {
+      "id": "q36-47",
+      "number": 47,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What outing did you say yes to mainly because of the people going? What surprised you?",
+      "forFemale": "What outing did you say yes to mainly because of the people going? What surprised you?"
+    },
+    {
+      "id": "q36-48",
+      "number": 48,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "When you’re really enjoying an evening with a group, what’s the first thing you stop checking?",
+      "forFemale": "When you’re really enjoying an evening with a group, what’s the first thing you stop checking?"
+    },
+    {
+      "id": "q36-49",
+      "number": 49,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Who made you feel at home by offering you something completely ordinary? What was it?",
+      "forFemale": "Who made you feel at home by offering you something completely ordinary? What was it?"
+    },
+    {
+      "id": "q36-50",
+      "number": 50,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What words of encouragement actually help when you get stuck? Who first said them to you, if you remember?",
+      "forFemale": "What words of encouragement actually help when you get stuck? Who first said them to you, if you remember?"
+    },
+    {
+      "id": "q36-51",
+      "number": 51,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What help did you turn down out of politeness, only to think, ‘Actually, I could really have used that’?",
+      "forFemale": "What help did you turn down out of politeness, only to think, ‘Actually, I could really have used that’?"
+    },
+    {
+      "id": "q36-52",
+      "number": 52,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "Which task do you nearly always take on when a group makes plans? Do you like doing it or would you rather take turns?",
+      "forFemale": "Which task do you nearly always take on when a group makes plans? Do you like doing it or would you rather take turns?"
+    },
+    {
+      "id": "q36-53",
+      "number": 53,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What part of your routine works better since you stopped doing it the way you were taught?",
+      "forFemale": "What part of your routine works better since you stopped doing it the way you were taught?"
+    },
+    {
+      "id": "q36-54",
+      "number": 54,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What skill did you learn just well enough to get by? What would you like to be a little better at?",
+      "forFemale": "What skill did you learn just well enough to get by? What would you like to be a little better at?"
+    },
+    {
+      "id": "q36-55",
+      "number": 55,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What’s your own telltale sign that it’s time to take a break? How do you spot it?",
+      "forFemale": "What’s your own telltale sign that it’s time to take a break? How do you spot it?"
+    },
+    {
+      "id": "q36-56",
+      "number": 56,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What did you start doing to meet a deadline and keep doing simply because you liked it?",
+      "forFemale": "What did you start doing to meet a deadline and keep doing simply because you liked it?"
+    },
+    {
+      "id": "q36-57",
+      "number": 57,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What everyday thing have you stopped buying because you prefer making it? If nothing comes to mind, what would you like to try making?",
+      "forFemale": "What everyday thing have you stopped buying because you prefer making it? If nothing comes to mind, what would you like to try making?"
+    },
+    {
+      "id": "q36-58",
+      "number": 58,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What did you do recently that you enjoyed even though it turned out badly? Which part did you actually enjoy?",
+      "forFemale": "What did you do recently that you enjoyed even though it turned out badly? Which part did you actually enjoy?"
+    },
+    {
+      "id": "q36-59",
+      "number": 59,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What would convince someone who barely knows you that there’s a side of you they’d never expect? Tell us about a time it showed.",
+      "forFemale": "What would convince someone who barely knows you that there’s a side of you they’d never expect? Tell us about a time it showed."
+    },
+    {
+      "id": "q36-60",
+      "number": 60,
+      "set": 4,
+      "kind": "guess",
+      "timerSeconds": null,
+      "forMale": "What little pocket of free time would you like to reclaim once a month? What would you do with it?",
+      "forFemale": "What little pocket of free time would you like to reclaim once a month? What would you do with it?"
     }
   ]
 }

@@ -1417,6 +1417,474 @@
         "emoji": "🛏️"
       },
       "spicy": true
+    },
+    {
+      "id": "qq-110",
+      "category": "Cibo",
+      "a": {
+        "label": "Mop up every drop",
+        "emoji": "🍝"
+      },
+      "b": {
+        "label": "Save room for dessert",
+        "emoji": "🍮"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-111",
+      "category": "Cibo",
+      "a": {
+        "label": "Fries to pinch",
+        "emoji": "🥔"
+      },
+      "b": {
+        "label": "Your own off-limits fries",
+        "emoji": "🍟"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-112",
+      "category": "Cibo",
+      "a": {
+        "label": "Takeout leftovers for breakfast",
+        "emoji": "🥡"
+      },
+      "b": {
+        "label": "Pancakes for dinner",
+        "emoji": "🥞"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-113",
+      "category": "Cibo",
+      "a": {
+        "label": "One bite of everything",
+        "emoji": "🥟"
+      },
+      "b": {
+        "label": "Seconds of the best dish",
+        "emoji": "🍲"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-114",
+      "category": "Weekend",
+      "a": {
+        "label": "Flea-market treasure hunt",
+        "emoji": "🏚️"
+      },
+      "b": {
+        "label": "Two hours in the same café",
+        "emoji": "☕"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-115",
+      "category": "Weekend",
+      "a": {
+        "label": "Look for stones by the river",
+        "emoji": "🪨"
+      },
+      "b": {
+        "label": "Browse museums for free",
+        "emoji": "🏛️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-116",
+      "category": "Weekend",
+      "a": {
+        "label": "A photo at every stop",
+        "emoji": "📸"
+      },
+      "b": {
+        "label": "Keep only the ticket stubs",
+        "emoji": "🎟️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-117",
+      "category": "Weekend",
+      "a": {
+        "label": "A bike ride with no destination",
+        "emoji": "🚲"
+      },
+      "b": {
+        "label": "Finish that project at home",
+        "emoji": "🛠️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-118",
+      "category": "Abitudini",
+      "a": {
+        "label": "Check off three easy tasks",
+        "emoji": "📋"
+      },
+      "b": {
+        "label": "Get the worst task out of the way",
+        "emoji": "🧗"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-119",
+      "category": "Abitudini",
+      "a": {
+        "label": "Fresh air first thing",
+        "emoji": "🪟"
+      },
+      "b": {
+        "label": "Warm socks first thing",
+        "emoji": "🧦"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-120",
+      "category": "Abitudini",
+      "a": {
+        "label": "Bag ready by the door",
+        "emoji": "🎒"
+      },
+      "b": {
+        "label": "Everything in your coat pockets",
+        "emoji": "🧥"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-121",
+      "category": "Abitudini",
+      "a": {
+        "label": "Use the last roll to the end",
+        "emoji": "🧻"
+      },
+      "b": {
+        "label": "Stock up before the last roll",
+        "emoji": "📦"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-122",
+      "category": "Carattere",
+      "a": {
+        "label": "Ask for help at the first snag",
+        "emoji": "🤝"
+      },
+      "b": {
+        "label": "Figure out the snag yourself",
+        "emoji": "🧩"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-123",
+      "category": "Carattere",
+      "a": {
+        "label": "Make a joke about the slipup",
+        "emoji": "🧁"
+      },
+      "b": {
+        "label": "Own the slipup and move on",
+        "emoji": "📣"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-124",
+      "category": "Carattere",
+      "a": {
+        "label": "Guide someone who got lost",
+        "emoji": "🧭"
+      },
+      "b": {
+        "label": "Show them the route on a map",
+        "emoji": "🗺️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-125",
+      "category": "Carattere",
+      "a": {
+        "label": "Fix it wonky today",
+        "emoji": "🧵"
+      },
+      "b": {
+        "label": "Wait for the right patch",
+        "emoji": "🪡"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-126",
+      "category": "Viaggi",
+      "a": {
+        "label": "The first bakery to open",
+        "emoji": "🥐"
+      },
+      "b": {
+        "label": "The last diner to close",
+        "emoji": "🌆"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-127",
+      "category": "Viaggi",
+      "a": {
+        "label": "A landmark at dawn without crowds",
+        "emoji": "🗿"
+      },
+      "b": {
+        "label": "A lively neighborhood at dusk",
+        "emoji": "🏮"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-128",
+      "category": "Viaggi",
+      "a": {
+        "label": "Take the local bus through villages",
+        "emoji": "🚌"
+      },
+      "b": {
+        "label": "An all-access metro pass",
+        "emoji": "🚇"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-129",
+      "category": "Viaggi",
+      "a": {
+        "label": "A postcard from the trip",
+        "emoji": "📮"
+      },
+      "b": {
+        "label": "Spices from the market",
+        "emoji": "🧂"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-130",
+      "category": "Musica",
+      "a": {
+        "label": "Front row at the gig",
+        "emoji": "🎸"
+      },
+      "b": {
+        "label": "Watch from near the exit",
+        "emoji": "🎟️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-131",
+      "category": "Musica",
+      "a": {
+        "label": "The cooking remix",
+        "emoji": "🧑‍🍳"
+      },
+      "b": {
+        "label": "Quiet to hear the pan sizzle",
+        "emoji": "🔈"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-132",
+      "category": "Musica",
+      "a": {
+        "label": "A song with every word understood",
+        "emoji": "🖊️"
+      },
+      "b": {
+        "label": "A tune to sing with made-up words",
+        "emoji": "🎹"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-133",
+      "category": "Musica",
+      "a": {
+        "label": "An album with no skipping",
+        "emoji": "💽"
+      },
+      "b": {
+        "label": "One catchy chorus on repeat",
+        "emoji": "🔁"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-134",
+      "category": "Film e serie",
+      "a": {
+        "label": "Go in without watching the trailer",
+        "emoji": "🎞️"
+      },
+      "b": {
+        "label": "Choose after three trailers",
+        "emoji": "🎬"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-135",
+      "category": "Film e serie",
+      "a": {
+        "label": "Show the monster in five minutes",
+        "emoji": "👾"
+      },
+      "b": {
+        "label": "Only glimpse the monster at the end",
+        "emoji": "🌫️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-136",
+      "category": "Film e serie",
+      "a": {
+        "label": "Terrible movie, great commentary",
+        "emoji": "🌋"
+      },
+      "b": {
+        "label": "Great movie, absolute silence",
+        "emoji": "🤫"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-137",
+      "category": "Film e serie",
+      "a": {
+        "label": "Talk through the ending right away",
+        "emoji": "🗨️"
+      },
+      "b": {
+        "label": "A quiet walk after the credits",
+        "emoji": "🚶"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-138",
+      "category": "Casa",
+      "a": {
+        "label": "A hallway bench for dropping things",
+        "emoji": "🚪"
+      },
+      "b": {
+        "label": "Every key on its own hook",
+        "emoji": "🧺"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-139",
+      "category": "Casa",
+      "a": {
+        "label": "A chair in the sun by the window",
+        "emoji": "🪟"
+      },
+      "b": {
+        "label": "A nook with a lamp and blanket",
+        "emoji": "🧶"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-140",
+      "category": "Casa",
+      "a": {
+        "label": "Mismatched pots on the windowsill",
+        "emoji": "🪴"
+      },
+      "b": {
+        "label": "One enormous plant",
+        "emoji": "🌿"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-141",
+      "category": "Casa",
+      "a": {
+        "label": "A drawer for mystery cables",
+        "emoji": "🧰"
+      },
+      "b": {
+        "label": "A label on every cable",
+        "emoji": "🏷️"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-142",
+      "category": "Amore",
+      "a": {
+        "label": "A pastry picked up on the way",
+        "emoji": "🥐"
+      },
+      "b": {
+        "label": "Twenty minutes together by the window",
+        "emoji": "🪟"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-143",
+      "category": "Amore",
+      "a": {
+        "label": "A thoughtful gift that fixes a problem",
+        "emoji": "🔧"
+      },
+      "b": {
+        "label": "A little gift just for the laugh",
+        "emoji": "🪩"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-144",
+      "category": "Amore",
+      "a": {
+        "label": "Make up a tradition today",
+        "emoji": "🛋️"
+      },
+      "b": {
+        "label": "Recreate a photo from years ago",
+        "emoji": "📷"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-145",
+      "category": "Amore",
+      "a": {
+        "label": "An hour cooking in aprons together",
+        "emoji": "🍝"
+      },
+      "b": {
+        "label": "Each with a book on the couch",
+        "emoji": "📚"
+      },
+      "spicy": false
     }
   ]
 }

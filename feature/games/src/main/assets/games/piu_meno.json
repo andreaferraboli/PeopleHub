@@ -765,6 +765,321 @@
       "forFemale": "Il tuo fidanzato ti sussurra all'orecchio cose che non si dicono ad alta voce",
       "trait": "sussurra cose che non si dicono ad alta voce",
       "spicy": true
+    },
+    {
+      "id": "pm-086",
+      "category": "Carattere",
+      "emoji": "🧦",
+      "forMale": "Chi sta con te battezza le piccole sfortune, dal calzino scomparso alla pianta offesa.",
+      "forFemale": "Chi sta con te battezza le piccole sfortune, dal calzino scomparso alla pianta offesa.",
+      "trait": "dà nomi buffi ai piccoli guai",
+      "spicy": false
+    },
+    {
+      "id": "pm-087",
+      "category": "Carattere",
+      "emoji": "🧁",
+      "forMale": "Quando una ricetta va storta, chi sta con te la ribattezza «esperimento» e la serve lo stesso.",
+      "forFemale": "Quando una ricetta va storta, chi sta con te la ribattezza «esperimento» e la serve lo stesso.",
+      "trait": "prende con ironia le ricette venute male",
+      "spicy": false
+    },
+    {
+      "id": "pm-088",
+      "category": "Carattere",
+      "emoji": "✏️",
+      "forMale": "La persona con cui stai tiene il conto delle vostre sfide, anche se in palio c’è solo l’ultimo biscotto.",
+      "forFemale": "La persona con cui stai tiene il conto delle vostre sfide, anche se in palio c’è solo l’ultimo biscotto.",
+      "trait": "tiene il punteggio per gioco",
+      "spicy": false
+    },
+    {
+      "id": "pm-089",
+      "category": "Carattere",
+      "emoji": "🧑‍🍳",
+      "forMale": "Se il gruppo esita davanti al menu, chi sta con te ordina per primo e rompe l’incantesimo.",
+      "forFemale": "Se il gruppo esita davanti al menu, chi sta con te ordina per primo e rompe l’incantesimo.",
+      "trait": "si espone per sbloccare decisioni di gruppo",
+      "spicy": false
+    },
+    {
+      "id": "pm-090",
+      "category": "Carattere",
+      "emoji": "🎫",
+      "forMale": "Chi sta con te attacca discorso con chi è in fila e torna con mezza biografia.",
+      "forFemale": "Chi sta con te attacca discorso con chi è in fila e torna con mezza biografia.",
+      "trait": "fa conversazione con gli sconosciuti",
+      "spicy": false
+    },
+    {
+      "id": "pm-091",
+      "category": "Romanticismo",
+      "emoji": "📝",
+      "forMale": "Chi sta con te lascia messaggi assurdi dove li troverai ore dopo, perfino nella scatola del tè.",
+      "forFemale": "Chi sta con te lascia messaggi assurdi dove li troverai ore dopo, perfino nella scatola del tè.",
+      "trait": "nasconde bigliettini a sorpresa",
+      "spicy": false
+    },
+    {
+      "id": "pm-092",
+      "category": "Romanticismo",
+      "emoji": "🎧",
+      "forMale": "Vi arriva una canzone improbabile con un messaggio: «Questa parte siamo noi».",
+      "forFemale": "Vi arriva una canzone improbabile con un messaggio: «Questa parte siamo noi».",
+      "trait": "dedica canzoni per dettagli che vi somigliano",
+      "spicy": false
+    },
+    {
+      "id": "pm-093",
+      "category": "Romanticismo",
+      "emoji": "🌅",
+      "forMale": "Chi sta con te propone di rifare il primo appuntamento, inclusa la scelta più sbagliata del menu.",
+      "forFemale": "Chi sta con te propone di rifare il primo appuntamento, inclusa la scelta più sbagliata del menu.",
+      "trait": "ricrea momenti della vostra storia",
+      "spicy": false
+    },
+    {
+      "id": "pm-094",
+      "category": "Romanticismo",
+      "emoji": "🥳",
+      "forMale": "La persona con cui stai inventa una ricorrenza per traguardi minuscoli, tipo il giorno del mobile montato.",
+      "forFemale": "La persona con cui stai inventa una ricorrenza per traguardi minuscoli, tipo il giorno del mobile montato.",
+      "trait": "festeggia i traguardi minuscoli",
+      "spicy": false
+    },
+    {
+      "id": "pm-095",
+      "category": "Romanticismo",
+      "emoji": "☔",
+      "forMale": "Quando piove sul vostro piano, chi sta con te apparecchia per un picnic sul tappeto.",
+      "forFemale": "Quando piove sul vostro piano, chi sta con te apparecchia per un picnic sul tappeto.",
+      "trait": "inventa appuntamenti quando saltano i piani",
+      "spicy": false
+    },
+    {
+      "id": "pm-096",
+      "category": "Abitudini",
+      "emoji": "📱",
+      "forMale": "Chi sta con te mette i telefoni a faccia in giù quando inizia un racconto che merita attenzione.",
+      "forFemale": "Chi sta con te mette i telefoni a faccia in giù quando inizia un racconto che merita attenzione.",
+      "trait": "mette via il telefono quando conversate",
+      "spicy": false
+    },
+    {
+      "id": "pm-097",
+      "category": "Abitudini",
+      "emoji": "🪟",
+      "forMale": "La persona con cui stai apre subito la finestra al risveglio, anche quando il mondo sembra un freezer.",
+      "forFemale": "La persona con cui stai apre subito la finestra al risveglio, anche quando il mondo sembra un freezer.",
+      "trait": "arieggia la stanza al risveglio",
+      "spicy": false
+    },
+    {
+      "id": "pm-098",
+      "category": "Abitudini",
+      "emoji": "🧺",
+      "forMale": "Chi sta con te svuota le tasche prima del bucato e riconsegna il bottino con tanto di inventario.",
+      "forFemale": "Chi sta con te svuota le tasche prima del bucato e riconsegna il bottino con tanto di inventario.",
+      "trait": "controlla le tasche prima del bucato",
+      "spicy": false
+    },
+    {
+      "id": "pm-099",
+      "category": "Abitudini",
+      "emoji": "🎵",
+      "forMale": "La persona con cui stai mette su una canzone e fa partire il cronometro per il riordino della sera.",
+      "forFemale": "La persona con cui stai mette su una canzone e fa partire il cronometro per il riordino della sera.",
+      "trait": "trasforma il riordino in un rituale musicale",
+      "spicy": false
+    },
+    {
+      "id": "pm-100",
+      "category": "Abitudini",
+      "emoji": "🍞",
+      "forMale": "Chi sta con te prepara la colazione la sera prima, fino alla tazza già appostata vicino al bollitore.",
+      "forFemale": "Chi sta con te prepara la colazione la sera prima, fino alla tazza già appostata vicino al bollitore.",
+      "trait": "prepara la colazione la sera prima",
+      "spicy": false
+    },
+    {
+      "id": "pm-101",
+      "category": "Vita insieme",
+      "emoji": "🛠️",
+      "forMale": "Davanti a una vite misteriosa, chi sta con te chiede prima il manuale e poi il tuo aiuto.",
+      "forFemale": "Davanti a una vite misteriosa, chi sta con te chiede prima il manuale e poi il tuo aiuto.",
+      "trait": "legge le istruzioni prima di montare qualcosa",
+      "spicy": false
+    },
+    {
+      "id": "pm-102",
+      "category": "Vita insieme",
+      "emoji": "🛒",
+      "forMale": "Chi sta con te organizza la lista della spesa per corsie, come la mappa di un colpo in banca.",
+      "forFemale": "Chi sta con te organizza la lista della spesa per corsie, come la mappa di un colpo in banca.",
+      "trait": "ordina la spesa per corsie",
+      "spicy": false
+    },
+    {
+      "id": "pm-103",
+      "category": "Vita insieme",
+      "emoji": "📦",
+      "forMale": "La persona con cui stai propone una scatola «forse» per gli oggetti su cui non riuscite a decidere.",
+      "forFemale": "La persona con cui stai propone una scatola «forse» per gli oggetti su cui non riuscite a decidere.",
+      "trait": "crea una scatola per le decisioni rimandate",
+      "spicy": false
+    },
+    {
+      "id": "pm-104",
+      "category": "Vita insieme",
+      "emoji": "🥶",
+      "forMale": "Chi sta con te scrive la data sui contenitori: in freezer non esistono più reperti senza etichetta.",
+      "forFemale": "Chi sta con te scrive la data sui contenitori: in freezer non esistono più reperti senza etichetta.",
+      "trait": "etichetta gli avanzi nel freezer",
+      "spicy": false
+    },
+    {
+      "id": "pm-105",
+      "category": "Vita insieme",
+      "emoji": "🪑",
+      "forMale": "Se arrivano ospiti all’ultimo, chi sta con te improvvisa il posto a tavola con sedie tutte diverse.",
+      "forFemale": "Se arrivano ospiti all’ultimo, chi sta con te improvvisa il posto a tavola con sedie tutte diverse.",
+      "trait": "improvvisa quando arrivano ospiti",
+      "spicy": false
+    },
+    {
+      "id": "pm-106",
+      "category": "Aspetto",
+      "emoji": "🧥",
+      "forMale": "Chi sta con te ti chiede un secondo parere sull’outfit anche per scendere a ritirare un pacco.",
+      "forFemale": "Chi sta con te ti chiede un secondo parere sull’outfit anche per scendere a ritirare un pacco.",
+      "trait": "chiede il tuo parere su cosa indossare",
+      "spicy": false
+    },
+    {
+      "id": "pm-107",
+      "category": "Aspetto",
+      "emoji": "🧢",
+      "forMale": "Nelle foto di gruppo, chi sta con te preferisce il vostro scatto storto al decimo ciak in posa.",
+      "forFemale": "Nelle foto di gruppo, chi sta con te preferisce il vostro scatto storto al decimo ciak in posa.",
+      "trait": "preferisce le foto spontanee",
+      "spicy": false
+    },
+    {
+      "id": "pm-108",
+      "category": "Aspetto",
+      "emoji": "🧦",
+      "forMale": "La persona con cui stai ha un accessorio portafortuna che riappare ogni volta che conta.",
+      "forFemale": "La persona con cui stai ha un accessorio portafortuna che riappare ogni volta che conta.",
+      "trait": "usa un accessorio portafortuna",
+      "spicy": false
+    },
+    {
+      "id": "pm-109",
+      "category": "Aspetto",
+      "emoji": "🧵",
+      "forMale": "Chi sta con te porta i danni sui vestiti come trofei: toppa a contrasto e storia pronta.",
+      "forFemale": "Chi sta con te porta i danni sui vestiti come trofei: toppa a contrasto e storia pronta.",
+      "trait": "ripara i vestiti con toppe visibili",
+      "spicy": false
+    },
+    {
+      "id": "pm-110",
+      "category": "Aspetto",
+      "emoji": "👕",
+      "forMale": "La persona con cui stai propone un piccolo dettaglio abbinato quando uscite insieme.",
+      "forFemale": "La persona con cui stai propone un piccolo dettaglio abbinato quando uscite insieme.",
+      "trait": "propone dettagli abbinati per uscire",
+      "spicy": false
+    },
+    {
+      "id": "pm-111",
+      "category": "Comunicazione",
+      "emoji": "🧩",
+      "forMale": "Quando ti sfoghi, chi sta con te domanda «Ascolto o cassetta degli attrezzi?» prima di dare consigli.",
+      "forFemale": "Quando ti sfoghi, chi sta con te domanda «Ascolto o cassetta degli attrezzi?» prima di dare consigli.",
+      "trait": "chiede se vuoi ascolto o consigli",
+      "spicy": false
+    },
+    {
+      "id": "pm-112",
+      "category": "Comunicazione",
+      "emoji": "⏳",
+      "forMale": "Se il tono sale, chi sta con te propone dieci minuti di pausa e un’ora precisa per riparlarne.",
+      "forFemale": "Se il tono sale, chi sta con te propone dieci minuti di pausa e un’ora precisa per riparlarne.",
+      "trait": "propone una pausa con un momento per riparlare",
+      "spicy": false
+    },
+    {
+      "id": "pm-113",
+      "category": "Comunicazione",
+      "emoji": "🖼️",
+      "forMale": "Chi sta con te manda una foto del punto di ritrovo, così anche il lampione è un indizio.",
+      "forFemale": "Chi sta con te manda una foto del punto di ritrovo, così anche il lampione è un indizio.",
+      "trait": "manda un riferimento visivo per ritrovarvi",
+      "spicy": false
+    },
+    {
+      "id": "pm-114",
+      "category": "Comunicazione",
+      "emoji": "💬",
+      "forMale": "La persona con cui stai ti scrive le cose importanti anche quando siete nella stessa stanza.",
+      "forFemale": "La persona con cui stai ti scrive le cose importanti anche quando siete nella stessa stanza.",
+      "trait": "scrive per mettere in ordine i discorsi importanti",
+      "spicy": false
+    },
+    {
+      "id": "pm-115",
+      "category": "Comunicazione",
+      "emoji": "🔑",
+      "forMale": "A una festa, chi sta con te usa una parola in codice per chiederti se è ora di andare.",
+      "forFemale": "A una festa, chi sta con te usa una parola in codice per chiederti se è ora di andare.",
+      "trait": "usa una parola in codice per lasciare una festa",
+      "spicy": false
+    },
+    {
+      "id": "pm-116",
+      "category": "Tempo libero",
+      "emoji": "🗺️",
+      "forMale": "Chi sta con te trasforma una passeggiata in una deviazione per vedere un’insegna improbabile.",
+      "forFemale": "Chi sta con te trasforma una passeggiata in una deviazione per vedere un’insegna improbabile.",
+      "trait": "segue le curiosità durante una passeggiata",
+      "spicy": false
+    },
+    {
+      "id": "pm-117",
+      "category": "Tempo libero",
+      "emoji": "🎬",
+      "forMale": "La persona con cui stai organizza una serata film con un tema strettissimo, come «treni in ritardo».",
+      "forFemale": "La persona con cui stai organizza una serata film con un tema strettissimo, come «treni in ritardo».",
+      "trait": "organizza serate film a tema insolito",
+      "spicy": false
+    },
+    {
+      "id": "pm-118",
+      "category": "Tempo libero",
+      "emoji": "🚉",
+      "forMale": "Quando avete un pomeriggio libero, chi sta con te propone di scendere a una fermata mai provata.",
+      "forFemale": "Quando avete un pomeriggio libero, chi sta con te propone di scendere a una fermata mai provata.",
+      "trait": "esplora una fermata mai visitata",
+      "spicy": false
+    },
+    {
+      "id": "pm-119",
+      "category": "Tempo libero",
+      "emoji": "🃏",
+      "forMale": "Chi sta con te propone una rivincita al gioco da tavolo appena avete rimesso tutti i pezzi a posto.",
+      "forFemale": "Chi sta con te propone una rivincita al gioco da tavolo appena avete rimesso tutti i pezzi a posto.",
+      "trait": "chiede subito la rivincita nei giochi",
+      "spicy": false
+    },
+    {
+      "id": "pm-120",
+      "category": "Tempo libero",
+      "emoji": "📚",
+      "forMale": "La persona con cui stai entra in libreria per curiosare e ti fa scegliere il prossimo libro a sorpresa.",
+      "forFemale": "La persona con cui stai entra in libreria per curiosare e ti fa scegliere il prossimo libro a sorpresa.",
+      "trait": "scambia scelte di libri a sorpresa",
+      "spicy": false
     }
   ]
 }

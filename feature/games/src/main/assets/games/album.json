@@ -251,6 +251,150 @@
       "category": "Album · Tradizioni",
       "prompt": "In un posto in cui passavi molto tempo, quale piccola regola seguivano tutti senza che fosse mai stata scritta? Da che cosa l’hai capita?",
       "subject": "La piccola regola non scritta"
+    },
+    {
+      "id": "al-043",
+      "category": "Album · Oggetti",
+      "prompt": "Nel cassetto delle cose varie c’era un oggetto che tutti vedevano e nessuno sapeva spiegare. Che cos’era, e a cosa serviva davvero, se l’avete mai scoperto?",
+      "subject": "L’oggetto che nessuno sapeva spiegare"
+    },
+    {
+      "id": "al-044",
+      "category": "Album · Oggetti",
+      "prompt": "C’era una tazza che qualcuno si accaparrava prima degli altri? Com’era fatta, e chi protestava se la trovava già in uso?",
+      "subject": "La tazza contesa"
+    },
+    {
+      "id": "al-045",
+      "category": "Album · Oggetti",
+      "prompt": "Quale apparecchio funzionava solo con un gesto che sapevate fare voi, tipo premere un angolo o dare due colpetti? Che istruzioni avresti dato a un ospite?",
+      "subject": "Il bottone da premere con le buone"
+    },
+    {
+      "id": "al-046",
+      "category": "Album · Oggetti",
+      "prompt": "Quale oggetto ti hanno affidato per la prima volta con un «adesso tocca a te»? Che cosa dovevi farci?",
+      "subject": "La prova che sapevi cavartela"
+    },
+    {
+      "id": "al-047",
+      "category": "Album · Oggetti",
+      "prompt": "Quale cosa veniva conservata per un’occasione speciale così a lungo che quasi nessuno la usava? Ricordi una volta in cui è finalmente uscita dalla scatola?",
+      "subject": "L’oggetto troppo bello da usare"
+    },
+    {
+      "id": "al-048",
+      "category": "Album · Oggetti",
+      "prompt": "Quale oggetto avete cercato dappertutto per poi ritrovarlo nel posto meno plausibile? Dove si era cacciato, e chi l’ha trovato?",
+      "subject": "La cosa trovata al posto sbagliato"
+    },
+    {
+      "id": "al-049",
+      "category": "Album · Oggetti",
+      "prompt": "Ricordi qualcosa che hai ottenuto con un baratto, anche minuscolo? Che cosa hai dato in cambio e lo rifaresti?",
+      "subject": "Il baratto che rifaresti"
+    },
+    {
+      "id": "al-050",
+      "category": "Album · Oggetti",
+      "prompt": "Quale numero ricordi ancora perché era stampato, inciso o scritto su qualcosa che vedevi ogni giorno? Su che cosa era?",
+      "subject": "Il numero imparato a memoria"
+    },
+    {
+      "id": "al-051",
+      "category": "Album · Luoghi",
+      "prompt": "In un posto in cui si aspettava spesso, c’era una seduta che valeva più delle altre? Dov’era e che cosa la rendeva strategica?",
+      "subject": "Il territorio della seduta migliore"
+    },
+    {
+      "id": "al-052",
+      "category": "Album · Luoghi",
+      "prompt": "Quale posto sapevi raggiungere grazie a indicazioni che funzionavano solo per chi era di lì? Come le diresti oggi a chi non ci è mai stato?",
+      "subject": "Un indirizzo spiegato a modo vostro"
+    },
+    {
+      "id": "al-053",
+      "category": "Album · Luoghi",
+      "prompt": "Quale strada, cortile o sala cambiava faccia a un’ora precisa perché arrivava il sole o si accendeva un’insegna? Che cosa andavi a vedere?",
+      "subject": "Il posto che cambiava con la luce"
+    },
+    {
+      "id": "al-054",
+      "category": "Album · Luoghi",
+      "prompt": "Quando andavi in giro a giocare, c’era un punto oltre il quale ti sembrava di essere già in un altro mondo, anche a pochi metri da casa? Dove passava quel confine?",
+      "subject": "Il confine che contava davvero"
+    },
+    {
+      "id": "al-055",
+      "category": "Album · Luoghi",
+      "prompt": "Ti ricordi un posto perfetto per stare in disparte e sentire quello che succedeva intorno? Che cosa si riusciva ad ascoltare da lì?",
+      "subject": "La panchina per ascoltare il mondo"
+    },
+    {
+      "id": "al-056",
+      "category": "Album · Luoghi",
+      "prompt": "Su quale percorso hai avuto per la prima volta la sensazione di saperti orientare per conto tuo? Quale svolta ti faceva ancora esitare?",
+      "subject": "Il primo tragitto senza guida"
+    },
+    {
+      "id": "al-057",
+      "category": "Album · Luoghi",
+      "prompt": "Quando un gruppo si disperdeva, dove sapevi che prima o poi si sarebbe ritrovato? Che cosa c’era in quel punto?",
+      "subject": "Il posto dove tutti tornavano"
+    },
+    {
+      "id": "al-058",
+      "category": "Album · Luoghi",
+      "prompt": "Quale posto hai rivisto dopo tempo e ti ha fatto sorridere per un dettaglio nuovo o rimasto incredibilmente uguale?",
+      "subject": "Un posto cambiato in modo buffo"
+    },
+    {
+      "id": "al-059",
+      "category": "Album · Tradizioni",
+      "prompt": "Come si teneva il conto di qualcosa tutti insieme, che fossero i punti a carte o i giorni all’arrivo di qualcuno? Che cosa usavate come segnapunti?",
+      "subject": "Il sistema per non perdere il conto"
+    },
+    {
+      "id": "al-060",
+      "category": "Album · Tradizioni",
+      "prompt": "C’era un rumore, un’occhiata o una frase innocente con cui qualcuno faceva capire «cambiamo discorso»? Quando entrava in azione?",
+      "subject": "Il segnale per cambiare discorso"
+    },
+    {
+      "id": "al-061",
+      "category": "Album · Tradizioni",
+      "prompt": "Quando qualcuno suonava in anticipo, quale operazione partiva in automatico? Dove finivano le cose tolte di mezzo all’ultimo?",
+      "subject": "Il salvataggio prima dell’arrivo"
+    },
+    {
+      "id": "al-062",
+      "category": "Album · Tradizioni",
+      "prompt": "Che regola usavate per dividersi qualcosa quando ce n’era meno del previsto? Ti ricordi la prima volta che ha funzionato o fatto discutere?",
+      "subject": "La divisione che sembrava giusta a tutti"
+    },
+    {
+      "id": "al-063",
+      "category": "Album · Tradizioni",
+      "prompt": "Quale parola inventata o storpiata usavate come se fosse normale? Che cosa voleva dire, e chi all’inizio la diceva così?",
+      "subject": "La parola che apparteneva solo a voi"
+    },
+    {
+      "id": "al-064",
+      "category": "Album · Tradizioni",
+      "prompt": "Che cosa qualcuno dava per certo ogni volta che succedeva un certo evento, tipo al primo temporale o prima di una gita? Aveva ragione?",
+      "subject": "Il pronostico che si ripeteva sempre"
+    },
+    {
+      "id": "al-065",
+      "category": "Album · Tradizioni",
+      "prompt": "Quando mancava una persona a un ritrovo, c’era qualcosa che le mettevate da parte o le raccontavate sempre dopo? Che cosa?",
+      "subject": "L’abitudine degli assenti"
+    },
+    {
+      "id": "al-066",
+      "category": "Album · Tradizioni",
+      "prompt": "Che cosa si faceva puntualmente appena prima di partire in gruppo, quando tutti avevano già detto di essere pronti? Chi lo faceva di solito?",
+      "subject": "Il gesto che voleva dire «adesso si parte»"
     }
   ]
 }

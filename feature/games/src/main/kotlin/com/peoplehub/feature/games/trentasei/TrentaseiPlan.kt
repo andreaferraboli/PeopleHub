@@ -9,9 +9,13 @@ import com.peoplehub.feature.games.deck.TrentaseiQuestion
  * is rebuilt in the domain (`TrentaseiNotes`).
  */
 internal object TrentaseiPlan {
+    const val BONUS_SET = 4
+    const val CLASSIC_QUESTION_COUNT = 36
+
     /**
      * The questions of a game that starts (or resumes) from [startSet]: every question of that set
-     * and the following ones, in question order, without the ones already done with this person
+     * and the following classic ones, in question order. Selecting [BONUS_SET] plays only that set.
+     * Both modes leave out the ones already done with this person
      * ([played], their card ids) unless [replay] is on, in which case they keep their place in question
      * order (not after the new ones, as in the shuffled games). No shuffle and no round limit.
      *
@@ -27,7 +31,13 @@ internal object TrentaseiPlan {
         replay: Boolean = false,
     ): List<TrentaseiQuestion> =
         GameHistory
-            .pool(deck.filter { it.set >= startSet }, played, replay) { it.id }
+            .pool(
+                deck.filter { card ->
+                    if (startSet == BONUS_SET) card.set == BONUS_SET else card.set in startSet until BONUS_SET
+                },
+                played,
+                replay,
+            ) { it.id }
             .sortedBy { it.number }
 
     /** Whether card [index] is the first one of its set in this game (a new chapter opens). */

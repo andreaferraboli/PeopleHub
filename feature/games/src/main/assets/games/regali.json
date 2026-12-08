@@ -469,6 +469,286 @@
       "emoji": "🛏️",
       "title": "Un set di lenzuola di seta",
       "spicy": true
+    },
+    {
+      "id": "rg-068",
+      "category": "Esperienze",
+      "emoji": "🎙️",
+      "title": "Una sessione in studio per registrare una canzone per gioco",
+      "spicy": false
+    },
+    {
+      "id": "rg-069",
+      "category": "Esperienze",
+      "emoji": "📰",
+      "title": "Un laboratorio di stampa con caratteri di legno",
+      "spicy": false
+    },
+    {
+      "id": "rg-070",
+      "category": "Esperienze",
+      "emoji": "🐝",
+      "title": "Una visita in apiario con assaggio di tre mieli",
+      "spicy": false
+    },
+    {
+      "id": "rg-071",
+      "category": "Esperienze",
+      "emoji": "🌘",
+      "title": "Una passeggiata notturna guidata per ascoltare i rapaci",
+      "spicy": false
+    },
+    {
+      "id": "rg-072",
+      "category": "Esperienze",
+      "emoji": "🎞️",
+      "title": "Un biglietto per un film muto con musica dal vivo",
+      "spicy": false
+    },
+    {
+      "id": "rg-073",
+      "category": "Oggetti",
+      "emoji": "🥣",
+      "title": "Una ciotola capiente fatta al tornio per le cene sul divano",
+      "spicy": false
+    },
+    {
+      "id": "rg-074",
+      "category": "Oggetti",
+      "emoji": "🧦",
+      "title": "Calzini ricamati con la faccia del suo animale",
+      "spicy": false
+    },
+    {
+      "id": "rg-075",
+      "category": "Oggetti",
+      "emoji": "🧺",
+      "title": "Una coperta da picnic con il fondo impermeabile",
+      "spicy": false
+    },
+    {
+      "id": "rg-076",
+      "category": "Oggetti",
+      "emoji": "🔧",
+      "title": "Un kit piccolo per rimediare alle viti lente in casa",
+      "spicy": false
+    },
+    {
+      "id": "rg-077",
+      "category": "Oggetti",
+      "emoji": "🔦",
+      "title": "Una torcia a manovella che funziona anche senza pile",
+      "spicy": false
+    },
+    {
+      "id": "rg-078",
+      "category": "Cibo e vino",
+      "emoji": "🥒",
+      "title": "Tre conserve croccanti da assaggiare alla cieca",
+      "spicy": false
+    },
+    {
+      "id": "rg-079",
+      "category": "Cibo e vino",
+      "emoji": "🍄",
+      "title": "Un kit per far crescere funghi commestibili sul davanzale",
+      "spicy": false
+    },
+    {
+      "id": "rg-080",
+      "category": "Cibo e vino",
+      "emoji": "🍵",
+      "title": "Tre tè affumicati o tostati con una piccola guida all’assaggio",
+      "spicy": false
+    },
+    {
+      "id": "rg-081",
+      "category": "Cibo e vino",
+      "emoji": "🥖",
+      "title": "Una colazione recapitata con il pane ancora caldo",
+      "spicy": false
+    },
+    {
+      "id": "rg-082",
+      "category": "Cibo e vino",
+      "emoji": "🍕",
+      "title": "Una pala e una pietra per fare la pizza nel forno di casa",
+      "spicy": false
+    },
+    {
+      "id": "rg-083",
+      "category": "Benessere",
+      "emoji": "🧩",
+      "title": "Un pomeriggio tranquillo con un puzzle e uno spuntino pronto",
+      "spicy": false
+    },
+    {
+      "id": "rg-084",
+      "category": "Benessere",
+      "emoji": "🌿",
+      "title": "Una mattina in un orto didattico per imparare a potare",
+      "spicy": false
+    },
+    {
+      "id": "rg-085",
+      "category": "Benessere",
+      "emoji": "🪑",
+      "title": "Una sedia pieghevole leggera per leggere all’aperto",
+      "spicy": false
+    },
+    {
+      "id": "rg-086",
+      "category": "Benessere",
+      "emoji": "🌅",
+      "title": "Una sveglia con la luce che schiarisce a poco a poco",
+      "spicy": false
+    },
+    {
+      "id": "rg-087",
+      "category": "Benessere",
+      "emoji": "🫧",
+      "title": "Un ingresso in piscina nell’orario più tranquillo",
+      "spicy": false
+    },
+    {
+      "id": "rg-088",
+      "category": "Tecnologia",
+      "emoji": "🔎",
+      "title": "Una lente macro da agganciare alla fotocamera del telefono",
+      "spicy": false
+    },
+    {
+      "id": "rg-089",
+      "category": "Tecnologia",
+      "emoji": "🏷️",
+      "title": "Una mini stampante per etichettare scatole e barattoli",
+      "spicy": false
+    },
+    {
+      "id": "rg-090",
+      "category": "Tecnologia",
+      "emoji": "🕹️",
+      "title": "Un pad saldabile da montare per un gioco retrò",
+      "spicy": false
+    },
+    {
+      "id": "rg-091",
+      "category": "Tecnologia",
+      "emoji": "🌡️",
+      "title": "Un termometro da cucina con avviso quando è pronto",
+      "spicy": false
+    },
+    {
+      "id": "rg-092",
+      "category": "Tecnologia",
+      "emoji": "📺",
+      "title": "Un adattatore per digitalizzare le vecchie videocassette",
+      "spicy": false
+    },
+    {
+      "id": "rg-093",
+      "category": "Fatto a mano",
+      "emoji": "🖼️",
+      "title": "Il menù incorniciato di una cena che racconta ancora",
+      "spicy": false
+    },
+    {
+      "id": "rg-094",
+      "category": "Fatto a mano",
+      "emoji": "🗺️",
+      "title": "Una mappa disegnata delle tappe della vostra prima gita",
+      "spicy": false
+    },
+    {
+      "id": "rg-095",
+      "category": "Fatto a mano",
+      "emoji": "🧵",
+      "title": "Un portachiavi cucito da un tessuto a cui tiene",
+      "spicy": false
+    },
+    {
+      "id": "rg-096",
+      "category": "Fatto a mano",
+      "emoji": "📖",
+      "title": "Un libretto con le sue espressioni più tipiche e il loro uso",
+      "spicy": false
+    },
+    {
+      "id": "rg-097",
+      "category": "Fatto a mano",
+      "emoji": "🌶️",
+      "title": "Un set di miscele di spezie ideate per i suoi piatti abituali",
+      "spicy": false
+    },
+    {
+      "id": "rg-098",
+      "category": "Viaggi",
+      "emoji": "🚲",
+      "title": "Una gita in bici lungo un canale, con rientro in treno",
+      "spicy": false
+    },
+    {
+      "id": "rg-099",
+      "category": "Viaggi",
+      "emoji": "⛴️",
+      "title": "Un traghetto di poche ore con pranzo nel porto di arrivo",
+      "spicy": false
+    },
+    {
+      "id": "rg-100",
+      "category": "Viaggi",
+      "emoji": "♨️",
+      "title": "Una notte in una cittadina termale fuori stagione",
+      "spicy": false
+    },
+    {
+      "id": "rg-101",
+      "category": "Viaggi",
+      "emoji": "📚",
+      "title": "Un giorno in treno per visitare tre librerie indipendenti",
+      "spicy": false
+    },
+    {
+      "id": "rg-102",
+      "category": "Viaggi",
+      "emoji": "🏮",
+      "title": "Una notte in un borgo la sera della festa delle lanterne",
+      "spicy": false
+    },
+    {
+      "id": "rg-103",
+      "category": "Libri e cultura",
+      "emoji": "🗃️",
+      "title": "La copia del giornale locale del giorno della sua nascita",
+      "spicy": false
+    },
+    {
+      "id": "rg-104",
+      "category": "Libri e cultura",
+      "emoji": "🏛️",
+      "title": "Un tour di sale normalmente chiuse in un museo cittadino",
+      "spicy": false
+    },
+    {
+      "id": "rg-105",
+      "category": "Libri e cultura",
+      "emoji": "🎧",
+      "title": "L’audiolibro della sua infanzia letto dalla voce originale",
+      "spicy": false
+    },
+    {
+      "id": "rg-106",
+      "category": "Libri e cultura",
+      "emoji": "✂️",
+      "title": "Un kit per rilegare a mano un taccuino tutto suo",
+      "spicy": false
+    },
+    {
+      "id": "rg-107",
+      "category": "Libri e cultura",
+      "emoji": "🥁",
+      "title": "Il biglietto per una prova aperta di un’orchestra",
+      "spicy": false
     }
   ]
 }

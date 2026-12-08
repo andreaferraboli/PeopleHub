@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -36,6 +37,7 @@ import com.peoplehub.feature.games.R
 import com.peoplehub.feature.games.deck.PiuMenoCard
 import com.peoplehub.feature.games.engine.PiuMenoRules
 import com.peoplehub.feature.games.ui.GameAccent
+import com.peoplehub.feature.games.ui.GameArtwork
 import com.peoplehub.feature.games.ui.GameLottie
 import com.peoplehub.feature.games.ui.categoryLabel
 
@@ -82,11 +84,11 @@ internal fun PiuMenoCardFace(
                 .softShadow(c.dropShadow, VellutoShapes.Hero, VellutoElevation.Raised)
                 .clip(VellutoShapes.Hero)
                 .background(Brush.verticalGradient(listOf(c.surfaceHi, c.surface)))
-                .lightEdge(VellutoShapes.Hero, highlight = c.hi, border = c.line)
-                .padding(20.dp),
+                .lightEdge(VellutoShapes.Hero, highlight = c.hi, border = c.line),
     ) {
+        GameArtwork(R.drawable.games_scale, Modifier.matchParentSize().graphicsLayer { alpha = 0.16f })
         Row(
-            modifier = Modifier.align(Alignment.TopCenter),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 20.dp, start = 20.dp, end = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -101,7 +103,7 @@ internal fun PiuMenoCardFace(
             }
         }
         Column(
-            modifier = Modifier.fillMaxSize().padding(top = 36.dp),
+            modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = 56.dp, bottom = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {

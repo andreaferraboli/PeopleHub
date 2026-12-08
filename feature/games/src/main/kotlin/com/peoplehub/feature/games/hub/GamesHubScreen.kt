@@ -76,6 +76,7 @@ import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.feature.games.R
 import com.peoplehub.feature.games.ui.GameAccent
+import com.peoplehub.feature.games.ui.GameArtwork
 import com.peoplehub.feature.games.ui.GameBackdrop
 import com.peoplehub.feature.games.ui.GameEntries
 import com.peoplehub.feature.games.ui.GameEntry
@@ -358,27 +359,12 @@ private fun GameCard(
                 .border(1.dp, c.hi, VellutoShapes.CardLarge)
                 .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
     ) {
-        entry.artwork?.let { artwork ->
-            Image(
-                painter = painterResource(artwork),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(132.dp),
-            )
-        }
+        GameArtwork(entry.artwork, Modifier.fillMaxWidth().height(132.dp))
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (entry.artwork == null) {
-                Box(
-                    modifier = Modifier.size(42.dp).background(accent.soft, VellutoShapes.Tile),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(entry.icon, contentDescription = null, tint = c.text, modifier = Modifier.size(22.dp))
-                }
-            }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 entry.audience?.let { CapsLabel(text = stringResource(it)) }
                 Text(stringResource(entry.name), style = MaterialTheme.typography.headlineSmall, color = c.text)

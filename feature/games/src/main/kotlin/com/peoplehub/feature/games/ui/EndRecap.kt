@@ -200,7 +200,7 @@ private fun RecapRow(
     val c = PeopleHubTheme.colors
     val you = stringResource(R.string.games_you_short)
     val real = answerText(card.real)
-    val guess = card.guess?.let { answerText(it) } ?: stringResource(R.string.games_recap_timeout)
+    val guess = card.guess?.let { answerText(it) } ?: stringResource(R.string.games_recap_no_guess)
     val same = outcome == GameOutcome.MATCH && card.guess == card.real
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = PeopleHubTheme.spacing.sm).semantics(mergeDescendants = true) {},

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="games_trentasei_deck">Deck</string>
+    <string name="games_trentasei_classic">Classic</string>
+    <string name="games_trentasei_bonus">Off Script</string>
+    <string name="games_trentasei_bonus_hint">24 questions about funny memories, little quirks, and true stories you can try to guess.</string>
+    <string name="games_trentasei_bonus_number">Off Script · Question %1$d</string>
     <!-- Setup -->
     <string name="games_trentasei_start_from">Start from</string>
     <string name="games_trentasei_set_option">Set %1$s</string>

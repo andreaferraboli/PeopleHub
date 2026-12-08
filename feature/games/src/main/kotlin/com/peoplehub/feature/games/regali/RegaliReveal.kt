@@ -310,7 +310,7 @@ private fun RevealTile(
                     scaleX = pop.value
                     scaleY = pop.value
                 }.clearAndSetSemantics { contentDescription = description },
-        front = { CardBack(accent = accent, modifier = Modifier.matchParentSize()) },
+        front = { CardBack(accent = accent, artwork = R.drawable.games_gift, modifier = Modifier.matchParentSize()) },
         back = {
             Column(
                 modifier =

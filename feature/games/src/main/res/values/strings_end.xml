@@ -26,7 +26,7 @@
     <string name="games_recap_expand">Show the cards</string>
     <string name="games_recap_collapse">Hide the cards</string>
     <string name="games_recap_both">Both</string>
-    <string name="games_recap_timeout">time ran out</string>
+    <string name="games_recap_no_guess">No guess</string>
     <plurals name="games_recap_skipped">
         <item quantity="one">%1$d card skipped</item>
         <item quantity="other">%1$d cards skipped</item>

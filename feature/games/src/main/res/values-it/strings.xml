@@ -19,9 +19,9 @@
     <string name="games_name_piu_meno">Più o meno</string>
     <string name="games_desc_piu_meno">Un\'affermazione per carta: più, indifferente o meno? Risponde a tutte, poi tu le indovini tutte, poi i reveal.</string>
     <string name="games_name_questo_quello">Questo o quello</string>
-    <string name="games_desc_questo_quello">A raffica: cinque secondi per coppia. Sceglie tutte le coppie, poi tu le indovini tutte.</string>
+    <string name="games_desc_questo_quello">Due opzioni per carta. Sceglie l’altra persona, poi tu indovini. Giocate a tempo o prendetevela con calma.</string>
     <string name="games_name_trentasei">36 domande</string>
-    <string name="games_desc_trentasei">Le 36 domande che avvicinano, in tre set. Risponde, tu indovini, giudica lei o lui.</string>
+    <string name="games_desc_trentasei">Il percorso classico in tre set e il mazzo Fuori copione. Una persona risponde e l’altra prova a indovinare.</string>
     <string name="games_name_regali">Swipe regali</string>
     <string name="games_desc_regali">Scorri idee regalo: destra sì, sinistra no, su forse. Poi provi a scorrere come avrebbe fatto.</string>
 

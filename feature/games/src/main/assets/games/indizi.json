@@ -461,6 +461,296 @@
         "Una festa di paese sentita da lontano",
         "Una piccola mostra dietro una porta socchiusa"
       ]
+    },
+    {
+      "id": "in-043",
+      "category": "Indizi · Rituali",
+      "prompt": "Dalla lavatrice esce un calzino single. Che destino gli riservi?",
+      "subject": "Come reagisce a un calzino spaiato",
+      "options": [
+        "Lo metto nella scatola delle attese",
+        "Lo abbino al primo superstite",
+        "Lo destino alle pulizie",
+        "Lo cerco dentro ogni lenzuolo"
+      ]
+    },
+    {
+      "id": "in-044",
+      "category": "Indizi · Rituali",
+      "prompt": "Devi chiudere il libro di colpo e il segnalibro è sparito. Con cosa tieni il punto?",
+      "subject": "Segno che un libro è in lettura",
+      "options": [
+        "Il primo scontrino a portata",
+        "Piego un angolino",
+        "Mi scrivo il numero della pagina",
+        "Appoggio il libro aperto a faccia in giù"
+      ]
+    },
+    {
+      "id": "in-045",
+      "category": "Indizi · Rituali",
+      "prompt": "Il forno suona e sai che al dolce bastano ancora due minuti. Come eviti di dimenticarlo?",
+      "subject": "Abitudine quando suona il timer",
+      "options": [
+        "Imposto un altro timer",
+        "Resto lì a guardare dal vetro",
+        "Faccio una cosa breve accanto al forno",
+        "Spengo e lascio fare al calore residuo"
+      ]
+    },
+    {
+      "id": "in-046",
+      "category": "Indizi · Rituali",
+      "prompt": "Resta un cucchiaio della salsa più buona della cena. Come le rendi giustizia?",
+      "subject": "Che cosa fa con un buon avanzetto",
+      "options": [
+        "Ci passo il pane",
+        "La verso sull’ultimo boccone",
+        "La tengo per il panino di domani",
+        "La passo a chi l’ha apprezzata di più"
+      ]
+    },
+    {
+      "id": "in-047",
+      "category": "Indizi · Rituali",
+      "prompt": "Il giorno dopo puoi dormire quanto vuoi. Che cosa succede alla sveglia?",
+      "subject": "Come si organizza nel sonno",
+      "options": [
+        "La disattivo del tutto",
+        "Ne lascio una molto più tardi",
+        "Ritardo la sveglia della solita mezz’ora",
+        "Mi sveglio all’ora di sempre e poi decido"
+      ]
+    },
+    {
+      "id": "in-048",
+      "category": "Indizi · Rituali",
+      "prompt": "Hai una montagna di roba da sistemare e una sedia occupata da una seconda montagna. Da dove parti?",
+      "subject": "Primo gesto quando le cose si accumulano",
+      "options": [
+        "Libero un piano dove appoggiare tutto",
+        "Porto fuori quello da buttare",
+        "Faccio gruppi di cose simili",
+        "Finisco un angolo piccolo dall’inizio alla fine"
+      ]
+    },
+    {
+      "id": "in-049",
+      "category": "Indizi · Rituali",
+      "prompt": "Torni dalla spesa con tutto quello che serviva e senza extra involontari. Quale gesto conclude davvero la missione?",
+      "subject": "Come sigla una spesa ben riuscita",
+      "options": [
+        "Svuoto subito tutte le borse",
+        "Mi concedo il primo assaggio",
+        "Spunto l’ultima voce della lista",
+        "Piego le borse e le rimetto al loro posto"
+      ]
+    },
+    {
+      "id": "in-050",
+      "category": "Indizi · Rituali",
+      "prompt": "Esci senza giacca e per la prima volta da mesi non te ne penti. Che cosa fai di diverso quel giorno?",
+      "subject": "Che cosa fa alla prima giornata al sole",
+      "options": [
+        "Allungo la strada per tornare",
+        "Mi siedo a mangiare fuori",
+        "Apro tutto appena rientro",
+        "Riscrivo i piani della sera"
+      ]
+    },
+    {
+      "id": "in-051",
+      "category": "Indizi · Curiosità",
+      "prompt": "Dallo scontrino della tua vita puoi leggere una statistica inutile ma vera. Quale controlli?",
+      "subject": "La statistica che vorrebbe vedere",
+      "options": [
+        "Quante volte ho cercato le chiavi",
+        "Quanti chilometri ho fatto a piedi",
+        "Quale parola dico più spesso",
+        "Quante volte ho riascoltato la stessa canzone",
+        "Quanti posti diversi ho chiamato casa"
+      ]
+    },
+    {
+      "id": "in-052",
+      "category": "Indizi · Curiosità",
+      "prompt": "Al ristorante compare un piatto con un nome che sembra inventato sul momento. Quale sua storia ti incuriosisce?",
+      "subject": "Il lato del menù che esplorerebbe",
+      "options": [
+        "Chi gli ha dato quel nome",
+        "Di quale posto è tipico",
+        "Che ingrediente fa la differenza",
+        "Se qualcuno riesce a rifarlo a casa"
+      ]
+    },
+    {
+      "id": "in-053",
+      "category": "Indizi · Curiosità",
+      "prompt": "Per un giorno puoi capire finalmente un mistero di casa tua. Quale merita l’indagine?",
+      "subject": "Il mistero domestico che risolverebbe",
+      "options": [
+        "Da dove arriva quel rumore la sera",
+        "Perché una stanza è sempre più fredda",
+        "Quale oggetto fa andare via il Wi-Fi",
+        "Dove finiscono tutte le penne"
+      ]
+    },
+    {
+      "id": "in-054",
+      "category": "Indizi · Curiosità",
+      "prompt": "Dal treno vedi per tre secondi qualcosa che merita una ricerca. Che cosa ti resta in testa finché non trovi una risposta?",
+      "subject": "Quale curiosità da treno seguirebbe",
+      "options": [
+        "Un’insegna scolorita sopra una porta murata",
+        "Un edificio tutto solo in mezzo ai campi",
+        "Una macchina enorme mai vista prima",
+        "Un motivo insolito disegnato nel paesaggio"
+      ]
+    },
+    {
+      "id": "in-055",
+      "category": "Indizi · Curiosità",
+      "prompt": "Ti mostrano una foto scattata nella tua via esattamente cent’anni fa. Cosa cerchi per prima?",
+      "subject": "Il paragone che farebbe con il passato",
+      "options": [
+        "Se casa mia c’era già",
+        "Che cosa vendevano i negozi",
+        "Come si muovevano le persone",
+        "Quale dettaglio è rimasto identico"
+      ]
+    },
+    {
+      "id": "in-056",
+      "category": "Indizi · Curiosità",
+      "prompt": "Una persona ti dice di aver letto un libro sette volte. Che cosa ti viene da chiederle?",
+      "subject": "La domanda a chi ha riletto un libro",
+      "options": [
+        "Quale pagina riapre per prima",
+        "Quando lo ha letto per la prima volta",
+        "Che cosa capisce diversamente adesso",
+        "A chi lo presterebbe"
+      ]
+    },
+    {
+      "id": "in-057",
+      "category": "Indizi · Curiosità",
+      "prompt": "Hai gratis un contatore per una settimana e puoi fargli registrare una sola cosa. Quale dato metteresti sul grafico?",
+      "subject": "Quale piccolo dato misurerebbe",
+      "options": [
+        "Minuti persi a decidere cosa guardare",
+        "Oggetti comprati e lasciati chiusi",
+        "Momenti in cui attacco discorso per primo",
+        "Quante cose aggiusto invece di sostituirle"
+      ]
+    },
+    {
+      "id": "in-058",
+      "category": "Indizi · Curiosità",
+      "prompt": "Una biblioteca apre uno scaffale con raccoglitori senza titolo, inventari e lettere. Che cosa speri di trovare?",
+      "subject": "Quale angolo sceglierebbe in biblioteca",
+      "options": [
+        "Vecchi menù con i prezzi",
+        "Lettere con firme illeggibili",
+        "Mappe piene di correzioni",
+        "Le foto di una festa dimenticata"
+      ]
+    },
+    {
+      "id": "in-059",
+      "category": "Indizi · Scelte",
+      "prompt": "Un forno annuncia che da domani cambierà tutta la vetrina. Cosa porti via oggi?",
+      "subject": "Che cosa prende quando è l’ultima occasione",
+      "options": [
+        "Il pezzo che prendo sempre",
+        "Quello che ho sempre rimandato di assaggiare",
+        "Un misto piccolo da condividere",
+        "La cosa che vorrei imparare a fare"
+      ]
+    },
+    {
+      "id": "in-060",
+      "category": "Indizi · Scelte",
+      "prompt": "Hai un buono da spendere in qualcosa che userai quasi ogni giorno. Quale fastidio togli di mezzo?",
+      "subject": "La spesa piccola che nota ogni giorno",
+      "options": [
+        "Un cavo di ricarica troppo corto",
+        "Una luce che non illumina mai dove serve",
+        "Una borraccia che perde nello zaino",
+        "Un paio di pantofole che non scalda"
+      ]
+    },
+    {
+      "id": "in-061",
+      "category": "Indizi · Scelte",
+      "prompt": "Stai tornando a casa con troppe cose in braccio. Per cosa chiedi il primo aiuto?",
+      "subject": "Che aiuto chiede quando ha le mani piene",
+      "options": [
+        "Tenermi aperta la porta",
+        "Prendere le cose più fragili",
+        "Liberare un posto dove appoggiare tutto",
+        "Prendere le chiavi dalla mia tasca"
+      ]
+    },
+    {
+      "id": "in-062",
+      "category": "Indizi · Scelte",
+      "prompt": "Ti regalano un buono «salta una seccatura», valido una sola volta. Per che cosa lo spendi?",
+      "subject": "Il modulo che toglierebbe dalla giornata",
+      "options": [
+        "Incastrare gli orari con un gruppo",
+        "Fare una telefonata che rimando",
+        "Piegare il bucato di tutta una settimana",
+        "Fare un reso con mille passaggi",
+        "Comparare piani e tariffe"
+      ]
+    },
+    {
+      "id": "in-063",
+      "category": "Indizi · Scelte",
+      "prompt": "Passi davanti a una bancarella con un solo cartello e non hai tempo per tutte. Quale ti fa rallentare?",
+      "subject": "Che cosa lo farebbe fermare a una bancarella",
+      "options": [
+        "«Tocca, prova, gira le manopole»",
+        "«Questi frutti non si trovano al supermercato»",
+        "«Porta quello che si è rotto»",
+        "«Storie del quartiere in foto»"
+      ]
+    },
+    {
+      "id": "in-064",
+      "category": "Indizi · Scelte",
+      "prompt": "Qualcuno ha preparato un pomeriggio a sorpresa. Quale dettaglio preferisci sapere per non presentarti completamente fuori contesto?",
+      "subject": "La sorpresa che rovinerebbe meno un programma",
+      "options": [
+        "Se dovrò camminare molto",
+        "Chi altro ci sarà",
+        "A che ora si torna più o meno",
+        "Se devo portare qualcosa"
+      ]
+    },
+    {
+      "id": "in-065",
+      "category": "Indizi · Scelte",
+      "prompt": "Una cosa piccola cade dietro un mobile pesante. Quale ti fa davvero spostare il mobile?",
+      "subject": "Il motivo per salvare un oggetto quasi perso",
+      "options": [
+        "Un bigliettino scritto da una persona cara",
+        "Il pezzo introvabile di un gioco",
+        "Una foto stampata",
+        "Una moneta che tengo per ricordo"
+      ]
+    },
+    {
+      "id": "in-066",
+      "category": "Indizi · Scelte",
+      "prompt": "Incontri una persona cara e scoprite che avete entrambi dieci minuti di anticipo, ma siete in piedi al freddo. Che proponi?",
+      "subject": "Come passerebbe dieci minuti fuori orario",
+      "options": [
+        "Un caffè al bancone",
+        "Un giro veloce dell’isolato",
+        "Entrare a curiosare in un negozio",
+        "Stare lì e finire la storia che è appena iniziata"
+      ]
     }
   ]
 }
