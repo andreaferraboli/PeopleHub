@@ -45,4 +45,12 @@ sealed interface GameFact {
     ) : GameFact {
         override val saved: String get() = "$chosen più di $other"
     }
+
+    /** A personal detail with enough context to be understood on the profile. */
+    data class Detail(
+        val subject: String,
+        val answer: String,
+    ) : GameFact {
+        override val saved: String get() = "$subject: $answer"
+    }
 }

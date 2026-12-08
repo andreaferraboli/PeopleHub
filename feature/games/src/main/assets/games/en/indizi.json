@@ -1,0 +1,466 @@
+{
+  "cards": [
+    {
+      "id": "in-001",
+      "category": "Indizi · Rituali",
+      "prompt": "You close the door behind you after a trip. What makes you feel truly home again?",
+      "subject": "First thing after a trip",
+      "options": [
+        "Put on something comfortable",
+        "Have a drink from my own mug",
+        "Open the windows and let fresh air in"
+      ]
+    },
+    {
+      "id": "in-002",
+      "category": "Indizi · Rituali",
+      "prompt": "The calendar says the season has changed. Which small ritual makes it feel real?",
+      "subject": "Sign of a new season",
+      "options": [
+        "Switch up what I wear",
+        "Make something I haven’t eaten in months",
+        "Return to an outdoor route I’ve been missing"
+      ]
+    },
+    {
+      "id": "in-003",
+      "category": "Indizi · Rituali",
+      "prompt": "Ten minutes of your day are suddenly yours. How do you like to spend them?",
+      "subject": "How they spend a spare ten minutes",
+      "options": [
+        "Read something short",
+        "Step outside for a walk",
+        "Close my eyes and do absolutely nothing"
+      ]
+    },
+    {
+      "id": "in-004",
+      "category": "Indizi · Rituali",
+      "prompt": "You enter a home you haven’t visited in years. What would you recognize with your eyes closed?",
+      "subject": "What brings a home back to mind",
+      "options": [
+        "The smell of the hallway",
+        "The sound of the door",
+        "The voice of the person coming to greet me"
+      ]
+    },
+    {
+      "id": "in-005",
+      "category": "Indizi · Rituali",
+      "prompt": "Guests are on the way. Which detail do you fix even though hardly anyone will notice?",
+      "subject": "Detail they fuss over when hosting",
+      "options": [
+        "The lighting in the room",
+        "The background music",
+        "Whatever you see first through the door"
+      ]
+    },
+    {
+      "id": "in-006",
+      "category": "Indizi · Rituali",
+      "prompt": "What are you most likely to rediscover in your months-old screenshots?",
+      "subject": "What they rediscover in their screenshots",
+      "options": [
+        "A place I wanted to try",
+        "A conversation that made me laugh",
+        "Something practical I wanted to remember"
+      ]
+    },
+    {
+      "id": "in-007",
+      "category": "Indizi · Rituali",
+      "prompt": "Rain cancels your plans. Which backup plan turns the day around?",
+      "subject": "Rainy-day backup plan",
+      "options": [
+        "A visit to a bookshop or library",
+        "A hot drink and something to watch",
+        "A walk anyway, with the right gear"
+      ]
+    },
+    {
+      "id": "in-008",
+      "category": "Indizi · Rituali",
+      "prompt": "You pack a bag for a full day out. Which extra do you slip in even if it wasn’t on the list?",
+      "subject": "Little extra they pack",
+      "options": [
+        "One more layer",
+        "Something to snack on",
+        "A book or a notebook"
+      ]
+    },
+    {
+      "id": "in-009",
+      "category": "Indizi · Rituali",
+      "prompt": "You have a repetitive chore that takes half an hour. What do you want to hear while you do it?",
+      "subject": "Soundtrack for chores",
+      "options": [
+        "Someone telling a story",
+        "A playlist I know by heart",
+        "Just the sounds around me"
+      ]
+    },
+    {
+      "id": "in-010",
+      "category": "Indizi · Rituali",
+      "prompt": "There’s one last sip left in your mug. When do you drink it?",
+      "subject": "What they do with the last sip",
+      "options": [
+        "Straight away, while it’s still the right temperature",
+        "Slowly, to mark the end of the break",
+        "As soon as I remember the mug exists"
+      ]
+    },
+    {
+      "id": "in-011",
+      "category": "Indizi · Rituali",
+      "prompt": "You pass an old familiar shop and find the shutters down. Which detail from the shopfront comes back first?",
+      "subject": "Shopfront detail they remember",
+      "options": [
+        "The sign",
+        "The things that changed every week",
+        "The street reflected in the glass"
+      ]
+    },
+    {
+      "id": "in-012",
+      "category": "Indizi · Rituali",
+      "prompt": "There’s one item of clothing you reach for again and again. What usually makes it win?",
+      "subject": "Why they keep reaching for the same clothes",
+      "options": [
+        "It feels good the second I put it on",
+        "It goes with half my wardrobe",
+        "It reminds me of someone or a chapter of my life"
+      ]
+    },
+    {
+      "id": "in-013",
+      "category": "Indizi · Rituali",
+      "prompt": "You put on a playlist while making dinner. How do you choose the first song?",
+      "subject": "How they pick a first song while cooking",
+      "options": [
+        "A chorus I can sing along to",
+        "A beat that keeps me moving",
+        "A track that makes me slow down"
+      ]
+    },
+    {
+      "id": "in-014",
+      "category": "Indizi · Rituali",
+      "prompt": "A conversation leaves you with something you want to remember tomorrow. How do you make it stick?",
+      "subject": "How they remember details from a conversation",
+      "options": [
+        "Add it to the notes on my phone",
+        "Link it to the place where we talked",
+        "Tell someone about it in my own words"
+      ]
+    },
+    {
+      "id": "in-015",
+      "category": "Indizi · Curiosità",
+      "prompt": "A workshop lets you behind the scenes for one hour. What would you most like to watch up close?",
+      "subject": "Craft they’d like to see up close",
+      "options": [
+        "Binding a book",
+        "Tuning a musical instrument",
+        "Repairing a ceramic object"
+      ]
+    },
+    {
+      "id": "in-016",
+      "category": "Indizi · Curiosità",
+      "prompt": "A museum gives you the key to one room, with no time limit. Where would you linger?",
+      "subject": "Museum room they’d explore at length",
+      "options": [
+        "Maps of how places used to look",
+        "Everyday objects worn by use",
+        "Sketches and discarded versions"
+      ]
+    },
+    {
+      "id": "in-017",
+      "category": "Indizi · Curiosità",
+      "prompt": "One afternoon of lessons can give you a small but genuine skill. Which one would you choose?",
+      "subject": "Practical skill they’d like to learn",
+      "options": [
+        "Mend fabric so the stitches don’t show",
+        "Recognize three bird calls by ear",
+        "Find my way with a paper map"
+      ]
+    },
+    {
+      "id": "in-018",
+      "category": "Indizi · Curiosità",
+      "prompt": "You find a group photo with no date. Which clue do you use to place it?",
+      "subject": "Clue they spot in group photos",
+      "options": [
+        "Shoes and hairstyles",
+        "Signs in the background",
+        "How people are standing together"
+      ]
+    },
+    {
+      "id": "in-019",
+      "category": "Indizi · Curiosità",
+      "prompt": "While watching a show, what might make you press pause and look something up?",
+      "subject": "What they look up during a show",
+      "options": [
+        "A song that played in the background",
+        "Where they filmed the scene",
+        "What really happened in the story behind the episode"
+      ]
+    },
+    {
+      "id": "in-020",
+      "category": "Indizi · Curiosità",
+      "prompt": "Your local paper will devote a full page to one question. Which one do you send in?",
+      "subject": "What makes them curious about their neighborhood",
+      "options": [
+        "Where did that street get its name?",
+        "What was here before these buildings?",
+        "Who gets the city ready at dawn while it’s still asleep?"
+      ]
+    },
+    {
+      "id": "in-021",
+      "category": "Indizi · Curiosità",
+      "prompt": "You get to interview an old friend you haven’t seen in years. What do you ask about first?",
+      "subject": "First thing they want to know when reconnecting with a friend",
+      "options": [
+        "Which habit they’ve kept all these years",
+        "Who changed the way they see things",
+        "What they’ve completely changed their mind about"
+      ]
+    },
+    {
+      "id": "in-022",
+      "category": "Indizi · Curiosità",
+      "prompt": "You get a notebook for one collection of small things. Which collection would you start?",
+      "subject": "Things they’d collect in a notebook",
+      "options": [
+        "Expressions I overhear by chance",
+        "The best spots to catch the evening light",
+        "Tiny everyday inventions that actually work"
+      ]
+    },
+    {
+      "id": "in-023",
+      "category": "Indizi · Curiosità",
+      "prompt": "An author offers you a glimpse of a private page from their work. Which would you open?",
+      "subject": "What they’d read behind the scenes of a book",
+      "options": [
+        "The heavily marked-up first draft",
+        "The notes from their research",
+        "The deleted scene the author still misses"
+      ]
+    },
+    {
+      "id": "in-024",
+      "category": "Indizi · Curiosità",
+      "prompt": "At the market, a stall with no sign sells salvaged odds and ends. Which piece do you pick up first?",
+      "subject": "Salvaged object that makes them curious",
+      "options": [
+        "A box of old labels",
+        "A tool I can’t identify",
+        "A postcard with a message already written"
+      ]
+    },
+    {
+      "id": "in-025",
+      "category": "Indizi · Curiosità",
+      "prompt": "If you could go behind the scenes somewhere ordinary, which tour would you take?",
+      "subject": "Everyday place they’d like to see behind the scenes",
+      "options": [
+        "The projection booth at a cinema",
+        "A bakery kitchen at dawn",
+        "The depot where buses or trains get ready"
+      ]
+    },
+    {
+      "id": "in-026",
+      "category": "Indizi · Curiosità",
+      "prompt": "A one-minute video ends with a ‘show me how they did it’ button. Which one would you click?",
+      "subject": "Creative technique they’d watch",
+      "options": [
+        "A landscape transformed with a few lighting changes",
+        "An everyday noise turned into a sound effect",
+        "Three pieces of paper turned into an object"
+      ]
+    },
+    {
+      "id": "in-027",
+      "category": "Indizi · Curiosità",
+      "prompt": "A guide offers you a walk around an area you know by heart. Which thread do you ask them to follow?",
+      "subject": "Theme for a guided neighborhood walk",
+      "options": [
+        "The animals that live alongside us",
+        "Traces of the jobs people used to do there",
+        "Details overhead that no one looks at"
+      ]
+    },
+    {
+      "id": "in-028",
+      "category": "Indizi · Curiosità",
+      "prompt": "A friend has taken up a hobby you never would have considered. What do you ask to get a feel for it?",
+      "subject": "What they’d ask someone about a new hobby",
+      "options": [
+        "What was your first small win like?",
+        "Which move did you repeat until you got it?",
+        "What made you want to do it all again the next day?"
+      ]
+    },
+    {
+      "id": "in-029",
+      "category": "Indizi · Scelte",
+      "prompt": "Two hours in an unfamiliar city and five percent battery. Which destination do you look up before putting your phone away?",
+      "subject": "First destination in an unfamiliar city",
+      "options": [
+        "A market to wander around without a plan",
+        "A high spot overlooking the city",
+        "A café where I can ask for advice"
+      ]
+    },
+    {
+      "id": "in-030",
+      "category": "Indizi · Scelte",
+      "prompt": "You get invited to an impromptu lunch. What would you be happy to bring?",
+      "subject": "What they’d bring to an impromptu lunch",
+      "options": [
+        "Something from my go-to shop",
+        "A dish I could make with my eyes closed",
+        "A surprise to share at the end of the meal"
+      ]
+    },
+    {
+      "id": "in-031",
+      "category": "Indizi · Scelte",
+      "prompt": "You’re giving yourself an evening out. Which booking tab do you leave open on your phone?",
+      "subject": "Evening they’d treat themselves to",
+      "options": [
+        "A small concert with seats close to the stage",
+        "A workshop where I make something to take home",
+        "A dinner that lasts as long as we feel like talking"
+      ]
+    },
+    {
+      "id": "in-032",
+      "category": "Indizi · Scelte",
+      "prompt": "You’re moving and have room for just one box of keepsakes. What goes in first?",
+      "subject": "Keepsakes they’d pack first",
+      "options": [
+        "Tickets and letters",
+        "Objects that remind me who gave them to me",
+        "Prints and photographs"
+      ]
+    },
+    {
+      "id": "in-033",
+      "category": "Indizi · Scelte",
+      "prompt": "Conversation stalls with someone new. Which topic helps you get going again?",
+      "subject": "Go-to topic when a conversation stalls",
+      "options": [
+        "Something funny that happened on the way here",
+        "Something interesting I found out recently",
+        "A detail we’ve both just noticed"
+      ]
+    },
+    {
+      "id": "in-034",
+      "category": "Indizi · Scelte",
+      "prompt": "Someone wants to do you a favor but only has fifteen minutes. What would take the most weight off your shoulders?",
+      "subject": "Small favor they appreciate",
+      "options": [
+        "Take care of a quick errand",
+        "Listen to me with their full attention",
+        "Shield my fifteen minutes from interruptions"
+      ]
+    },
+    {
+      "id": "in-035",
+      "category": "Indizi · Scelte",
+      "prompt": "An outdoor exhibition asks you to leave a postcard showing what it means to feel good. Which scene do you choose?",
+      "subject": "Scene that sums up feeling good for them",
+      "options": [
+        "A dinner table that slowly clears",
+        "A trail with no one else around",
+        "A room with the window open to a thunderstorm"
+      ]
+    },
+    {
+      "id": "in-036",
+      "category": "Indizi · Scelte",
+      "prompt": "A room is completely empty and you can set up only one corner. Which do you choose?",
+      "subject": "First corner they’d set up in a room",
+      "options": [
+        "A spot to sit and read",
+        "A place to display the things that matter",
+        "A spot to make things and get a little messy"
+      ]
+    },
+    {
+      "id": "in-037",
+      "category": "Indizi · Scelte",
+      "prompt": "A friend texts ‘I have to tell you something’ and nothing else. Which response sounds like you?",
+      "subject": "How they reply to a cliffhanger text",
+      "options": [
+        "Tell me everything right here",
+        "I’ll call you when I can",
+        "Let’s meet so you can give me the full story"
+      ]
+    },
+    {
+      "id": "in-038",
+      "category": "Indizi · Scelte",
+      "prompt": "You get one small repair for free. Which object do you bring back to life?",
+      "subject": "Kind of object they’d rather repair",
+      "options": [
+        "Something I use every week",
+        "Something that was left to me",
+        "Something nobody knows where to buy anymore"
+      ]
+    },
+    {
+      "id": "in-039",
+      "category": "Indizi · Scelte",
+      "prompt": "You sit down at a long table and can choose any seat. Where do you tend to end up?",
+      "subject": "Favorite seat at a long table",
+      "options": [
+        "In the middle, where I can hear several conversations",
+        "At the end, where I can talk without raising my voice",
+        "Next to someone I don’t know that well yet"
+      ]
+    },
+    {
+      "id": "in-040",
+      "category": "Indizi · Scelte",
+      "prompt": "A lovely day went by without a single photo. What would you keep to bring it back years later?",
+      "subject": "Favorite keepsake from a good day",
+      "options": [
+        "A voice note with the sounds of the place",
+        "A line I heard that day, written down somewhere",
+        "An object I happened to pick up"
+      ]
+    },
+    {
+      "id": "in-041",
+      "category": "Indizi · Scelte",
+      "prompt": "A small win lands in the middle of your week. How do you feel like marking it?",
+      "subject": "How they celebrate a small win",
+      "options": [
+        "Call the person who followed the whole story",
+        "Get myself a treat and savor it",
+        "Make time for something I always put off"
+      ]
+    },
+    {
+      "id": "in-042",
+      "category": "Indizi · Scelte",
+      "prompt": "On a day trip with no bookings, there’s time for just one detour. Which makes you say ‘Let’s stop’?",
+      "subject": "Detour they’d change course for",
+      "options": [
+        "A sign to a viewpoint just off the route",
+        "A village festival I can hear from a distance",
+        "A little exhibition behind a half-open door"
+      ]
+    }
+  ]
+}

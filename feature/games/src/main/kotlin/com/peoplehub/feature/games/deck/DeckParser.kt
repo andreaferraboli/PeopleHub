@@ -16,6 +16,28 @@ object DeckParser {
             coerceInputValues = true
         }
 
+    fun parsePortrait(
+        text: String,
+        hasOptions: Boolean,
+    ): Result<PortraitDeck> =
+        runCatching {
+            val deck = json.decodeFromString<PortraitDeck>(text)
+            deck.copy(
+                cards =
+                    deck.cards
+                        .filter { card ->
+                            val validText = listOf(card.id, card.prompt, card.subject, card.category).none(String::isBlank)
+                            val validOptions =
+                                if (hasOptions) {
+                                    card.options.distinct().size == 3 && card.options.size == 3 && card.options.none(String::isBlank)
+                                } else {
+                                    card.options.isEmpty()
+                                }
+                            validText && validOptions
+                        }.distinctBy { it.id },
+            )
+        }
+
     /** Parses `piu_meno.json`. */
     fun parsePiuMeno(text: String): Result<PiuMenoDeck> =
         runCatching {

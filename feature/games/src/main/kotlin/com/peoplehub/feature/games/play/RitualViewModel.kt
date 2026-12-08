@@ -539,12 +539,23 @@ abstract class RitualViewModel<C>(
     fun onUnlock() = move(Ritual::unlock)
 
     /** The current player answered the current card. */
-    fun onAnswer(value: String) =
-        move { state ->
-            Ritual.answer(state, value) { i, real, guess ->
-                session.value.cards.getOrNull(i)?.let { rules.score(it, real, guess) }
-            }
+    fun onAnswer(value: String) = onAnswerTurn(expected = null, value = value)
+
+    /** Ignores taps on a card that is already transitioning out. Null skips the visible card. */
+    internal fun onAnswerTurn(
+        expected: RitualPhase.Answer?,
+        value: String?,
+    ) = move { state ->
+        when {
+            expected != null && state.phase != expected -> state
+            value == null -> Ritual.skip(state)
+            else ->
+                Ritual.answer(state, value) { i, real, guess ->
+                    val cards = session.value.cards
+                    cards.getOrNull(i)?.let { rules.score(it, real, guess) }
+                }
         }
+    }
 
     /** The current player skipped the card (or ran out of time). */
     fun onSkip() = move(Ritual::skip)

@@ -71,10 +71,11 @@ fun GameSetupContent(
     showCategories: Boolean = true,
     showRounds: Boolean = true,
     showSpicy: Boolean = true,
+    requireGender: Boolean = true,
     scope: String? = null,
     extra: @Composable ColumnScope.() -> Unit = {},
 ) {
-    if (person.gender == null) {
+    if (requireGender && person.gender == null) {
         GenderStep(person = person, accent = accent, onSetGender = onSetGender, modifier = modifier)
         return
     }

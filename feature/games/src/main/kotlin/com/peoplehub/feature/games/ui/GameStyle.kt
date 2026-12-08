@@ -63,6 +63,9 @@ fun gameAccentOf(
             GameType.QUESTO_QUELLO -> lerp(c.accent, c.err, CORAL_MIX)
             GameType.TRENTASEI -> lerp(c.heroBg, c.err, EMBER_MIX)
             GameType.REGALI -> lerp(c.accent, c.ok, GREEN_MIX)
+            GameType.INDIZI -> c.ok
+            GameType.ALBUM -> c.accent
+            GameType.PRIORITA -> lerp(c.accent, c.err, EMBER_MIX)
         }
     val onFill = if (contrast(fill, c.onAccent) >= contrast(fill, c.onMedia)) c.onAccent else c.onMedia
     return GameAccent(
