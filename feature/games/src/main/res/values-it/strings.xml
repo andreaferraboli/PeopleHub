@@ -2,19 +2,17 @@
 <resources>
     <!-- Hub e card della Dashboard -->
     <string name="games_hub_title">Giochi</string>
-    <string name="games_hub_subtitle">Giocate insieme su questo telefono: risponde di nascosto, tu indovini.</string>
+    <string name="games_hub_subtitle">Indovinate abitudini, condividete ricordi e conoscetevi meglio.</string>
     <string name="games_hub_pick_person">Con chi giochi?</string>
     <string name="games_hub_search">Cerca persone</string>
     <string name="games_hub_change_person">Cambia persona</string>
-    <string name="games_hub_know_percent">Tu e %1$s vi conoscete al %2$d%%</string>
-    <string name="games_hub_first_game">La vostra prima partita insieme</string>
     <string name="games_hub_no_people_title">Ancora nessuno con cui giocare</string>
     <string name="games_hub_no_people_desc">Aggiungi prima una persona, poi torna a giocare.</string>
     <string name="games_hub_no_match">Nessuno corrisponde alla ricerca</string>
     <string name="games_back">Indietro</string>
     <string name="games_play_with">Gioca con %1$s</string>
     <string name="games_entry_title">Giochi</string>
-    <string name="games_entry_subtitle">Quattro giochi per scoprire quanto vi conoscete</string>
+    <string name="games_entry_subtitle">Sfide e carte da giocare con le persone che contano</string>
     <string name="games_entry_cta">Gioca</string>
 
     <!-- Nomi e regole dei giochi -->

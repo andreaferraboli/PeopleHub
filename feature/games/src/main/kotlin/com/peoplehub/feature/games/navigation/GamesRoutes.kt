@@ -8,6 +8,7 @@ import androidx.navigation.toRoute
 import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.feature.games.hub.GamesHubScreen
 import com.peoplehub.feature.games.piumeno.PiuMenoScreen
+import com.peoplehub.feature.games.portrait.PortraitScreen
 import com.peoplehub.feature.games.questoquello.QuestoQuelloScreen
 import com.peoplehub.feature.games.regali.RegaliScreen
 import com.peoplehub.feature.games.trentasei.TrentaseiScreen
@@ -61,6 +62,7 @@ private fun GamePlayDestination(
         GameType.QUESTO_QUELLO -> QuestoQuelloScreen(onExit = onExit, onOpenPerson = onOpenPerson)
         GameType.TRENTASEI -> TrentaseiScreen(onExit = onExit, onOpenPerson = onOpenPerson)
         GameType.REGALI -> RegaliScreen(onExit = onExit, onOpenPerson = onOpenPerson)
+        GameType.INDIZI, GameType.ALBUM, GameType.PRIORITA -> PortraitScreen(onExit = onExit, onOpenPerson = onOpenPerson)
         null -> LaunchedEffect(gameKey) { onExit() }
     }
 }

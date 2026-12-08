@@ -2,6 +2,7 @@ package com.peoplehub.feature.games.deck
 
 import android.content.Context
 import android.util.Log
+import com.peoplehub.core.domain.model.GameType
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -28,6 +29,8 @@ interface DeckSource {
     suspend fun trentasei(): Result<LocalizedDeck<TrentaseiDeck>>
 
     suspend fun regali(): Result<LocalizedDeck<RegaliDeck>>
+
+    suspend fun portrait(game: GameType): Result<LocalizedDeck<PortraitDeck>>
 }
 
 /**
@@ -57,6 +60,9 @@ internal class AssetDeckSource
 
         override suspend fun regali(): Result<LocalizedDeck<RegaliDeck>> =
             load("regali", DeckParser::parseRegali, DeckLocalization::regali)
+
+        override suspend fun portrait(game: GameType): Result<LocalizedDeck<PortraitDeck>> =
+            load(game.key, { text -> DeckParser.parsePortrait(text, game != GameType.ALBUM) }, DeckLocalization::portrait)
 
         private suspend fun <T : Any> load(
             name: String,

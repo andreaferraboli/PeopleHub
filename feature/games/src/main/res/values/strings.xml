@@ -2,19 +2,17 @@
 <resources>
     <!-- Hub and Dashboard entry -->
     <string name="games_hub_title">Games</string>
-    <string name="games_hub_subtitle">Play together on this phone: they answer in secret, you guess.</string>
+    <string name="games_hub_subtitle">Guess the little things, share stories and get to know each other better.</string>
     <string name="games_hub_pick_person">Who are you playing with?</string>
     <string name="games_hub_search">Search people</string>
     <string name="games_hub_change_person">Change person</string>
-    <string name="games_hub_know_percent">You and %1$s know each other %2$d%%</string>
-    <string name="games_hub_first_game">Your first game together</string>
     <string name="games_hub_no_people_title">Nobody to play with yet</string>
     <string name="games_hub_no_people_desc">Add a person first, then come back to play.</string>
     <string name="games_hub_no_match">Nobody matches the search</string>
     <string name="games_back">Back</string>
     <string name="games_play_with">Play with %1$s</string>
     <string name="games_entry_title">Games</string>
-    <string name="games_entry_subtitle">Four games to find out how well you know each other</string>
+    <string name="games_entry_subtitle">Challenges and conversation cards for the people in your life</string>
     <string name="games_entry_cta">Play</string>
 
     <!-- Game names and rules (shared by the hub cards and the setup screens) -->

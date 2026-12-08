@@ -58,6 +58,17 @@ object DeckLocalization {
             gifts = overlay(canonical.gifts, translated?.gifts, GiftCard::id) { card, t -> card.copy(title = t.title) },
         )
 
+    fun portrait(
+        canonical: PortraitDeck,
+        translated: PortraitDeck?,
+    ): PortraitDeck =
+        canonical.copy(
+            cards =
+                overlay(canonical.cards, translated?.cards, PortraitCard::id) { card, t ->
+                    card.copy(prompt = t.prompt, subject = t.subject, options = t.options)
+                },
+        )
+
     private fun <C> overlay(
         canonical: List<C>,
         translated: List<C>?,

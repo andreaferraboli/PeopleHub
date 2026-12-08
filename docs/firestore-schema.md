@@ -165,11 +165,11 @@ rewrites the same documents.
 |---|---|---|
 | `personId` | string | the person who answered |
 | `sessionId` | string (UUID) | the match; every answer of one match shares it |
-| `game` | string | `piu_meno`, `questo_quello`, `trentasei` or `regali` |
+| `game` | string | `piu_meno`, `questo_quello`, `trentasei`, `regali`, `indizi`, `album` or `priorita` |
 | `itemId` | string | the card's id in its deck, e.g. `pm-042`: the same in every language, the key of the merge |
 | `category` | string | Italian category the answer is projected under, e.g. `Cibo`, `Partner · Carattere` |
 | `prompt` | string | the card's Italian text, already in the person's gender (also when it was played in English) |
-| `real` | string or null | the person's answer: a code (`a`/`b`, `piu`/`indiff`/`meno`, `yes`/`no`/`maybe`) or free text |
+| `real` | string or null | the person's answer: a code (`a`/`b`, `piu`/`indiff`/`meno`, `yes`/`no`/`maybe`), a zero-based choice (`indizi`, e.g. `0`), two ordered zero-based choices (`priorita`, e.g. `2,0`), or free text (`album` and `trentasei`) |
 | `guess` | string or null | the user's guess; null for the activities without a guessing phase and for cards left unguessed when the match was ended early |
 | `outcome` | `"match"`, `"close"`, `"miss"` or null | how the guess matched; null for the activities and for cards not guessed or judged yet |
 | `fact` | string or null | the Italian text projected into the person's `interests`; null = nothing to project |
@@ -181,8 +181,8 @@ Deleting a person tombstones their game answers, like their check-ins; a backup 
 canonical and `assets/games/en/` holds their English translation (same ids and non-text fields, only the
 text translated; a card missing there is played in Italian). Whatever the language of play, `category`,
 `prompt` and `fact` are always written from the **Italian** card with the same `itemId`, so `interests`
-and `notes` stay in Italian only; the person's free text (`real` and `guess` of the 36 questions) is
-saved as typed. Since the id does not depend on the language, the same card played once in Italian and
+and `notes` use the Italian card's wording. Free-text answers in the 36 questions and Family Album
+keep the text the player provides. Since the id does not depend on the language, the same card played once in Italian and
 once in English is one card everywhere below (one fact, one notes line, the latest answer), never two
 copies in two languages. The app's reveals and end-of-game recap show the cards in the language played.
 
@@ -192,7 +192,8 @@ person's `interests` from their **whole** game history (`GameProjection` in `cor
 - A card answered more than once, i.e. the same (`game`, `itemId`), counts once, with its latest
   answer (highest `at`); if that answer has `fact: null` the card contributes nothing.
 - Each `category` gets one entry with key `"🎲 " + category` (the dice, then a space): its value is the
-  category's facts sorted by `at` descending, at most 12, joined with `" · "`.
+  category's facts sorted by `at` descending and joined with `" · "`. Older games show up to 12
+  facts per category. Hidden Clues, Family Album and Couples’ Compass show all distinct facts.
 - Only the `🎲 ` entries of the categories present in the history are rewritten, in place; a category
   left without facts loses its entry. Entries typed by hand and other game categories stay untouched
   and in the same order; new categories are appended at the end, the most recently played first.

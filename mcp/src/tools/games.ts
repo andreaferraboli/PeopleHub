@@ -10,7 +10,7 @@ export const listGameAnswers = defineTool({
   name: 'list_game_answers',
   title: 'List game answers',
   description:
-    'Answers recorded by the Games section of the app, most recent first (one row per question answered): game (piu_meno, questo_quello, trentasei, regali), sessionId of the match, itemId, category, prompt, real answer, guess, outcome (match/close/miss or null), fact and instant (at). Filter by personId and/or game.',
+    'Answers recorded by the Games section of the app, most recent first (one row per question answered): game, sessionId of the match, itemId, category, prompt, real answer, guess, outcome (match/close/miss or null), fact and instant (at). Filter by personId and/or game.',
   input: {
     personId: docIdSchema.optional(),
     game: z.enum(GAME_KEYS).optional(),

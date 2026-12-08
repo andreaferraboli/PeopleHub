@@ -134,6 +134,7 @@ fun <C> GameScreen(
     showCategories: Boolean = true,
     showRounds: Boolean = true,
     showSpicy: Boolean = true,
+    requireGender: Boolean = true,
     stageWarmth: Float = 0f,
     handOffSubtitle: @Composable (Player, RitualState) -> String? = { _, _ -> null },
     setupExtra: @Composable ColumnScope.(GameScreenData<C>) -> Unit = {},
@@ -223,6 +224,7 @@ fun <C> GameScreen(
                                     showCategories = showCategories,
                                     showRounds = showRounds,
                                     showSpicy = showSpicy,
+                                    requireGender = requireGender,
                                     scope = setupScope(d.setup),
                                     extra = { setupExtra(d) },
                                 )
@@ -235,6 +237,7 @@ fun <C> GameScreen(
                                     onPlayAgain = viewModel::playAgain,
                                     onRetrySave = viewModel::retrySave,
                                     onOpenPerson = { onOpenPerson(d.person.id) },
+                                    showScore = type != GameType.ALBUM,
                                 )
                             d.ritual != null ->
                                 RitualPhases(

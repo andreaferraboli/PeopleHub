@@ -1,0 +1,466 @@
+{
+  "cards": [
+    {
+      "id": "pr-001",
+      "category": "Coppia · Cura",
+      "prompt": "You’re nervous about an appointment tomorrow. Your partner has half an hour for you tonight. Where would you start?",
+      "subject": "Support the night before an appointment",
+      "options": [
+        "Do a practice run together",
+        "Take a walk and talk about something else",
+        "Get tomorrow’s things ready"
+      ]
+    },
+    {
+      "id": "pr-002",
+      "category": "Coppia · Cura",
+      "prompt": "You get home after a rough day and all you can say is “Not today.” Which gesture from your partner would help most?",
+      "subject": "What helps after a rough day",
+      "options": [
+        "A hot drink waiting for me",
+        "Ten minutes to vent",
+        "Taking one task off my plate"
+      ]
+    },
+    {
+      "id": "pr-003",
+      "category": "Coppia · Cura",
+      "prompt": "Something you’ve quietly worked on finally goes right. How would you like your partner to mark it?",
+      "subject": "How to celebrate a personal win",
+      "options": [
+        "An impromptu toast for two",
+        "Talk through how it actually went",
+        "Choose a photo from that day"
+      ]
+    },
+    {
+      "id": "pr-004",
+      "category": "Coppia · Cura",
+      "prompt": "A small argument has blown over. What first step helps you reconnect?",
+      "subject": "First step after a small argument",
+      "options": [
+        "An apology that names what went wrong",
+        "Go back to doing something together",
+        "Ask when I’m ready to talk"
+      ]
+    },
+    {
+      "id": "pr-005",
+      "category": "Coppia · Cura",
+      "prompt": "You’re at a party and find yourself on the edge of the conversation. How would you like your partner to help?",
+      "subject": "Support at a party",
+      "options": [
+        "Cue me to tell a story I know well",
+        "Introduce me to one person at a time",
+        "Suggest a quick break outside"
+      ]
+    },
+    {
+      "id": "pr-006",
+      "category": "Coppia · Cura",
+      "prompt": "You’re learning a new skill and make a beginner’s mistake in front of your partner. How would you like them to react?",
+      "subject": "What helps after a beginner’s mistake",
+      "options": [
+        "Suggest one step I could try again",
+        "Tell me about a similar mistake they made",
+        "Give me time to try again"
+      ]
+    },
+    {
+      "id": "pr-007",
+      "category": "Coppia · Cura",
+      "prompt": "An important deadline keeps you working late. What practical help would you appreciate when you finally stop?",
+      "subject": "Practical help during a deadline",
+      "options": [
+        "Dinner ready to eat",
+        "A cleared and tidy table",
+        "A lighter schedule the next morning"
+      ]
+    },
+    {
+      "id": "pr-008",
+      "category": "Coppia · Cura",
+      "prompt": "You’re in different places for a few days and your schedules barely overlap. What small contact helps you feel close?",
+      "subject": "Staying connected while apart",
+      "options": [
+        "A voice note I can play when I have time",
+        "A photo of one detail from their day",
+        "A short call at a set time"
+      ]
+    },
+    {
+      "id": "pr-009",
+      "category": "Coppia · Cura",
+      "prompt": "For the first time in weeks you have a morning with nothing booked. How would you like your partner to protect that time?",
+      "subject": "How to protect a free morning",
+      "options": [
+        "Keep things quiet until breakfast",
+        "Let me decide how to spend it",
+        "Handle the small chores for me"
+      ]
+    },
+    {
+      "id": "pr-010",
+      "category": "Coppia · Cura",
+      "prompt": "You’re caught between two options and keep circling the same pros and cons. What would you like from your partner?",
+      "subject": "Support when going in circles over a choice",
+      "options": [
+        "Try a small version of one option together",
+        "Write down what matters most",
+        "Ask which regret would weigh on me more"
+      ]
+    },
+    {
+      "id": "pr-011",
+      "category": "Coppia · Cura",
+      "prompt": "You meant to make time for a personal project, but this is the third week you’ve put it off. What would really help?",
+      "subject": "Help getting back to a personal project",
+      "options": [
+        "Make room in the calendar together",
+        "Ask me to show them the first step",
+        "Set up a comfortable space for me"
+      ]
+    },
+    {
+      "id": "pr-012",
+      "category": "Coppia · Cura",
+      "prompt": "At the end of the week you realize you’ve mostly talked about schedules. How would you change the pace tonight?",
+      "subject": "Reconnecting after a busy stretch",
+      "options": [
+        "Eat dinner with our phones put away",
+        "Take a walk with no errands to run",
+        "Tell each other about one moment we missed"
+      ]
+    },
+    {
+      "id": "pr-013",
+      "category": "Coppia · Cura",
+      "prompt": "Your partner thanks you for a small thing you often do. What kind of appreciation stays with you?",
+      "subject": "What makes a thank-you memorable",
+      "options": [
+        "Hear the difference it made",
+        "Find a note I can keep",
+        "Have the gesture returned another day"
+      ]
+    },
+    {
+      "id": "pr-014",
+      "category": "Coppia · Cura",
+      "prompt": "You’re heading out to deal with something you’ve been dreading. What would you like from your partner as you leave?",
+      "subject": "Encouragement before an unpleasant task",
+      "options": [
+        "A quick line that makes me smile",
+        "A quiet hug",
+        "Put something good on the calendar for afterward"
+      ]
+    },
+    {
+      "id": "pr-015",
+      "category": "Coppia · Quotidiano",
+      "prompt": "It’s raining, you have 45 minutes, and there’s no need to go out. What would you do together?",
+      "subject": "How to spend 45 rainy minutes together",
+      "options": [
+        "Make a snack with whatever’s on hand",
+        "Play each other one song",
+        "Get out a two-player game"
+      ]
+    },
+    {
+      "id": "pr-016",
+      "category": "Coppia · Quotidiano",
+      "prompt": "You have ten minutes over breakfast before you go separate ways. Which small ritual would you keep?",
+      "subject": "A ritual before heading out",
+      "options": [
+        "Have our first coffee together",
+        "Share the main thing happening today",
+        "Pick one thing to tell each other later"
+      ]
+    },
+    {
+      "id": "pr-017",
+      "category": "Coppia · Quotidiano",
+      "prompt": "Tickets, keys and receipts are piling up in a shared drawer. What small change would help you most?",
+      "subject": "Organizing a shared drawer",
+      "options": [
+        "A tray for everyday things",
+        "A box for keepsakes",
+        "A separate section for each of us"
+      ]
+    },
+    {
+      "id": "pr-018",
+      "category": "Coppia · Quotidiano",
+      "prompt": "You have a dull errand to run together. What detour would turn it into a little outing?",
+      "subject": "Preferred detour on an errand",
+      "options": [
+        "Try a market stall we’ve never visited",
+        "Have a coffee sitting at the counter",
+        "Take the long way down a quiet street"
+      ]
+    },
+    {
+      "id": "pr-019",
+      "category": "Coppia · Quotidiano",
+      "prompt": "You’re having two people over for dinner and prep time is tight. What would you get right first?",
+      "subject": "First priority when having people over",
+      "options": [
+        "Something good on the table when they arrive",
+        "Lighting that makes people want to linger",
+        "A meal that lets us stay with our guests"
+      ]
+    },
+    {
+      "id": "pr-020",
+      "category": "Coppia · Quotidiano",
+      "prompt": "You have two hours free, but one of you needs some space. How do you like to share space in that situation?",
+      "subject": "Making room for alone time together",
+      "options": [
+        "Go to separate spots and check in later",
+        "Same room, each doing our own thing",
+        "One takes a break outside while the other stays in"
+      ]
+    },
+    {
+      "id": "pr-021",
+      "category": "Coppia · Quotidiano",
+      "prompt": "A seam splits or a handle comes loose. What approach would suit you as a couple for small repairs?",
+      "subject": "Approach to small repairs",
+      "options": [
+        "Keep a basic kit and try together",
+        "Divide fixes by who knows how",
+        "Batch things up and take them to a repair shop"
+      ]
+    },
+    {
+      "id": "pr-022",
+      "category": "Coppia · Quotidiano",
+      "prompt": "Your dinner-for-two playlist can have just one rule. What would you pick?",
+      "subject": "Music rule for dinner together",
+      "options": [
+        "Take turns picking a song",
+        "Play one album from start to finish",
+        "Low volume and no lyrics"
+      ]
+    },
+    {
+      "id": "pr-023",
+      "category": "Coppia · Quotidiano",
+      "prompt": "There’s one portion left of your best dinner all month. How would you like to decide who gets it?",
+      "subject": "How to share the last portion",
+      "options": [
+        "Half each, even if it’s just two bites",
+        "Give it to whoever has less time to cook tomorrow",
+        "One of us this time, the other next time"
+      ]
+    },
+    {
+      "id": "pr-024",
+      "category": "Coppia · Quotidiano",
+      "prompt": "You want a small record at home of good times together. Which one would you actually keep up?",
+      "subject": "Keeping a record of good times together",
+      "options": [
+        "An envelope for tickets and postcards",
+        "A shared album with one photo a month",
+        "A notebook for things we said that are worth keeping"
+      ]
+    },
+    {
+      "id": "pr-025",
+      "category": "Coppia · Quotidiano",
+      "prompt": "A message from your partner arrives in the middle of the day. Which would you most enjoy opening?",
+      "subject": "A welcome message in the middle of the day",
+      "options": [
+        "A photo of something that made them think of me",
+        "A specific invitation for tonight",
+        "An inside joke only we get"
+      ]
+    },
+    {
+      "id": "pr-026",
+      "category": "Coppia · Quotidiano",
+      "prompt": "It’s time to wind down after an evening together. What little gesture could become your signal?",
+      "subject": "A signal to wind down together",
+      "options": [
+        "Play one last song",
+        "Set out two cups for breakfast",
+        "Tell each other one thing we enjoyed today"
+      ]
+    },
+    {
+      "id": "pr-027",
+      "category": "Coppia · Quotidiano",
+      "prompt": "A small spot at home needs to work better for both of you. What would you change first?",
+      "subject": "First change to a shared corner",
+      "options": [
+        "Better lighting",
+        "A surface where we need one",
+        "Two comfortable places to sit"
+      ]
+    },
+    {
+      "id": "pr-028",
+      "category": "Coppia · Quotidiano",
+      "prompt": "You’re picking a local spot you’d like to become regulars at. What would keep you coming back?",
+      "subject": "What makes a neighborhood spot a regular stop",
+      "options": [
+        "A table in the sun when it’s free",
+        "A time of day when it’s always quiet",
+        "Something on the menu we’re always happy to order"
+      ]
+    },
+    {
+      "id": "pr-029",
+      "category": "Coppia · Progetti",
+      "prompt": "On your next night away together, you can budget for one extra. Where would it go first?",
+      "subject": "Extra spending priority for a night away",
+      "options": [
+        "A room where we’ll sleep really well",
+        "A dinner worth remembering",
+        "An experience to book together"
+      ]
+    },
+    {
+      "id": "pr-030",
+      "category": "Coppia · Progetti",
+      "prompt": "You can protect one Saturday a month from other commitments. What project would you start with?",
+      "subject": "A recurring Saturday project for two",
+      "options": [
+        "Learn a dish from a different city each month",
+        "Try walks from different transit stops",
+        "Work on a small restoration"
+      ]
+    },
+    {
+      "id": "pr-031",
+      "category": "Coppia · Progetti",
+      "prompt": "You have three weeks and a clear table to learn something from scratch together. What would be most satisfying to end up with?",
+      "subject": "A result from learning a skill together",
+      "options": [
+        "A bowl we made by hand",
+        "A song we can play together",
+        "A print of a photo we developed ourselves"
+      ]
+    },
+    {
+      "id": "pr-032",
+      "category": "Coppia · Progetti",
+      "prompt": "Your next anniversary or celebration falls on a workday. Which plan would you protect in advance?",
+      "subject": "Plan for a midweek celebration",
+      "options": [
+        "A long breakfast before the day starts",
+        "Part of the evening free of other plans",
+        "A nearby date when we’ll have more time"
+      ]
+    },
+    {
+      "id": "pr-033",
+      "category": "Coppia · Progetti",
+      "prompt": "You’re going somewhere new with just half a day to explore. What would you book before leaving?",
+      "subject": "First booking somewhere new",
+      "options": [
+        "A tour with someone who knows the area",
+        "A table somewhere we picked carefully",
+        "A time slot for a museum or workshop"
+      ]
+    },
+    {
+      "id": "pr-034",
+      "category": "Coppia · Progetti",
+      "prompt": "A year from now, you’ll reopen an envelope you put together today. What would you put in first?",
+      "subject": "What to put in an envelope for next year",
+      "options": [
+        "A photo from an ordinary day",
+        "A small promise we can check on",
+        "A list of things that make us laugh right now"
+      ]
+    },
+    {
+      "id": "pr-035",
+      "category": "Coppia · Progetti",
+      "prompt": "You’re planning a week away. What would you look for first in a place to stay?",
+      "subject": "First priority for a week away",
+      "options": [
+        "A cozy spot for a rainy day",
+        "A base where we can get around on foot",
+        "A kitchen we’ll actually want to use"
+      ]
+    },
+    {
+      "id": "pr-036",
+      "category": "Coppia · Progetti",
+      "prompt": "A friend gives you some empty plant pots. What would get you to start a growing project this month?",
+      "subject": "A first growing project together",
+      "options": [
+        "Herbs for the dishes we cook",
+        "Flowers chosen to attract pollinators",
+        "Cuttings to give away once they take root"
+      ]
+    },
+    {
+      "id": "pr-037",
+      "category": "Coppia · Progetti",
+      "prompt": "You discover you both have a spare day off this month. What would you want to lock in before deciding how to spend it?",
+      "subject": "Priority for a shared day off",
+      "options": [
+        "A morning without an alarm",
+        "An outing that gets crowded on weekends",
+        "Somewhere we can reach without driving"
+      ]
+    },
+    {
+      "id": "pr-038",
+      "category": "Coppia · Progetti",
+      "prompt": "You’d like to support a neighborhood initiative together for three months. What could you see yourselves keeping up?",
+      "subject": "A neighborhood commitment to keep together",
+      "options": [
+        "Do one volunteer shift a month",
+        "Buy something there that we already use",
+        "Tell people who might want to get involved"
+      ]
+    },
+    {
+      "id": "pr-039",
+      "category": "Coppia · Progetti",
+      "prompt": "After a busy spell, you want to change one habit for four weeks. What would you try?",
+      "subject": "A couple’s habit to try for a month",
+      "options": [
+        "One evening a week with no plans",
+        "A ten-minute walk after dinner",
+        "A calendar check-in every Sunday"
+      ]
+    },
+    {
+      "id": "pr-040",
+      "category": "Coppia · Progetti",
+      "prompt": "You get a gift voucher to use together within a month. What would you like to have after spending it?",
+      "subject": "What to get out of a shared gift",
+      "options": [
+        "A skill we can use again",
+        "A memory of a new place",
+        "Something useful we chose together"
+      ]
+    },
+    {
+      "id": "pr-041",
+      "category": "Coppia · Progetti",
+      "prompt": "An outing you want to repeat every year needs a signature first stop. What could become yours?",
+      "subject": "First stop on an annual outing",
+      "options": [
+        "The same trail, to see what’s changed",
+        "Breakfast at one particular spot",
+        "A photo in the same place"
+      ]
+    },
+    {
+      "id": "pr-042",
+      "category": "Coppia · Progetti",
+      "prompt": "You’re starting a project together that will last at least a season. How would you like to see that you’re making progress?",
+      "subject": "Tracking progress on a shared project",
+      "options": [
+        "A photo at the end of each stage",
+        "Three milestones marked on the calendar",
+        "Tell each other what we can do now"
+      ]
+    }
+  ]
+}

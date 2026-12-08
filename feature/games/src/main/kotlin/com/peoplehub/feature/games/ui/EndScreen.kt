@@ -108,7 +108,12 @@ fun GameEndScreen(
     onRetrySave: () -> Unit,
     onOpenPerson: () -> Unit,
     modifier: Modifier = Modifier,
+    showScore: Boolean = true,
 ) {
+    if (!showScore) {
+        MemoryEndScreen(person, result, onDone, onPlayAgain, onRetrySave, onOpenPerson, modifier)
+        return
+    }
     val c = PeopleHubTheme.colors
     val reduced = PeopleHubTheme.motion.reduced
     val tier = TrophyTier.of(result.percent, result.scoredCount)
@@ -451,7 +456,45 @@ private fun factText(fact: GameFact): String =
         is GameFact.Yes -> stringResource(R.string.games_fact_yes, fact.gift)
         is GameFact.No -> stringResource(R.string.games_fact_no, fact.gift)
         is GameFact.Prefers -> stringResource(R.string.games_fact_prefers, fact.chosen, fact.other)
+        is GameFact.Detail -> stringResource(R.string.games_portrait_detail, fact.subject, fact.answer)
     }
+
+@Composable
+private fun MemoryEndScreen(
+    person: Person,
+    result: GameResult,
+    onDone: () -> Unit,
+    onPlayAgain: () -> Unit,
+    onRetrySave: () -> Unit,
+    onOpenPerson: () -> Unit,
+    modifier: Modifier,
+) {
+    val c = PeopleHubTheme.colors
+    val title = if (result.facts.isEmpty()) R.string.games_album_empty else R.string.games_album_collected
+    Column(
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(stringResource(title), style = MaterialTheme.typography.headlineLarge, color = c.text)
+        result.facts.forEach { fact ->
+            Text(factText(fact), style = MaterialTheme.typography.bodyLarge, color = c.text2)
+        }
+        SaveLine(status = result.save, name = person.firstName, onRetry = onRetrySave, onOpenPerson = onOpenPerson)
+        VellutoButton(
+            text = stringResource(R.string.games_end_done),
+            onClick = onDone,
+            enabled = result.save != SaveStatus.SAVING,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        VellutoButton(
+            text = stringResource(R.string.games_end_again),
+            onClick = onPlayAgain,
+            style = VellutoButtonStyle.Ghost,
+            enabled = result.save == SaveStatus.IDLE || result.save == SaveStatus.SAVED,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
 
 /** "Salvato nel profilo di Giulia" / saving / failed with retry. */
 @Composable

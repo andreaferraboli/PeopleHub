@@ -11,6 +11,9 @@ enum class GameType(
     QUESTO_QUELLO("questo_quello"),
     TRENTASEI("trentasei"),
     REGALI("regali"),
+    INDIZI("indizi"),
+    ALBUM("album"),
+    PRIORITA("priorita"),
     ;
 
     companion object {

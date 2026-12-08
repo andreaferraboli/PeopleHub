@@ -43,6 +43,15 @@ internal object CategoryLabels {
             "Viaggi" to R.string.games_category_viaggi,
             "Vita insieme" to R.string.games_category_vita_insieme,
             "Weekend" to R.string.games_category_weekend,
+            "Indizi · Rituali" to R.string.games_cat_clue_ritual,
+            "Indizi · Curiosità" to R.string.games_cat_clue_curiosity,
+            "Indizi · Scelte" to R.string.games_cat_clue_choice,
+            "Album · Oggetti" to R.string.games_cat_album_objects,
+            "Album · Luoghi" to R.string.games_cat_album_places,
+            "Album · Tradizioni" to R.string.games_cat_album_traditions,
+            "Coppia · Cura" to R.string.games_cat_duet_care,
+            "Coppia · Quotidiano" to R.string.games_cat_duet_daily,
+            "Coppia · Progetti" to R.string.games_cat_duet_plans,
         )
 
     /** The string resource that names [category], or `null` when it has none. */

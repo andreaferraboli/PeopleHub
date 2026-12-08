@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,14 +22,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -48,7 +49,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,6 +77,8 @@ import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.feature.games.R
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameBackdrop
+import com.peoplehub.feature.games.ui.GameEntries
+import com.peoplehub.feature.games.ui.GameEntry
 import com.peoplehub.feature.games.ui.GamesTheme
 import com.peoplehub.feature.games.ui.gameAccent
 
@@ -87,12 +91,12 @@ private const val HUB_FADE_IN_MILLIS = 350
 /** Pressed game cards shrink a touch. */
 private const val PRESSED_SCALE = 0.96f
 
-/** How far the game card's gradient darkens towards the stage (text stays AA on both ends). */
-private const val CARD_SHADE = 0.3f
+/** How much of the game's accent tints the cover panel. */
+private const val CARD_TINT = 0.24f
 
 /**
  * The games hub: first who is playing (searchable list of people, the first rows cascading in), then
- * the four games as big coloured cards and "Vi conoscete al N%".
+ * the available games and the score from previous guessing rounds.
  */
 @Composable
 fun GamesHubScreen(
@@ -185,8 +189,7 @@ private fun PeoplePicker(
     ) {
         item(key = "title") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DisplayTitle(text = stringResource(R.string.games_hub_title))
-                Text(text = stringResource(R.string.games_hub_subtitle), style = MaterialTheme.typography.bodyMedium, color = c.text2)
+                GamesHero()
                 CapsLabel(text = stringResource(R.string.games_hub_pick_person), modifier = Modifier.padding(top = 16.dp))
             }
         }
@@ -204,6 +207,45 @@ private fun PeoplePicker(
                 person = person,
                 onClick = { onPick(person.id) },
                 modifier = if (cascade) Modifier.riseIn(index + 2) else Modifier,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GamesHero() {
+    val c = PeopleHubTheme.colors
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 176.dp)
+                .clip(VellutoShapes.CardLarge)
+                .background(c.surface)
+                .border(1.dp, c.hi, VellutoShapes.CardLarge),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.games_hero),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.CenterEnd,
+            modifier = Modifier.matchParentSize(),
+        )
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.horizontalGradient(0f to Color(0xF5100A10), 0.56f to Color(0xD5100A10), 1f to Color(0x22100A10)),
+            ),
+        )
+        Column(
+            modifier = Modifier.fillMaxWidth(0.75f).padding(horizontal = 20.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DisplayTitle(text = stringResource(R.string.games_hub_title))
+            Text(
+                text = stringResource(R.string.games_hub_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.text,
             )
         }
     }
@@ -250,70 +292,48 @@ private fun GamesChooser(
     onPlay: (GameType) -> Unit,
 ) {
     val c = PeopleHubTheme.colors
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            PersonAvatar(
-                initials = person.initials,
-                photoPath = person.photoPath,
-                size = 64.dp,
-                ringColor = c.accent,
-                ringGlow = c.glowSoft,
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = person.fullName,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = c.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text =
-                        if (knowPercent == null) {
-                            stringResource(R.string.games_hub_first_game)
-                        } else {
-                            stringResource(R.string.games_hub_know_percent, person.firstName, knowPercent)
-                        },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (knowPercent == null) c.text2 else c.accentText,
-                )
+        item(key = "person") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    PersonAvatar(
+                        initials = person.initials,
+                        photoPath = person.photoPath,
+                        size = 56.dp,
+                        ringColor = c.accent,
+                        ringGlow = c.glowSoft,
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = person.fullName, style = MaterialTheme.typography.headlineSmall, color = c.text)
+                        if (knowPercent != null) {
+                            Text(
+                                text = stringResource(R.string.games_hub_score, knowPercent),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = c.accentText,
+                            )
+                        }
+                    }
+                }
+                TextAction(label = stringResource(R.string.games_hub_change_person), onClick = onChangePerson)
             }
         }
-        TextAction(label = stringResource(R.string.games_hub_change_person), onClick = onChangePerson)
-        GameEntries.forEachIndexed { index, entry ->
-            GameCard(entry = entry, index = index, onClick = { onPlay(entry.type) })
+        item(key = "decks") {
+            DisplayTitle(text = stringResource(R.string.games_hub_decks), style = MaterialTheme.typography.headlineLarge)
+        }
+        items(GameEntries, key = { it.type.key }) { entry ->
+            GameCard(entry = entry, onClick = { onPlay(entry.type) })
         }
     }
 }
 
-/** A game as shown in the hub. */
-private data class GameEntry(
-    val type: GameType,
-    val name: Int,
-    val description: Int,
-    val icon: ImageVector,
-)
-
-private val GameEntries =
-    listOf(
-        GameEntry(GameType.PIU_MENO, R.string.games_name_piu_meno, R.string.games_desc_piu_meno, VellutoIcons.ArrowUpDown),
-        GameEntry(GameType.QUESTO_QUELLO, R.string.games_name_questo_quello, R.string.games_desc_questo_quello, VellutoIcons.Sparkles),
-        GameEntry(GameType.TRENTASEI, R.string.games_name_trentasei, R.string.games_desc_trentasei, VellutoIcons.Heart),
-        GameEntry(GameType.REGALI, R.string.games_name_regali, R.string.games_desc_regali, VellutoIcons.Gift),
-    )
-
-/** A big game card in its own colour: gradient, icon tile, name and rules; rises in and squishes on press. */
+/** The whole cover is a single touch target with room for larger system fonts. */
 @Composable
 private fun GameCard(
     entry: GameEntry,
-    index: Int,
     onClick: () -> Unit,
 ) {
     val c = PeopleHubTheme.colors
@@ -329,30 +349,42 @@ private fun GameCard(
     Column(
         modifier =
             Modifier
-                .riseIn(index + 1)
                 .fillMaxWidth()
                 .graphicsLayer {
                     scaleX = press
                     scaleY = press
                 }.clip(VellutoShapes.CardLarge)
-                .background(Brush.linearGradient(listOf(accent.fill, lerp(accent.fill, c.heroBg, CARD_SHADE))), VellutoShapes.CardLarge)
+                .background(Brush.linearGradient(listOf(lerp(c.surface, accent.fill, CARD_TINT), c.surface)))
                 .border(1.dp, c.hi, VellutoShapes.CardLarge)
-                .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
-                .heightIn(min = 148.dp)
-                .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+                .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
     ) {
-        Box(
-            modifier = Modifier.size(48.dp).background(accent.onFill.copy(alpha = 0.16f), VellutoShapes.Tile),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(entry.icon, contentDescription = null, tint = accent.onFill, modifier = Modifier.size(24.dp))
+        entry.artwork?.let { artwork ->
+            Image(
+                painter = painterResource(artwork),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(132.dp),
+            )
         }
-        Text(text = stringResource(entry.name), style = MaterialTheme.typography.headlineMedium, color = accent.onFill)
-        Text(
-            text = stringResource(entry.description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = accent.onFill.copy(alpha = 0.82f),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (entry.artwork == null) {
+                Box(
+                    modifier = Modifier.size(42.dp).background(accent.soft, VellutoShapes.Tile),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(entry.icon, contentDescription = null, tint = c.text, modifier = Modifier.size(22.dp))
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                entry.audience?.let { CapsLabel(text = stringResource(it)) }
+                Text(stringResource(entry.name), style = MaterialTheme.typography.headlineSmall, color = c.text)
+                Text(stringResource(entry.description), style = MaterialTheme.typography.bodyMedium, color = c.text2)
+            }
+            Icon(VellutoIcons.ChevronRight, contentDescription = null, tint = c.accentText, modifier = Modifier.size(20.dp))
+        }
     }
 }

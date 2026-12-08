@@ -177,7 +177,7 @@ export function personRow(p: Doc, lastMs: number | null, clk: Clock, settings: S
   };
 }
 
-export const GAME_KEYS = ['piu_meno', 'questo_quello', 'trentasei', 'regali'] as const;
+export const GAME_KEYS = ['piu_meno', 'questo_quello', 'trentasei', 'regali', 'indizi', 'album', 'priorita'] as const;
 export type GameKey = (typeof GAME_KEYS)[number];
 
 /** Risposta di un gioco (gameAnswers): `at` e' epoch millis come nei check-in, in uscita ISO 8601 con offset. */

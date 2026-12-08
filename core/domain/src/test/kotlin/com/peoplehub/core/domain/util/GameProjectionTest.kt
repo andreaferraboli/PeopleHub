@@ -90,6 +90,25 @@ class GameProjectionTest {
     }
 
     @Test
+    fun `new games keep the full category with the latest fact from each card`() {
+        val categories =
+            mapOf(
+                GameType.INDIZI to "Indizi · Rituali",
+                GameType.ALBUM to "Album · Oggetti",
+                GameType.PRIORITA to "Coppia · Cura",
+            )
+
+        for ((game, category) in categories) {
+            val firstMatch = (1..14).map { answer("card-$it", category, "f$it", at = it.toLong(), game = game) }
+            val revised = answer("card-1", category, "revised", at = 15, game = game)
+            val value = GameProjection.project(emptyList(), firstMatch + revised).single().value
+            val expected = (listOf("revised") + (14 downTo 2).map { "f$it" }).joinToString(" · ")
+
+            assertEquals(expected, value, game.name)
+        }
+    }
+
+    @Test
     fun `a card answered twice counts once, with its latest answer`() {
         val answers =
             listOf(

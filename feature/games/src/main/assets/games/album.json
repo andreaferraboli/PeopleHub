@@ -1,0 +1,256 @@
+{
+  "cards": [
+    {
+      "id": "al-001",
+      "category": "Album · Oggetti",
+      "prompt": "Quale oggetto hai rimesso in sesto così tante volte che le riparazioni sono diventate parte del suo aspetto?",
+      "subject": "L’oggetto riparato più volte"
+    },
+    {
+      "id": "al-002",
+      "category": "Album · Oggetti",
+      "prompt": "Un biglietto, un sasso, un portachiavi: qual è la cosa più improbabile che hai portato a casa da un giorno da ricordare?",
+      "subject": "Un ricordo finito in tasca"
+    },
+    {
+      "id": "al-003",
+      "category": "Album · Oggetti",
+      "prompt": "Quale regalo ti sembrava strano quando l’hai scartato e poi hai finito per usare davvero?",
+      "subject": "Un regalo che si è fatto trovare"
+    },
+    {
+      "id": "al-004",
+      "category": "Album · Oggetti",
+      "prompt": "Quale utensile ti fa venire in mente le mani di chi ti ha mostrato come usarlo? Che cosa stavate facendo?",
+      "subject": "L’attrezzo con una storia"
+    },
+    {
+      "id": "al-005",
+      "category": "Album · Oggetti",
+      "prompt": "Quale oggetto aveva un suono così riconoscibile che sapevi che qualcuno lo stava usando anche da un’altra stanza?",
+      "subject": "Il rumore di un oggetto"
+    },
+    {
+      "id": "al-006",
+      "category": "Album · Oggetti",
+      "prompt": "Che cosa avevi addosso in un giorno in cui hai fatto qualcosa per la prima volta? Quale dettaglio del vestito ti è rimasto?",
+      "subject": "Un vestito per una prima volta"
+    },
+    {
+      "id": "al-007",
+      "category": "Album · Oggetti",
+      "prompt": "Se hai conservato un biglietto scritto a mano, quale parola o frase ti fa ancora sentire la voce di chi l’ha scritto?",
+      "subject": "Una frase rimasta sulla carta"
+    },
+    {
+      "id": "al-008",
+      "category": "Album · Oggetti",
+      "prompt": "Quale oggetto avete trasformato in una pedina, una palla o un tabellone perché mancava quello vero? A che cosa giocavate?",
+      "subject": "Il gioco inventato con quello che c’era"
+    },
+    {
+      "id": "al-009",
+      "category": "Album · Oggetti",
+      "prompt": "Che cosa ti è arrivato di seconda mano da una persona che conosci? Quale segno rimasto sull’oggetto racconta che prima era suo?",
+      "subject": "Un oggetto passato di mano"
+    },
+    {
+      "id": "al-010",
+      "category": "Album · Oggetti",
+      "prompt": "Pensa a una foto che ti è rimasta in testa. Quale oggetto sullo sfondo racconta meglio com’era quel periodo?",
+      "subject": "Il dettaglio sullo sfondo di una foto"
+    },
+    {
+      "id": "al-011",
+      "category": "Album · Oggetti",
+      "prompt": "Qual è una cosa che hai chiesto in prestito tante volte che oggi ti viene ancora da chiederla alla stessa persona?",
+      "subject": "L’oggetto chiesto in prestito"
+    },
+    {
+      "id": "al-012",
+      "category": "Album · Oggetti",
+      "prompt": "Ricordi qualcosa per cui hai messo da parte i soldi un po’ alla volta? Che cosa hai fatto appena l’hai avuto?",
+      "subject": "L’acquisto con i primi risparmi"
+    },
+    {
+      "id": "al-013",
+      "category": "Album · Oggetti",
+      "prompt": "Quale scatola, barattolo o valigia ricordi perché in casa serviva a tutt’altro rispetto a quello che c’era scritto sopra?",
+      "subject": "Il contenitore diventato tutt’altro"
+    },
+    {
+      "id": "al-014",
+      "category": "Album · Oggetti",
+      "prompt": "Quale oggetto hai reso tuo con un adesivo, una cucitura o una scritta? Che cosa ci hai messo e perché?",
+      "subject": "Un oggetto modificato a modo tuo"
+    },
+    {
+      "id": "al-015",
+      "category": "Album · Luoghi",
+      "prompt": "Su un tragitto che conoscevi a memoria, dove rallentavi sempre anche se non c’era bisogno di fermarsi? Che cosa guardavi?",
+      "subject": "Una tappa nel tragitto di tutti i giorni"
+    },
+    {
+      "id": "al-016",
+      "category": "Album · Luoghi",
+      "prompt": "Quale posto riconosceresti dall’odore prima ancora di vederlo? In quale momento l’hai sentito così bene da ricordarlo ancora?",
+      "subject": "Il luogo riconosciuto dall’odore"
+    },
+    {
+      "id": "al-017",
+      "category": "Album · Luoghi",
+      "prompt": "Ricordi una volta in cui hai sbagliato strada e hai scoperto un posto che poi hai voluto rivedere? Che posto era?",
+      "subject": "Una deviazione riuscita"
+    },
+    {
+      "id": "al-018",
+      "category": "Album · Luoghi",
+      "prompt": "Dove aspettavi una persona così spesso da aver imparato che cosa succedeva lì mentre aspettavi? Che cosa notavi?",
+      "subject": "Il posto per aspettare qualcuno"
+    },
+    {
+      "id": "al-019",
+      "category": "Album · Luoghi",
+      "prompt": "In quale posto bastava stare in silenzio per sentire tutta la vita attorno? Quale suono ti arriva per primo?",
+      "subject": "Una stanza ricordata per il suo rumore"
+    },
+    {
+      "id": "al-020",
+      "category": "Album · Luoghi",
+      "prompt": "Quale angolo di un luogo condiviso era quello dove era più facile trovarti? Che cosa ci facevi di solito?",
+      "subject": "Un posto diventato il tuo"
+    },
+    {
+      "id": "al-021",
+      "category": "Album · Luoghi",
+      "prompt": "Quale posto hai conosciuto al buio o sotto la pioggia e poi hai quasi faticato a riconoscere di giorno o col sole?",
+      "subject": "Un posto visto per la prima volta al buio"
+    },
+    {
+      "id": "al-022",
+      "category": "Album · Luoghi",
+      "prompt": "Quale posto chiamavi in un modo che sulla mappa non leggeresti mai? Come era nato quel nome?",
+      "subject": "Un luogo con due nomi"
+    },
+    {
+      "id": "al-023",
+      "category": "Album · Luoghi",
+      "prompt": "Di un viaggio che ricordi, quale scena intravista da un finestrino è rimasta più nitida della destinazione?",
+      "subject": "Una vista da un finestrino"
+    },
+    {
+      "id": "al-024",
+      "category": "Album · Luoghi",
+      "prompt": "Quale dettaglio ricordi della prima volta che hai varcato la soglia di un posto che poi è diventato familiare?",
+      "subject": "La soglia di un posto nuovo"
+    },
+    {
+      "id": "al-025",
+      "category": "Album · Luoghi",
+      "prompt": "In quale negozio o mercato avresti saputo raccontare una scena tipica prima ancora di entrare? Che cosa succedeva di solito?",
+      "subject": "Il negozio in cui succedeva sempre qualcosa"
+    },
+    {
+      "id": "al-026",
+      "category": "Album · Luoghi",
+      "prompt": "Che luogo è stato importante per te anche se non hai una foto da mostrare? Da quale dettaglio inizieresti a descriverlo?",
+      "subject": "Il luogo rimasto fuori dalle fotografie"
+    },
+    {
+      "id": "al-027",
+      "category": "Album · Luoghi",
+      "prompt": "In quale cucina sapresti ancora trovare una tazza senza chiedere? Che cosa rendeva quel posto così familiare?",
+      "subject": "Una cucina che si riconosce a occhi chiusi"
+    },
+    {
+      "id": "al-028",
+      "category": "Album · Luoghi",
+      "prompt": "Quand’è che una scena normalissima, come vedere una tenda o una piastrella, ti ha riportato di colpo in un posto di anni fa? Dove?",
+      "subject": "Un luogo tornato in mente senza preavviso"
+    },
+    {
+      "id": "al-029",
+      "category": "Album · Tradizioni",
+      "prompt": "Quale gesto, rumore o preparativo ti faceva capire che quel giorno non sarebbe stato come gli altri?",
+      "subject": "Il segnale che la giornata era speciale"
+    },
+    {
+      "id": "al-030",
+      "category": "Album · Tradizioni",
+      "prompt": "Quale piatto hai visto preparare senza dosi scritte? Come si capiva, da un gesto o da un suono, che era pronto?",
+      "subject": "La ricetta spiegata a occhio"
+    },
+    {
+      "id": "al-031",
+      "category": "Album · Tradizioni",
+      "prompt": "Quale piccola abitudine hai iniziato a fare per imitazione e oggi ti viene spontanea? Da chi l’hai presa?",
+      "subject": "Un’abitudine presa da qualcun altro"
+    },
+    {
+      "id": "al-032",
+      "category": "Album · Tradizioni",
+      "prompt": "C’è una persona con cui ti salutavi con una parola, un gesto o una battuta che gli altri non capivano subito? Come è nato?",
+      "subject": "Un saluto tutto vostro"
+    },
+    {
+      "id": "al-033",
+      "category": "Album · Tradizioni",
+      "prompt": "Che cosa è successo una volta per caso e da allora, per un po’, avete voluto rifarlo nello stesso modo?",
+      "subject": "Un rito nato per sbaglio"
+    },
+    {
+      "id": "al-034",
+      "category": "Album · Tradizioni",
+      "prompt": "Quale soprannome ti ricordi perché sai anche chi l’ha detto per la prima volta e in che occasione?",
+      "subject": "Un soprannome con un’origine precisa"
+    },
+    {
+      "id": "al-035",
+      "category": "Album · Tradizioni",
+      "prompt": "Come faceva una persona a farti capire che era contenta di vederti prima ancora di dirtelo?",
+      "subject": "Un gesto per dire benvenuto"
+    },
+    {
+      "id": "al-036",
+      "category": "Album · Tradizioni",
+      "prompt": "Quale abitudine saltava fuori quando il meteo faceva saltare i piani? Chi di solito dava il via?",
+      "subject": "Un modo di rendere utile un giorno di pioggia"
+    },
+    {
+      "id": "al-037",
+      "category": "Album · Tradizioni",
+      "prompt": "Di quale gesto una persona ti ha mostrato solo il primo passo, lasciando a te il resto? Che cosa fai ancora come te l’ha insegnato?",
+      "subject": "Una cosa imparata facendo da soli"
+    },
+    {
+      "id": "al-038",
+      "category": "Album · Tradizioni",
+      "prompt": "Quale canzone partiva quasi sempre mentre una persona faceva una cosa precisa? Qual era quella cosa?",
+      "subject": "Una canzone che accompagnava qualcosa"
+    },
+    {
+      "id": "al-039",
+      "category": "Album · Tradizioni",
+      "prompt": "A una ricorrenza o a una festa, c’era una piccola cosa che chiedevano quasi sempre a te di fare? Qual era?",
+      "subject": "La parte della festa che ti spettava"
+    },
+    {
+      "id": "al-040",
+      "category": "Album · Tradizioni",
+      "prompt": "Quale storia veniva raccontata più volte dalle persone che conosci e cambiava in un dettaglio a seconda di chi parlava? Quale dettaglio?",
+      "subject": "Una storia che cambiava a ogni racconto"
+    },
+    {
+      "id": "al-041",
+      "category": "Album · Tradizioni",
+      "prompt": "Hai condiviso con qualcuno un’abitudine per sentirvi anche da lontano, magari una foto, un orario o una frase ricorrente? Quale?",
+      "subject": "Un modo di tenersi in contatto"
+    },
+    {
+      "id": "al-042",
+      "category": "Album · Tradizioni",
+      "prompt": "In un posto in cui passavi molto tempo, quale piccola regola seguivano tutti senza che fosse mai stata scritta? Da che cosa l’hai capita?",
+      "subject": "La piccola regola non scritta"
+    }
+  ]
+}

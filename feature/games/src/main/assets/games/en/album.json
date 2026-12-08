@@ -1,0 +1,256 @@
+{
+  "cards": [
+    {
+      "id": "al-001",
+      "category": "Album · Oggetti",
+      "prompt": "What have you fixed so many times that the repairs are now part of how it looks?",
+      "subject": "The object repaired over and over"
+    },
+    {
+      "id": "al-002",
+      "category": "Album · Oggetti",
+      "prompt": "A ticket, a pebble, a key ring: what’s the most unlikely thing you took home from a day worth remembering?",
+      "subject": "A keepsake that ended up in a pocket"
+    },
+    {
+      "id": "al-003",
+      "category": "Album · Oggetti",
+      "prompt": "Which gift puzzled you when you unwrapped it and ended up getting real use?",
+      "subject": "A gift that grew on you"
+    },
+    {
+      "id": "al-004",
+      "category": "Album · Oggetti",
+      "prompt": "Which tool makes you picture the hands of the person who showed you how to use it? What were you making or doing?",
+      "subject": "A tool with a story"
+    },
+    {
+      "id": "al-005",
+      "category": "Album · Oggetti",
+      "prompt": "What object had such a recognizable sound that you knew someone was using it from the next room?",
+      "subject": "A familiar sound from another room"
+    },
+    {
+      "id": "al-006",
+      "category": "Album · Oggetti",
+      "prompt": "What were you wearing on a day you did something for the first time? What detail do you remember?",
+      "subject": "What you wore for a first"
+    },
+    {
+      "id": "al-007",
+      "category": "Album · Oggetti",
+      "prompt": "If you’ve kept a handwritten note, what word or line still makes you hear the writer’s voice?",
+      "subject": "Words worth keeping"
+    },
+    {
+      "id": "al-008",
+      "category": "Album · Oggetti",
+      "prompt": "What did you once turn into a playing piece, a ball, or a board because you didn’t have the real thing? What were you playing?",
+      "subject": "A game made from what was handy"
+    },
+    {
+      "id": "al-009",
+      "category": "Album · Oggetti",
+      "prompt": "What did someone you know pass on to you? What mark or detail tells you it used to be theirs?",
+      "subject": "An object passed on to you"
+    },
+    {
+      "id": "al-010",
+      "category": "Album · Oggetti",
+      "prompt": "Think of a photo that has stuck with you. What object in the background best captures what life was like then?",
+      "subject": "The detail in the background of a photo"
+    },
+    {
+      "id": "al-011",
+      "category": "Album · Oggetti",
+      "prompt": "What did you borrow so often that you’d still think to ask the same person for it today?",
+      "subject": "What you kept borrowing"
+    },
+    {
+      "id": "al-012",
+      "category": "Album · Oggetti",
+      "prompt": "What’s something you saved up for little by little? What did you do as soon as you got it?",
+      "subject": "Something you saved up for"
+    },
+    {
+      "id": "al-013",
+      "category": "Album · Oggetti",
+      "prompt": "What box, tin, or suitcase do you remember because it was used for something completely different from what the label said?",
+      "subject": "A container with a second life"
+    },
+    {
+      "id": "al-014",
+      "category": "Album · Oggetti",
+      "prompt": "What did you make your own with a sticker, some stitching, or a few words? What did you add, and why?",
+      "subject": "An object you made your own"
+    },
+    {
+      "id": "al-015",
+      "category": "Album · Luoghi",
+      "prompt": "On a route you knew by heart, where did you always slow down even though there was no need to stop? What did you look at?",
+      "subject": "A favorite spot on a familiar route"
+    },
+    {
+      "id": "al-016",
+      "category": "Album · Luoghi",
+      "prompt": "What place would you recognize by smell before you saw it? When did that smell stick with you?",
+      "subject": "A place you know by its smell"
+    },
+    {
+      "id": "al-017",
+      "category": "Album · Luoghi",
+      "prompt": "Have you ever taken a wrong turn and found a spot you went back to on purpose? What was it?",
+      "subject": "A wrong turn worth taking"
+    },
+    {
+      "id": "al-018",
+      "category": "Album · Luoghi",
+      "prompt": "Where did you wait for someone so often that you got to know what happened there in the meantime? What did you notice?",
+      "subject": "A regular waiting spot"
+    },
+    {
+      "id": "al-019",
+      "category": "Album · Luoghi",
+      "prompt": "Where could you sit quietly and hear life going on all around you? What sound comes back first?",
+      "subject": "A place remembered for its sounds"
+    },
+    {
+      "id": "al-020",
+      "category": "Album · Luoghi",
+      "prompt": "In a place you shared with others, which corner was the easiest place to find you? What were you usually doing there?",
+      "subject": "The spot where people found you"
+    },
+    {
+      "id": "al-021",
+      "category": "Album · Luoghi",
+      "prompt": "What place did you first see after dark or in the rain, then barely recognize in daylight or sunshine?",
+      "subject": "A place that looked different later"
+    },
+    {
+      "id": "al-022",
+      "category": "Album · Luoghi",
+      "prompt": "What place did you call by a name you’d never find on a map? Where did that name come from?",
+      "subject": "A place with a name of its own"
+    },
+    {
+      "id": "al-023",
+      "category": "Album · Luoghi",
+      "prompt": "On a trip you remember, what scene through a window stayed clearer in your mind than the destination?",
+      "subject": "A view through the window"
+    },
+    {
+      "id": "al-024",
+      "category": "Album · Luoghi",
+      "prompt": "What detail do you remember from the first time you walked into a place that later became familiar?",
+      "subject": "The first time entering a familiar place"
+    },
+    {
+      "id": "al-025",
+      "category": "Album · Luoghi",
+      "prompt": "At what shop or market could you have described a typical scene before even walking in? What usually happened there?",
+      "subject": "A shop or market with a familiar scene"
+    },
+    {
+      "id": "al-026",
+      "category": "Album · Luoghi",
+      "prompt": "What place mattered to you even though you don’t have a photo of it? What detail would you start with to describe it?",
+      "subject": "A place missing from the photos"
+    },
+    {
+      "id": "al-027",
+      "category": "Album · Luoghi",
+      "prompt": "In which kitchen could you still find a mug without asking? What made the place feel so familiar?",
+      "subject": "A kitchen you knew your way around"
+    },
+    {
+      "id": "al-028",
+      "category": "Album · Luoghi",
+      "prompt": "When did something ordinary, like a curtain or a tile, suddenly take you back to a place from years ago? Where did it take you?",
+      "subject": "A place that came back without warning"
+    },
+    {
+      "id": "al-029",
+      "category": "Album · Tradizioni",
+      "prompt": "What gesture, sound, or bit of preparation told you that day would be different from the others?",
+      "subject": "The sign that it was a special day"
+    },
+    {
+      "id": "al-030",
+      "category": "Album · Tradizioni",
+      "prompt": "What dish have you seen made without written measurements? What gesture or sound told you it was ready?",
+      "subject": "A recipe without exact measurements"
+    },
+    {
+      "id": "al-031",
+      "category": "Album · Tradizioni",
+      "prompt": "What little habit did you start by copying someone and now do without thinking? Who did you get it from?",
+      "subject": "A habit picked up from someone else"
+    },
+    {
+      "id": "al-032",
+      "category": "Album · Tradizioni",
+      "prompt": "Did you have a word, gesture, or joke you used to greet someone that others didn’t immediately get? How did it start?",
+      "subject": "A greeting all your own"
+    },
+    {
+      "id": "al-033",
+      "category": "Album · Tradizioni",
+      "prompt": "What happened by chance once and became something you kept doing the same way for a while?",
+      "subject": "A ritual that began by accident"
+    },
+    {
+      "id": "al-034",
+      "category": "Album · Tradizioni",
+      "prompt": "What nickname do you remember because you know who first said it and what was happening at the time?",
+      "subject": "A nickname with an origin story"
+    },
+    {
+      "id": "al-035",
+      "category": "Album · Tradizioni",
+      "prompt": "How did someone let you know they were glad to see you before saying a word?",
+      "subject": "A quiet way of saying welcome"
+    },
+    {
+      "id": "al-036",
+      "category": "Album · Tradizioni",
+      "prompt": "What did you fall into doing when the weather spoiled your plans? Who usually got it started?",
+      "subject": "A rainy-day routine"
+    },
+    {
+      "id": "al-037",
+      "category": "Album · Tradizioni",
+      "prompt": "What did someone show you just the first step of before leaving you to work out the rest? What part do you still do their way?",
+      "subject": "A skill learned after the first step"
+    },
+    {
+      "id": "al-038",
+      "category": "Album · Tradizioni",
+      "prompt": "What song would someone almost always put on while doing a particular thing? What were they doing?",
+      "subject": "Music for a particular moment"
+    },
+    {
+      "id": "al-039",
+      "category": "Album · Tradizioni",
+      "prompt": "At a celebration or annual gathering, was there a small job people nearly always asked you to do? What was it?",
+      "subject": "Your usual job at a celebration"
+    },
+    {
+      "id": "al-040",
+      "category": "Album · Tradizioni",
+      "prompt": "What story did people you know tell more than once, with one detail changing depending on who told it? What changed?",
+      "subject": "A story that changed with the teller"
+    },
+    {
+      "id": "al-041",
+      "category": "Album · Tradizioni",
+      "prompt": "Did you and someone else have a habit for staying in touch from afar, like a photo, a regular time, or a recurring line? What was it?",
+      "subject": "A way you kept in touch"
+    },
+    {
+      "id": "al-042",
+      "category": "Album · Tradizioni",
+      "prompt": "In a place where you spent a lot of time, what little rule did everyone follow even though it was never written down? How did you pick up on it?",
+      "subject": "An unwritten rule"
+    }
+  ]
+}

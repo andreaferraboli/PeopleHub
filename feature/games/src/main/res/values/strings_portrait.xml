@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="games_name_indizi">Hidden Clues</string>
+    <string name="games_desc_indizi">One situation, three plausible answers. Guess which one the other person would pick.</string>
+    <string name="games_name_album">Family Album</string>
+    <string name="games_desc_album">An object, a place or a tradition opens up a story you can share and keep.</string>
+    <string name="games_name_priorita">Couples’ Compass</string>
+    <string name="games_desc_priorita">One person ranks two priorities in a shared situation and the other tries to predict the order.</string>
+    <string name="games_audience_friends">Friends and family</string>
+    <string name="games_audience_family">For family</string>
+    <string name="games_audience_couple">For couples</string>
+    <string name="games_hub_decks">Choose a game</string>
+    <string name="games_hub_score">Score in past challenges: %1$d%%</string>
+    <string name="games_portrait_profile">Play on the same phone. Confirmed answers are saved to %1$s’s profile. You can skip any card.</string>
+    <string name="games_portrait_detail">%1$s: %2$s</string>
+    <string name="games_portrait_no_guess">Guess skipped</string>
+    <string name="games_portrait_lock">Confirm your choice</string>
+    <string name="games_album_instruction">%1$s, tell the story. Write down only what you want to keep in your profile.</string>
+    <string name="games_album_answer">The memory</string>
+    <string name="games_album_keep">Keep this memory</string>
+    <string name="games_album_empty">The album is closed</string>
+    <string name="games_album_collected">Your memories</string>
+    <string name="games_rank_instruction">Pick two options in order of importance. Tap again to change a choice.</string>
+    <string name="games_rank_guess">Which two would %1$s pick? Put their top priority first.</string>
+    <string name="games_clue_guess">What did %1$s choose?</string>
+    <string name="games_clue_instruction">Pick the answer that feels most like you.</string>
+    <string name="games_choice_position">Choice %1$d</string>
+    <string name="games_choice_ranked">%1$d. %2$s</string>
+    <string name="games_cat_clue_ritual">Little rituals</string>
+    <string name="games_cat_clue_curiosity">Curiosities</string>
+    <string name="games_cat_clue_choice">Everyday choices</string>
+    <string name="games_cat_album_objects">Objects with a story</string>
+    <string name="games_cat_album_places">Meaningful places</string>
+    <string name="games_cat_album_traditions">Traditions</string>
+    <string name="games_cat_duet_care">Caring for each other</string>
+    <string name="games_cat_duet_daily">Everyday life</string>
+    <string name="games_cat_duet_plans">Future plans</string>
+</resources>
