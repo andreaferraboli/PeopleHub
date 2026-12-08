@@ -13,8 +13,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -132,7 +132,7 @@ private fun MemoryAnswer(
     val focus = LocalFocusManager.current
     OutlinedTextField(
         value = text,
-        onValueChange = { text = it.take(MAX_MEMORY_LENGTH) },
+        onValueChange = { text = it },
         modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.games_album_answer)) },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -301,5 +301,3 @@ private fun PortraitPage(content: @Composable () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) { content() }
 }
-
-private const val MAX_MEMORY_LENGTH = 240
