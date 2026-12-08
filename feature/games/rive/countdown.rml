@@ -1,0 +1,122 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Countdown" width="160" height="160" defaultStateMachineId="0:107" styleId="0:108" id="0:100">
+        <LayoutComponentStyle name="Artboard Style" id="0:108"/>
+        <Shape name="Recessed dial line" x="80" y="80">
+            <Ellipse width="103" height="103"/>
+            <Stroke thickness="1"><SolidColor colorValue="706D552D"/></Stroke>
+        </Shape>
+        <Shape name="Countdown sweep" x="80" y="80" rotation="-1.5707963">
+            <Ellipse width="127" height="127"/>
+            <Stroke thickness="3" cap="round">
+                <LinearGradient startX="-60" startY="16" endX="65" endY="-16">
+                    <GradientStop colorValue="FF9A6326" position="0"/>
+                    <GradientStop colorValue="FFFFC83D" position="0.55"/>
+                    <GradientStop colorValue="FFFFECAE" position="1"/>
+                </LinearGradient>
+                <TrimPath start="0" end="0.04" id="0:101"/>
+            </Stroke>
+        </Shape>
+        <Shape name="Dial marks" x="80" y="80">
+            <Ellipse x="0" y="-44" width="3" height="3"/>
+            <Ellipse x="44" y="0" width="3" height="3"/>
+            <Ellipse x="0" y="44" width="3" height="3"/>
+            <Ellipse x="-44" y="0" width="3" height="3"/>
+            <Fill><SolidColor colorValue="FFC49D54"/></Fill>
+        </Shape>
+        <Shape name="Three" x="80" y="80" opacity="0" id="0:102">
+            <PointsPath>
+                <StraightVertex x="-14" y="-22"/>
+                <CubicDetachedVertex x="14" y="-14" inRotation="-1.5707963" inDistance="15" outRotation="1.5707963" outDistance="8"/>
+                <CubicDetachedVertex x="-5" y="-2" inRotation="0" inDistance="12" outRotation="0" outDistance="12"/>
+                <CubicMirroredVertex x="15" y="11" rotation="1.5707963" distance="10"/>
+                <CubicMirroredVertex x="0" y="24" rotation="3.1415927" distance="7"/>
+                <StraightVertex x="-15" y="18"/>
+            </PointsPath>
+            <Stroke thickness="6" cap="round" join="round"><SolidColor colorValue="FFFFE9AE"/></Stroke>
+        </Shape>
+        <Shape name="Two" x="80" y="80" opacity="0" id="0:103">
+            <PointsPath>
+                <StraightVertex x="-14" y="-15"/>
+                <CubicMirroredVertex x="0" y="-24" rotation="0" distance="9"/>
+                <CubicMirroredVertex x="14" y="-12" rotation="1.5707963" distance="11"/>
+                <StraightVertex x="-15" y="22" radius="1"/>
+                <StraightVertex x="16" y="22"/>
+            </PointsPath>
+            <Stroke thickness="6" cap="round" join="round"><SolidColor colorValue="FFFFE9AE"/></Stroke>
+        </Shape>
+        <Shape name="One" x="80" y="80" id="0:104">
+            <PointsPath>
+                <StraightVertex x="-12" y="-13"/>
+                <StraightVertex x="0" y="-24" radius="1"/>
+                <StraightVertex x="0" y="23"/>
+            </PointsPath>
+            <PointsPath><StraightVertex x="-13" y="23"/><StraightVertex x="13" y="23"/></PointsPath>
+            <Stroke thickness="6" cap="round" join="round"><SolidColor colorValue="FFFFE9AE"/></Stroke>
+        </Shape>
+        <Shape name="Velvet dial" x="80" y="80">
+            <Ellipse width="128" height="128"/>
+            <Fill>
+                <RadialGradient startX="0" startY="-28" endX="0" endY="59">
+                    <GradientStop colorValue="FF3B2C1B" position="0"/>
+                    <GradientStop colorValue="FF171211" position="1"/>
+                </RadialGradient>
+            </Fill>
+            <Stroke thickness="1"><SolidColor colorValue="FF5D4929"/></Stroke>
+        </Shape>
+        <StateMachine name="Preview" id="0:107">
+            <StateMachineLayer name="Countdown">
+                <AnyState x="0" y="-120"/>
+                <ExitState x="360" y="-120"/>
+                <EntryState><StateTransition stateToId="0:106"/></EntryState>
+                <AnimationState x="200" animationId="0:105" id="0:106"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Play" exportNameValue="export" duration="150" id="0:105">
+            <KeyedObject objectId="0:101">
+                <KeyedProperty property="end">
+                    <KeyFrameDouble frame="0" value="0.04" interpolationType="linear"/>
+                    <KeyFrameDouble frame="150" value="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:102">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble frame="0" value="1"/>
+                    <KeyFrameDouble frame="42" value="1" interpolationType="linear"/>
+                    <KeyFrameDouble frame="48" value="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="0" value="87" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="10" value="80"/>
+                    <KeyFrameDouble frame="42" value="80" interpolationType="linear"/>
+                    <KeyFrameDouble frame="48" value="75"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:103">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="48" value="0" interpolationType="linear"/>
+                    <KeyFrameDouble frame="53" value="1"/>
+                    <KeyFrameDouble frame="92" value="1" interpolationType="linear"/>
+                    <KeyFrameDouble frame="98" value="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="48" value="87" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="58" value="80"/>
+                    <KeyFrameDouble frame="92" value="80" interpolationType="linear"/>
+                    <KeyFrameDouble frame="98" value="75"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:104">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="98" value="0" interpolationType="linear"/>
+                    <KeyFrameDouble frame="103" value="1"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="98" value="87" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="108" value="80"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

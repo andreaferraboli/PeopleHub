@@ -1,0 +1,105 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Lock" x="200" width="160" height="160" defaultStateMachineId="0:209" styleId="0:210" id="0:200">
+        <LayoutComponentStyle name="Artboard Style" id="0:210"/>
+        <Shape name="Keyhole" x="80" y="95">
+            <Ellipse width="11" height="11"/>
+            <Rectangle y="7" width="6" height="11" cornerRadiusTL="2"/>
+            <Fill><SolidColor colorValue="FF34251C"/></Fill>
+        </Shape>
+        <Shape name="Inset bevel" x="80" y="98">
+            <Rectangle width="61" height="43" cornerRadiusTL="9"/>
+            <Stroke thickness="1"><SolidColor colorValue="80694722"/></Stroke>
+        </Shape>
+        <Shape name="Brass lock case" x="80" y="99">
+            <Rectangle width="71" height="53" cornerRadiusTL="13"/>
+            <Fill>
+                <LinearGradient startX="-29" startY="-25" endX="29" endY="28">
+                    <GradientStop colorValue="FFFFE6A3" position="0"/>
+                    <GradientStop colorValue="FFC8913B" position="0.49"/>
+                    <GradientStop colorValue="FF795025" position="1"/>
+                </LinearGradient>
+            </Fill>
+            <Stroke thickness="1.3"><SolidColor colorValue="FFFFCF74"/></Stroke>
+        </Shape>
+        <Shape name="Closing shackle" x="80" y="75" id="0:202">
+            <PointsPath>
+                <StraightVertex x="-20" y="12"/>
+                <CubicMirroredVertex x="-20" y="-17" rotation="-1.5707963" distance="11"/>
+                <CubicMirroredVertex x="0" y="-35" rotation="0" distance="12"/>
+                <CubicMirroredVertex x="20" y="-17" rotation="1.5707963" distance="11"/>
+                <StraightVertex x="20" y="12"/>
+            </PointsPath>
+            <Stroke thickness="10" cap="round">
+                <LinearGradient startX="-18" startY="-34" endX="20" endY="8">
+                    <GradientStop colorValue="FFFFECC0" position="0"/>
+                    <GradientStop colorValue="FFE3B456" position="0.49"/>
+                    <GradientStop colorValue="FF805023" position="1"/>
+                </LinearGradient>
+            </Stroke>
+        </Shape>
+        <Shape name="Sealed glint" x="124" y="56" opacity="0.75" id="0:203">
+            <PointsPath isClosed="true">
+                <StraightVertex x="0" y="-10"/><StraightVertex x="2.5" y="-2.5"/>
+                <StraightVertex x="10" y="0"/><StraightVertex x="2.5" y="2.5"/>
+                <StraightVertex x="0" y="10"/><StraightVertex x="-2.5" y="2.5"/>
+                <StraightVertex x="-10" y="0"/><StraightVertex x="-2.5" y="-2.5"/>
+            </PointsPath>
+            <Fill><SolidColor colorValue="FFFFE9AE"/></Fill>
+        </Shape>
+        <Shape name="Seal ring" x="80" y="84" opacity="0.35" id="0:201">
+            <Ellipse width="122" height="122"/>
+            <Stroke thickness="1.25"><SolidColor colorValue="FFE8BE65"/></Stroke>
+        </Shape>
+        <Shape name="Velvet halo" x="80" y="81">
+            <Ellipse width="150" height="150"/>
+            <Fill>
+                <RadialGradient startX="0" startY="0" endX="75" endY="0">
+                    <GradientStop colorValue="605E4528" position="0"/>
+                    <GradientStop colorValue="005E4528" position="1"/>
+                </RadialGradient>
+            </Fill>
+        </Shape>
+        <StateMachine name="Preview" id="0:209">
+            <StateMachineLayer name="Lock">
+                <AnyState x="0" y="-120"/><ExitState x="360" y="-120"/>
+                <EntryState><StateTransition stateToId="0:206"/></EntryState>
+                <AnimationState x="200" animationId="0:205" id="0:206"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Play" exportNameValue="export" duration="54" id="0:205">
+            <KeyedObject objectId="0:202">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="0" value="65"/>
+                    <KeyFrameDouble frame="8" value="65" interpolationType="cubic"><CubicEaseInterpolator x1=".5" y1="0" x2=".7" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="23" value="77" interpolationType="linear"/>
+                    <KeyFrameDouble frame="29" value="75"/>
+                </KeyedProperty>
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble frame="0" value="-.42"/>
+                    <KeyFrameDouble frame="7" value="-.42" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="25" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:201">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble frame="0" value=".15"/>
+                    <KeyFrameDouble frame="22" value=".15" interpolationType="linear"/>
+                    <KeyFrameDouble frame="28" value=".8" interpolationType="linear"/>
+                    <KeyFrameDouble frame="47" value=".35"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:203">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="23" value="0" interpolationType="linear"/>
+                    <KeyFrameDouble frame="31" value="1" interpolationType="linear"/>
+                    <KeyFrameDouble frame="52" value=".75"/>
+                </KeyedProperty>
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble frame="23" value="-.35" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="48" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

@@ -1,0 +1,81 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Miss" x="700" width="160" height="160" defaultStateMachineId="0:509" styleId="0:510" id="0:500">
+        <LayoutComponentStyle name="Artboard Style" id="0:510"/>
+        <Node name="Reaction medallion" x="80" y="80" id="0:501">
+            <Shape name="Eyes" y="-5" id="0:502">
+                <Ellipse x="-16" width="6" height="9"/>
+                <Ellipse x="16" width="6" height="9"/>
+                <Fill><SolidColor colorValue="FFFFDA99"/></Fill>
+            </Shape>
+            <Shape name="Small frown" y="16">
+                <PointsPath>
+                    <StraightVertex x="-11" y="5"/>
+                    <CubicMirroredVertex x="0" y="-2" rotation="0" distance="5"/>
+                    <StraightVertex x="11" y="5"/>
+                </PointsPath>
+                <Stroke thickness="3" cap="round"><SolidColor colorValue="FFF3C47C"/></Stroke>
+            </Shape>
+            <Shape name="Inlaid ring">
+                <Ellipse width="94" height="94"/>
+                <Stroke thickness="1"><SolidColor colorValue="64966F44"/></Stroke>
+            </Shape>
+            <Shape name="Velvet face">
+                <Ellipse width="106" height="106"/>
+                <Fill>
+                    <LinearGradient startX="-31" startY="-43" endX="30" endY="52">
+                        <GradientStop colorValue="FF4A3427" position="0"/>
+                        <GradientStop colorValue="FF221916" position="1"/>
+                    </LinearGradient>
+                </Fill>
+                <Stroke thickness="2">
+                    <LinearGradient startX="-33" startY="-43" endX="30" endY="52">
+                        <GradientStop colorValue="FFF3CB83" position="0"/>
+                        <GradientStop colorValue="FF74502F" position="1"/>
+                    </LinearGradient>
+                </Stroke>
+            </Shape>
+            <Shape name="Warm halo">
+                <Ellipse width="142" height="142"/>
+                <Fill>
+                    <RadialGradient startX="0" startY="0" endX="71" endY="0">
+                        <GradientStop colorValue="707D5633" position="0"/>
+                        <GradientStop colorValue="007D5633" position="1"/>
+                    </RadialGradient>
+                </Fill>
+            </Shape>
+        </Node>
+        <StateMachine name="Preview" id="0:509">
+            <StateMachineLayer name="Miss">
+                <AnyState x="0" y="-120"/><ExitState x="360" y="-120"/>
+                <EntryState><StateTransition stateToId="0:506"/></EntryState>
+                <AnimationState x="200" animationId="0:505" id="0:506"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Play" exportNameValue="export" duration="63" id="0:505">
+            <KeyedObject objectId="0:501">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble frame="0" value="0" interpolationType="linear"/>
+                    <KeyFrameDouble frame="11" value="1"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="0" value="70" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="20" value="83" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="40" value="80"/>
+                </KeyedProperty>
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble frame="0" value="-.14" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="19" value=".08" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="43" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:502">
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble frame="0" value="1"/>
+                    <KeyFrameDouble frame="30" value="1" interpolationType="linear"/>
+                    <KeyFrameDouble frame="34" value=".2" interpolationType="linear"/>
+                    <KeyFrameDouble frame="40" value="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

@@ -1,6 +1,5 @@
 package com.peoplehub.feature.games.ui
 
-import androidx.annotation.RawRes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -11,11 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -24,15 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.ContentScale
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.animateLottieCompositionAsState
-import com.airbnb.lottie.compose.rememberLottieComposition
 import com.peoplehub.core.ui.theme.PeopleHubTheme
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -107,67 +94,6 @@ private fun DrawScope.blob(
         brush = Brush.radialGradient(listOf(color, Color.Transparent), center = center, radius = radius),
         radius = radius,
         center = center,
-    )
-}
-
-/** Longest wait for a Lottie file to load before a one-shot animation is considered done. */
-private const val LOAD_TIMEOUT_MILLIS = 2_000L
-
-/** Slack added to a one-shot animation's own duration before it is considered done anyway. */
-private const val PLAY_SLACK_MILLIS = 1_000L
-
-/**
- * A Lottie animation from `res/raw`, honouring the system "remove animations": then it shows
- * [restingProgress] (a meaningful still frame) and a one-shot reports [onFinished] at once.
- *
- * @param loop plays forever (ambient loops such as the flame); otherwise once.
- * @param playing pauses on [restingProgress] when false.
- * @param onFinished called once when a one-shot animation reaches its end (also if the file fails
- * to load, so a sequence never gets stuck on a missing animation).
- */
-@Composable
-fun GameLottie(
-    @RawRes res: Int,
-    modifier: Modifier = Modifier,
-    loop: Boolean = false,
-    playing: Boolean = true,
-    speed: Float = 1f,
-    restingProgress: Float = 1f,
-    contentScale: ContentScale = ContentScale.Fit,
-    onFinished: (() -> Unit)? = null,
-) {
-    val compositionResult = rememberLottieComposition(LottieCompositionSpec.RawRes(res))
-    val composition by compositionResult
-    val reduced = PeopleHubTheme.motion.reduced
-    val animate = playing && !reduced
-    val state =
-        animateLottieCompositionAsState(
-            composition = composition,
-            isPlaying = animate,
-            iterations = if (loop) LottieConstants.IterateForever else 1,
-            speed = speed,
-        )
-    val finished by rememberUpdatedState(onFinished)
-    if (!loop) {
-        LaunchedEffect(res, animate) {
-            val callback = finished ?: return@LaunchedEffect
-            if (!animate) {
-                if (reduced) callback()
-                return@LaunchedEffect
-            }
-            val loaded = withTimeoutOrNull(LOAD_TIMEOUT_MILLIS) { snapshotFlow { composition }.first { it != null } }
-            if (loaded != null) {
-                val playMillis = (loaded.duration / speed).toLong() + PLAY_SLACK_MILLIS
-                withTimeoutOrNull(playMillis) { snapshotFlow { state.isAtEnd && state.progress >= 1f }.first { it } }
-            }
-            callback()
-        }
-    }
-    LottieAnimation(
-        composition = composition,
-        progress = { if (animate) state.progress else restingProgress },
-        modifier = modifier,
-        contentScale = contentScale,
     )
 }
 

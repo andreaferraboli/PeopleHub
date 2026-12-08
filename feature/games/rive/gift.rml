@@ -1,0 +1,123 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Gift" x="500" width="160" height="160" defaultStateMachineId="0:409" styleId="0:410" id="0:400">
+        <LayoutComponentStyle name="Artboard Style" id="0:410"/>
+        <Node name="Rising lid" x="79" y="52" rotation="-.16" id="0:402">
+            <Shape name="Lid ribbon">
+                <Rectangle width="13" height="18"/>
+                <Fill><SolidColor colorValue="FFFFE7AA"/></Fill>
+            </Shape>
+            <Shape name="Bow loops">
+                <PointsPath>
+                    <StraightVertex x="0" y="-7"/>
+                    <CubicMirroredVertex x="-24" y="-21" rotation="-1.5707963" distance="8"/>
+                    <CubicMirroredVertex x="-16" y="-27" rotation="0" distance="6"/>
+                    <StraightVertex x="0" y="-7"/>
+                    <CubicMirroredVertex x="19" y="-27" rotation="0" distance="7"/>
+                    <CubicMirroredVertex x="25" y="-19" rotation="1.5707963" distance="7"/>
+                    <StraightVertex x="0" y="-7"/>
+                </PointsPath>
+                <Stroke thickness="4.5" cap="round" join="round"><SolidColor colorValue="FFFFD67C"/></Stroke>
+            </Shape>
+            <Shape name="Bevelled lid">
+                <Rectangle width="86" height="19" cornerRadiusTL="5"/>
+                <Fill>
+                    <LinearGradient startX="0" startY="-10" endX="0" endY="10">
+                        <GradientStop colorValue="FFFFE4A1" position="0"/>
+                        <GradientStop colorValue="FFB58032" position="1"/>
+                    </LinearGradient>
+                </Fill>
+                <Stroke thickness="1"><SolidColor colorValue="FFF7C970"/></Stroke>
+            </Shape>
+        </Node>
+        <Node name="Gift glints" x="80" y="76" opacity=".8" id="0:403">
+            <Shape name="Large glint" x="49" y="-15">
+                <PointsPath isClosed="true">
+                    <StraightVertex x="0" y="-9"/><StraightVertex x="2" y="-2"/>
+                    <StraightVertex x="9" y="0"/><StraightVertex x="2" y="2"/>
+                    <StraightVertex x="0" y="9"/><StraightVertex x="-2" y="2"/>
+                    <StraightVertex x="-9" y="0"/><StraightVertex x="-2" y="-2"/>
+                </PointsPath>
+                <Fill><SolidColor colorValue="FFFFEBC2"/></Fill>
+            </Shape>
+            <Shape name="Small glints">
+                <Ellipse x="-50" y="-12" width="4" height="4"/>
+                <Ellipse x="-42" y="-23" width="3" height="3"/>
+                <Ellipse x="43" y="-34" width="4" height="4"/>
+                <Ellipse x="54" y="1" width="3" height="3"/>
+                <Fill><SolidColor colorValue="FFE7AC52"/></Fill>
+            </Shape>
+        </Node>
+        <Shape name="Satin ribbon" x="80" y="106">
+            <Rectangle width="13" height="47"/>
+            <Fill>
+                <LinearGradient startX="-6" startY="-24" endX="6" endY="24">
+                    <GradientStop colorValue="FFFFE3A0" position="0"/>
+                    <GradientStop colorValue="FFDFA542" position="1"/>
+                </LinearGradient>
+            </Fill>
+        </Shape>
+        <Shape name="Gift body" x="80" y="106">
+            <Rectangle width="76" height="48" cornerRadiusTL="8"/>
+            <Fill>
+                <LinearGradient startX="-30" startY="-20" endX="37" endY="24">
+                    <GradientStop colorValue="FFD4A352" position="0"/>
+                    <GradientStop colorValue="FF91602B" position=".58"/>
+                    <GradientStop colorValue="FF52341D" position="1"/>
+                </LinearGradient>
+            </Fill>
+            <Stroke thickness="1"><SolidColor colorValue="FFD9A957"/></Stroke>
+        </Shape>
+        <Shape name="Light from the box" x="80" y="71" opacity=".8" id="0:401">
+            <Ellipse width="150" height="128"/>
+            <Fill>
+                <RadialGradient startX="0" startY="16" endX="0" endY="-58">
+                    <GradientStop colorValue="96976B31" position="0"/>
+                    <GradientStop colorValue="00976B31" position="1"/>
+                </RadialGradient>
+            </Fill>
+        </Shape>
+        <StateMachine name="Preview" id="0:409">
+            <StateMachineLayer name="Gift">
+                <AnyState x="0" y="-120"/><ExitState x="360" y="-120"/>
+                <EntryState><StateTransition stateToId="0:406"/></EntryState>
+                <AnimationState x="200" animationId="0:405" id="0:406"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Play" exportNameValue="export" duration="84" id="0:405">
+            <KeyedObject objectId="0:402">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="0" value="81" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="9" value="84" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="37" value="44" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="63" value="52"/>
+                </KeyedProperty>
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="9" value="0" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="37" value="-.24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="63" value="-.16"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:401">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="14" value="0" interpolationType="linear"/>
+                    <KeyFrameDouble frame="36" value="1" interpolationType="linear"/>
+                    <KeyFrameDouble frame="72" value=".8"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:403">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble frame="0" value="0"/>
+                    <KeyFrameDouble frame="17" value="0" interpolationType="linear"/>
+                    <KeyFrameDouble frame="37" value="1" interpolationType="linear"/>
+                    <KeyFrameDouble frame="70" value=".8"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="17" value="92" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="62" value="76"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

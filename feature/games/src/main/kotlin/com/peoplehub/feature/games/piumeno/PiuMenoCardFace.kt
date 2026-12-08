@@ -38,7 +38,8 @@ import com.peoplehub.feature.games.deck.PiuMenoCard
 import com.peoplehub.feature.games.engine.PiuMenoRules
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameArtwork
-import com.peoplehub.feature.games.ui.GameLottie
+import com.peoplehub.feature.games.ui.GameIllustration
+import com.peoplehub.feature.games.ui.GameRive
 import com.peoplehub.feature.games.ui.categoryLabel
 
 /** Width over height of the Più/Meno card. */
@@ -95,9 +96,8 @@ internal fun PiuMenoCardFace(
             CategoryChip(label = categoryLabel(card.category), tint = accent.fill)
             if (card.spicy) {
                 val spicy = stringResource(R.string.games_piu_meno_spicy)
-                GameLottie(
-                    res = R.raw.lottie_flame,
-                    loop = true,
+                GameRive(
+                    illustration = GameIllustration.Flame,
                     modifier = Modifier.size(28.dp).semantics { contentDescription = spicy },
                 )
             }

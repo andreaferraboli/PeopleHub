@@ -75,7 +75,8 @@ import com.peoplehub.feature.games.ui.CardBack
 import com.peoplehub.feature.games.ui.FlipCard
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameHaptics
-import com.peoplehub.feature.games.ui.GameLottie
+import com.peoplehub.feature.games.ui.GameIllustration
+import com.peoplehub.feature.games.ui.GameRive
 import com.peoplehub.feature.games.ui.OutcomeCelebration
 import com.peoplehub.feature.games.ui.categoryLabel
 import com.peoplehub.feature.games.ui.outcomeStyle
@@ -101,7 +102,7 @@ private val TILE_MIN_WIDTH = 100.dp
  * The reveal of "Swipe regali". The engine emits one reveal per card that was not skipped; this
  * content stays composed across them and shows every card in a grid, turning the tiles one after the
  * other ([FlipCard]) with both answers and the outcome, and calls [onNext] by itself every
- * [STEP_MILLIS] until the last card. Then the gift opens (Lottie) over the "safe gifts" (both said
+ * [STEP_MILLIS] until the last card. Then the gift opens over the "safe gifts" (both said
  * yes), and "Continue" ends the game. With animations off every tile is turned at once and a
  * button opens the gift.
  *
@@ -374,7 +375,7 @@ private fun AnswerLine(
 }
 
 /**
- * The end of the reveal: the gift Lottie opening over the safe gifts (both said yes), with how many
+ * The end of the reveal: the gift opening over the safe gifts (both said yes), with how many
  * cards you guessed, the match celebration once, and "Continue".
  */
 @Composable
@@ -400,7 +401,7 @@ private fun GiftStage(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.m),
         ) {
-            GameLottie(res = R.raw.lottie_gift, modifier = Modifier.size(190.dp), restingProgress = 1f)
+            GameRive(illustration = GameIllustration.Gift, modifier = Modifier.size(190.dp))
             CapsLabel(
                 text = stringResource(R.string.games_regali_matches, matches, playable.size),
                 color = c.accentText,

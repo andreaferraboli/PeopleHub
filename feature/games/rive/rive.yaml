@@ -1,0 +1,5 @@
+name: peoplehub_games
+main: Countdown
+logs:
+  file: build/rive.log
+  problems: build/problems.log

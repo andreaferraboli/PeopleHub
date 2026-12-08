@@ -48,7 +48,7 @@ private const val FAN_SPREAD_DP = 34f
 
 /**
  * The shuffle: a stack of card backs fans out in 3D (each card turning on Y and Z with a spring,
- * in cascade), gathers back, then the 3-2-1 countdown Lottie plays and [onDone] is called. With
+ * in cascade), gathers back, then the Rive countdown plays and [onDone] is called. With
  * animations off it goes straight to [onDone].
  */
 @Composable
@@ -127,9 +127,9 @@ fun ShuffleScreen(
                 )
             }
         } else {
-            GameLottie(
-                res = R.raw.lottie_countdown,
-                modifier = Modifier.fillMaxWidth().padding(24.dp),
+            GameRive(
+                illustration = GameIllustration.Countdown,
+                modifier = Modifier.size(224.dp),
                 onFinished = { done() },
             )
         }
