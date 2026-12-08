@@ -78,12 +78,13 @@ private fun StartSetPicker(
 ) {
     val c = PeopleHubTheme.colors
     val bonus = startSet == TrentaseiPlan.BONUS_SET
+    val classicSet = if (bonus) SETS.first() else startSet
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PeopleHubTheme.spacing.sm)) {
         CapsLabel(text = stringResource(R.string.games_trentasei_deck))
         SegmentedPill(
             options = listOf(stringResource(R.string.games_trentasei_classic), stringResource(R.string.games_trentasei_bonus)),
             selectedIndex = if (bonus) 1 else 0,
-            onSelect = { onSelect(if (it == 1) TrentaseiPlan.BONUS_SET else if (bonus) 1 else startSet) },
+            onSelect = { onSelect(if (it == 1) TrentaseiPlan.BONUS_SET else classicSet) },
         )
         if (!bonus) {
             CapsLabel(text = stringResource(R.string.games_trentasei_start_from))

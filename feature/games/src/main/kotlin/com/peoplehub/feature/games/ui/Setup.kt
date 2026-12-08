@@ -103,7 +103,12 @@ fun GameSetupContent(
         }
         GameArtwork(
             artwork = artwork,
-            modifier = Modifier.riseIn(1).fillMaxWidth().height(140.dp).clip(VellutoShapes.CardLarge),
+            modifier =
+                Modifier
+                    .riseIn(1)
+                    .fillMaxWidth()
+                    .height(140.dp)
+                    .clip(VellutoShapes.CardLarge),
         )
         Column(modifier = Modifier.riseIn(2), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DisplayTitle(text = title, style = MaterialTheme.typography.displayMedium)

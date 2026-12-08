@@ -268,9 +268,15 @@ private fun RevealPair(
             )
         }
         if (landed) {
+            val missingGuess =
+                when {
+                    item.guess != null -> null
+                    timed -> R.string.games_questo_quello_timeout
+                    else -> R.string.games_recap_no_guess
+                }
             OutcomeBadge(
                 outcome = item.outcome,
-                missingGuess = if (item.guess != null) null else if (timed) R.string.games_questo_quello_timeout else R.string.games_recap_no_guess,
+                missingGuess = missingGuess,
                 modifier = Modifier.align(Alignment.Center),
             )
         }
