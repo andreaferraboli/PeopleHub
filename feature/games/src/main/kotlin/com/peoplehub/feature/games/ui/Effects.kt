@@ -118,7 +118,7 @@ private const val SHAKE_STEP_MILLIS = 55
  * - MATCH: full-screen confetti from the side cannons ([ConfettiBurst]), hearts blooming from the
  *   centre ([HeartsBloom]) and a strong haptic;
  * - CLOSE: a small sparkle (drawn in Compose) and a light haptic;
- * - MISS: the sad face Lottie (the card itself should [shake]).
+ * - MISS: a reaction medallion (the card itself should [shake]).
  * Plays once per [key] (the card index), after [delayMillis] (let the flip land first).
  */
 @Composable
@@ -149,10 +149,9 @@ fun OutcomeCelebration(
             }
             GameOutcome.CLOSE -> Sparkle(accent = accent, modifier = Modifier.align(Alignment.Center).size(260.dp))
             GameOutcome.MISS ->
-                GameLottie(
-                    res = R.raw.lottie_miss,
+                GameRive(
+                    illustration = GameIllustration.Miss,
                     modifier = Modifier.align(Alignment.TopCenter).size(140.dp),
-                    restingProgress = 1f,
                 )
             null -> Unit
         }

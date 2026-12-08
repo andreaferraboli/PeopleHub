@@ -61,7 +61,7 @@ private const val PHONE_ARC_DP = 46f
 /**
  * The covered phone between two turns: "Passa il telefono a <name>" (or "Ora tocca a te" for
  * Andrea), a phone drawn in Compose travelling from one hand to the other, and the
- * [SlideToUnlock]. When [sealed] is true (the person has just answered) the lock Lottie closes on
+ * [SlideToUnlock]. When [sealed] is true (the person has just answered) the lock closes on
  * the answer first.
  *
  * @param to who receives the phone.
@@ -98,8 +98,8 @@ fun HandOffScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                GameLottie(
-                    res = R.raw.lottie_lock,
+                GameRive(
+                    illustration = GameIllustration.Lock,
                     modifier = Modifier.size(200.dp),
                     onFinished = { sealing = false },
                 )

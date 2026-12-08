@@ -55,8 +55,8 @@ The other network use is the GitHub Releases self-updater. No analytics. See "Cl
 :feature:games        Games played together on one phone (Più/Meno, Questo o quello, 36 domande, Swipe
                       regali): hub, shared rite (pure state machine `engine/Ritual`, per-game `GameRules`),
                       decks in assets/games/*.json (Italian, canonical: what is saved) and assets/games/en/
-                      (English, played when the app is not in Italian), Lottie animations in res/raw
-                      (lottie-compose), always on the dark Velluto stage (`GamesTheme`)
+                      (English, played when the app is not in Italian), Rive illustrations authored
+                      in `feature/games/rive`, always on the dark Velluto stage (`GamesTheme`)
 :feature:widget       Three Glance widgets (birthdays, urgent check-ins, event) + config activity + updater
 ```
 

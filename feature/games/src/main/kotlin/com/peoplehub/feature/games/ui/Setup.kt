@@ -286,7 +286,7 @@ private fun GenderChoice(
     }
 }
 
-/** The spicy switch: a flame Lottie that burns while on, still and dim while off. */
+/** The spicy switch: the flame flickers while on and stays still while off. */
 @Composable
 fun SpicyToggle(
     enabled: Boolean,
@@ -311,11 +311,9 @@ fun SpicyToggle(
                         .background(if (enabled) c.errSoft else c.surface2, VellutoShapes.Pill),
                 contentAlignment = Alignment.Center,
             ) {
-                GameLottie(
-                    res = R.raw.lottie_flame,
-                    loop = true,
+                GameRive(
+                    illustration = GameIllustration.Flame,
                     playing = enabled,
-                    restingProgress = 0.3f,
                     modifier = Modifier.size(34.dp),
                 )
             }

@@ -90,7 +90,8 @@ import com.peoplehub.feature.games.engine.PiuMenoRules
 import com.peoplehub.feature.games.play.RevealTurn
 import com.peoplehub.feature.games.ui.GameAccent
 import com.peoplehub.feature.games.ui.GameHaptics
-import com.peoplehub.feature.games.ui.GameLottie
+import com.peoplehub.feature.games.ui.GameIllustration
+import com.peoplehub.feature.games.ui.GameRive
 import com.peoplehub.feature.games.ui.OutcomeCelebration
 import com.peoplehub.feature.games.ui.categoryLabel
 import com.peoplehub.feature.games.ui.outcomeStyle
@@ -430,9 +431,8 @@ private fun RevealHeader(
         CapsLabel(text = categoryLabel(card.category), color = accent.fill)
         if (card.spicy) {
             val spicy = stringResource(R.string.games_piu_meno_spicy)
-            GameLottie(
-                res = R.raw.lottie_flame,
-                loop = true,
+            GameRive(
+                illustration = GameIllustration.Flame,
                 modifier = Modifier.size(24.dp).semantics { contentDescription = spicy },
             )
         }

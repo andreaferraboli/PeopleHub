@@ -143,7 +143,7 @@ Titles are two-tone: `DisplayTitle` / `accentTitle()` set the accent part in ita
 Remove animations): every component then renders its final state and ambient loops stand still.
 Feature code must not start its own infinite animations; use the components below, which already
 honour `reduced`. Exception: the games module (`:feature:games`, always on the dark stage) may run
-looping animations of its own (Lottie, pulses, drum rolls), as long as they stand still with
+looping animations of its own (Rive, pulses, drum rolls), as long as they stand still with
 `reduced` and any loop that sits next to text the players read (e.g. the "Quasi!" tag) stops after
 a few cycles.
 

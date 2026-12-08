@@ -60,9 +60,8 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     ksp(libs.hilt.compiler)
 
-    // Lock, countdown, flame, gift, the "bummer" face (res/raw/lottie_*.json, Lottie Simple License).
-    // The end-of-game cup (ui/Trophy.kt), the confetti and the hearts (ui/Celebrations.kt) are drawn in Compose.
-    implementation(libs.lottie.compose)
+    implementation(libs.rive.android)
+    implementation(libs.androidx.startup)
 
     debugImplementation(libs.bundles.compose.debug)
 

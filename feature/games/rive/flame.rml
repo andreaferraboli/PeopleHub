@@ -1,0 +1,89 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Flame" x="400" width="64" height="64" defaultStateMachineId="0:309" styleId="0:310" id="0:300">
+        <LayoutComponentStyle name="Artboard Style" id="0:310"/>
+        <Shape name="Floating ember" x="49" y="18" opacity=".8" id="0:303">
+            <Ellipse width="4" height="4"/>
+            <Fill><SolidColor colorValue="FFFFDA82"/></Fill>
+        </Shape>
+        <Node name="Flame silhouette" x="32" y="51" id="0:301">
+            <Shape name="Light core" id="0:302">
+                <PointsPath isClosed="true">
+                    <CubicMirroredVertex x="1" y="1" rotation="3.1415927" distance="5"/>
+                    <CubicMirroredVertex x="-6" y="-7" rotation="-1.5707963" distance="4"/>
+                    <StraightVertex x="3" y="-23" radius="1"/>
+                    <CubicMirroredVertex x="9" y="-8" rotation="1.5707963" distance="4"/>
+                </PointsPath>
+                <Fill><SolidColor colorValue="FFFFF2CA"/></Fill>
+            </Shape>
+            <Shape name="Brass flame">
+                <PointsPath isClosed="true">
+                    <CubicMirroredVertex x="0" y="6" rotation="3.1415927" distance="12"/>
+                    <CubicMirroredVertex x="-17" y="-10" rotation="-1.5707963" distance="10"/>
+                    <StraightVertex x="-8" y="-31" radius="1"/>
+                    <CubicDetachedVertex x="-6" y="-19" inRotation="2.6" inDistance="3" outRotation="-.9" outDistance="8"/>
+                    <StraightVertex x="4" y="-44" radius="1.4"/>
+                    <CubicMirroredVertex x="13" y="-27" rotation="1" distance="7"/>
+                    <CubicMirroredVertex x="18" y="-11" rotation="1.5707963" distance="10"/>
+                </PointsPath>
+                <Fill>
+                    <LinearGradient startX="1" startY="-42" endX="-2" endY="7">
+                        <GradientStop colorValue="FFFFE7A8" position="0"/>
+                        <GradientStop colorValue="FFFFC83D" position=".49"/>
+                        <GradientStop colorValue="FFB06526" position="1"/>
+                    </LinearGradient>
+                </Fill>
+            </Shape>
+        </Node>
+        <Shape name="Ember halo" x="32" y="36">
+            <Ellipse width="58" height="55"/>
+            <Fill>
+                <RadialGradient startX="0" startY="0" endX="28" endY="0">
+                    <GradientStop colorValue="70E9A642" position="0"/>
+                    <GradientStop colorValue="00E9A642" position="1"/>
+                </RadialGradient>
+            </Fill>
+        </Shape>
+        <StateMachine name="Preview" id="0:309">
+            <StateMachineLayer name="Flame">
+                <AnyState x="0" y="-120"/><ExitState x="360" y="-120"/>
+                <EntryState><StateTransition stateToId="0:306"/></EntryState>
+                <AnimationState x="200" animationId="0:305" id="0:306"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Play" duration="100" loopValue="loop" id="0:305">
+            <KeyedObject objectId="0:301">
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble frame="0" value="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="27" value="-.10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="68" value=".10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="100" value="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble frame="0" value="1" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="43" value=".9" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="78" value="1.05" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="100" value="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:302">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble frame="0" value="1" interpolationType="linear"/>
+                    <KeyFrameDouble frame="43" value=".7" interpolationType="linear"/>
+                    <KeyFrameDouble frame="74" value="1" interpolationType="linear"/>
+                    <KeyFrameDouble frame="100" value="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:303">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="0" value="28" interpolationType="linear"/>
+                    <KeyFrameDouble frame="100" value="7"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble frame="0" value="0" interpolationType="linear"/>
+                    <KeyFrameDouble frame="35" value=".95" interpolationType="linear"/>
+                    <KeyFrameDouble frame="100" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

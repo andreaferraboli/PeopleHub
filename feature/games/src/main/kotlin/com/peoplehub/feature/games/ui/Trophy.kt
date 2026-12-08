@@ -299,10 +299,9 @@ fun TrophyStage(
         Cup(look = look, motion = motion, scale = if (consolation) CONSOLATION_SCALE else 1f)
         if (consolation && hasLanded) {
             // The gentle tease of a low score: the "bummer" face pops beside the crooked cup, once.
-            GameLottie(
-                res = R.raw.lottie_miss,
+            GameRive(
+                illustration = GameIllustration.Miss,
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = 36.dp).size(76.dp),
-                restingProgress = 1f,
             )
         }
     }
