@@ -51,7 +51,7 @@
                 <AnimationState x="200" animationId="0:505" id="0:506"/>
             </StateMachineLayer>
         </StateMachine>
-        <LinearAnimation name="Play" duration="63" id="0:505">
+        <LinearAnimation name="Play" exportNameValue="export" duration="63" id="0:505">
             <KeyedObject objectId="0:501">
                 <KeyedProperty property="opacity">
                     <KeyFrameDouble frame="0" value="0" interpolationType="linear"/>

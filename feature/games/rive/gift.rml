@@ -83,7 +83,7 @@
                 <AnimationState x="200" animationId="0:405" id="0:406"/>
             </StateMachineLayer>
         </StateMachine>
-        <LinearAnimation name="Play" duration="84" id="0:405">
+        <LinearAnimation name="Play" exportNameValue="export" duration="84" id="0:405">
             <KeyedObject objectId="0:402">
                 <KeyedProperty property="y">
                     <KeyFrameDouble frame="0" value="81" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>

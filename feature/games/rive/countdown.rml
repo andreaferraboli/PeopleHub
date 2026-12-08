@@ -71,7 +71,7 @@
                 <AnimationState x="200" animationId="0:105" id="0:106"/>
             </StateMachineLayer>
         </StateMachine>
-        <LinearAnimation name="Play" duration="150" id="0:105">
+        <LinearAnimation name="Play" exportNameValue="export" duration="150" id="0:105">
             <KeyedObject objectId="0:101">
                 <KeyedProperty property="end">
                     <KeyFrameDouble frame="0" value="0.04" interpolationType="linear"/>

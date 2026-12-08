@@ -66,7 +66,7 @@
                 <AnimationState x="200" animationId="0:205" id="0:206"/>
             </StateMachineLayer>
         </StateMachine>
-        <LinearAnimation name="Play" duration="54" id="0:205">
+        <LinearAnimation name="Play" exportNameValue="export" duration="54" id="0:205">
             <KeyedObject objectId="0:202">
                 <KeyedProperty property="y">
                     <KeyFrameDouble frame="0" value="65"/>
