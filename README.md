@@ -27,6 +27,9 @@ There are no analytics.
 - **Milestones & birthdays** — year / month / list calendar views, with CSV and JSON import/export.
 - **Events** — track significant events with categories, link them to people, and pin one to a home
   screen widget.
+- **Games** — a collection of playful games for couples, friends, and family, including clue,
+  album, priorities, higher/lower, this-or-that, 36 questions, and gift games. Sessions include
+  turn-taking, answer reveals, recaps, and animated feedback.
 - **Per‑person notifications** — check‑in and birthday reminders are **opt‑in per person and off by
   default**, so you choose exactly who you want to be reminded about.
 - **Birthday‑only entries** — keep someone purely for their birthday: shown in Milestones, hidden
@@ -86,6 +89,7 @@ animations. Full rules in [DESIGN.md](DESIGN.md).
 :feature:people       People directory (search/filter/sort), tabbed detail, add/edit, JSON import
 :feature:birthdays    Year/Month/List calendar views, CSV/JSON import + export
 :feature:events       Events list with filters, detail, add/edit, pin-to-widget
+:feature:games        Couple, family, and friends games with turn-taking, answer reveals, and recaps
 :feature:widget       Three Glance widgets (birthdays, urgent check-ins, pinned event) + updater
 ```
 
