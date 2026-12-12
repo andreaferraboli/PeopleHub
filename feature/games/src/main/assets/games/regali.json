@@ -5,7 +5,7 @@
       "id": "rg-001",
       "category": "Esperienze",
       "emoji": "🎟️",
-      "title": "Biglietti per il concerto del suo artista preferito",
+      "title": "Biglietti per il concerto del tuo artista preferito",
       "spicy": false
     },
     {
@@ -51,10 +51,10 @@
       "spicy": false
     },
     {
-      "id": "rg-008",
+      "id": "rg-108",
       "category": "Esperienze",
       "emoji": "🎨",
-      "title": "Una lezione di ceramica o pittura in due",
+      "title": "Una serata di pittura con gli amici",
       "spicy": false
     },
     {
@@ -65,10 +65,10 @@
       "spicy": false
     },
     {
-      "id": "rg-010",
+      "id": "rg-109",
       "category": "Oggetti",
-      "emoji": "👜",
-      "title": "Una borsa o uno zaino di pelle fatto bene",
+      "emoji": "🎒",
+      "title": "Uno zaino da weekend",
       "spicy": false
     },
     {
@@ -89,7 +89,7 @@
       "id": "rg-013",
       "category": "Oggetti",
       "emoji": "💍",
-      "title": "Un gioiello semplice con un significato per voi",
+      "title": "Un gioiello che ricorda un momento insieme",
       "spicy": false
     },
     {
@@ -156,17 +156,17 @@
       "spicy": false
     },
     {
-      "id": "rg-023",
+      "id": "rg-110",
       "category": "Cibo e vino",
-      "emoji": "🍰",
-      "title": "Una torta personalizzata con una dedica",
+      "emoji": "🎂",
+      "title": "Una torta con la tua foto più buffa",
       "spicy": false
     },
     {
-      "id": "rg-024",
+      "id": "rg-111",
       "category": "Benessere",
       "emoji": "💆",
-      "title": "Un massaggio rilassante di coppia",
+      "title": "Un massaggio rilassante",
       "spicy": false
     },
     {
@@ -191,10 +191,10 @@
       "spicy": false
     },
     {
-      "id": "rg-028",
+      "id": "rg-112",
       "category": "Benessere",
-      "emoji": "😴",
-      "title": "Un cuscino ergonomico o una coperta pesante",
+      "emoji": "🛌",
+      "title": "Una coperta gigante per le maratone di serie TV",
       "spicy": false
     },
     {
@@ -207,8 +207,8 @@
     {
       "id": "rg-030",
       "category": "Benessere",
-      "emoji": "🌿",
-      "title": "Un weekend di digital detox in un agriturismo",
+      "emoji": "🌳",
+      "title": "Un weekend senza telefono in agriturismo",
       "spicy": false
     },
     {
@@ -219,10 +219,10 @@
       "spicy": false
     },
     {
-      "id": "rg-032",
+      "id": "rg-113",
       "category": "Tecnologia",
       "emoji": "📱",
-      "title": "Una custodia e accessori belli per il telefono",
+      "title": "Una cover con una battuta che capiamo solo noi",
       "spicy": false
     },
     {
@@ -243,7 +243,7 @@
       "id": "rg-035",
       "category": "Tecnologia",
       "emoji": "🔊",
-      "title": "Una cassa bluetooth con un suono da concerto",
+      "title": "Una cassa Bluetooth per le feste",
       "spicy": false
     },
     {
@@ -270,22 +270,22 @@
     {
       "id": "rg-039",
       "category": "Fatto a mano",
-      "emoji": "🎞️",
-      "title": "Un album fotografico dei vostri momenti più belli",
+      "emoji": "📸",
+      "title": "Un album con le foto più belle di questi anni insieme",
       "spicy": false
     },
     {
       "id": "rg-040",
       "category": "Fatto a mano",
-      "emoji": "🎶",
-      "title": "Una playlist dedicata, con le canzoni della vostra storia",
+      "emoji": "🎧",
+      "title": "Una playlist con le canzoni che ci ricordano le nostre serate",
       "spicy": false
     },
     {
-      "id": "rg-041",
+      "id": "rg-114",
       "category": "Fatto a mano",
-      "emoji": "🧶",
-      "title": "Una sciarpa o un maglione fatto a maglia",
+      "emoji": "🧣",
+      "title": "Una sciarpa fatta a mano nei tuoi colori preferiti",
       "spicy": false
     },
     {
@@ -296,10 +296,10 @@
       "spicy": false
     },
     {
-      "id": "rg-043",
+      "id": "rg-115",
       "category": "Fatto a mano",
       "emoji": "🎫",
-      "title": "Un libretto di buoni da riscattare (cena, massaggio, serata a scelta)",
+      "title": "Un blocchetto di buoni per cene e uscite offerte dagli amici",
       "spicy": false
     },
     {
@@ -334,14 +334,14 @@
       "id": "rg-048",
       "category": "Viaggi",
       "emoji": "⛺",
-      "title": "Una notte in un glamping in mezzo ai boschi",
+      "title": "Una notte in una tenda di lusso nel bosco",
       "spicy": false
     },
     {
-      "id": "rg-049",
+      "id": "rg-116",
       "category": "Viaggi",
-      "emoji": "🌌",
-      "title": "Una notte in una casa sull'albero o in una cupola con vista stelle",
+      "emoji": "🌳",
+      "title": "Una notte in una casa sull’albero",
       "spicy": false
     },
     {
@@ -354,15 +354,15 @@
     {
       "id": "rg-051",
       "category": "Viaggi",
-      "emoji": "🛳️",
-      "title": "Una mini crociera nel Mediterraneo",
+      "emoji": "🚢",
+      "title": "Una minicrociera nel Mediterraneo",
       "spicy": false
     },
     {
       "id": "rg-052",
       "category": "Libri e cultura",
-      "emoji": "📖",
-      "title": "Il libro che ha sempre detto di voler leggere, con una dedica",
+      "emoji": "📚",
+      "title": "Il libro che vuoi leggere da mesi, con una dedica",
       "spicy": false
     },
     {
@@ -474,91 +474,91 @@
       "id": "rg-068",
       "category": "Esperienze",
       "emoji": "🎙️",
-      "title": "Una sessione in studio per registrare una canzone per gioco",
+      "title": "Una serata in studio per registrare una canzone insieme",
       "spicy": false
     },
     {
-      "id": "rg-069",
+      "id": "rg-117",
       "category": "Esperienze",
-      "emoji": "📰",
-      "title": "Un laboratorio di stampa con caratteri di legno",
+      "emoji": "🏎️",
+      "title": "Una gara di go-kart con tutta la compagnia",
       "spicy": false
     },
     {
-      "id": "rg-070",
+      "id": "rg-118",
       "category": "Esperienze",
-      "emoji": "🐝",
-      "title": "Una visita in apiario con assaggio di tre mieli",
+      "emoji": "🔍",
+      "title": "Una serata in un’escape room con gli amici",
       "spicy": false
     },
     {
-      "id": "rg-071",
+      "id": "rg-119",
       "category": "Esperienze",
-      "emoji": "🌘",
-      "title": "Una passeggiata notturna guidata per ascoltare i rapaci",
+      "emoji": "🎤",
+      "title": "Una sala karaoke tutta per il gruppo",
       "spicy": false
     },
     {
-      "id": "rg-072",
+      "id": "rg-120",
       "category": "Esperienze",
-      "emoji": "🎞️",
-      "title": "Un biglietto per un film muto con musica dal vivo",
+      "emoji": "😂",
+      "title": "Due biglietti per uno spettacolo di stand-up comedy",
       "spicy": false
     },
     {
-      "id": "rg-073",
+      "id": "rg-121",
       "category": "Oggetti",
-      "emoji": "🥣",
-      "title": "Una ciotola capiente fatta al tornio per le cene sul divano",
+      "emoji": "🎲",
+      "title": "Un gioco da tavolo da provare subito dopo cena",
       "spicy": false
     },
     {
-      "id": "rg-074",
+      "id": "rg-122",
       "category": "Oggetti",
       "emoji": "🧦",
-      "title": "Calzini ricamati con la faccia del suo animale",
+      "title": "Calzini con la faccia di tutti gli amici",
       "spicy": false
     },
     {
       "id": "rg-075",
       "category": "Oggetti",
       "emoji": "🧺",
-      "title": "Una coperta da picnic con il fondo impermeabile",
+      "title": "Una coperta impermeabile per i picnic",
       "spicy": false
     },
     {
-      "id": "rg-076",
+      "id": "rg-123",
       "category": "Oggetti",
-      "emoji": "🔧",
-      "title": "Un kit piccolo per rimediare alle viti lente in casa",
+      "emoji": "🏆",
+      "title": "Una coppa incisa con il tuo soprannome",
       "spicy": false
     },
     {
-      "id": "rg-077",
+      "id": "rg-124",
       "category": "Oggetti",
-      "emoji": "🔦",
-      "title": "Una torcia a manovella che funziona anche senza pile",
+      "emoji": "👕",
+      "title": "Una maglietta con la tua frase più famosa",
       "spicy": false
     },
     {
-      "id": "rg-078",
+      "id": "rg-125",
       "category": "Cibo e vino",
-      "emoji": "🥒",
-      "title": "Tre conserve croccanti da assaggiare alla cieca",
+      "emoji": "🍕",
+      "title": "Una serata di assaggi nelle migliori pizzerie in città",
       "spicy": false
     },
     {
-      "id": "rg-079",
+      "id": "rg-126",
       "category": "Cibo e vino",
-      "emoji": "🍄",
-      "title": "Un kit per far crescere funghi commestibili sul davanzale",
+      "emoji": "🌶️",
+      "title": "Una selezione di salse piccanti da provare insieme",
       "spicy": false
     },
     {
-      "id": "rg-080",
+      "id": "rg-127",
       "category": "Cibo e vino",
-      "emoji": "🍵",
-      "title": "Tre tè affumicati o tostati con una piccola guida all’assaggio",
+      "emoji": "🍫",
+      "title": "Una scatola di snack da tutto il mondo",
       "spicy": false
     },
     {
@@ -576,108 +576,108 @@
       "spicy": false
     },
     {
-      "id": "rg-083",
+      "id": "rg-128",
       "category": "Benessere",
       "emoji": "🧩",
-      "title": "Un pomeriggio tranquillo con un puzzle e uno spuntino pronto",
+      "title": "Un puzzle fatto con una vecchia foto di gruppo",
       "spicy": false
     },
     {
-      "id": "rg-084",
+      "id": "rg-129",
       "category": "Benessere",
-      "emoji": "🌿",
-      "title": "Una mattina in un orto didattico per imparare a potare",
+      "emoji": "♨️",
+      "title": "Una serata alle terme sotto le stelle",
       "spicy": false
     },
     {
-      "id": "rg-085",
+      "id": "rg-130",
       "category": "Benessere",
-      "emoji": "🪑",
-      "title": "Una sedia pieghevole leggera per leggere all’aperto",
+      "emoji": "🌴",
+      "title": "Un’amaca da appendere in giardino",
       "spicy": false
     },
     {
       "id": "rg-086",
       "category": "Benessere",
       "emoji": "🌅",
-      "title": "Una sveglia con la luce che schiarisce a poco a poco",
+      "title": "Una sveglia che simula l’alba",
       "spicy": false
     },
     {
-      "id": "rg-087",
+      "id": "rg-131",
       "category": "Benessere",
-      "emoji": "🫧",
-      "title": "Un ingresso in piscina nell’orario più tranquillo",
+      "emoji": "🏊",
+      "title": "Un abbonamento alla piscina per tutta l’estate",
       "spicy": false
     },
     {
-      "id": "rg-088",
+      "id": "rg-132",
       "category": "Tecnologia",
-      "emoji": "🔎",
-      "title": "Una lente macro da agganciare alla fotocamera del telefono",
+      "emoji": "📽️",
+      "title": "Un mini proiettore per le serate cinema a casa",
       "spicy": false
     },
     {
-      "id": "rg-089",
+      "id": "rg-133",
       "category": "Tecnologia",
-      "emoji": "🏷️",
-      "title": "Una mini stampante per etichettare scatole e barattoli",
+      "emoji": "🖨️",
+      "title": "Una stampante tascabile per le foto del telefono",
       "spicy": false
     },
     {
-      "id": "rg-090",
+      "id": "rg-134",
       "category": "Tecnologia",
       "emoji": "🕹️",
-      "title": "Un pad saldabile da montare per un gioco retrò",
+      "title": "Una mini console con i videogiochi di una volta",
       "spicy": false
     },
     {
-      "id": "rg-091",
+      "id": "rg-135",
       "category": "Tecnologia",
-      "emoji": "🌡️",
-      "title": "Un termometro da cucina con avviso quando è pronto",
+      "emoji": "🎤",
+      "title": "Due microfoni senza fili per il karaoke",
       "spicy": false
     },
     {
-      "id": "rg-092",
+      "id": "rg-136",
       "category": "Tecnologia",
-      "emoji": "📺",
-      "title": "Un adattatore per digitalizzare le vecchie videocassette",
+      "emoji": "📼",
+      "title": "I video delle nostre vecchie vacanze finalmente in digitale",
       "spicy": false
     },
     {
-      "id": "rg-093",
+      "id": "rg-137",
       "category": "Fatto a mano",
-      "emoji": "🖼️",
-      "title": "Il menù incorniciato di una cena che racconta ancora",
+      "emoji": "📰",
+      "title": "Un finto giornale con le cronache delle nostre serate",
       "spicy": false
     },
     {
       "id": "rg-094",
       "category": "Fatto a mano",
       "emoji": "🗺️",
-      "title": "Una mappa disegnata delle tappe della vostra prima gita",
+      "title": "Una mappa disegnata a mano della nostra prima gita",
       "spicy": false
     },
     {
-      "id": "rg-095",
+      "id": "rg-138",
       "category": "Fatto a mano",
-      "emoji": "🧵",
-      "title": "Un portachiavi cucito da un tessuto a cui tiene",
+      "emoji": "🃏",
+      "title": "Un mazzo di carte con gli amici al posto di re e regine",
       "spicy": false
     },
     {
       "id": "rg-096",
       "category": "Fatto a mano",
       "emoji": "📖",
-      "title": "Un libretto con le sue espressioni più tipiche e il loro uso",
+      "title": "Un dizionario delle tue frasi tipiche, con esempi veri",
       "spicy": false
     },
     {
-      "id": "rg-097",
+      "id": "rg-139",
       "category": "Fatto a mano",
-      "emoji": "🌶️",
-      "title": "Un set di miscele di spezie ideate per i suoi piatti abituali",
+      "emoji": "🎞️",
+      "title": "Un video di auguri con le imitazioni degli amici",
       "spicy": false
     },
     {
@@ -688,10 +688,10 @@
       "spicy": false
     },
     {
-      "id": "rg-099",
+      "id": "rg-140",
       "category": "Viaggi",
       "emoji": "⛴️",
-      "title": "Un traghetto di poche ore con pranzo nel porto di arrivo",
+      "title": "Una gita in traghetto con pranzo sul mare",
       "spicy": false
     },
     {
@@ -702,10 +702,10 @@
       "spicy": false
     },
     {
-      "id": "rg-101",
+      "id": "rg-141",
       "category": "Viaggi",
-      "emoji": "📚",
-      "title": "Un giorno in treno per visitare tre librerie indipendenti",
+      "emoji": "🎒",
+      "title": "Un viaggio a sorpresa con la meta svelata in stazione",
       "spicy": false
     },
     {
@@ -718,8 +718,8 @@
     {
       "id": "rg-103",
       "category": "Libri e cultura",
-      "emoji": "🗃️",
-      "title": "La copia del giornale locale del giorno della sua nascita",
+      "emoji": "🗞️",
+      "title": "Il giornale del giorno in cui sei nato",
       "spicy": false
     },
     {
@@ -730,24 +730,24 @@
       "spicy": false
     },
     {
-      "id": "rg-105",
+      "id": "rg-142",
       "category": "Libri e cultura",
-      "emoji": "🎧",
-      "title": "L’audiolibro della sua infanzia letto dalla voce originale",
+      "emoji": "📚",
+      "title": "Una nuova edizione del tuo libro preferito da bambino",
       "spicy": false
     },
     {
-      "id": "rg-106",
+      "id": "rg-143",
       "category": "Libri e cultura",
-      "emoji": "✂️",
-      "title": "Un kit per rilegare a mano un taccuino tutto suo",
+      "emoji": "💬",
+      "title": "Un fumetto su una nostra avventura",
       "spicy": false
     },
     {
-      "id": "rg-107",
+      "id": "rg-144",
       "category": "Libri e cultura",
-      "emoji": "🥁",
-      "title": "Il biglietto per una prova aperta di un’orchestra",
+      "emoji": "🎼",
+      "title": "Un concerto con le colonne sonore dei tuoi film preferiti",
       "spicy": false
     }
   ]

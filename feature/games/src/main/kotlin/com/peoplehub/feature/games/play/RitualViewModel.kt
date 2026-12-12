@@ -24,6 +24,7 @@ import com.peoplehub.feature.games.engine.RitualPhase
 import com.peoplehub.feature.games.engine.RitualState
 import com.peoplehub.feature.games.engine.SessionAnswers
 import com.peoplehub.feature.games.navigation.GamePlayRoute
+import com.peoplehub.feature.games.trentasei.TrentaseiPlan
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -55,7 +56,7 @@ enum class GameStage { SETUP, PLAYING, FINISHED }
  * @property selectedCategories the chosen ones; empty means all.
  * @property available how many cards the game would deal with the current choice: only new ones,
  * unless [replayPlayed] is on.
- * @property startSet the 36 questions' starting set (1..3); unused by the other games.
+ * @property startSet the 36 questions' starting set (1..3 for classic, 4 for Off Script); unused by the other games.
  * @property replayPlayed "play the ones already done again": the cards already registered for this
  * person come back too, so the person can change an answer. The shuffled games deal them after the
  * new ones; the 36 questions keep question order, so they come back in their place among the new ones.
@@ -70,7 +71,7 @@ data class GameSetup(
     val roundOptions: List<Int> = listOf(10, 15, 20),
     val spicy: Boolean = false,
     val available: Int = 0,
-    val startSet: Int = 1,
+    val startSet: Int = TrentaseiPlan.BONUS_SET,
     val replayPlayed: Boolean = false,
     val newCount: Int = 0,
     val playedCount: Int = 0,
@@ -94,7 +95,7 @@ enum class BackAction { EXIT, CONFIRM, WAIT }
 enum class ExitStatus { NONE, LEAVING, FAILED }
 
 /** A one-off message for the user. */
-enum class GameNotice { PERSON_NOT_SAVED }
+enum class GameNotice { PERSON_NOT_SAVED, }
 
 /**
  * The outcome of a finished game, for the end screen.
@@ -302,8 +303,7 @@ abstract class RitualViewModel<C>(
             .flatMapLatest {
                 combine(personReads(), historyReads(), deck, session) { read, history, loaded, s ->
                     uiStateOf(read, history, loaded, s)
-                }
-                    .onStart { ensureDeck() }
+                }.onStart { ensureDeck() }
                     .catch { emit(UiState.Error(it.message ?: LOAD_ERROR)) }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), UiState.Loading)
 

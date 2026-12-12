@@ -5,7 +5,7 @@
       "id": "rg-001",
       "category": "Esperienze",
       "emoji": "🎟️",
-      "title": "Tickets to your favorite artist's concert",
+      "title": "Tickets to see your favorite artist",
       "spicy": false
     },
     {
@@ -51,10 +51,10 @@
       "spicy": false
     },
     {
-      "id": "rg-008",
+      "id": "rg-108",
       "category": "Esperienze",
       "emoji": "🎨",
-      "title": "A pottery or painting class for two",
+      "title": "A paint night with friends",
       "spicy": false
     },
     {
@@ -65,10 +65,10 @@
       "spicy": false
     },
     {
-      "id": "rg-010",
+      "id": "rg-109",
       "category": "Oggetti",
-      "emoji": "👜",
-      "title": "A well-made leather bag or backpack",
+      "emoji": "🎒",
+      "title": "A weekend backpack",
       "spicy": false
     },
     {
@@ -89,7 +89,7 @@
       "id": "rg-013",
       "category": "Oggetti",
       "emoji": "💍",
-      "title": "A simple piece of jewelry with a meaning just for you two",
+      "title": "Jewelry that brings back a shared memory",
       "spicy": false
     },
     {
@@ -156,17 +156,17 @@
       "spicy": false
     },
     {
-      "id": "rg-023",
+      "id": "rg-110",
       "category": "Cibo e vino",
-      "emoji": "🍰",
-      "title": "A custom cake with a dedication",
+      "emoji": "🎂",
+      "title": "A cake with your funniest photo on it",
       "spicy": false
     },
     {
-      "id": "rg-024",
+      "id": "rg-111",
       "category": "Benessere",
       "emoji": "💆",
-      "title": "A relaxing couples massage",
+      "title": "A relaxing massage",
       "spicy": false
     },
     {
@@ -191,10 +191,10 @@
       "spicy": false
     },
     {
-      "id": "rg-028",
+      "id": "rg-112",
       "category": "Benessere",
-      "emoji": "😴",
-      "title": "An ergonomic pillow or a weighted blanket",
+      "emoji": "🛌",
+      "title": "An oversized blanket for TV marathons",
       "spicy": false
     },
     {
@@ -207,8 +207,8 @@
     {
       "id": "rg-030",
       "category": "Benessere",
-      "emoji": "🌿",
-      "title": "A digital detox weekend at a farm stay",
+      "emoji": "🌳",
+      "title": "A phone-free farm stay for the weekend",
       "spicy": false
     },
     {
@@ -219,10 +219,10 @@
       "spicy": false
     },
     {
-      "id": "rg-032",
+      "id": "rg-113",
       "category": "Tecnologia",
       "emoji": "📱",
-      "title": "A nice case and accessories for the phone",
+      "title": "A phone case with an inside joke",
       "spicy": false
     },
     {
@@ -243,7 +243,7 @@
       "id": "rg-035",
       "category": "Tecnologia",
       "emoji": "🔊",
-      "title": "A Bluetooth speaker with concert-quality sound",
+      "title": "A Bluetooth speaker for parties",
       "spicy": false
     },
     {
@@ -270,22 +270,22 @@
     {
       "id": "rg-039",
       "category": "Fatto a mano",
-      "emoji": "🎞️",
-      "title": "A photo album of your best moments",
+      "emoji": "📸",
+      "title": "An album of our best photos over the years",
       "spicy": false
     },
     {
       "id": "rg-040",
       "category": "Fatto a mano",
-      "emoji": "🎶",
-      "title": "A dedicated playlist with the songs of your story",
+      "emoji": "🎧",
+      "title": "A playlist of songs from our nights out",
       "spicy": false
     },
     {
-      "id": "rg-041",
+      "id": "rg-114",
       "category": "Fatto a mano",
-      "emoji": "🧶",
-      "title": "A hand-knitted scarf or sweater",
+      "emoji": "🧣",
+      "title": "A hand-knit scarf in your favorite colors",
       "spicy": false
     },
     {
@@ -296,10 +296,10 @@
       "spicy": false
     },
     {
-      "id": "rg-043",
+      "id": "rg-115",
       "category": "Fatto a mano",
       "emoji": "🎫",
-      "title": "A booklet of coupons to redeem (dinner, massage, a night of their choice)",
+      "title": "Homemade vouchers for dinners and outings on your friends",
       "spicy": false
     },
     {
@@ -334,14 +334,14 @@
       "id": "rg-048",
       "category": "Viaggi",
       "emoji": "⛺",
-      "title": "A night in a glamping tent in the woods",
+      "title": "A night in a luxury tent in the woods",
       "spicy": false
     },
     {
-      "id": "rg-049",
+      "id": "rg-116",
       "category": "Viaggi",
-      "emoji": "🌌",
-      "title": "A night in a treehouse or a dome with a view of the stars",
+      "emoji": "🌳",
+      "title": "A night in a tree house",
       "spicy": false
     },
     {
@@ -354,15 +354,15 @@
     {
       "id": "rg-051",
       "category": "Viaggi",
-      "emoji": "🛳️",
-      "title": "A mini cruise in the Mediterranean",
+      "emoji": "🚢",
+      "title": "A short Mediterranean cruise",
       "spicy": false
     },
     {
       "id": "rg-052",
       "category": "Libri e cultura",
-      "emoji": "📖",
-      "title": "The book they've always said they wanted to read, with a dedication",
+      "emoji": "📚",
+      "title": "The book you’ve wanted for months, with a personal note",
       "spicy": false
     },
     {
@@ -474,91 +474,91 @@
       "id": "rg-068",
       "category": "Esperienze",
       "emoji": "🎙️",
-      "title": "A recording studio session to make a song for fun",
+      "title": "A studio session to record a song together",
       "spicy": false
     },
     {
-      "id": "rg-069",
+      "id": "rg-117",
       "category": "Esperienze",
-      "emoji": "📰",
-      "title": "A letterpress workshop using wooden type",
+      "emoji": "🏎️",
+      "title": "A go-kart race with the whole group",
       "spicy": false
     },
     {
-      "id": "rg-070",
+      "id": "rg-118",
       "category": "Esperienze",
-      "emoji": "🐝",
-      "title": "A visit to a working apiary with a tasting of three honeys",
+      "emoji": "🔍",
+      "title": "An escape room night with friends",
       "spicy": false
     },
     {
-      "id": "rg-071",
+      "id": "rg-119",
       "category": "Esperienze",
-      "emoji": "🌘",
-      "title": "A guided night walk to listen for owls and other birds of prey",
+      "emoji": "🎤",
+      "title": "A private karaoke room for the group",
       "spicy": false
     },
     {
-      "id": "rg-072",
+      "id": "rg-120",
       "category": "Esperienze",
-      "emoji": "🎞️",
-      "title": "A ticket to a silent film with live music",
+      "emoji": "😂",
+      "title": "Two tickets to a stand-up show",
       "spicy": false
     },
     {
-      "id": "rg-073",
+      "id": "rg-121",
       "category": "Oggetti",
-      "emoji": "🥣",
-      "title": "A wheel-thrown bowl for sofa suppers",
+      "emoji": "🎲",
+      "title": "A board game to play right after dinner",
       "spicy": false
     },
     {
-      "id": "rg-074",
+      "id": "rg-122",
       "category": "Oggetti",
       "emoji": "🧦",
-      "title": "Socks embroidered with their pet’s face",
+      "title": "Socks with your friends’ faces on them",
       "spicy": false
     },
     {
       "id": "rg-075",
       "category": "Oggetti",
       "emoji": "🧺",
-      "title": "A picnic blanket with a waterproof backing",
+      "title": "A waterproof picnic blanket",
       "spicy": false
     },
     {
-      "id": "rg-076",
+      "id": "rg-123",
       "category": "Oggetti",
-      "emoji": "🔧",
-      "title": "A compact toolkit for tightening loose screws around the house",
+      "emoji": "🏆",
+      "title": "A trophy engraved with your nickname",
       "spicy": false
     },
     {
-      "id": "rg-077",
+      "id": "rg-124",
       "category": "Oggetti",
-      "emoji": "🔦",
-      "title": "A hand-crank flashlight that works without batteries",
+      "emoji": "👕",
+      "title": "A T-shirt with your catchphrase",
       "spicy": false
     },
     {
-      "id": "rg-078",
+      "id": "rg-125",
       "category": "Cibo e vino",
-      "emoji": "🥒",
-      "title": "Three crunchy pickles for a blind taste test",
+      "emoji": "🍕",
+      "title": "A tasting tour of the best pizza places in town",
       "spicy": false
     },
     {
-      "id": "rg-079",
+      "id": "rg-126",
       "category": "Cibo e vino",
-      "emoji": "🍄",
-      "title": "A kit for growing edible mushrooms on the windowsill",
+      "emoji": "🌶️",
+      "title": "A hot sauce sampler to try together",
       "spicy": false
     },
     {
-      "id": "rg-080",
+      "id": "rg-127",
       "category": "Cibo e vino",
-      "emoji": "🍵",
-      "title": "Three smoky or roasted teas with a short tasting guide",
+      "emoji": "🍫",
+      "title": "A box of snacks from around the world",
       "spicy": false
     },
     {
@@ -576,108 +576,108 @@
       "spicy": false
     },
     {
-      "id": "rg-083",
+      "id": "rg-128",
       "category": "Benessere",
       "emoji": "🧩",
-      "title": "A quiet afternoon with a jigsaw and a snack ready to go",
+      "title": "A jigsaw puzzle made from an old group photo",
       "spicy": false
     },
     {
-      "id": "rg-084",
+      "id": "rg-129",
       "category": "Benessere",
-      "emoji": "🌿",
-      "title": "A morning in a teaching garden learning how to prune",
+      "emoji": "♨️",
+      "title": "An evening at the hot springs under the stars",
       "spicy": false
     },
     {
-      "id": "rg-085",
+      "id": "rg-130",
       "category": "Benessere",
-      "emoji": "🪑",
-      "title": "A lightweight folding chair for reading outdoors",
+      "emoji": "🌴",
+      "title": "A garden hammock",
       "spicy": false
     },
     {
       "id": "rg-086",
       "category": "Benessere",
       "emoji": "🌅",
-      "title": "An alarm clock that wakes you with gradually brightening light",
+      "title": "A sunrise alarm clock",
       "spicy": false
     },
     {
-      "id": "rg-087",
+      "id": "rg-131",
       "category": "Benessere",
-      "emoji": "🫧",
-      "title": "A pool pass for the quietest swim session of the day",
+      "emoji": "🏊",
+      "title": "A pool pass for the whole summer",
       "spicy": false
     },
     {
-      "id": "rg-088",
+      "id": "rg-132",
       "category": "Tecnologia",
-      "emoji": "🔎",
-      "title": "A clip-on macro lens for their phone camera",
+      "emoji": "📽️",
+      "title": "A mini projector for movie nights at home",
       "spicy": false
     },
     {
-      "id": "rg-089",
+      "id": "rg-133",
       "category": "Tecnologia",
-      "emoji": "🏷️",
-      "title": "A mini label printer for boxes and jars",
+      "emoji": "🖨️",
+      "title": "A pocket printer for phone photos",
       "spicy": false
     },
     {
-      "id": "rg-090",
+      "id": "rg-134",
       "category": "Tecnologia",
       "emoji": "🕹️",
-      "title": "A DIY soldering kit for a retro game controller",
+      "title": "A mini console with classic video games",
       "spicy": false
     },
     {
-      "id": "rg-091",
+      "id": "rg-135",
       "category": "Tecnologia",
-      "emoji": "🌡️",
-      "title": "A kitchen thermometer that beeps when the food is ready",
+      "emoji": "🎤",
+      "title": "Two wireless karaoke microphones",
       "spicy": false
     },
     {
-      "id": "rg-092",
+      "id": "rg-136",
       "category": "Tecnologia",
-      "emoji": "📺",
-      "title": "An adapter for digitizing old videotapes",
+      "emoji": "📼",
+      "title": "Digital copies of our old vacation videos",
       "spicy": false
     },
     {
-      "id": "rg-093",
+      "id": "rg-137",
       "category": "Fatto a mano",
-      "emoji": "🖼️",
-      "title": "A framed menu from a meal they still talk about",
+      "emoji": "📰",
+      "title": "A homemade newspaper reporting on our nights out",
       "spicy": false
     },
     {
       "id": "rg-094",
       "category": "Fatto a mano",
       "emoji": "🗺️",
-      "title": "A hand-drawn map of the stops on your first trip together",
+      "title": "A hand-drawn map of our first trip",
       "spicy": false
     },
     {
-      "id": "rg-095",
+      "id": "rg-138",
       "category": "Fatto a mano",
-      "emoji": "🧵",
-      "title": "A keyring sewn from a piece of fabric that means something to them",
+      "emoji": "🃏",
+      "title": "Playing cards with friends as kings and queens",
       "spicy": false
     },
     {
       "id": "rg-096",
       "category": "Fatto a mano",
       "emoji": "📖",
-      "title": "A pocket booklet of their signature sayings and when to use them",
+      "title": "A dictionary of your catchphrases with real examples",
       "spicy": false
     },
     {
-      "id": "rg-097",
+      "id": "rg-139",
       "category": "Fatto a mano",
-      "emoji": "🌶️",
-      "title": "Homemade spice blends mixed for the meals they cook most often",
+      "emoji": "🎞️",
+      "title": "A birthday video of friends doing impressions of you",
       "spicy": false
     },
     {
@@ -688,10 +688,10 @@
       "spicy": false
     },
     {
-      "id": "rg-099",
+      "id": "rg-140",
       "category": "Viaggi",
       "emoji": "⛴️",
-      "title": "A short ferry trip with lunch in the harbor on arrival",
+      "title": "A ferry trip with lunch by the sea",
       "spicy": false
     },
     {
@@ -702,10 +702,10 @@
       "spicy": false
     },
     {
-      "id": "rg-101",
+      "id": "rg-141",
       "category": "Viaggi",
-      "emoji": "📚",
-      "title": "A train day trip to visit three independent bookshops",
+      "emoji": "🎒",
+      "title": "A surprise trip with the destination revealed at the station",
       "spicy": false
     },
     {
@@ -718,8 +718,8 @@
     {
       "id": "rg-103",
       "category": "Libri e cultura",
-      "emoji": "🗃️",
-      "title": "A copy of the local newspaper from the day they were born",
+      "emoji": "🗞️",
+      "title": "A newspaper from the day you were born",
       "spicy": false
     },
     {
@@ -730,24 +730,24 @@
       "spicy": false
     },
     {
-      "id": "rg-105",
+      "id": "rg-142",
       "category": "Libri e cultura",
-      "emoji": "🎧",
-      "title": "An audiobook from their childhood read by the original narrator",
+      "emoji": "📚",
+      "title": "A new edition of your favorite childhood book",
       "spicy": false
     },
     {
-      "id": "rg-106",
+      "id": "rg-143",
       "category": "Libri e cultura",
-      "emoji": "✂️",
-      "title": "A kit for hand-binding a notebook of their own",
+      "emoji": "💬",
+      "title": "A comic book about one of our adventures",
       "spicy": false
     },
     {
-      "id": "rg-107",
+      "id": "rg-144",
       "category": "Libri e cultura",
-      "emoji": "🥁",
-      "title": "A ticket to an orchestra’s open rehearsal",
+      "emoji": "🎼",
+      "title": "A concert featuring music from your favorite movies",
       "spicy": false
     }
   ]

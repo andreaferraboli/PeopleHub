@@ -77,7 +77,7 @@ class CrossLanguageAnswersTest {
         assertEquals("Sushi più di Pizza", qq.fact)
 
         val pm = build(PiuMenoRules, cardEn, cardIt, perCard(PiuMenoRules.order, PiuMenoRules.MORE, PiuMenoRules.LESS), "s1", 0L)
-        assertEquals("Partner · Carattere", pm.category)
+        assertEquals("Più o meno · Carattere", pm.category)
         assertEquals("Lui ti fa ridere", pm.prompt)
         assertEquals("Più: ti fa ridere", pm.fact)
     }
@@ -86,7 +86,10 @@ class CrossLanguageAnswersTest {
     fun `the end screen facts are worded from the card played, the saved fact from the Italian one`() {
         val state = questoQuello(QuestoQuelloRules.B, QuestoQuelloRules.B)
 
-        assertEquals(listOf(GameFact.Prefers(chosen = "Sushi (en)", other = "Pizza (en)")), SessionAnswers.facts(QuestoQuelloRules, listOf(pairEn), state))
+        assertEquals(
+            listOf(GameFact.Prefers(chosen = "Sushi (en)", other = "Pizza (en)")),
+            SessionAnswers.facts(QuestoQuelloRules, listOf(pairEn), state),
+        )
         assertEquals(
             "Sushi più di Pizza",
             build(QuestoQuelloRules, pairEn, pairIt, state, "s1", 0L).fact,

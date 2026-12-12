@@ -30,6 +30,7 @@ fun PiuMenoScreen(
         description = stringResource(R.string.games_desc_piu_meno),
         onExit = onExit,
         onOpenPerson = onOpenPerson,
+        requireGender = false,
         answerContent = { turn ->
             PiuMenoAnswer(turn = turn, onAnswer = viewModel::onAnswer, onSkip = viewModel::onSkip)
         },

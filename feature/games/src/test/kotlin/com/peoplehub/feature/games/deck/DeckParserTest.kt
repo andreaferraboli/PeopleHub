@@ -38,7 +38,12 @@ class DeckParserTest {
             ] }
             """.trimIndent()
 
-        val pair = DeckParser.parseQuestoQuello(json).getOrThrow().pairs.single()
+        val pair =
+            DeckParser
+                .parseQuestoQuello(json)
+                .getOrThrow()
+                .pairs
+                .single()
 
         assertEquals("Pizza", pair.a.label)
         assertEquals("🍣", pair.b.emoji)
@@ -74,7 +79,12 @@ class DeckParserTest {
             ] }
             """.trimIndent()
 
-        val gift = DeckParser.parseRegali(json).getOrThrow().gifts.single()
+        val gift =
+            DeckParser
+                .parseRegali(json)
+                .getOrThrow()
+                .gifts
+                .single()
 
         assertEquals("rg-001", gift.id)
         assertEquals("Biglietti per il concerto", gift.title)

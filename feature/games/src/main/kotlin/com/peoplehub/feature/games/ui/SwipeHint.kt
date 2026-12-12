@@ -111,8 +111,7 @@ fun SwipeHint(
                         orientation = Orientation.Vertical,
                         reverseDirection = true,
                         enabled = visible,
-                    )
-                    .clickable(enabled = visible, role = Role.Button, onClick = onClick)
+                    ).clickable(enabled = visible, role = Role.Button, onClick = onClick)
                     .padding(horizontal = 20.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),

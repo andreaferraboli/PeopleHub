@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="games_name_indizi">Indizi nascosti</string>
-    <string name="games_desc_indizi">Una situazione, tre risposte plausibili. Indovina quale sceglierebbe l’altra persona.</string>
-    <string name="games_name_album">Album di casa</string>
-    <string name="games_desc_album">Un oggetto, un luogo o una tradizione apre una storia da raccontare e custodire.</string>
+    <string name="games_desc_indizi">Cosa farebbe l’altra persona in questa situazione? Indovina quale risposta ha scelto.</string>
+    <string name="games_name_album">Album dei ricordi</string>
+    <string name="games_desc_album">Vecchie foto, gite e soprannomi. Raccontate come sono andate le cose e confrontate le vostre versioni.</string>
     <string name="games_name_priorita">Bussola di coppia</string>
-    <string name="games_desc_priorita">Una scelta di vita a due. Una persona mette in ordine due priorità e l’altra prova a prevederle.</string>
+    <string name="games_desc_priorita">Cosa conta di più per voi due? Scegli due cose in ordine di importanza e lascia che l’altra persona indovini.</string>
     <string name="games_audience_friends">Amici e famiglia</string>
-    <string name="games_audience_family">In famiglia</string>
     <string name="games_audience_couple">In coppia</string>
     <string name="games_hub_decks">Scegli un gioco</string>
     <string name="games_hub_score">Punteggio nelle sfide precedenti: %1$d%%</string>

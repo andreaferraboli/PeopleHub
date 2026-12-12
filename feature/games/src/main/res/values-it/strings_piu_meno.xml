@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Più/Meno: il turno -->
-    <string name="games_piu_meno_person_prompt">Cosa ne pensi?</string>
+    <string name="games_piu_meno_person_prompt">Ne vorresti di più o di meno?</string>
     <string name="games_piu_meno_andrea_prompt">Cosa ha risposto %1$s?</string>
     <string name="games_piu_meno_more">Più</string>
     <string name="games_piu_meno_neutral">Indifferente</string>

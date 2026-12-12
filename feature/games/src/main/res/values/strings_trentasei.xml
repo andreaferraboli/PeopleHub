@@ -3,12 +3,12 @@
     <string name="games_trentasei_deck">Deck</string>
     <string name="games_trentasei_classic">Classic</string>
     <string name="games_trentasei_bonus">Off Script</string>
-    <string name="games_trentasei_bonus_hint">24 questions about funny memories, little quirks, and true stories you can try to guess.</string>
+    <string name="games_trentasei_bonus_hint">24 questions about nights out, embarrassing moments and inside jokes. Read the question to your friends and keep your answer secret.</string>
     <string name="games_trentasei_bonus_number">Off Script · Question %1$d</string>
     <!-- Setup -->
     <string name="games_trentasei_start_from">Start from</string>
     <string name="games_trentasei_set_option">Set %1$s</string>
-    <string name="games_trentasei_resume_hint">The 36 questions take time: stop whenever you like and next time pick up from the set where you left off.</string>
+    <string name="games_trentasei_resume_hint">36 personal questions, including family and loss. Skip any card or resume from another set.</string>
     <plurals name="games_trentasei_count">
         <item quantity="one">%1$d question in this game</item>
         <item quantity="other">%1$d questions in this game</item>

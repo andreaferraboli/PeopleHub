@@ -52,6 +52,7 @@ fun QuestoQuelloScreen(
         description = stringResource(R.string.games_desc_questo_quello),
         onExit = onExit,
         onOpenPerson = onOpenPerson,
+        requireGender = false,
         setupExtra = {
             Column(verticalArrangement = Arrangement.spacedBy(PeopleHubTheme.spacing.s)) {
                 CapsLabel(text = stringResource(R.string.games_questo_quello_pace))

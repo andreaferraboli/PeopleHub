@@ -100,7 +100,8 @@ object PiuMenoRules : GameRules<PiuMenoCard> {
 
     override fun itemId(card: PiuMenoCard): String = card.id
 
-    override fun category(card: PiuMenoCard): String = "Partner · ${card.category}"
+    override fun category(card: PiuMenoCard): String =
+        if (card.spicy || card.category == "Romanticismo") "Partner · ${card.category}" else "Più o meno · ${card.category}"
 
     override fun prompt(
         card: PiuMenoCard,

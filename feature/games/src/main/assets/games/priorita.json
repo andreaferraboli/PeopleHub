@@ -3,752 +3,752 @@
     {
       "id": "pr-001",
       "category": "Coppia · Cura",
-      "prompt": "Domani hai un appuntamento che ti mette agitazione. Stasera il partner ha mezz’ora per te. Da cosa vorresti partire?",
-      "subject": "Sostegno la sera prima di un impegno",
+      "prompt": "Domani hai un colloquio importante. Cosa ti aiuterebbe stasera?",
+      "subject": "Prima di un impegno",
       "options": [
-        "Fare le prove insieme",
-        "Fare due passi senza parlarne",
-        "Preparare ciò che servirà domani"
+        "Fare una prova insieme",
+        "Uscire per distrarmi",
+        "Preparare tutto per domani"
       ]
     },
     {
-      "id": "pr-002",
+      "id": "pr-067",
       "category": "Coppia · Cura",
-      "prompt": "Torni da una giornata storta e riesci a dire soltanto «oggi no». Quale gesto del partner ti darebbe più sollievo?",
-      "subject": "Gesto che aiuta dopo una giornata storta",
+      "prompt": "Dopo una giornata storta cosa vorresti trovare a casa?",
+      "subject": "Giornata storta",
       "options": [
-        "Una tazza calda già pronta",
-        "Dieci minuti per sfogarmi",
-        "Prendere in carico una mia incombenza"
+        "Il mio piatto preferito",
+        "Qualcuno che mi ascolti",
+        "Un abbraccio"
       ]
     },
     {
-      "id": "pr-003",
+      "id": "pr-068",
       "category": "Coppia · Cura",
-      "prompt": "Una cosa per cui hai lavorato in silenzio è finalmente riuscita. Come ti piace che il partner se ne accorga?",
-      "subject": "Come celebra un traguardo personale",
+      "prompt": "Hai ottenuto il lavoro che volevi. Come festeggiate?",
+      "subject": "Bella notizia",
       "options": [
-        "Un brindisi improvvisato in due",
-        "Parlare di com’è andata davvero",
-        "Scegliere una foto di quel giorno"
+        "Brindisi in due",
+        "Cena con gli amici",
+        "Weekend fuori"
       ]
     },
     {
       "id": "pr-004",
       "category": "Coppia · Cura",
-      "prompt": "Dopo un battibecco è tornata la calma. Quale piccolo passo ti aiuta a ritrovare il contatto?",
-      "subject": "Primo gesto dopo un battibecco",
+      "prompt": "Dopo un battibecco cosa ti aiuta a fare pace?",
+      "subject": "Dopo un litigio",
       "options": [
-        "Una scusa che nomini il punto preciso",
-        "Tornare a fare qualcosa insieme",
-        "Chiedermi quando me la sento di parlarne"
+        "Scuse sincere",
+        "Fare qualcosa insieme",
+        "Parlarne quando me la sento"
       ]
     },
     {
-      "id": "pr-005",
+      "id": "pr-069",
       "category": "Coppia · Cura",
-      "prompt": "Siete a una festa e a un certo punto resti ai margini della conversazione. Come vorresti che il partner ti aiutasse a rientrare?",
-      "subject": "Sostegno a una festa",
+      "prompt": "A una festa conosci solo il partner. Come può aiutarti a rompere il ghiaccio?",
+      "subject": "Festa con sconosciuti",
       "options": [
-        "Invitarmi a raccontare una storia che so",
-        "Presentarmi a una persona alla volta",
-        "Propormi una pausa fuori"
+        "Presentarmi agli amici",
+        "Raccontare un nostro aneddoto",
+        "Portarmi a ballare"
       ]
     },
     {
-      "id": "pr-006",
+      "id": "pr-070",
       "category": "Coppia · Cura",
-      "prompt": "Stai imparando qualcosa e hai fatto un errore da principiante proprio davanti al partner. Come vorresti che reagisse?",
-      "subject": "Reazione utile a un errore da principiante",
+      "prompt": "Rovesci un bicchiere a cena con gli amici. Cosa apprezzi di più nel partner?",
+      "subject": "Figuraccia in pubblico",
       "options": [
-        "Suggerire un solo passaggio da riprovare",
-        "Raccontarmi un proprio errore simile",
-        "Lasciarmi riprovare con calma"
+        "Mi aiuta a pulire",
+        "Sdrammatizza con una battuta",
+        "Cambia subito discorso"
       ]
     },
     {
-      "id": "pr-007",
+      "id": "pr-071",
       "category": "Coppia · Cura",
-      "prompt": "Una consegna importante ti tiene occupato fino a tardi. Quale aiuto pratico vorresti trovare quando stacchi?",
-      "subject": "Aiuto durante una scadenza",
+      "prompt": "Finisci di lavorare tardissimo. Cosa ti fa più piacere?",
+      "subject": "Turno lungo",
       "options": [
-        "Una cena già pronta",
-        "Il tavolo liberato e in ordine",
-        "La mattina dopo più leggera"
+        "La cena pronta",
+        "Un massaggio alle spalle",
+        "Due chiacchiere sul divano"
       ]
     },
     {
       "id": "pr-008",
       "category": "Coppia · Cura",
-      "prompt": "Per qualche giorno siete in posti diversi e gli orari si incastrano male. Quale piccolo contatto ti fa sentire in coppia?",
-      "subject": "Contatto quando si è lontani",
+      "prompt": "Siete lontani per qualche giorno. Come ti piace restare in contatto?",
+      "subject": "Giorni lontani",
       "options": [
-        "Un vocale da ascoltare con calma",
-        "Una foto di un dettaglio della giornata",
-        "Una chiamata breve a un orario fissato"
+        "Vocali",
+        "Foto della giornata",
+        "Chiamate a un orario fisso"
       ]
     },
     {
-      "id": "pr-009",
+      "id": "pr-072",
       "category": "Coppia · Cura",
-      "prompt": "Per la prima volta da settimane hai una mattina senza impegni. Come vorresti che il partner proteggesse quel tempo?",
-      "subject": "Come proteggere una mattina libera",
+      "prompt": "Finalmente una mattina libera. Come ti piacerebbe iniziarla in due?",
+      "subject": "Mattina libera",
       "options": [
-        "Difendere il silenzio fino a colazione",
-        "Lasciare la scelta della mattina a me",
-        "Dare il cambio con le piccole incombenze"
+        "Colazione a letto",
+        "Coccole senza sveglia",
+        "Passeggiata al sole"
       ]
     },
     {
-      "id": "pr-010",
+      "id": "pr-073",
       "category": "Coppia · Cura",
-      "prompt": "Devi scegliere fra due possibilità e ripeti sempre gli stessi pro e contro. Che cosa vorresti dal partner?",
-      "subject": "Sostegno quando una scelta gira in tondo",
+      "prompt": "Devi prendere una decisione difficile. Cosa chiedi al partner?",
+      "subject": "Consigli",
       "options": [
-        "Provare un’opzione in piccolo insieme",
-        "Mettere su carta quello che conta",
-        "Chiedermi quale rimpianto peserebbe di più"
+        "Un parere sincero",
+        "Aiuto a valutare i pro e i contro",
+        "Tempo per riflettere"
       ]
     },
     {
-      "id": "pr-011",
+      "id": "pr-074",
       "category": "Coppia · Cura",
-      "prompt": "Hai promesso di ritagliarti tempo per un progetto personale e questa è la terza settimana di rinvii. Che gesto del partner ti aiuterebbe davvero?",
-      "subject": "Aiuto per riprendere un progetto personale",
+      "prompt": "Partecipi alla tua prima gara. Come vorresti che il partner facesse il tifo per te?",
+      "subject": "Tifo personale",
       "options": [
-        "Liberare un’ora nel calendario insieme",
-        "Chiedermi di mostrare il primo passo",
-        "Prepararmi uno spazio comodo"
+        "Si allena con me",
+        "Mi aspetta al traguardo",
+        "Porta gli amici a fare il tifo"
       ]
     },
     {
       "id": "pr-012",
       "category": "Coppia · Cura",
-      "prompt": "A fine settimana vi accorgete che vi siete parlati quasi solo di orari. Come ti piacerebbe cambiare passo stasera?",
-      "subject": "Come ristabilire il contatto dopo giorni di corsa",
+      "prompt": "Vi siete visti poco tutta la settimana. Cosa vi serve stasera?",
+      "subject": "Tempo per noi",
       "options": [
-        "Cenare lasciando i telefoni lontani",
-        "Fare un giro senza commissioni",
-        "Raccontarci un momento che ci siamo persi"
+        "Cena senza telefoni",
+        "Passeggiata in due",
+        "Raccontarci la settimana"
       ]
     },
     {
       "id": "pr-013",
       "category": "Coppia · Cura",
-      "prompt": "Il partner ti ringrazia per una piccola cosa che fai spesso. Quale forma di gratitudine ti resta di più?",
-      "subject": "Come apprezza sentirsi ringraziare",
+      "prompt": "Come ti piace che il partner ti ringrazi per un favore?",
+      "subject": "Ringraziamenti",
       "options": [
-        "Sentire quale differenza ha fatto",
-        "Trovare un biglietto da conservare",
-        "Vedere ricambiato il gesto un’altra volta"
+        "Mi dice perché è stato importante",
+        "Mi lascia un biglietto",
+        "Ricambia quando serve"
       ]
     },
     {
       "id": "pr-014",
       "category": "Coppia · Cura",
-      "prompt": "Sai che ti aspetta un impegno sgradito e stai per uscire. Come ti farebbe piacere che il partner ti salutasse?",
-      "subject": "Incoraggiamento prima di una situazione sgradita",
+      "prompt": "Stai per affrontare una giornata impegnativa. Cosa ti dà la carica?",
+      "subject": "Incoraggiamento",
       "options": [
-        "Una frase breve che mi faccia sorridere",
-        "Un abbraccio in silenzio",
-        "Mettere in agenda qualcosa di bello dopo"
+        "Una battuta",
+        "Un abbraccio",
+        "Un bel programma per stasera"
       ]
     },
     {
       "id": "pr-015",
       "category": "Coppia · Quotidiano",
-      "prompt": "Piove, avete 45 minuti e non serve uscire. Come ti piacerebbe usarli insieme?",
-      "subject": "Mezz’ora abbondante insieme quando piove",
+      "prompt": "Piove e siete a casa. Come passate il pomeriggio?",
+      "subject": "Pomeriggio di pioggia",
       "options": [
-        "Preparare una merenda con quello che c’è",
-        "Farci ascoltare un brano a testa",
-        "Aprire un gioco che si fa in due"
+        "Prepariamo una merenda",
+        "Ascoltiamo musica",
+        "Giochiamo a carte"
       ]
     },
     {
-      "id": "pr-016",
+      "id": "pr-075",
       "category": "Coppia · Quotidiano",
-      "prompt": "A colazione avete dieci minuti prima di separarvi. Quale piccolo rito varrebbe la pena tenere?",
-      "subject": "Rito di coppia prima di uscire",
+      "prompt": "Avete dieci minuti per la colazione. A cosa non rinunci?",
+      "subject": "Colazione insieme",
       "options": [
-        "Bere il primo caffè insieme",
-        "Dirci il momento chiave della giornata",
-        "Scegliere una cosa da raccontarci al rientro"
+        "Caffè insieme",
+        "Qualcosa di buono dal bar",
+        "Due chiacchiere senza telefoni"
       ]
     },
     {
-      "id": "pr-017",
+      "id": "pr-076",
       "category": "Coppia · Quotidiano",
-      "prompt": "In un cassetto comune si accumulano biglietti, chiavi e scontrini. Quale piccolo ordine ti farebbe più comodo?",
-      "subject": "Come organizzare un cassetto comune",
+      "prompt": "Fate la spesa per una serata sul divano. Cosa finisce nel carrello?",
+      "subject": "Spesa in due",
       "options": [
-        "Una vaschetta per le cose di ogni giorno",
-        "Una scatola per i ricordi da tenere",
-        "Un divisorio per ciascuno"
+        "Patatine",
+        "Gelato",
+        "Ingredienti per i cocktail"
       ]
     },
     {
-      "id": "pr-018",
+      "id": "pr-077",
       "category": "Coppia · Quotidiano",
-      "prompt": "Dovete fare una commissione noiosa insieme. Quale deviazione la renderebbe una piccola uscita?",
-      "subject": "Deviazione preferita durante una commissione",
+      "prompt": "Siete in centro per una commissione. Quali tappe aggiungi?",
+      "subject": "Giro in centro",
       "options": [
-        "Un banco del mercato mai provato",
-        "Un caffè seduti al bancone",
-        "Il giro lungo per una strada tranquilla"
+        "Un caffè al sole",
+        "Un giro per negozi",
+        "Una sosta in gelateria"
       ]
     },
     {
-      "id": "pr-019",
+      "id": "pr-078",
       "category": "Coppia · Quotidiano",
-      "prompt": "Invitate due persone a cena e il tempo per preparare è poco. Quale dettaglio cureresti per primo?",
-      "subject": "Priorità quando si invita a cena",
+      "prompt": "Arrivano amici a cena tra un’ora. A cosa dai la precedenza?",
+      "subject": "Amici a cena",
       "options": [
-        "Qualcosa di buono già sul tavolo all’arrivo",
-        "Una luce che inviti a restare a tavola",
-        "Una cena che lasci anche noi con gli ospiti"
+        "Un aperitivo",
+        "La playlist",
+        "La tavola"
       ]
     },
     {
-      "id": "pr-020",
+      "id": "pr-079",
       "category": "Coppia · Quotidiano",
-      "prompt": "Avete due ore libere, ma uno dei due ha bisogno di stare per conto proprio. Come ti piace condividere uno spazio in quei momenti?",
-      "subject": "Spazio personale quando si è insieme",
+      "prompt": "Avete il pomeriggio libero. Come vi ritagliate spazio per voi?",
+      "subject": "Tempo per sé",
       "options": [
-        "Stare in due stanze e ritrovarci dopo",
-        "Stessa stanza, ognuno fa qualcosa di suo",
-        "Una pausa fuori mentre l’altro resta a casa"
+        "Un’ora per i propri hobby",
+        "Un giro in solitaria",
+        "Un po’ di silenzio in casa"
       ]
     },
     {
-      "id": "pr-021",
+      "id": "pr-080",
       "category": "Coppia · Quotidiano",
-      "prompt": "Un capo si scuce o una maniglia si allenta. Quale accordo di coppia ti starebbe meglio per le piccole riparazioni?",
-      "subject": "Accordo sulle piccole riparazioni",
+      "prompt": "Quali faccende cederesti volentieri al partner?",
+      "subject": "Faccende da evitare",
       "options": [
-        "Tenere un kit di base e cimentarci insieme",
-        "Dividere le riparazioni per capacità",
-        "Portare più cose insieme da chi le ripara"
+        "Lavare i piatti",
+        "Pulire il bagno",
+        "Stirare"
       ]
     },
     {
-      "id": "pr-022",
+      "id": "pr-081",
       "category": "Coppia · Quotidiano",
-      "prompt": "La playlist per una cena in due ha spazio per una sola regola. Quale sceglieresti?",
-      "subject": "Regola per la musica a cena",
+      "prompt": "State creando la playlist per un viaggio. Quali pezzi ci devono essere?",
+      "subject": "Playlist in due",
       "options": [
-        "Un pezzo a testa, a turno",
-        "Un disco dall’inizio alla fine",
-        "Volume basso e brani senza parole"
+        "I nostri tormentoni",
+        "Le canzoni dei primi appuntamenti",
+        "Le ultime uscite"
       ]
     },
     {
-      "id": "pr-023",
+      "id": "pr-082",
       "category": "Coppia · Quotidiano",
-      "prompt": "Avanza una porzione della cena più riuscita del mese. Come ti piacerebbe decidere sul momento chi la prende?",
-      "subject": "Come spartire l’ultimo avanzo",
+      "prompt": "Ordinate due pizze da dividere. Quali scegli?",
+      "subject": "Pizza da dividere",
       "options": [
-        "Metà a testa, anche se sono due bocconi",
-        "Va a chi domani ha meno tempo per cucinare",
-        "Un turno ciascuno, stavolta a uno e la prossima all’altro"
+        "Margherita",
+        "Diavola",
+        "Quattro formaggi"
       ]
     },
     {
       "id": "pr-024",
       "category": "Coppia · Quotidiano",
-      "prompt": "A casa volete una piccola traccia delle cose belle fatte in due. Quale avresti voglia di alimentare?",
-      "subject": "Come tenere traccia dei momenti in due",
+      "prompt": "Come ti piacerebbe conservare i vostri ricordi?",
+      "subject": "Ricordi di coppia",
       "options": [
-        "Una busta per biglietti e cartoline",
-        "Un album condiviso con una foto al mese",
-        "Un quaderno per le frasi da ricordare"
+        "Scatola dei biglietti",
+        "Album di foto",
+        "Quaderno delle nostre battute"
       ]
     },
     {
       "id": "pr-025",
       "category": "Coppia · Quotidiano",
-      "prompt": "Nel mezzo della giornata arriva un messaggio dal partner. Quale apriresti con più piacere?",
-      "subject": "Messaggio che fa piacere durante la giornata",
+      "prompt": "Quali messaggi del partner ti fanno sorridere di più?",
+      "subject": "Messaggi a sorpresa",
       "options": [
-        "Una foto con scritto «Mi ha fatto pensare a te»",
-        "Un invito preciso per la sera",
-        "Una battuta che capiamo solo noi"
+        "Una foto che fa pensare a me",
+        "Un invito per la sera",
+        "Una battuta solo nostra"
       ]
     },
     {
-      "id": "pr-026",
+      "id": "pr-083",
       "category": "Coppia · Quotidiano",
-      "prompt": "Arriva l’ora di chiudere una serata passata in due. Quale gesto potrebbe diventare il vostro segnale?",
-      "subject": "Segnale per chiudere la serata insieme",
+      "prompt": "Quali abitudini vorresti avere in coppia prima di dormire?",
+      "subject": "Prima di dormire",
       "options": [
-        "Mettere su un ultimo brano",
-        "Sistemare due tazze per la colazione",
-        "Dirci una cosa che ci è piaciuta oggi"
+        "Raccontarci la giornata",
+        "Guardare una puntata",
+        "Leggere a letto"
       ]
     },
     {
-      "id": "pr-027",
+      "id": "pr-084",
       "category": "Coppia · Quotidiano",
-      "prompt": "Uno spazio piccolo della casa deve diventare più comodo per entrambi. Da che modifica partiresti?",
-      "subject": "Prima modifica a un angolo condiviso",
+      "prompt": "Serata divano. A cosa non vuoi rinunciare?",
+      "subject": "Divano perfetto",
       "options": [
-        "Una luce migliore",
-        "Un appoggio dove prima mancava",
-        "Due sedute comode"
+        "Coperta gigante",
+        "Popcorn",
+        "Posto nell’angolo"
       ]
     },
     {
-      "id": "pr-028",
+      "id": "pr-085",
       "category": "Coppia · Quotidiano",
-      "prompt": "State scegliendo un posto del quartiere in cui farvi riconoscere dai gestori. Che cosa ve lo farebbe frequentare?",
-      "subject": "Cosa rende un posto di quartiere abituale",
+      "prompt": "Cosa vi farebbe tornare ogni settimana nello stesso locale?",
+      "subject": "Locale preferito",
       "options": [
-        "Un tavolo al sole quando si libera",
-        "Un orario in cui c’è sempre tranquillità",
-        "Una cosa del menu che ordiniamo volentieri"
+        "Si mangia benissimo",
+        "Si parla senza urlare",
+        "Ci si ritrovano gli amici"
       ]
     },
     {
-      "id": "pr-029",
+      "id": "pr-086",
       "category": "Coppia · Progetti",
-      "prompt": "Per una notte fuori insieme avete un budget per un solo extra. A quale lo destineresti per primo?",
-      "subject": "Priorità di spesa per una notte fuori",
+      "prompt": "Per un weekend in due, quali extra valgono la spesa?",
+      "subject": "Weekend romantico",
       "options": [
-        "Una stanza in cui riposare davvero",
-        "Una cena da ricordare",
-        "Un’esperienza da prenotare in due"
+        "Camera con vista",
+        "Cena speciale",
+        "Ingresso alla spa"
       ]
     },
     {
-      "id": "pr-030",
+      "id": "pr-087",
       "category": "Coppia · Progetti",
-      "prompt": "C’è un sabato al mese che potete mettere al riparo dagli altri impegni. Con che progetto lo inaugureresti?",
-      "subject": "Progetto da fare il sabato in due",
+      "prompt": "Un sabato al mese solo per voi. Quali idee scegli?",
+      "subject": "Sabato per noi",
       "options": [
-        "Imparare ogni mese una ricetta di una città",
-        "Provare percorsi a piedi partendo da fermate diverse",
-        "Portare avanti un piccolo restauro"
+        "Provare una nuova ricetta",
+        "Visitare un borgo",
+        "Andare a un concerto"
       ]
     },
     {
-      "id": "pr-031",
+      "id": "pr-088",
       "category": "Coppia · Progetti",
-      "prompt": "Avete tre settimane e un tavolo libero per imparare qualcosa da zero, insieme. Quale risultato ti darebbe più gusto?",
-      "subject": "Risultato di un piccolo corso in due",
+      "prompt": "Quali corsi ti divertirebbe seguire in coppia?",
+      "subject": "Corsi in coppia",
       "options": [
-        "Una ciotola che abbiamo fatto a mano",
-        "Un brano che sappiamo suonare insieme",
-        "Una stampa di una foto sviluppata da noi"
+        "Salsa e bachata",
+        "Pasta fresca",
+        "Fotografia"
       ]
     },
     {
       "id": "pr-032",
       "category": "Coppia · Progetti",
-      "prompt": "La vostra prossima ricorrenza cade in un giorno lavorativo. Quale piano terrai al sicuro già da ora?",
-      "subject": "Piano per una ricorrenza infrasettimanale",
+      "prompt": "L’anniversario cade di lunedì. Come lo festeggiate?",
+      "subject": "Ricorrenza in settimana",
       "options": [
-        "Una colazione lunga prima di cominciare",
-        "Una parte della serata senza altri inviti",
-        "Una data vicina con più tempo a disposizione"
+        "Colazione fuori",
+        "Serata solo per noi",
+        "Gita nel weekend"
       ]
     },
     {
       "id": "pr-033",
       "category": "Coppia · Progetti",
-      "prompt": "Andate in un posto nuovo con una sola mezza giornata. Che cosa metteresti sul calendario prima di partire?",
-      "subject": "Prima prenotazione in un posto nuovo",
+      "prompt": "Prima volta in una città. Cosa prenoti in anticipo?",
+      "subject": "Prima volta in città",
       "options": [
-        "Un giro con chi conosce la zona",
-        "Un tavolo in un posto scelto bene",
-        "Un orario per entrare nel museo o laboratorio"
+        "Visita guidata",
+        "Ristorante tipico",
+        "Ingresso al museo"
       ]
     },
     {
-      "id": "pr-034",
+      "id": "pr-089",
       "category": "Coppia · Progetti",
-      "prompt": "Fra un anno riaprite una busta scritta oggi in due. Che cosa vorresti metterci prima di tutto?",
-      "subject": "Cosa mettere in una busta da aprire fra un anno",
+      "prompt": "Scrivete una lettera da riaprire tra dieci anni. Cosa ci mettete?",
+      "subject": "Lettera al futuro",
       "options": [
-        "Una foto di una giornata normale",
-        "Una promessa piccola e verificabile",
-        "Una lista delle cose che ci fanno ridere adesso"
+        "Una foto di oggi",
+        "Una previsione su di noi",
+        "Le battute che ci fanno ridere adesso"
       ]
     },
     {
-      "id": "pr-035",
+      "id": "pr-090",
       "category": "Coppia · Progetti",
-      "prompt": "State valutando un soggiorno di una settimana fuori casa. Quale condizione cercheresti prima di scegliere dove stare?",
-      "subject": "Priorità per una settimana fuori casa",
+      "prompt": "Per scegliere la casa delle vacanze, cosa conta di più?",
+      "subject": "Casa vacanze",
       "options": [
-        "Un angolo dove stare bene anche con la pioggia",
-        "Una base da cui muoversi a piedi",
-        "Una cucina che venga voglia di usare"
+        "Vicinanza al mare",
+        "Centro raggiungibile a piedi",
+        "Terrazza per cenare fuori"
       ]
     },
     {
-      "id": "pr-036",
+      "id": "pr-091",
       "category": "Coppia · Progetti",
-      "prompt": "Un amico vi regala alcuni vasi vuoti. Quale versione di un progetto verde ti farebbe iniziare questo mese?",
-      "subject": "Primo progetto verde da fare in due",
+      "prompt": "Come sistemeresti il balcone per l’estate?",
+      "subject": "Balcone per due",
       "options": [
-        "Erbe da mettere nei piatti che cuciniamo",
-        "Fiori scelti per attirare insetti",
-        "Talee da regalare quando attecchiscono"
+        "Tavolino per l’aperitivo",
+        "Poltroncine comode",
+        "Piante aromatiche"
       ]
     },
     {
       "id": "pr-037",
       "category": "Coppia · Progetti",
-      "prompt": "Vi accorgete di avere un giorno di ferie libero nello stesso mese. Di che cosa vorresti assicurarvi prima di decidere come spenderlo?",
-      "subject": "Priorità per un giorno di ferie condiviso",
+      "prompt": "Avete un giorno di ferie insieme. Cosa conta di più?",
+      "subject": "Ferie insieme",
       "options": [
-        "Un inizio senza sveglia",
-        "Un’uscita che nei fine settimana è affollata",
-        "Una meta raggiungibile senza guidare"
+        "Dormire senza sveglia",
+        "Evitare la folla del weekend",
+        "Lasciare l’auto a casa"
       ]
     },
     {
-      "id": "pr-038",
+      "id": "pr-092",
       "category": "Coppia · Progetti",
-      "prompt": "Volete sostenere una realtà del quartiere insieme per tre mesi. Che forma di impegno vi vedresti mantenere?",
-      "subject": "Impegno di quartiere da portare avanti in due",
+      "prompt": "Quali serate ti piacerebbe organizzare ogni mese con gli amici?",
+      "subject": "Serate con gli amici",
       "options": [
-        "Fare un turno al mese per dare una mano",
-        "Acquistare lì qualcosa che usiamo già",
-        "Far conoscere il progetto a chi potrebbe aderire"
+        "Cena a tema",
+        "Torneo di carte",
+        "Cinema all’aperto"
       ]
     },
     {
-      "id": "pr-039",
+      "id": "pr-093",
       "category": "Coppia · Progetti",
-      "prompt": "Dopo un periodo pieno volete cambiare una sola abitudine per quattro settimane. Quale esperimento lanceresti?",
-      "subject": "Abitudine di coppia da provare per un mese",
+      "prompt": "Cosa vorreste fare più spesso durante la settimana?",
+      "subject": "Nuove abitudini",
       "options": [
-        "Una sera a settimana senza programmi",
-        "Dieci minuti di passeggiata dopo cena",
-        "Un punto sul calendario ogni domenica"
+        "Una serata senza impegni",
+        "Due passi dopo cena",
+        "Sport insieme"
       ]
     },
     {
-      "id": "pr-040",
+      "id": "pr-094",
       "category": "Coppia · Progetti",
-      "prompt": "Vi regalano un buono da usare insieme entro un mese. Che cosa dovrebbe lasciarvi, una volta speso?",
-      "subject": "Cosa vorrebbe ricavare da un regalo in due",
+      "prompt": "Vi regalano un buono per due. Quali esperienze vi attirano di più?",
+      "subject": "Regalo per due",
       "options": [
-        "Una competenza da usare ancora",
-        "Un ricordo di un posto nuovo",
-        "Un oggetto utile scelto insieme"
+        "Giro in mongolfiera",
+        "Degustazione in cantina",
+        "Giornata alle terme"
       ]
     },
     {
-      "id": "pr-041",
+      "id": "pr-095",
       "category": "Coppia · Progetti",
-      "prompt": "Un’uscita che volete ripetere una volta all’anno deve avere una prima tappa fissa. Quale potrebbe diventare vostra?",
-      "subject": "Prima tappa di un’uscita annuale",
+      "prompt": "Quali tradizioni vorresti ripetere ogni anno?",
+      "subject": "Tradizione di coppia",
       "options": [
-        "Lo stesso sentiero per vedere com’è cambiato",
-        "Una colazione in un punto preciso",
-        "Una foto nello stesso luogo"
+        "Tornare nel posto del primo bacio",
+        "Fare una foto nello stesso punto",
+        "Scriverci una lettera"
       ]
     },
     {
-      "id": "pr-042",
+      "id": "pr-096",
       "category": "Coppia · Progetti",
-      "prompt": "Iniziate un progetto in due che durerà almeno una stagione. Come vorresti accorgerti che state andando avanti?",
-      "subject": "Come misurare un progetto condiviso",
+      "prompt": "Avete una settimana libera insieme. Quali viaggi ti tentano di più?",
+      "subject": "Prossima avventura",
       "options": [
-        "Una foto a fine di ogni tappa",
-        "Tre traguardi segnati sul calendario",
-        "Raccontarci che cosa sappiamo fare adesso"
+        "Giro in camper",
+        "Isola greca",
+        "Capitali europee in treno"
       ]
     },
     {
       "id": "pr-043",
       "category": "Coppia · Cura",
-      "prompt": "A tavola tutti parlano insieme e stai per rinunciare a raccontare una cosa che ti faceva piacere dire. Cosa vorresti da chi è con te?",
-      "subject": "Come preferisce essere coinvolto in una conversazione",
+      "prompt": "A cena ti interrompono mentre racconti una storia. Cosa vorresti dal partner?",
+      "subject": "Conversazione interrotta",
       "options": [
-        "Che richiami l’attenzione su di me",
-        "Che mi chieda di finire dopo, in due",
-        "Che mi faccia una domanda sul punto preciso",
-        "Che mi lasci decidere se riprendere il discorso"
+        "Mi ridà la parola",
+        "Mi chiede il finale più tardi",
+        "Mi fa una domanda sulla storia",
+        "Lascia decidere a me se continuare"
       ]
     },
     {
-      "id": "pr-044",
+      "id": "pr-097",
       "category": "Coppia · Cura",
-      "prompt": "È tardi e la testa continua a ripassare una conversazione di sei ore fa. Che cosa ti darebbe una mano a staccare?",
-      "subject": "Che cosa aiuta quando rimugina di notte",
+      "prompt": "Non riesci a dormire dopo una giornata stressante. Cosa ti aiuterebbe?",
+      "subject": "Pensieri di notte",
       "options": [
-        "Trascrivere i due pensieri che tornano",
-        "Raccontarla una volta e basta",
-        "Fare insieme una cosa tranquilla",
-        "Metterci d’accordo per riparlarne domani"
+        "Parlarne un po’",
+        "Una serie divertente",
+        "Un abbraccio",
+        "Un po’ di spazio"
       ]
     },
     {
-      "id": "pr-045",
+      "id": "pr-098",
       "category": "Coppia · Cura",
-      "prompt": "Siete fuori, tutto è andato per le lunghe e hai finito le energie. Quale gesto dell’altra persona ti farebbe sentire a tuo agio?",
-      "subject": "Come vuole chiedere una pausa",
+      "prompt": "Alla festa hai finito le energie. Cosa apprezzeresti dal partner?",
+      "subject": "Uscita da una festa",
       "options": [
-        "Scegliere al volo un posto quieto",
-        "Chiedermi in privato quanto voglio restare",
-        "Avere una frase breve per dire che voglio andare",
-        "Trovare un modo per tornare con i propri tempi"
+        "Capire al volo il mio sguardo",
+        "Salutare tutti per entrambi",
+        "Organizzare il ritorno",
+        "Accompagnarmi fuori a prendere aria"
       ]
     },
     {
-      "id": "pr-046",
+      "id": "pr-099",
       "category": "Coppia · Cura",
-      "prompt": "Hai finalmente tolto di mezzo una seccatura che rimandavi da giorni. Quale reazione ti fa sentire che qualcuno ha capito quanto ti pesava?",
-      "subject": "Che cosa fa sentire visto un piccolo sforzo",
+      "prompt": "Il partner organizza il tuo compleanno. Cosa ti farebbe più felice?",
+      "subject": "Sorpresa di compleanno",
       "options": [
-        "Un «so quanto ti pesava» detto al momento",
-        "Una mano con la cosa successiva",
-        "Dieci minuti per raccontare com’è andata",
-        "Una piccola pausa insieme"
+        "Invitare gli amici di sempre",
+        "Preparare la mia torta preferita",
+        "Farmi un video di auguri",
+        "Portarmi via per il weekend"
       ]
     },
     {
-      "id": "pr-047",
+      "id": "pr-100",
       "category": "Coppia · Cura",
-      "prompt": "Ti svegli con voce da paperino e nessuna voglia di spiegare come stai. Quale aiuto ti farebbe più comodo?",
-      "subject": "Che cosa protegge una mattina di malessere",
+      "prompt": "Hai il raffreddore e vuoi restare a letto. Cosa chiedi al partner?",
+      "subject": "Raffreddore",
       "options": [
-        "Una bevanda pronta a portata di mano",
-        "Che si occupi del primo impegno spostabile",
-        "Una domanda precisa su cosa mi manca",
-        "Che mi lasci dormire senza controllare ogni ora"
+        "Una bevanda calda",
+        "Una mano con le commissioni",
+        "Compagnia per un film",
+        "Lasciarmi dormire"
       ]
     },
     {
-      "id": "pr-048",
+      "id": "pr-101",
       "category": "Coppia · Cura",
-      "prompt": "Fai vedere una cosa incompleta che stai creando. Che tipo di commento vorresti ricevere per primo?",
-      "subject": "Che cosa apprezza prima di un giudizio",
+      "prompt": "Cucini un piatto nuovo per il partner. Quali reazioni ti fanno più piacere?",
+      "subject": "Cena preparata in casa",
       "options": [
-        "Il dettaglio che funziona già",
-        "Una domanda su dove voglio arrivare",
-        "Un consiglio pratico su un punto preciso",
-        "La reazione spontanea di chi la vede"
+        "Chiede il bis",
+        "Mi fa un complimento preciso",
+        "Vuole imparare la ricetta",
+        "Si offre di lavare i piatti"
       ]
     },
     {
-      "id": "pr-049",
+      "id": "pr-102",
       "category": "Coppia · Cura",
-      "prompt": "L’altra persona ti chiede un favore mentre sei nel mezzo di qualcosa. Come vorresti che te lo chiedesse per aiutarti a rispondere con sincerità?",
-      "subject": "In che modo preferisce fare un favore difficile",
+      "prompt": "Quando siete con gli amici quali gesti di affetto preferisci?",
+      "subject": "Affetto in pubblico",
       "options": [
-        "Dirmi subito entro quando serve",
-        "Chiedermi se c’è una parte più piccola che posso fare",
-        "Lasciarmi un minuto per capire quanto mi prende",
-        "Dirmi già qual è il piano alternativo"
+        "Una mano nella mia",
+        "Uno sguardo complice",
+        "Un bacio",
+        "Un complimento"
       ]
     },
     {
-      "id": "pr-050",
+      "id": "pr-103",
       "category": "Coppia · Cura",
-      "prompt": "Avete scelto di provare qualcosa insieme e dopo due tentativi sembra di fare passi indietro. Che cosa ti farebbe venire voglia di riprovare?",
-      "subject": "Che cosa fa venire voglia di riprovare",
+      "prompt": "Siete in squadra e state perdendo. Come ti piace che reagisca il partner?",
+      "subject": "Sfida di coppia",
       "options": [
-        "Ridurre il compito a un passaggio solo",
-        "Farci una risata e riprovare un altro giorno",
-        "Confrontare il primo tentativo con l’ultimo",
-        "Chiedere a qualcuno di mostrarci come si fa"
+        "Ci scherza su",
+        "Mi incoraggia",
+        "Propone una strategia nuova",
+        "Chiede già la rivincita"
       ]
     },
     {
-      "id": "pr-051",
+      "id": "pr-104",
       "category": "Coppia · Quotidiano",
-      "prompt": "Avete comprato la stessa cosa tre volte perché ciascuno era sicuro che non ci fosse. Che modifica proveresti prima?",
-      "subject": "Accordo per una spesa senza doppioni",
+      "prompt": "Tornate a casa con due chili di fragole a testa. Come le usate?",
+      "subject": "Spesa doppia",
       "options": [
-        "Una lista unica da spuntare",
-        "Un posto fisso dove mettere le scorte",
-        "Una foto prima di fare la spesa",
-        "Un messaggio mentre si è ancora in negozio"
+        "Crostata",
+        "Frullati",
+        "Marmellata",
+        "Fragole con panna"
       ]
     },
     {
-      "id": "pr-052",
+      "id": "pr-105",
       "category": "Coppia · Quotidiano",
-      "prompt": "Una persona vuole stare al fresco, l’altra potrebbe dormire sotto tre coperte anche a giugno. Quale compromesso proveresti?",
-      "subject": "Accordo per la temperatura di notte",
+      "prompt": "Per dormire bene in due cosa ti serve di più?",
+      "subject": "Dormire bene",
       "options": [
         "Coperte separate",
-        "Aria fresca prima di andare a letto",
-        "Un lato del letto per ciascun clima",
-        "Una coperta extra da prendere se serve"
+        "Stanza fresca",
+        "Buio totale",
+        "Letto molto grande"
       ]
     },
     {
-      "id": "pr-053",
+      "id": "pr-106",
       "category": "Coppia · Quotidiano",
-      "prompt": "Avete passato venti minuti a scegliere cosa guardare e vi resta il tempo di un episodio corto. Quale proposta fa decollare la serata?",
-      "subject": "Come sceglie cosa vedere quando è tardi",
+      "prompt": "Passate più tempo a scegliere il film che a guardarlo. Quali soluzioni proveresti?",
+      "subject": "Scelta del film",
       "options": [
-        "Mettiamo il primo titolo su cui siamo d’accordo",
-        "Rivediamo qualcosa che sappiamo ci piace",
-        "Sceglie chi l’ultima volta ha rinunciato",
-        "Rimandiamo gli schermi e facciamo altro"
+        "Scegliamo a turno",
+        "Peschiamo un titolo a caso",
+        "Decidiamo in cinque minuti",
+        "Seguiamo il consiglio di un amico"
       ]
     },
     {
-      "id": "pr-054",
+      "id": "pr-107",
       "category": "Coppia · Quotidiano",
-      "prompt": "Dovete uscire insieme e siete entrambi davanti alla porta a cercare cose diverse. Che cosa lasceresti pronto la prossima volta?",
-      "subject": "Come risolve un ingorgo davanti alla porta",
+      "prompt": "Siete in ritardo per una cena. Quali sono le vostre priorità?",
+      "subject": "Ritardo in due",
       "options": [
-        "Un vassoio per chiavi e cuffie",
-        "Due borse già cariche accanto alla porta",
-        "Un elenco breve con le cose in comune",
-        "Un posto dove segnare quello che manca"
+        "Avvisiamo gli amici",
+        "Chiamiamo un taxi",
+        "Saltiamo l’aperitivo",
+        "Ci prepariamo in dieci minuti"
       ]
     },
     {
-      "id": "pr-055",
+      "id": "pr-108",
       "category": "Coppia · Quotidiano",
-      "prompt": "Gli ospiti disdicono a un’ora dalla cena. La tavola è apparecchiata e hai cucinato per quattro. Che fai prima?",
-      "subject": "Che cosa cambia quando i piani sociali saltano",
+      "prompt": "Gli ospiti disdicono e avete cucinato per sei. Che fate?",
+      "subject": "Cena annullata",
       "options": [
-        "Mangiamo in due con le cose belle già fuori",
-        "Regaliamo una porzione a qualcuno qui vicino",
-        "Teniamo gli avanzi per un’altra serata",
-        "Riprogrammiamo prima che si perda il giro"
+        "Cena elegante in due",
+        "Invitiamo i vicini",
+        "Congeliamo gli avanzi",
+        "Portiamo il dolce agli amici"
       ]
     },
     {
-      "id": "pr-056",
+      "id": "pr-109",
       "category": "Coppia · Quotidiano",
-      "prompt": "Lo stendino è già pieno. L’altra persona esce dalla lavanderia con cinque magliette gocciolanti e zero piano B. Cosa vuoi provare?",
-      "subject": "Come risolve un ingorgo sullo stendino",
+      "prompt": "Salta la corrente per tutta la sera. Come passate il tempo?",
+      "subject": "Senza corrente",
       "options": [
-        "Facciamo spazio piegando le cose già asciutte",
-        "Usiamo le grucce per le magliette in più",
-        "Apriamo un secondo stendino dove c’è posto",
-        "Portiamo all’aria i capi più umidi"
+        "Carte a lume di candela",
+        "Passeggiata in centro",
+        "Chiacchiere sul balcone",
+        "Un salto da amici"
       ]
     },
     {
-      "id": "pr-057",
+      "id": "pr-110",
       "category": "Coppia · Quotidiano",
-      "prompt": "Ai due arriva un pacco senza mittente riconoscibile. È qualcosa ordinato settimane fa o un regalo? Cosa fai prima?",
-      "subject": "Il primo gesto con un pacco inatteso",
+      "prompt": "Vi iscrivete al karaoke in coppia. Quali brani metti in lista?",
+      "subject": "Canzoni da cantare",
       "options": [
-        "Scrivo all’altra persona per aprirlo insieme",
-        "Controllo le vecchie email degli ordini",
-        "Faccio una foto senza scartarlo",
-        "Leggo la nota o il mittente in etichetta"
+        "Duetto romantico",
+        "Sigla di un cartone",
+        "Tormentone estivo",
+        "Classico del rock"
       ]
     },
     {
-      "id": "pr-058",
+      "id": "pr-111",
       "category": "Coppia · Quotidiano",
-      "prompt": "State cenando e a metà frase si accende uno schermo. L’attenzione se ne va. Quale abitudine sarebbe realistica da provare?",
-      "subject": "La soluzione a una connessione troppo presente",
+      "prompt": "Cosa vorresti lasciare fuori dalla cena in due?",
+      "subject": "Cena senza distrazioni",
       "options": [
-        "Teniamo i telefoni fuori portata dopo il primo piatto",
-        "Decidiamo quali notifiche possono interrompere",
-        "Ci prendiamo cinque minuti per controllare tutto prima",
-        "Diciamo al momento quando ci siamo distratti"
+        "Telefoni",
+        "Discorsi di lavoro",
+        "Televisione",
+        "Programmi per le faccende di casa"
       ]
     },
     {
-      "id": "pr-059",
+      "id": "pr-112",
       "category": "Coppia · Progetti",
-      "prompt": "Avete due giorni liberi. Una persona vuole vedere tutto, l’altra vuole almeno una colazione senza orario. Che cosa renderesti sicuro prima di partire?",
-      "subject": "Il compromesso per un fine settimana a ritmo diverso",
+      "prompt": "Uno vuole vedere tutto, l’altro dormire fino a tardi. Cosa concordate?",
+      "subject": "Viaggio a ritmi diversi",
       "options": [
-        "Una sola prenotazione al giorno",
-        "Un paio d’ore ognuno per conto suo",
-        "Un elenco di cose che si possono saltare",
-        "Una mattina completamente libera"
+        "Una mattina libera",
+        "Una sola visita prenotata al giorno",
+        "Un pomeriggio ognuno per sé",
+        "Una tappa imperdibile a testa"
       ]
     },
     {
-      "id": "pr-060",
+      "id": "pr-113",
       "category": "Coppia · Progetti",
-      "prompt": "Un lavoro da finire in un pomeriggio occupa già due stanze e non sta in piedi. Come decidi che cosa salvare?",
-      "subject": "Che cosa salva da un progetto troppo ambizioso",
+      "prompt": "Avete un weekend per cambiare qualcosa in casa. Da dove partite?",
+      "subject": "Progetto per casa",
       "options": [
-        "Puntiamo a una versione più semplice",
-        "Teniamo quello che funziona e smontiamo il resto",
-        "Cerchiamo qualcuno che sa darci una mano",
-        "Segniamo cosa è successo per un secondo tentativo"
+        "Dipingere una parete",
+        "Appendere le nostre foto",
+        "Spostare i mobili",
+        "Creare un angolo bar"
       ]
     },
     {
-      "id": "pr-061",
+      "id": "pr-114",
       "category": "Coppia · Progetti",
-      "prompt": "Un posto che vi ha ospitato bene lascia spazio a un piccolo gesto da parte degli ospiti. Che contributo ti piacerebbe far durare?",
-      "subject": "Che cosa vorrebbe lasciare in un posto di passaggio",
+      "prompt": "Arrivano amici da fuori città. Quali tappe metti in programma?",
+      "subject": "Amici in visita",
       "options": [
-        "Una mappa con tre posti scoperti a piedi",
-        "Una ricetta di qualcosa mangiato insieme",
-        "Un commento utile a chi arriva tardi",
-        "Una foto stampata con la data"
+        "Il nostro locale preferito",
+        "Un posto panoramico",
+        "Il mercato del centro",
+        "Una serata con la compagnia"
       ]
     },
     {
-      "id": "pr-062",
+      "id": "pr-115",
       "category": "Coppia · Progetti",
-      "prompt": "Per la prima volta comprate una cosa che userete spesso entrambi. A cosa daresti più peso al momento di decidere?",
-      "subject": "Come sceglie un oggetto davvero comune",
+      "prompt": "Cercate casa insieme. A cosa date più peso?",
+      "subject": "Nuova casa",
       "options": [
-        "Che sia facile da aggiustare",
-        "Che sia comoda per due persone diverse",
-        "Che richieda poca manutenzione",
-        "Che si possa provare prima di comprare",
-        "Che regga qualche cambio di casa"
+        "Vicinanza agli amici",
+        "Spazio per ospitare",
+        "Terrazzo",
+        "Quartiere tranquillo",
+        "Comodità per il lavoro"
       ]
     },
     {
-      "id": "pr-063",
+      "id": "pr-116",
       "category": "Coppia · Progetti",
-      "prompt": "Avete ospitato una cena così elaborata che vi siete seduti solo al dolce. Se ci riprovate, quale scelta fate con una settimana di anticipo?",
-      "subject": "Che cosa vorrebbe cambiare dopo una cena troppo complicata",
+      "prompt": "L’ultima volta avete passato la festa ai fornelli. Cosa cambiate?",
+      "subject": "Cena senza stress",
       "options": [
-        "Un piatto principale da preparare prima",
-        "Meno portate e sedie comode",
-        "Una cosa piccola da chiedere a ciascuno",
-        "Una sera con più tempo prima di iniziare"
+        "Prepariamo tutto il giorno prima",
+        "Menù più semplice",
+        "Ognuno porta qualcosa",
+        "Ordiniamo il piatto principale"
       ]
     },
     {
-      "id": "pr-064",
+      "id": "pr-117",
       "category": "Coppia · Progetti",
-      "prompt": "Fra un anno potreste tornare insieme in un posto che vi è piaciuto. Quale dettaglio vorresti fissare adesso per ricordarti perché vale la pena?",
-      "subject": "Come organizza un ritorno importante",
+      "prompt": "Tornate nella città della prima vacanza insieme. Cosa volete fare?",
+      "subject": "Viaggio di ritorno",
       "options": [
-        "La data in cui quel posto è al suo meglio",
-        "Il nome della persona a cui chiedere cosa è cambiato",
-        "La strada che abbiamo lasciato senza esplorare",
-        "Il piccolo rito che vorrei rifare lì"
+        "Ritrovare il vecchio ristorante",
+        "Esplorare un quartiere nuovo",
+        "Rifare una foto di allora",
+        "Dormire nello stesso hotel"
       ]
     },
     {
-      "id": "pr-065",
+      "id": "pr-118",
       "category": "Coppia · Progetti",
-      "prompt": "Ripulendo il telefono trovi 300 foto di un progetto fatto insieme, molte quasi identiche. Che ricordo conserveresti in modo che sia facile ritrovarlo?",
-      "subject": "Che cosa terrebbe da un progetto a due",
+      "prompt": "Quali foto di coppia metteresti in salotto?",
+      "subject": "Foto da stampare",
       "options": [
-        "Un prima e dopo affiancati",
-        "Una foto dell’errore che abbiamo sistemato",
-        "Tre foto raccontate in una riga ciascuna",
-        "Il risultato fotografato con entrambi presenti"
+        "La prima insieme",
+        "La più buffa",
+        "Quella del viaggio più bello",
+        "Una con tutti gli amici"
       ]
     },
     {
-      "id": "pr-066",
+      "id": "pr-119",
       "category": "Coppia · Progetti",
-      "prompt": "Trascorrete un anno pieno di novità e alla fine vorreste ripetere una piccola cosa che ha funzionato. Cosa segnate sul calendario?",
-      "subject": "Che cosa trasformerebbe in una tradizione nuova",
+      "prompt": "Organizzate Capodanno con gli amici. Quali cose non possono mancare?",
+      "subject": "Prossimo Capodanno",
       "options": [
-        "Una serata per cucinare qualcosa mai provato",
-        "La stessa passeggiata in stagioni diverse",
-        "Un invito da fare a qualcuno rimasto fuori",
-        "Un appuntamento per riparare ciò che ci piace"
+        "Cenone fatto in casa",
+        "Musica per ballare",
+        "Giochi di gruppo",
+        "Colazione tutti insieme"
       ]
     }
   ]

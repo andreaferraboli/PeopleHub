@@ -17,13 +17,13 @@
 
     <!-- Game names and rules (shared by the hub cards and the setup screens) -->
     <string name="games_name_piu_meno">More or less</string>
-    <string name="games_desc_piu_meno">A statement per card: more, indifferent or less? They answer them all, then you guess them all, then the reveals.</string>
+    <string name="games_desc_piu_meno">More, less or no preference? Vote on each card, then let the other player guess.</string>
     <string name="games_name_questo_quello">This or that</string>
     <string name="games_desc_questo_quello">Two choices per card. They choose, then you guess. Race the clock or play at your own pace.</string>
     <string name="games_name_trentasei">36 questions</string>
-    <string name="games_desc_trentasei">The classic three sets and the Off Script deck. One person answers and the other tries to guess.</string>
+    <string name="games_desc_trentasei">Try Off Script for a laugh with friends or Classic for more personal questions. One answers, the other guesses.</string>
     <string name="games_name_regali">Gift swipe</string>
-    <string name="games_desc_regali">Swipe gift ideas: right yes, left no, up maybe. Then you try to swipe like them.</string>
+    <string name="games_desc_regali">Would you like this gift? Swipe right for yes, left for no, up for maybe. Then the other person guesses.</string>
 
     <!-- Setup -->
     <string name="games_with_person">With %1$s</string>

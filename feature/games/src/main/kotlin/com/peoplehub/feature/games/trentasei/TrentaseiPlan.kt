@@ -10,7 +10,9 @@ import com.peoplehub.feature.games.deck.TrentaseiQuestion
  */
 internal object TrentaseiPlan {
     const val BONUS_SET = 4
-    const val CLASSIC_QUESTION_COUNT = 36
+
+    // Numbers 37..60 belong to the previous bonus deck. Notes are keyed by number, even after an import.
+    const val FIRST_BONUS_NUMBER = 61
 
     /**
      * The questions of a game that starts (or resumes) from [startSet]: every question of that set
