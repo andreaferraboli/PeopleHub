@@ -39,7 +39,11 @@ internal sealed interface GroupStep {
 
     data class Lobby(val session: GroupSession, val guests: List<LobbyGuest>) : GroupStep
 
-    data class Host(val session: GroupSession, val ended: Boolean = false) : GroupStep
+    data class Host(
+        val session: GroupSession,
+        val ended: Boolean = false,
+        val error: String? = null,
+    ) : GroupStep
 
     data class Recap(val review: GroupReview, val people: List<Person>, val importing: Boolean = false) : GroupStep
 }
@@ -69,6 +73,7 @@ internal class GroupViewModel
         private var expiry: Job? = null
         private var preview: Job? = null
         private var prepared: GroupReview? = null
+        private var pendingBindUid: String? = null
 
         init {
             retry()
@@ -86,7 +91,10 @@ internal class GroupViewModel
                     session != null -> resume(session)
                     else -> {
                         for (game in GroupSetupState.games) cards[game] = decks.groupCards(game)
-                        showSetup(draft, getPeople(PeopleFilter(includeBirthdayOnly = false)).first())
+                        val people = getPeople(PeopleFilter(includeBirthdayOnly = false)).first()
+                        val setup = buildSetup(draft, people, cards.getValue(draft.game))
+                        draft = setup.draft
+                        current.value = UiState.Success(setup)
                     }
                 }
             }
@@ -94,13 +102,9 @@ internal class GroupViewModel
 
         fun edit(value: GroupSetupState) {
             val setup = step as? GroupStep.Setup ?: return
-            showSetup(value, setup.people)
-        }
-
-        private fun showSetup(value: GroupSetupState, people: List<Person>) {
-            val limit = cards.getValue(value.game).count { value.spicy || !it.spicy }.coerceAtMost(30)
-            draft = value.copy(roundCount = value.roundCount.coerceIn(1, limit.coerceAtLeast(1)))
-            current.value = UiState.Success(GroupStep.Setup(draft, people, limit))
+            val updated = buildSetup(value, setup.people, cards.getValue(value.game))
+            draft = updated.draft
+            current.value = UiState.Success(updated)
         }
 
         fun create() {
@@ -146,33 +150,78 @@ internal class GroupViewModel
             }
         }
 
-        private fun host(session: GroupSession) {
+        private fun host(session: GroupSession, reset: Boolean = true) {
             observer?.cancel()
-            current.value = UiState.Success(GroupStep.Host(session))
+            if (reset) {
+                binding?.cancel()
+                pendingBindUid = null
+                current.value = UiState.Success(GroupStep.Host(session))
+            }
             observer =
-                guarded {
-                    games.stage(session).first { it == GroupStage.ENDED }
-                    ended(session)
+                viewModelScope.launch {
+                    runCatching {
+                        games.stage(session).first { it == GroupStage.ENDED }
+                        ended(session)
+                    }.onFailure { failure ->
+                        if (failure is CancellationException || failure !is Exception) throw failure
+                        val active = step as? GroupStep.Host
+                        if (active != null && active.session == session) {
+                            current.value = UiState.Success(active.copy(error = HOST_SYNC))
+                        }
+                    }
                 }
         }
 
+        private val hosted: GroupStep.Host?
+            get() = (step as? GroupStep.Host)?.takeIf { auth.currentAccount()?.uid == it.session.ownerUid }
+
         private val hostedSession: GroupSession?
-            get() = (step as? GroupStep.Host)?.session?.takeIf { auth.currentAccount()?.uid == it.ownerUid }
+            get() = hosted?.session
 
         fun webFailed(session: GroupSession) {
             if (hostedSession == session) fail()
         }
 
         fun ready(session: GroupSession, uid: String) {
-            if (hostedSession != session) return
+            val host = hosted?.takeIf { it.session == session } ?: return
+            pendingBindUid = uid
+            val stageActive = observer?.isActive == true || host.ended
+            if (host.error != null && stageActive) {
+                current.value = UiState.Success(host.copy(error = null))
+            }
             binding?.cancel()
             binding =
-                guarded {
-                    val bound = withTimeoutOrNull(30_000L) { games.bind(session, uid) }
-                    if (hostedSession == session && bound != true) {
-                        fail(if (bound == false) HOST_LOST else ERROR)
+                viewModelScope.launch {
+                    val outcome =
+                        runCatching { withTimeoutOrNull(30_000L) { games.bind(session, uid) } }
+                            .onFailure { failure ->
+                                if (failure is CancellationException || failure !is Exception) throw failure
+                            }
+                    val active = hosted?.takeIf { it.session == session } ?: return@launch
+                    when (outcome.getOrNull()) {
+                        true -> {
+                            pendingBindUid = null
+                            val stageOk = observer?.isActive == true || active.ended
+                            if (active.error != null && stageOk) {
+                                current.value = UiState.Success(active.copy(error = null))
+                            }
+                        }
+                        false -> {
+                            pendingBindUid = null
+                            fail(HOST_LOST)
+                        }
+                        null -> current.value = UiState.Success(active.copy(error = HOST_SYNC))
                     }
                 }
+        }
+
+        fun retryHost() {
+            val host = step as? GroupStep.Host ?: return
+            val session = host.session
+            if (hostedSession != session) return
+            if (host.error != null) current.value = UiState.Success(host.copy(error = null))
+            if (!host.ended && observer?.isActive != true) host(session, reset = false)
+            pendingBindUid?.takeIf { binding?.isActive != true }?.let { ready(session, it) }
         }
 
         /** Also called by the native listener. A failed prefetch is retried on close without interrupting Wrapped. */
@@ -184,9 +233,10 @@ internal class GroupViewModel
                         runCatching { withTimeoutOrNull(30_000L) { readResult(session, decks::groupCards) } }
                             .onFailure { if (it is CancellationException) throw it }
                             .getOrNull()
-                    if (review != null && hostedSession == session) {
+                    val active = step as? GroupStep.Host
+                    if (review != null && active != null && hostedSession == session) {
                         prepared = review
-                        current.value = UiState.Success(GroupStep.Host(session, ended = true))
+                        current.value = UiState.Success(active.copy(ended = true, error = null))
                     }
                 }
         }
@@ -252,6 +302,7 @@ internal class GroupViewModel
             observer?.cancel()
             binding?.cancel()
             preview?.cancel()
+            pendingBindUid = null
             current.value = UiState.Error(reason)
         }
 
@@ -260,6 +311,7 @@ internal class GroupViewModel
             binding?.cancel()
             preview?.cancel()
             operation?.cancel()
+            pendingBindUid = null
             current.value = UiState.Loading
             operation =
                 guarded {
@@ -278,6 +330,17 @@ internal class GroupViewModel
         companion object {
             const val EXPIRED = "expired"
             const val HOST_LOST = "host_lost"
+            const val HOST_SYNC = "host_sync"
             private const val ERROR = "game"
         }
     }
+
+private fun buildSetup(
+    value: GroupSetupState,
+    people: List<Person>,
+    deck: List<GroupCard>,
+): GroupStep.Setup {
+    val limit = deck.count { value.spicy || !it.spicy }.coerceAtMost(30)
+    val clamped = value.copy(roundCount = value.roundCount.coerceIn(1, limit.coerceAtLeast(1)))
+    return GroupStep.Setup(clamped, people, limit)
+}
