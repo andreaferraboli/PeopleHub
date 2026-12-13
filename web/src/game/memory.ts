@@ -1,3 +1,5 @@
+import { validCode, storyCount } from './view'
+export { storyCount } from './view'
 import { deal, type Language } from './decks'
 import { rotate, scoreRound, type Game, type Round } from './rules'
 import type { Action, GameView, Phase, Screen } from './view'
@@ -12,10 +14,7 @@ const roster = [
 const ids = roster.map((p) => String(p.id))
 const limitMs = 15000
 export const demoCode = 'VEL7TX'
-export const storyCount = 9
-export function validCode(code: string) {
-    return /^[A-Z2-9]{6}$/.test(code)
-}
+
 function newRound(v: Pick<GameView, 'cards' | 'index' | 'history'>): Round {
     const { game, category } = v.cards[v.index]
     return {

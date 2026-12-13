@@ -6,7 +6,7 @@ import { CardFan } from '@/components/CardFan'
 import { Avatar, Brand, Rise } from '@/components/Stage'
 import { Button } from '@/components/ui/button'
 import { InputOTP, InputOTPSlot } from '@/components/ui/input-otp'
-import { validCode } from '@/game/memory'
+import { validCode } from '@/game/view'
 import { player, type ScreenProps } from '@/game/view'
 import { locale } from '@/lib/locale'
 
@@ -56,8 +56,8 @@ export function Home({ view, send }: ScreenProps) {
                             autoComplete="off"
                             spellCheck={false}
                             value={code}
-                            onChange={(value) => setCode(value.toUpperCase().replace(/[^A-Z2-9]/g, ''))}
-                            pasteTransformer={(text) => text.replace(/[^a-zA-Z2-9]/g, '')}
+                            onChange={(value) => setCode(value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, ''))}
+                            pasteTransformer={(text) => text.replace(/[^a-hj-np-zA-HJ-NP-Z2-9]/g, '')}
                         >
                             {Array.from({ length: 6 }, (_, i) => (
                                 <InputOTPSlot index={i} key={i} />
