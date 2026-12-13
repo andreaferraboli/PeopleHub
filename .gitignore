@@ -24,3 +24,9 @@ app/release.keystore
 *.apk
 *.aab
 journaling.md
+
+# Firestore emulator and rule tests
+/firestore-tests/node_modules/
+/firestore-debug.log
+/firebase-debug.log
+/.firebase/
