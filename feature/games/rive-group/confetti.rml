@@ -1,0 +1,244 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Confetti" x="1460" width="390" height="780" clip="true" id="0:1000" styleId="0:1001" defaultStateMachineId="0:1002" viewModelId="0:1003" viewModelInstanceId="0:1004">
+        <LayoutComponentStyle name="Artboard Style" id="0:1001"/>
+        <!-- Separate showers drift in opposite directions. Foreground pieces tumble independently. -->
+        <Node name="Finale" opacity="0" id="0:1010">
+            <Shape name="Foil" x="78" id="0:1011">
+                <Rectangle width="16" height="34" cornerRadiusTL="2"/>
+                <Fill><LinearGradient startY="-17" endY="17">
+                    <GradientStop position="0" colorValue="FFFFC83D"/><GradientStop position=".61" colorValue="FFFFEAB1"/><GradientStop position="1" colorValue="FFFFC83D"/>
+                </LinearGradient></Fill>
+            </Shape>
+            <Shape name="Ribbon" x="306" id="0:1012">
+                <PointsPath><StraightVertex x="-11" y="-20"/><CubicMirroredVertex x="7" y="-8" rotation="1.52" distance="10"/>
+                    <CubicMirroredVertex x="-7" y="9" rotation="1.5" distance="10"/><StraightVertex x="9" y="21"/></PointsPath>
+                <Stroke thickness="8"><SolidColor colorValue="FFFFC83D"/></Stroke>
+            </Shape>
+            <Shape name="Paper" x="180" id="0:1013">
+                <Rectangle width="12" height="29" cornerRadiusTL="2"/>
+                <Fill><SolidColor colorValue="FFF5F1EA"/></Fill>
+            </Shape>
+            <Node name="First volley" x="195" id="0:1014">
+                <Shape name="Gold">
+                    <Rectangle x="-153" y="-253" rotation="-.63" width="11" height="25" id="0:1030"/>
+                    <Rectangle x="52" y="-234" rotation=".9" width="15" height="16"/>
+                    <Rectangle x="169" y="-192" rotation=".3" width="9" height="23"/>
+                    <Rectangle x="-56" y="-139" rotation="1.36" width="11" height="19" id="0:1031"/>
+                    <Rectangle x="-121" y="-64" rotation="2" width="9" height="19"/>
+                    <Rectangle x="82" y="-79" rotation=".26" width="13" height="22" id="0:1032"/>
+                    <Rectangle x="15" y="-20" rotation="-.83" width="12" height="27"/>
+                    <Rectangle x="152" y="53" rotation="1.2" width="10" height="26"/>
+                    <Rectangle x="-159" y="116" rotation="-.47" width="14" height="19" id="0:1033"/>
+                    <Rectangle x="-59" y="77" rotation=".21" width="8" height="15"/>
+                    <Rectangle x="42" y="136" rotation="-.47" width="13" height="25"/>
+                    <Rectangle x="121" y="199" rotation="1.9" width="12" height="23" id="0:1034"/>
+                    <Rectangle x="-93" y="241" rotation="-.91" width="13" height="27"/>
+                    <Star points="4" innerRadius=".3" x="-14" y="-207" width="20" height="29" id="0:1050"/>
+                    <Star points="4" innerRadius=".3" x="-178" y="-127" width="22" height="28"/>
+                    <Star points="4" innerRadius=".3" x="71" y="39" width="17" height="28"/>
+                    <Star points="4" innerRadius=".3" x="-37" y="189" width="21" height="34" id="0:1051"/>
+                    <Fill><SolidColor colorValue="FFFFC83D"/></Fill>
+                </Shape>
+                <Shape name="Paper">
+                    <Ellipse x="129" y="-238" width="11" height="11"/>
+                    <Ellipse x="-64" y="-188" width="8" height="8"/>
+                    <Rectangle x="42" y="-126" rotation=".71" width="8" height="19"/>
+                    <Rectangle x="147" y="-66" rotation="1.52" width="8" height="14"/>
+                    <Rectangle x="-170" y="31" rotation=".25" width="10" height="20"/>
+                    <Ellipse x="-18" y="46" width="10" height="10"/>
+                    <Rectangle x="122" y="120" rotation="-.3" width="8" height="18"/>
+                    <Ellipse x="-131" y="184" width="9" height="9"/>
+                    <Rectangle x="18" y="228" rotation="1.3" width="12" height="16"/>
+                    <Fill><SolidColor colorValue="FFF5F1EA"/></Fill>
+                </Shape>
+            </Node>
+            <Node name="Second volley" x="195" id="0:1015">
+                <Shape name="Silk">
+                    <Rectangle x="-168" y="-221" rotation=".77" width="9" height="21"/>
+                    <Rectangle x="-32" y="-265" rotation="-.26" width="11" height="19" id="0:1035"/>
+                    <Rectangle x="92" y="-198" rotation="-1.14" width="7" height="22"/>
+                    <Rectangle x="-80" y="-168" rotation=".4" width="9" height="21"/>
+                    <Rectangle x="39" y="-98" rotation="-.36" width="11" height="24"/>
+                    <Rectangle x="143" y="-46" rotation="1.9" width="8" height="23" id="0:1036"/>
+                    <Rectangle x="-101" y="-72" rotation="1.65" width="10" height="19"/>
+                    <Rectangle x="-33" y="28" rotation=".78" width="14" height="16" id="0:1037"/>
+                    <Rectangle x="73" y="89" rotation="-1.01" width="9" height="25"/>
+                    <Rectangle x="-143" y="79" rotation=".5" width="8" height="23"/>
+                    <Rectangle x="-61" y="140" rotation="1.16" width="12" height="17"/>
+                    <Rectangle x="162" y="179" rotation=".66" width="10" height="16"/>
+                    <Rectangle x="-127" y="242" rotation="-.73" width="8" height="26" id="0:1038"/>
+                    <Rectangle x="43" y="262" rotation="1.2" width="11" height="16"/>
+                    <Fill><SolidColor colorValue="FFF5F1EA"/></Fill>
+                </Shape>
+                <Shape name="Coins">
+                    <Ellipse x="152" y="-254" width="12" height="12"/><Ellipse x="-106" y="-264" width="9" height="9"/>
+                    <Ellipse x="11" y="-152" width="13" height="13"/><Ellipse x="-147" y="-113" width="12" height="12"/>
+                    <Ellipse x="-28" y="-34" width="8" height="8"/><Ellipse x="119" y="34" width="14" height="14"/>
+                    <Ellipse x="-96" y="109" width="11" height="11"/><Ellipse x="13" y="162" width="12" height="12"/>
+                    <Ellipse x="-46" y="253" width="8" height="8"/><Ellipse x="178" y="250" width="14" height="14"/>
+                    <Fill><SolidColor colorValue="FFFFC83D"/></Fill>
+                </Shape>
+            </Node>
+            <Node name="Trailing shower" x="195" id="0:1016">
+                <Shape name="Streamers">
+                    <Rectangle x="-147" y="-237" rotation="1.26" width="6" height="28"/>
+                    <Rectangle x="143" y="-223" rotation=".5" width="9" height="21"/>
+                    <Rectangle x="21" y="-202" rotation="-.9" width="7" height="23" id="0:1039"/>
+                    <Rectangle x="-36" y="-136" rotation=".21" width="9" height="15"/>
+                    <Rectangle x="-114" y="-93" rotation=".97" width="6" height="22" id="0:1040"/>
+                    <Rectangle x="159" y="-112" rotation="-.46" width="8" height="27"/>
+                    <Rectangle x="62" y="-38" rotation="1.6" width="7" height="17"/>
+                    <Rectangle x="-161" y="-3" rotation=".1" width="8" height="18"/>
+                    <Rectangle x="-67" y="49" rotation="-.55" width="6" height="21"/>
+                    <Rectangle x="94" y="55" rotation="-.71" width="9" height="24" id="0:1041"/>
+                    <Rectangle x="169" y="124" rotation="1.25" width="7" height="28"/>
+                    <Rectangle x="8" y="128" rotation=".57" width="10" height="15"/>
+                    <Rectangle x="-142" y="178" rotation="-.89" width="7" height="21"/>
+                    <Rectangle x="76" y="219" rotation=".24" width="11" height="24" id="0:1042"/>
+                    <Rectangle x="-61" y="267" rotation="1.78" width="8" height="22"/>
+                    <Fill><SolidColor colorValue="FFFFC83D"/></Fill>
+                </Shape>
+                <Shape name="Flecks">
+                    <Star x="69" y="-148" points="4" innerRadius=".28" width="21" height="30" id="0:1052"/>
+                    <Star x="-26" y="-34" points="4" innerRadius=".27" width="16" height="23"/>
+                    <Star x="-108" y="102" points="4" innerRadius=".3" width="20" height="28" id="0:1053"/>
+                    <Star x="133" y="254" points="4" innerRadius=".29" width="22" height="33"/>
+                    <Ellipse x="-79" y="-193" width="9" height="9"/><Ellipse x="103" y="3" width="7" height="7"/>
+                    <Ellipse x="-11" y="88" width="8" height="8"/><Ellipse x="-48" y="194" width="10" height="10"/>
+                    <Fill><SolidColor colorValue="FFF5F1EA"/></Fill>
+                </Shape>
+            </Node>
+            <Shape name="Distant glitter" x="195" id="0:1017">
+                <Ellipse x="-33" y="-302" width="7" height="7"/><Ellipse x="121" y="-276" width="7" height="7"/>
+                <Ellipse x="-137" y="-230" width="8" height="8"/><Ellipse x="13" y="-197" width="6" height="6"/>
+                <Ellipse x="168" y="-145" width="7" height="7"/><Ellipse x="-75" y="-104" width="9" height="9"/>
+                <Ellipse x="103" y="-68" width="8" height="8"/><Ellipse x="-169" y="-48" width="7" height="7"/>
+                <Ellipse x="12" y="12" width="6" height="6"/><Ellipse x="-108" y="55" width="8" height="8"/>
+                <Ellipse x="78" y="94" width="6" height="6"/><Ellipse x="-28" y="143" width="8" height="8"/>
+                <Ellipse x="-170" y="171" width="6" height="6"/><Ellipse x="143" y="186" width="9" height="9"/>
+                <Ellipse x="-90" y="235" width="7" height="7"/><Ellipse x="29" y="276" width="6" height="6"/>
+                <Fill><SolidColor colorValue="C0A8A097"/></Fill>
+            </Shape>
+        </Node>
+        <StateMachine name="Main" id="0:1002">
+            <StateMachineLayer name="Curtain">
+                <AnyState x="380" y="-120">
+                    <StateTransition stateToId="0:1022">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:1003-0:1005" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="160" y="-120"/><EntryState><StateTransition stateToId="0:1021"/></EntryState>
+                <AnimationState x="160" stateName="Ready" animationId="0:1023" id="0:1021"/>
+                <AnimationState x="380" stateName="Shower" animationId="0:1024" id="0:1022" reset="true">
+                    <StateTransition stateToId="0:1021" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Ready" duration="1" id="0:1023"/>
+        <LinearAnimation name="Shower" duration="108" id="0:1024">
+            <KeyedObject objectId="0:1010"><KeyedProperty property="opacity">
+                <KeyFrameDouble frame="0" value="1"/><KeyFrameDouble frame="91" value="1" interpolationType="linear"/><KeyFrameDouble frame="108" value="0"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1011">
+                <KeyedProperty property="y"><KeyFrameDouble frame="6" value="-30" interpolationType="linear"/><KeyFrameDouble frame="73" value="812"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble frame="6" value="41" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="32" value="118" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="64" value="56"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="6" value="0" interpolationType="linear"/><KeyFrameDouble frame="73" value="11"/></KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble frame="6" value="1" interpolationType="linear"/><KeyFrameDouble frame="26" value="-1" interpolationType="linear"/><KeyFrameDouble frame="48" value="1" interpolationType="linear"/><KeyFrameDouble frame="69" value="-1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:1012">
+                <KeyedProperty property="y"><KeyFrameDouble frame="17" value="-34" interpolationType="linear"/><KeyFrameDouble frame="95" value="820"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble frame="17" value="338" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="56" value="255" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="91" value="325"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="17" value="1" interpolationType="linear"/><KeyFrameDouble frame="95" value="-9"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble frame="17" value="1" interpolationType="linear"/><KeyFrameDouble frame="40" value="-.9" interpolationType="linear"/><KeyFrameDouble frame="74" value="1" interpolationType="linear"/><KeyFrameDouble frame="95" value="-.8"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:1013">
+                <KeyedProperty property="y"><KeyFrameDouble frame="28" value="-20" interpolationType="linear"/><KeyFrameDouble frame="83" value="804"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="28" value="-.5" interpolationType="linear"/><KeyFrameDouble frame="83" value="13"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble frame="28" value="122" interpolationType="linear"/><KeyFrameDouble frame="83" value="244"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:1014">
+                <KeyedProperty property="y"><KeyFrameDouble frame="0" value="-300" interpolationType="cubic"><CubicEaseInterpolator x1=".26" y1=".34" x2=".7" y2=".64"/></KeyFrameDouble><KeyFrameDouble frame="81" value="1080"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="0" value="-.22" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="33" value=".16" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="78" value="-.26"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble frame="0" value="205" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="42" value="175" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="78" value="219"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:1015">
+                <KeyedProperty property="y"><KeyFrameDouble frame="7" value="-308" interpolationType="linear"/><KeyFrameDouble frame="95" value="1100"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="7" value=".17" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="49" value="-.22" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="93" value=".16"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble frame="7" value="180" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="49" value="208" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="93" value="166"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:1016">
+                <KeyedProperty property="y"><KeyFrameDouble frame="18" value="-306" interpolationType="linear"/><KeyFrameDouble frame="108" value="1094"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="18" value="-.13" interpolationType="linear"/><KeyFrameDouble frame="108" value=".23"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble frame="18" value="174" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="67" value="224" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="108" value="180"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:1017">
+                <KeyedProperty property="y"><KeyFrameDouble frame="0" value="-310" interpolationType="linear"/><KeyFrameDouble frame="108" value="1060"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="0" value=".2" interpolationType="linear"/><KeyFrameDouble frame="108" value="-.32"/></KeyedProperty>
+            </KeyedObject>
+            <!-- Local spins and folds break up each wave, even on a narrow crop. -->
+            <KeyedObject objectId="0:1030"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="25" value="-.63" interpolationType="linear"/><KeyFrameDouble frame="81" value="7.5"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1031">
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="19" value="1.36" interpolationType="linear"/><KeyFrameDouble frame="77" value="-9"/></KeyedProperty>
+                <KeyedProperty property="width"><KeyFrameDouble frame="27" value="11" interpolationType="linear"/><KeyFrameDouble frame="41" value="1" interpolationType="linear"/><KeyFrameDouble frame="55" value="11"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:1032"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="16" value=".26" interpolationType="linear"/><KeyFrameDouble frame="75" value="13"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1033"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="6" value="-.47" interpolationType="linear"/><KeyFrameDouble frame="62" value="-6.9"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1034"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="1" value="1.9" interpolationType="linear"/><KeyFrameDouble frame="60" value="10.6"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1035"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="38" value="-.26" interpolationType="linear"/><KeyFrameDouble frame="95" value="6.3"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1036"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="24" value="1.9" interpolationType="linear"/><KeyFrameDouble frame="83" value="-10"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1037">
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="20" value=".78" interpolationType="linear"/><KeyFrameDouble frame="79" value="10.9"/></KeyedProperty>
+                <KeyedProperty property="width"><KeyFrameDouble frame="33" value="14" interpolationType="linear"/><KeyFrameDouble frame="48" value="1" interpolationType="linear"/><KeyFrameDouble frame="63" value="14"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:1038"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="7" value="-.73" interpolationType="linear"/><KeyFrameDouble frame="66" value="12"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1039"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="45" value="-.9" interpolationType="linear"/><KeyFrameDouble frame="108" value="-8.5"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1040"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="38" value=".97" interpolationType="linear"/><KeyFrameDouble frame="100" value="12"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1041"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="29" value="-.71" interpolationType="linear"/><KeyFrameDouble frame="92" value="6.3"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1042">
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="18" value=".24" interpolationType="linear"/><KeyFrameDouble frame="80" value="-11"/></KeyedProperty>
+                <KeyedProperty property="width"><KeyFrameDouble frame="35" value="11" interpolationType="linear"/><KeyFrameDouble frame="45" value="1" interpolationType="linear"/><KeyFrameDouble frame="55" value="11"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:1050"><KeyedProperty property="height">
+                <KeyFrameDouble frame="32" value="8" interpolationType="linear"/><KeyFrameDouble frame="45" value="39" interpolationType="linear"/><KeyFrameDouble frame="63" value="11"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1051"><KeyedProperty property="height">
+                <KeyFrameDouble frame="8" value="13" interpolationType="linear"/><KeyFrameDouble frame="22" value="43" interpolationType="linear"/><KeyFrameDouble frame="35" value="12" interpolationType="linear"/><KeyFrameDouble frame="49" value="36"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1052"><KeyedProperty property="height">
+                <KeyFrameDouble frame="53" value="8" interpolationType="linear"/><KeyFrameDouble frame="72" value="42" interpolationType="linear"/><KeyFrameDouble frame="90" value="12"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1053"><KeyedProperty property="height">
+                <KeyFrameDouble frame="35" value="12" interpolationType="linear"/><KeyFrameDouble frame="54" value="36" interpolationType="linear"/><KeyFrameDouble frame="68" value="9" interpolationType="linear"/><KeyFrameDouble frame="78" value="32"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <ViewModel name="Confetti" id="0:1003" defaultInstanceId="0:1004">
+        <ViewModelPropertyTrigger name="play" id="0:1005"/>
+        <ViewModelInstance name="Default" exports="true" id="0:1004">
+            <ViewModelInstanceTrigger viewModelPropertyId="0:1005" propertyValue="0"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

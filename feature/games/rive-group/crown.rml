@@ -1,0 +1,117 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Crown" x="420" y="350" width="300" height="240" id="0:700" styleId="0:701" defaultStateMachineId="0:702" viewModelId="0:703" viewModelInstanceId="0:704">
+        <LayoutComponentStyle name="Artboard Style" id="0:701"/>
+        <Node name="Coronation" x="150" y="191" opacity="0" id="0:710">
+            <Shape name="Glint" x="73" y="-97" opacity="0" id="0:711">
+                <Star points="4" innerRadius=".18" width="53" height="70"/>
+                <Star points="4" innerRadius=".18" rotation=".78" width="30" height="30"/>
+                <Fill><SolidColor colorValue="FFF5F1EA"/></Fill>
+            </Shape>
+            <Shape name="Orbit" opacity="0" id="0:712">
+                <Star points="4" innerRadius=".28" x="-112" y="-59" width="30" height="45"/>
+                <Star points="4" innerRadius=".26" x="46" y="-151" width="24" height="28"/>
+                <Star points="4" innerRadius=".28" x="109" y="-35" width="22" height="32"/>
+                <Ellipse x="-62" y="-144" width="8" height="8"/><Ellipse x="117" y="-77" width="6" height="6"/>
+                <Ellipse x="-102" y="-20" width="6" height="6"/>
+                <Fill><SolidColor colorValue="FFFFC83D"/></Fill>
+            </Shape>
+            <Shape name="Jewels">
+                <Star points="4" innerRadius=".44" y="-63" width="32" height="47"/>
+                <Ellipse x="-50" y="-51" width="11" height="11"/><Ellipse x="50" y="-51" width="11" height="11"/>
+                <Fill><SolidColor colorValue="FF221E1A"/></Fill>
+            </Shape>
+            <Shape name="Band">
+                <Rectangle y="-14" width="160" height="23" cornerRadiusTL="9"/>
+                <Stroke thickness="2"><SolidColor colorValue="FFFFE59C"/></Stroke>
+                <Fill><LinearGradient startX="-78" endX="77">
+                    <GradientStop position="0" colorValue="FFB57C21"/><GradientStop position=".22" colorValue="FFFFC83D"/>
+                    <GradientStop position=".35" colorValue="FFFFECC0"/><GradientStop position=".72" colorValue="FFFFC83D"/><GradientStop position="1" colorValue="FFB57C21"/>
+                </LinearGradient></Fill>
+            </Shape>
+            <Shape name="Facets">
+                <PointsPath isClosed="true"><StraightVertex x="-94" y="-111"/><StraightVertex x="-39" y="-72"/><StraightVertex x="-73" y="-29"/></PointsPath>
+                <PointsPath isClosed="true"><StraightVertex x="0" y="-144"/><StraightVertex x="39" y="-72"/><StraightVertex x="14" y="-28"/></PointsPath>
+                <PointsPath isClosed="true"><StraightVertex x="94" y="-111"/><StraightVertex x="73" y="-29"/><StraightVertex x="60" y="-84"/></PointsPath>
+                <Fill><SolidColor colorValue="49F5F1EA"/></Fill>
+            </Shape>
+            <Shape name="Finials">
+                <Ellipse y="-151" width="22" height="22"/><Ellipse x="-96" y="-114" width="17" height="17"/><Ellipse x="96" y="-114" width="17" height="17"/>
+                <Stroke thickness="2"><SolidColor colorValue="FFFFEBB2"/></Stroke>
+                <Fill><SolidColor colorValue="FFFFC83D"/></Fill>
+            </Shape>
+            <Shape name="Gold">
+                <PointsPath isClosed="true">
+                    <StraightVertex x="-74" y="-21" radius="6"/><StraightVertex x="-97" y="-116" radius="5"/>
+                    <StraightVertex x="-39" y="-72" radius="7"/><StraightVertex x="0" y="-151" radius="5"/>
+                    <StraightVertex x="39" y="-72" radius="7"/><StraightVertex x="97" y="-116" radius="5"/><StraightVertex x="74" y="-21" radius="6"/>
+                </PointsPath>
+                <Stroke thickness="2"><SolidColor colorValue="FFFFDE85"/></Stroke>
+                <Fill><LinearGradient startX="-100" startY="-110" endX="100" endY="-30" id="0:713">
+                    <GradientStop position="0" colorValue="FFFFC83D"/><GradientStop position=".3" colorValue="FFFFC83D"/>
+                    <GradientStop position=".43" colorValue="FFFFE9AE"/><GradientStop position=".54" colorValue="FFFFC83D"/>
+                    <GradientStop position=".8" colorValue="FFFFC83D"/><GradientStop position="1" colorValue="FFBC7C1C"/>
+                </LinearGradient></Fill>
+            </Shape>
+            <Shape name="Aura" y="-79" scaleY=".8">
+                <Ellipse width="280" height="280"/>
+                <Fill><RadialGradient endX="140"><GradientStop position="0" colorValue="66FFC83D"/><GradientStop position="1" colorValue="00FFC83D"/></RadialGradient></Fill>
+            </Shape>
+        </Node>
+        <StateMachine name="Main" id="0:702">
+            <StateMachineLayer name="Winner">
+                <AnyState x="380" y="-120">
+                    <StateTransition stateToId="0:715">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:703-0:705" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="160" y="-120"/><EntryState><StateTransition stateToId="0:714"/></EntryState>
+                <AnimationState x="160" stateName="Ready" animationId="0:717" id="0:714"/>
+                <AnimationState x="380" stateName="Drop" animationId="0:718" id="0:715" reset="true">
+                    <StateTransition stateToId="0:716" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="600" stateName="Crowned" animationId="0:719" id="0:716"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Ready" duration="1" id="0:717"/>
+        <LinearAnimation name="Crowned" duration="1" id="0:719">
+            <KeyedObject objectId="0:710"><KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation name="Drop" duration="85" id="0:718">
+            <KeyedObject objectId="0:710">
+                <KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="0" interpolationType="linear"/><KeyFrameDouble frame="10" value="1"/></KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="0" value="14" interpolationType="cubic"><CubicEaseInterpolator x1=".56" y1="0" x2=".95" y2=".6"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="18" value="191" interpolationType="cubic"><CubicEaseInterpolator x1=".1" y1=".75" x2=".55" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="28" value="171" interpolationType="cubic"><CubicEaseInterpolator x1=".55" y1="0" x2=".85" y2=".46"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="37" value="191"/>
+                </KeyedProperty>
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble frame="0" value="-.42" interpolationType="linear"/><KeyFrameDouble frame="18" value=".085" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" amplitude="1" period=".52"/></KeyFrameDouble><KeyFrameDouble frame="59" value="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble frame="16" value="1" interpolationType="linear"/><KeyFrameDouble frame="20" value=".76" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".54" amplitude="1"/></KeyFrameDouble><KeyFrameDouble frame="59" value="1"/></KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble frame="16" value="1" interpolationType="linear"/><KeyFrameDouble frame="20" value="1.16" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".54" amplitude="1"/></KeyFrameDouble><KeyFrameDouble frame="59" value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:713"><KeyedProperty property="transformX">
+                <KeyFrameDouble frame="30" value="-111" interpolationType="linear"/><KeyFrameDouble frame="56" value="108" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="84" value="0"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:711">
+                <KeyedProperty property="opacity"><KeyFrameDouble frame="46" value="0" interpolationType="linear"/><KeyFrameDouble frame="55" value="1" interpolationType="linear"/><KeyFrameDouble frame="75" value="0"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble frame="46" value="-.87" interpolationType="linear"/><KeyFrameDouble frame="75" value="1.45"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble frame="46" value=".1" interpolationType="linear"/><KeyFrameDouble frame="55" value="1" interpolationType="linear"/><KeyFrameDouble frame="75" value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:712">
+                <KeyedProperty property="opacity"><KeyFrameDouble frame="30" value="0" interpolationType="linear"/><KeyFrameDouble frame="44" value="1"/><KeyFrameDouble frame="56" value="1" interpolationType="linear"/><KeyFrameDouble frame="80" value="0"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble frame="30" value="28" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble><KeyFrameDouble frame="80" value="-18"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <ViewModel name="Crown" id="0:703" defaultInstanceId="0:704">
+        <ViewModelPropertyTrigger name="play" id="0:705"/>
+        <ViewModelInstance name="Default" exports="true" id="0:704">
+            <ViewModelInstanceTrigger viewModelPropertyId="0:705" propertyValue="0"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

@@ -1,0 +1,146 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Countdown" id="0:100" width="240" height="240" styleId="0:101" defaultStateMachineId="0:102" viewModelId="0:103" viewModelInstanceId="0:104">
+        <LayoutComponentStyle name="Artboard Style" id="0:101"/>
+        <!-- Four stops at frames 0, 10, 20, 30. Switch halfway between ticks. -->
+        <Joystick name="Value" xId="0:110" x="1" posX="120" posY="280">
+            <DataBindContext sourcePathIds="0:103-0:105" propertyKey="299" converterId="0:107"/>
+        </Joystick>
+        <Node name="Chronograph" x="120" y="120">
+            <Solo name="Figures" activeComponentId="0:123" id="0:120">
+                <Shape name="Go" id="0:121">
+                    <PointsPath><StraightVertex x="-32" y="-24"/><StraightVertex x="-9" y="0"/><StraightVertex x="-32" y="24"/></PointsPath>
+                    <PointsPath><StraightVertex x="6" y="-24"/><StraightVertex x="29" y="0"/><StraightVertex x="6" y="24"/></PointsPath>
+                    <Stroke thickness="15" cap="round" join="round"><SolidColor colorValue="FFFFC83D"/></Stroke>
+                </Shape>
+                <Shape name="One" id="0:122">
+                    <PointsPath><StraightVertex x="-22" y="-22"/><StraightVertex x="3" y="-39"/><StraightVertex x="3" y="39"/></PointsPath>
+                    <PointsPath><StraightVertex x="-19" y="39"/><StraightVertex x="23" y="39"/></PointsPath>
+                    <Stroke thickness="14" cap="round" join="round"><SolidColor colorValue="FFF5F1EA"/></Stroke>
+                </Shape>
+                <Shape name="Two" id="0:124">
+                    <PointsPath>
+                        <StraightVertex x="-25" y="-19"/>
+                        <CubicMirroredVertex x="-1" y="-40" rotation="0" distance="14"/>
+                        <CubicDetachedVertex x="24" y="-19" inRotation="-1.57" inDistance="13" outRotation="1.57" outDistance="18"/>
+                        <StraightVertex x="-26" y="39"/><StraightVertex x="27" y="39"/>
+                    </PointsPath>
+                    <Stroke thickness="14" cap="round" join="round"><SolidColor colorValue="FFF5F1EA"/></Stroke>
+                </Shape>
+                <Shape name="Three" id="0:123">
+                    <PointsPath>
+                        <StraightVertex x="-23" y="-38"/><StraightVertex x="21" y="-38"/><StraightVertex x="-6" y="-5"/>
+                        <CubicMirroredVertex x="25" y="14" rotation="1.571" distance="16"/>
+                        <CubicMirroredVertex x="0" y="40" rotation="3.142" distance="14"/>
+                        <StraightVertex x="-26" y="28"/>
+                    </PointsPath>
+                    <Stroke thickness="14" cap="round" join="round"><SolidColor colorValue="FFF5F1EA"/></Stroke>
+                </Shape>
+            </Solo>
+            <Node name="Escapement" id="0:125">
+                <Shape name="Hour hand">
+                    <Star y="-89" width="22" height="33" points="4" innerRadius=".26"/>
+                    <Ellipse y="89" width="8" height="8"/>
+                    <Fill><SolidColor colorValue="FFFFC83D"/></Fill>
+                </Shape>
+                <Shape name="Polished arcs">
+                    <Ellipse width="178" height="178"/>
+                    <Stroke thickness="5" cap="round">
+                        <LinearGradient startX="0" startY="-81" endX="0" endY="85">
+                            <GradientStop colorValue="FFFFC83D" position="0"/><GradientStop colorValue="20FFC83D" position="1"/>
+                        </LinearGradient>
+                        <TrimPath start=".04" end=".47"/>
+                    </Stroke>
+                    <Stroke thickness="5" cap="round">
+                        <LinearGradient startX="0" startY="81" endX="0" endY="-85">
+                            <GradientStop colorValue="FFFFC83D" position="0"/><GradientStop colorValue="20FFC83D" position="1"/>
+                        </LinearGradient>
+                        <TrimPath start=".54" end=".97"/>
+                    </Stroke>
+                </Shape>
+            </Node>
+            <Shape name="Minute marks">
+                <Rectangle y="-68" width="3" height="10"/><Rectangle y="68" width="3" height="10"/>
+                <Rectangle x="-68" width="10" height="3"/><Rectangle x="68" width="10" height="3"/>
+                <Ellipse x="34" y="-59" width="4" height="4"/><Ellipse x="-34" y="-59" width="4" height="4"/>
+                <Ellipse x="34" y="59" width="4" height="4"/><Ellipse x="-34" y="59" width="4" height="4"/>
+                <Ellipse x="59" y="-34" width="4" height="4"/><Ellipse x="-59" y="-34" width="4" height="4"/>
+                <Ellipse x="59" y="34" width="4" height="4"/><Ellipse x="-59" y="34" width="4" height="4"/>
+                <Fill><SolidColor colorValue="C0FFC83D"/></Fill>
+            </Shape>
+            <Shape name="Enamel">
+                <Ellipse width="160" height="160"/>
+                <Stroke><SolidColor colorValue="66FFC83D"/></Stroke>
+                <Fill><RadialGradient startX="0" startY="-55" endX="0" endY="63">
+                    <GradientStop colorValue="FF453B2A" position="0"/><GradientStop colorValue="FF221E1A" position="1"/>
+                </RadialGradient></Fill>
+            </Shape>
+            <Shape name="Shock wave" opacity="0" id="0:126">
+                <Ellipse width="225" height="225"/>
+                <Stroke thickness="3"><SolidColor colorValue="FFFFC83D"/></Stroke>
+            </Shape>
+        </Node>
+        <StateMachine name="Main" id="0:102">
+            <StateMachineLayer name="Beat">
+                <AnyState x="380" y="-130">
+                    <StateTransition stateToId="0:109">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator><BindablePropertyTrigger>
+                                <DataBindContext sourcePathIds="0:103-0:106" propertyKey="686"/>
+                            </BindablePropertyTrigger></TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="170" y="-130"/>
+                <EntryState><StateTransition stateToId="0:108"/></EntryState>
+                <AnimationState x="170" id="0:108" stateName="Ready" animationId="0:111"/>
+                <AnimationState x="380" id="0:109" stateName="Tick" animationId="0:112" reset="true">
+                    <StateTransition stateToId="0:108" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Select figure" id="0:110" duration="30">
+            <KeyedObject objectId="0:120"><KeyedProperty property="activeComponentId">
+                <KeyFrameId frame="0" value="0:121"/><KeyFrameId frame="5" value="0:122"/>
+                <KeyFrameId frame="15" value="0:124"/><KeyFrameId frame="25" value="0:123"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation name="Ready" id="0:111" duration="1"/>
+        <LinearAnimation name="Tick" id="0:112" duration="46">
+            <KeyedObject objectId="0:120">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble frame="0" value=".4" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="9" value="1.27" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".48" amplitude="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="42" value="1"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble frame="0" value=".2" interpolationType="linear"/>
+                    <KeyFrameDouble frame="6" value="1.36" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".49" amplitude="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="43" value="1"/>
+                </KeyedProperty>
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble frame="0" value="-.34" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="15" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:125"><KeyedProperty property="rotation">
+                <KeyFrameDouble frame="0" value="0" interpolationType="cubic"><CubicEaseInterpolator x1=".3" y1="0" x2=".15" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble frame="46" value="6.28318"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:126">
+                <KeyedProperty property="scaleX"><KeyFrameDouble frame="4" value=".68" interpolationType="linear"/><KeyFrameDouble frame="30" value="1"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble frame="4" value=".68" interpolationType="linear"/><KeyFrameDouble frame="30" value="1"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="0"/><KeyFrameDouble frame="5" value=".9" interpolationType="linear"/><KeyFrameDouble frame="30" value="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <DataConverterRangeMapper name="Countdown index" minInput="0" maxInput="3" minOutput="-1" maxOutput="1" clampLower="true" clampUpper="true" id="0:107"/>
+    <ViewModel name="Countdown" id="0:103" defaultInstanceId="0:104">
+        <ViewModelPropertyNumber name="value" id="0:105"/>
+        <ViewModelPropertyTrigger name="tick" id="0:106"/>
+        <ViewModelInstance name="Default" exports="true" id="0:104">
+            <ViewModelInstanceNumber viewModelPropertyId="0:105" propertyValue="3"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:106" propertyValue="0"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

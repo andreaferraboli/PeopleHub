@@ -1,0 +1,104 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Spotlight" x="0" y="350" width="360" height="320" id="0:600" styleId="0:601" defaultStateMachineId="0:602" viewModelId="0:603" viewModelInstanceId="0:604">
+        <LayoutComponentStyle name="Artboard Style" id="0:601"/>
+        <Node name="Stage" x="180" y="20" opacity="0" id="0:610">
+            <Node name="Follow spot" id="0:611">
+                <Shape name="Lens">
+                    <Ellipse width="52" height="12"/>
+                    <Fill><SolidColor colorValue="FFFFECC0"/></Fill>
+                </Shape>
+                <Shape name="Hood" y="-7">
+                    <Rectangle width="54" height="15" cornerRadiusTL="6"/>
+                    <Fill><LinearGradient startX="-27" endX="27">
+                        <GradientStop position="0" colorValue="FF221E1A"/><GradientStop position=".35" colorValue="FFA8A097"/><GradientStop position="1" colorValue="FF221E1A"/>
+                    </LinearGradient></Fill>
+                </Shape>
+                <Shape name="Dust motes" id="0:612">
+                    <Star points="4" innerRadius=".26" x="-80" y="184" width="24" height="37"/>
+                    <Star points="4" innerRadius=".27" x="70" y="126" width="19" height="32"/>
+                    <Star points="4" innerRadius=".3" x="97" y="214" width="14" height="22"/>
+                    <Ellipse x="47" y="90" width="5" height="5"/><Ellipse x="-52" y="135" width="6" height="6"/>
+                    <Ellipse x="77" y="180" width="4" height="4"/><Ellipse x="-33" y="72" width="4" height="4"/>
+                    <Ellipse x="-95" y="224" width="5" height="5"/><Ellipse x="58" y="239" width="6" height="6"/>
+                    <Fill><SolidColor colorValue="FFFFE6A3"/></Fill>
+                </Shape>
+                <Shape name="Shaft">
+                    <PointsPath isClosed="true">
+                        <StraightVertex x="-24" y="0"/><StraightVertex x="24" y="0"/><StraightVertex x="114" y="250"/>
+                        <StraightVertex x="-114" y="250"/>
+                    </PointsPath>
+                    <Fill><LinearGradient startY="0" endY="260">
+                        <GradientStop position="0" colorValue="CBFFC83D"/><GradientStop position=".45" colorValue="32FFC83D"/>
+                        <GradientStop position=".84" colorValue="28FFC83D"/><GradientStop position=".96" colorValue="00FFC83D"/>
+                    </LinearGradient></Fill>
+                </Shape>
+                <Shape name="Rays">
+                    <PointsPath isClosed="true"><StraightVertex x="-17" y="0"/><StraightVertex x="-9" y="0"/><StraightVertex x="-52" y="235"/><StraightVertex x="-92" y="235"/></PointsPath>
+                    <PointsPath isClosed="true"><StraightVertex x="7" y="0"/><StraightVertex x="12" y="0"/><StraightVertex x="63" y="231"/><StraightVertex x="52" y="231"/></PointsPath>
+                    <Fill><LinearGradient startY="0" endY="195"><GradientStop position="0" colorValue="99F5F1EA"/><GradientStop position="1" colorValue="00F5F1EA"/></LinearGradient></Fill>
+                </Shape>
+            </Node>
+            <Node name="Pool" y="250" id="0:613">
+                <Shape name="Lip">
+                    <Ellipse width="228" height="56"/>
+                    <Stroke thickness="2"><SolidColor colorValue="C0FFC83D"/></Stroke>
+                    <Fill><LinearGradient startY="-28" endY="28"><GradientStop position="0" colorValue="36FFC83D"/><GradientStop position="1" colorValue="96FFC83D"/></LinearGradient></Fill>
+                </Shape>
+                <Shape name="Spill" scaleY=".24">
+                    <Ellipse width="314" height="314"/>
+                    <Fill><RadialGradient endX="157"><GradientStop position="0" colorValue="66FFC83D"/><GradientStop position="1" colorValue="00FFC83D"/></RadialGradient></Fill>
+                </Shape>
+            </Node>
+        </Node>
+        <StateMachine name="Main" id="0:602">
+            <StateMachineLayer name="Focus">
+                <AnyState x="380" y="-120">
+                    <StateTransition stateToId="0:615">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:603-0:605" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="160" y="-120"/><EntryState><StateTransition stateToId="0:614"/></EntryState>
+                <AnimationState x="160" stateName="Dark" animationId="0:616" id="0:614"/>
+                <AnimationState x="380" stateName="Sweep" animationId="0:617" id="0:615" reset="true">
+                    <StateTransition stateToId="0:614" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Dark" duration="1" id="0:616"/>
+        <LinearAnimation name="Sweep" duration="96" id="0:617">
+            <KeyedObject objectId="0:610"><KeyedProperty property="opacity">
+                <KeyFrameDouble frame="0" value="0" interpolationType="linear"/><KeyFrameDouble frame="7" value="1"/>
+                <KeyFrameDouble frame="77" value="1" interpolationType="linear"/><KeyFrameDouble frame="96" value="0"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:611">
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble frame="0" value=".43" interpolationType="cubic"><CubicEaseInterpolator x1=".42" y1="0" x2=".28" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="23" value="-.15" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="41" value="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble frame="0" value=".26" interpolationType="cubic"><CubicEaseInterpolator x1=".5" y1="0" x2=".3" y2="1"/></KeyFrameDouble><KeyFrameDouble frame="41" value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:612">
+                <KeyedProperty property="y"><KeyFrameDouble frame="14" value="24" interpolationType="linear"/><KeyFrameDouble frame="96" value="-42"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble frame="18" value="0" interpolationType="linear"/><KeyFrameDouble frame="40" value="1" interpolationType="linear"/><KeyFrameDouble frame="64" value=".58" interpolationType="linear"/><KeyFrameDouble frame="84" value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:613">
+                <KeyedProperty property="x">
+                    <KeyFrameDouble frame="0" value="-104" interpolationType="cubic"><CubicEaseInterpolator x1=".42" y1="0" x2=".28" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="23" value="37" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble frame="41" value="0"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble frame="0" value=".26" interpolationType="cubic"><CubicEaseInterpolator x1=".5" y1="0" x2=".3" y2="1"/></KeyFrameDouble><KeyFrameDouble frame="41" value="1"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble frame="0" value=".35" interpolationType="cubic"><CubicEaseInterpolator x1=".3" y1=".1" x2=".3" y2="1.5"/></KeyFrameDouble><KeyFrameDouble frame="48" value="1"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <ViewModel name="Spotlight" id="0:603" defaultInstanceId="0:604">
+        <ViewModelPropertyTrigger name="play" id="0:605"/>
+        <ViewModelInstance name="Default" exports="true" id="0:604">
+            <ViewModelInstanceTrigger viewModelPropertyId="0:605" propertyValue="0"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

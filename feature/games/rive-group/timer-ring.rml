@@ -1,0 +1,104 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="TimerRing" x="300" width="200" height="200" id="0:200" styleId="0:201" defaultStateMachineId="0:202" viewModelId="0:203" viewModelInstanceId="0:204">
+        <LayoutComponentStyle name="Artboard Style" id="0:201"/>
+        <Node name="Dial" x="100" y="100" id="0:210">
+            <Node name="Needle">
+                <DataBindContext sourcePathIds="0:203-0:205" propertyKey="15" converterId="0:207"/>
+                <Shape name="Light" y="-82">
+                    <DataBindContext sourcePathIds="0:203-0:205" propertyKey="18" converterId="0:208"/>
+                    <Ellipse width="10" height="10"/>
+                    <Stroke thickness="3"><SolidColor colorValue="FFFFC83D"/></Stroke>
+                    <Fill><SolidColor colorValue="FFF5F1EA"/></Fill>
+                </Shape>
+            </Node>
+            <Shape name="Remaining">
+                <Ellipse width="164" height="164"/>
+                <Stroke thickness="8" cap="round" id="0:211">
+                    <LinearGradient startX="-78" startY="48" endX="60" endY="-67">
+                        <GradientStop position="0" colorValue="FFBD8825"/>
+                        <GradientStop position=".54" colorValue="FFFFC83D"/>
+                        <GradientStop position="1" colorValue="FFFFE6A3"/>
+                    </LinearGradient>
+                    <TrimPath end="1"><DataBindContext sourcePathIds="0:203-0:205" propertyKey="115"/></TrimPath>
+                </Stroke>
+            </Shape>
+            <Shape name="Track">
+                <Ellipse width="164" height="164"/>
+                <Stroke thickness="7"><SolidColor colorValue="48A8A097"/></Stroke>
+            </Shape>
+            <Shape name="Quarter marks">
+                <Ellipse y="-70" width="4" height="4"/><Ellipse y="70" width="4" height="4"/>
+                <Ellipse x="-70" width="4" height="4"/><Ellipse x="70" width="4" height="4"/>
+                <Fill><SolidColor colorValue="99F5F1EA"/></Fill>
+            </Shape>
+            <Shape name="Pulse" opacity="0" id="0:212">
+                <Ellipse width="161" height="161"/>
+                <Stroke thickness="23"><SolidColor colorValue="FFFFC83D"/></Stroke>
+            </Shape>
+        </Node>
+        <StateMachine name="Main" id="0:202">
+            <StateMachineLayer name="Urgency">
+                <AnyState x="160" y="-120"/><ExitState x="380" y="-120"/>
+                <EntryState><StateTransition stateToId="0:213"/></EntryState>
+                <AnimationState x="160" stateName="Calm" animationId="0:215" id="0:213">
+                    <StateTransition stateToId="0:214" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean>
+                                <DataBindContext sourcePathIds="0:203-0:206" propertyKey="634"/>
+                            </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="380" stateName="Pulse" animationId="0:216" reset="true" id="0:214">
+                    <StateTransition stateToId="0:213" duration="120" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean>
+                                <DataBindContext sourcePathIds="0:203-0:206" propertyKey="634"/>
+                            </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Calm" id="0:215" duration="1">
+            <KeyedObject objectId="0:210">
+                <KeyedProperty property="scaleX"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:211"><KeyedProperty property="thickness"><KeyFrameDouble frame="0" value="8"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:212"><KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation name="Pulse" id="0:216" duration="42" loopValue="loop">
+            <KeyedObject objectId="0:210">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble frame="0" value="1" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="8" value="1.062" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="33" value="1"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble frame="0" value="1" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="8" value="1.062" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="33" value="1"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:211"><KeyedProperty property="thickness">
+                <KeyFrameDouble frame="0" value="8" interpolationType="linear"/><KeyFrameDouble frame="8" value="12" interpolationType="linear"/><KeyFrameDouble frame="26" value="8"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:212"><KeyedProperty property="opacity">
+                <KeyFrameDouble frame="0" value="0" interpolationType="linear"/><KeyFrameDouble frame="8" value=".26" interpolationType="linear"/><KeyFrameDouble frame="32" value="0"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <DataConverterRangeMapper name="One turn" minInput="0" maxInput="1" minOutput="0" maxOutput="6.283185" id="0:207"/>
+    <DataConverterRangeMapper name="Hide empty tip" minInput="0" maxInput=".01" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" id="0:208"/>
+    <ViewModel name="TimerRing" id="0:203" defaultInstanceId="0:204">
+        <ViewModelPropertyNumber name="progress" id="0:205"/>
+        <ViewModelPropertyBoolean name="urgent" id="0:206"/>
+        <ViewModelInstance name="Default" exports="true" id="0:204">
+            <ViewModelInstanceNumber viewModelPropertyId="0:205" propertyValue="1"/>
+            <ViewModelInstanceBoolean viewModelPropertyId="0:206" propertyValue="false"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>
