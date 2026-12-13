@@ -6,6 +6,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.peoplehub.core.domain.model.GameType
+import com.peoplehub.feature.games.group.GroupScreen
 import com.peoplehub.feature.games.hub.GamesHubScreen
 import com.peoplehub.feature.games.piumeno.PiuMenoScreen
 import com.peoplehub.feature.games.portrait.PortraitScreen
@@ -23,6 +24,10 @@ data class GamesRoute(
     val personId: String? = null,
 )
 
+/** Native setup, controller and import share a single navigation entry. */
+@Serializable
+data object GroupGameRoute
+
 /** One game with one person; [game] is a [GameType.key]. Read back by `RitualViewModel`. */
 @Serializable
 data class GamePlayRoute(
@@ -31,19 +36,24 @@ data class GamePlayRoute(
 )
 
 /**
- * Registers the games: the hub ([GamesRoute]) and the game screens ([GamePlayRoute]).
+ * Registers the games: the hub ([GamesRoute]), group play ([GroupGameRoute]) and one-phone game screens ([GamePlayRoute]).
  *
  * @param onBack leaves the current games screen.
  * @param onPersonClick opens a person's profile.
+ * @param onGroup opens the group play flow ([GroupGameRoute]).
  * @param onPlay starts [GameType] with a person (the app navigates to [GamePlayRoute]).
  */
 fun NavGraphBuilder.gamesSection(
     onBack: () -> Unit,
     onPersonClick: (String) -> Unit,
+    onGroup: () -> Unit,
     onPlay: (personId: String, game: GameType) -> Unit,
 ) {
     composable<GamesRoute> {
-        GamesHubScreen(onBack = onBack, onPlay = onPlay)
+        GamesHubScreen(onBack = onBack, onGroup = onGroup, onPlay = onPlay)
+    }
+    composable<GroupGameRoute> {
+        GroupScreen(onBack = onBack)
     }
     composable<GamePlayRoute> { entry ->
         val route = entry.toRoute<GamePlayRoute>()

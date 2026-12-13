@@ -14,6 +14,7 @@ import com.peoplehub.feature.events.navigation.EventDetailRoute
 import com.peoplehub.feature.events.navigation.eventsSection
 import com.peoplehub.feature.games.navigation.GamePlayRoute
 import com.peoplehub.feature.games.navigation.GamesRoute
+import com.peoplehub.feature.games.navigation.GroupGameRoute
 import com.peoplehub.feature.games.navigation.gamesSection
 import com.peoplehub.feature.people.navigation.AddEditPersonRoute
 import com.peoplehub.feature.people.navigation.BirthdayOnlyRoute
@@ -62,6 +63,7 @@ fun PeopleHubNavHost(navController: NavHostController, modifier: Modifier = Modi
         )
 
         gamesSection(
+            onGroup = { navController.navigate(GroupGameRoute) },
             onBack = { navController.popBackStack() },
             onPersonClick = { navController.navigate(PersonDetailRoute(it)) },
             onPlay = { personId, game -> navController.navigate(GamePlayRoute(personId = personId, game = game.key)) },

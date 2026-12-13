@@ -62,6 +62,7 @@ dependencies {
 
     implementation(libs.rive.android)
     implementation(libs.androidx.startup)
+    implementation(libs.zxing.core)
 
     debugImplementation(libs.bundles.compose.debug)
 

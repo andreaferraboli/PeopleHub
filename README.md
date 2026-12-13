@@ -11,8 +11,8 @@ The data lives **only in the cloud**: Cloud Firestore in your own Firebase proje
 account you sign in with. The phone keeps no copy (Firestore runs with a memory-only cache), so a new
 install signs in and finds everything already there; there is nothing to sync. The only things left
 on the phone are the photos (profile pictures and event backgrounds, with their crop) and device
-preferences. The other network use is the self‑updater, which checks GitHub Releases for a newer APK.
-There are no analytics.
+preferences, plus a persistent anonymous browser session for group play. The self‑updater checks
+GitHub Releases for a newer APK. There are no analytics.
 
 ---
 
@@ -30,6 +30,10 @@ There are no analytics.
 - **Games** — a collection of playful games for couples, friends, and family, including clue,
   album, priorities, higher/lower, this-or-that, 36 questions, and gift games. Sessions include
   turn-taking, answer reveals, recaps, and animated feedback.
+- **Group play** — host This or that, Clues, Gifts, Priorities or Plus or minus for 2–20 players.
+  Pick 1–30 rounds, choose whether to include spicy cards and invite guests by QR or link.
+  Everyone answers on their own phone. After the final standings, the app saves each linked
+  guest’s own answers and lets you create a profile, link an existing one or skip the others.
 - **Per‑person notifications** — check‑in and birthday reminders are **opt‑in per person and off by
   default**, so you choose exactly who you want to be reminded about.
 - **Birthday‑only entries** — keep someone purely for their birthday: shown in Milestones, hidden
@@ -89,7 +93,7 @@ animations. Full rules in [DESIGN.md](DESIGN.md).
 :feature:people       People directory (search/filter/sort), tabbed detail, add/edit, JSON import
 :feature:birthdays    Year/Month/List calendar views, CSV/JSON import + export
 :feature:events       Events list with filters, detail, add/edit, pin-to-widget
-:feature:games        Couple, family, and friends games with turn-taking, answer reveals, and recaps
+:feature:games        One-phone games and group hosting with a QR lobby, WebView, recap and guest import
 :feature:widget       Three Glance widgets (birthdays, urgent check-ins, pinned event) + updater
 ```
 
@@ -123,6 +127,10 @@ export JAVA_HOME='/c/Program Files/Android/Android Studio/jbr'   # Git Bash on W
 ./gradlew lint                        # Android lint
 ```
 
+Group play requires anonymous Firebase Auth for web participants, the group Firestore rules
+and the web client served from `https://peoplehub-af26.web.app/g/<code>`. See the
+[group games contract](docs/group-games.md) for setup and recovery.
+
 ## Releases & auto‑update
 
 The app self‑updates from **GitHub Releases** — the Release is the single source of truth (the cloud
@@ -132,8 +140,7 @@ data has nothing to do with updates).
   derived as `major*10000 + minor*100 + patch`.
 - **In‑app updater** — on launch the app reads `releases/latest` from the GitHub API, compares the
   tag's version code to the installed one, and offers to download + install the `.apk` via a
-  `FileProvider`. The Vault also has a manual "Check for updates". Apart from the cloud data,
-  this is the app's only network use.
+  `FileProvider`. The Vault also has a manual "Check for updates".
 - **Publishing** (pick one):
   - Local: `pwsh ./publish-update.ps1 -Version X.Y.Z` — bumps the version, builds the signed APK,
     commits, pushes, and `gh release create`s with the APK attached.
@@ -147,6 +154,12 @@ authentication.
 PeopleHub is built to be private by design: no telemetry, no ads, no third‑party SDKs that phone
 home. The relationship data lives in Firestore in your own Firebase project, readable only by your
 Google account (security rules in `firestore.rules`); photos never leave the phone.
+
+Anyone with the group code can see lobby aliases. Participants can see the answers at reveal.
+Profile links and genders stay private. The host can save answers to profiles, including Andrea’s
+guess when he made one. The app removes shared game data after import and gives everyone at
+least a minute to load the finale. Access expires after 24 hours. If cleanup was interrupted,
+the owner’s app retries it on return.
 
 ## License
 

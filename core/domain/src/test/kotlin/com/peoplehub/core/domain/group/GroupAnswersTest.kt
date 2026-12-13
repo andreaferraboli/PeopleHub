@@ -1,0 +1,179 @@
+package com.peoplehub.core.domain.group
+
+import com.peoplehub.core.domain.model.GameAnswer
+import com.peoplehub.core.domain.model.GameOutcome
+import com.peoplehub.core.domain.model.GameType
+import com.peoplehub.core.domain.model.Interest
+import com.peoplehub.core.domain.util.GameProjection
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class GroupAnswersTest {
+    private val pair = GroupCard.Pair("qq-001", "Cibo", "Pizza", "Sushi")
+    private val other = GroupCard.Pair("qq-002", "Cibo", "Dolce", "Salato")
+    private val gift = GroupCard.Gift("rg-001", "Un concerto")
+    private val trait = GroupCard.Trait("pm-001", "Carattere", "ti fa ridere")
+    private val clue =
+        GroupCard.Portrait(GameType.INDIZI, "in-001", "Rituali", "Cosa bevi?", "Bevanda", listOf("Tè", "Acqua", "Caffè"))
+    private val priority = clue.copy(game = GameType.PRIORITA, id = "pr-001")
+    private val answer = GroupAnswer(1, pair.id, "b", 123L, null, null)
+    private val host = GroupPlayer("host", "Andrea", 0, 2, emptyList())
+    private val guest = GroupPlayer("p01", "Lollo", 500, 1, listOf(answer))
+    private val result = GroupResult(pair.game, 500L, listOf(host, guest))
+
+    private fun mapped(
+        card: GroupCard,
+        real: String,
+        guess: String? = null,
+        outcome: GameOutcome? = null,
+    ): GameAnswer {
+        val vote = GroupAnswer(1, card.id, real, 123L, guess, outcome)
+        val player = guest.copy(answers = listOf(vote))
+        val final = GroupResult(card.game, 500L, listOf(player, host))
+        GroupAnswers.validate(final, card.game, listOf(card.id), 1, listOf(card))
+        return GroupAnswers.build("game", "person", card.game, player, listOf(card)).single()
+    }
+
+    @Test
+    fun `a guest without a guess gets the canonical answer and a stable person-specific UUID`() {
+        val saved = mapped(pair, "b")
+        assertEquals(
+            GameAnswer(
+                id = "0639bfc3-e568-3544-acdf-eea7fddcb8aa",
+                personId = "person",
+                sessionId = "game",
+                game = GameType.QUESTO_QUELLO,
+                itemId = "qq-001",
+                category = "Cibo",
+                prompt = "Pizza o Sushi?",
+                real = "b",
+                guess = null,
+                outcome = null,
+                fact = "Sushi più di Pizza",
+                at = 123L,
+                mode = "group",
+            ),
+            saved,
+        )
+        assertEquals(saved, mapped(pair, "b"))
+        assertNotEquals(saved.id, GroupAnswers.build("game", "other", pair.game, guest, listOf(pair)).single().id)
+        assertNotEquals(saved.id, mapped(other, "b").id)
+        assertEquals(listOf(Interest("🎲 Cibo", "Sushi più di Pizza")), GameProjection.project(emptyList(), listOf(saved)))
+    }
+
+    @Test
+    fun `never writes host answers or missing votes`() {
+        val andrea = host.copy(answers = listOf(answer))
+        assertTrue(GroupAnswers.build("game", "person", pair.game, andrea, listOf(pair)).isEmpty())
+        val silent = guest.copy(answers = emptyList())
+        assertTrue(GroupAnswers.build("game", "person", pair.game, silent, listOf(pair)).isEmpty())
+    }
+
+    @Test
+    fun `both match and miss are retained and portrait facts follow canonical option order`() {
+        val hit = mapped(clue, "1", "1", GameOutcome.MATCH)
+        assertEquals("Cosa bevi?", hit.prompt)
+        assertEquals("Bevanda: Acqua", hit.fact)
+        assertEquals("1", hit.guess)
+        assertEquals(GameOutcome.MATCH, hit.outcome)
+        val miss = mapped(pair, "a", "b", GameOutcome.MISS)
+        assertEquals("Pizza più di Sushi", miss.fact)
+        assertEquals("b", miss.guess)
+        assertEquals(GameOutcome.MISS, miss.outcome)
+        val close = mapped(priority, "2,0", "2,1", GameOutcome.CLOSE)
+        assertEquals("Bevanda: Caffè → Tè", close.fact)
+        assertEquals("2,1", close.guess)
+        assertEquals(GameOutcome.CLOSE, close.outcome)
+        assertEquals(GameOutcome.MISS, mapped(priority, "0,2", "2,0", GameOutcome.MISS).outcome)
+    }
+
+    @Test
+    fun `gifts and traits keep indifferent votes without projecting a fact`() {
+        assertEquals("Regali", mapped(gift, "yes").category)
+        assertEquals("Sì: Un concerto", mapped(gift, "yes", "no", GameOutcome.MISS).fact)
+        assertEquals("No: Un concerto", mapped(gift, "no", "maybe", GameOutcome.CLOSE).fact)
+        assertNull(mapped(gift, "maybe", "maybe", GameOutcome.MATCH).fact)
+        val plus = mapped(trait, "piu", "indiff", GameOutcome.CLOSE)
+        assertEquals("Partner · Carattere", plus.category)
+        assertEquals("Una persona ti fa ridere. Per te è un punto in più o in meno?", plus.prompt)
+        assertEquals("Più: ti fa ridere", plus.fact)
+        assertEquals("Meno: ti fa ridere", mapped(trait, "meno", "piu", GameOutcome.MISS).fact)
+        assertNull(mapped(trait, "indiff", "meno", GameOutcome.CLOSE).fact)
+    }
+
+    @Test
+    fun `rejects free text and non-canonical indices on either side of the prediction`() {
+        val cases =
+            mapOf(
+                pair to listOf("Pizza", "B", ""),
+                gift to listOf("si"),
+                trait to listOf("più"),
+                clue to listOf("3", "0,1", "01", "-1", "+0"),
+                priority to listOf("0", "0,0", "2, 1", "1,3", "1,0,2"),
+            )
+        cases.forEach { (card, invalid) ->
+            invalid.forEach { code ->
+                assertThrows(IllegalArgumentException::class.java) { mapped(card, code) }
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) { mapped(priority, "0,1", "0,0", GameOutcome.CLOSE) }
+        assertThrows(IllegalArgumentException::class.java) { mapped(clue, "0", "bad", GameOutcome.MISS) }
+    }
+
+    @Test
+    fun `a prediction and a coherent outcome must appear together`() {
+        assertThrows(IllegalArgumentException::class.java) { mapped(pair, "a", "a") }
+        assertThrows(IllegalArgumentException::class.java) { mapped(pair, "a", null, GameOutcome.MISS) }
+        assertThrows(IllegalArgumentException::class.java) { mapped(pair, "a", "b", GameOutcome.CLOSE) }
+        assertThrows(IllegalArgumentException::class.java) { mapped(trait, "piu", "meno", GameOutcome.CLOSE) }
+        assertThrows(IllegalArgumentException::class.java) { mapped(priority, "0,1", "0,2", GameOutcome.MATCH) }
+        assertThrows(IllegalArgumentException::class.java) { mapped(gift, "maybe", "yes", GameOutcome.MISS) }
+    }
+
+    private fun validate(
+        final: GroupResult = result,
+        ids: List<String> = listOf(pair.id, other.id),
+        round: Int = 1,
+    ) = GroupAnswers.validate(final, pair.game, ids, round, listOf(pair, other))
+
+    @Test
+    fun `manual early end can leave known unused cards but no future answers`() {
+        validate()
+        val second = answer.copy(round = 2, itemId = other.id)
+        val withSecond = result.copy(players = listOf(host, guest.copy(answers = listOf(second))))
+        validate(withSecond, round = 2)
+        assertThrows(IllegalArgumentException::class.java) { validate(withSecond) }
+        assertThrows(IllegalArgumentException::class.java) { validate(ids = listOf(other.id, pair.id)) }
+        assertThrows(IllegalArgumentException::class.java) { validate(ids = listOf(pair.id, pair.id)) }
+        assertThrows(IllegalArgumentException::class.java) { validate(ids = listOf(pair.id, "unknown")) }
+        assertThrows(IllegalArgumentException::class.java) { validate(result.copy(game = GameType.ALBUM)) }
+        assertThrows(IllegalArgumentException::class.java) { validate(result.copy(endedAt = 122L)) }
+        assertThrows(IllegalArgumentException::class.java) { validate(round = 0) }
+    }
+
+    @Test
+    fun `validates all seats before saving anyone including host and unlinked guests`() {
+        val prediction = answer.copy(guess = "a", outcome = GameOutcome.MISS)
+        val protagonist = guest.copy(answers = listOf(prediction))
+        val otherGuest = protagonist.copy(pid = "p02", rank = 3, points = 0)
+        val invalid =
+            listOf(
+                listOf(guest),
+                listOf(host, guest.copy(pid = "p20")),
+                listOf(host, guest.copy(rank = 2)),
+                listOf(host, guest.copy(name = "A\nB")),
+                listOf(host, guest.copy(answers = listOf(answer, answer))),
+                listOf(host, protagonist, otherGuest),
+                listOf(host, guest, otherGuest.copy(pid = guest.pid)),
+                listOf(host.copy(answers = listOf(prediction)), guest),
+            )
+        invalid.forEach { players ->
+            assertThrows(IllegalArgumentException::class.java) { validate(result.copy(players = players)) }
+        }
+        validate(result.copy(players = listOf(host, guest, otherGuest)))
+    }
+}

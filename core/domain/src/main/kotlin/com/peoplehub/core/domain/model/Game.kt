@@ -41,8 +41,7 @@ enum class GameOutcome(
 }
 
 /**
- * One card played in a game. Games are played in person on the user's phone: the person answers
- * first (hidden), then the user guesses, then both are revealed.
+ * One card answered by a person, on the same phone or in a group game.
  *
  * @property id the `gameAnswers` document id (a UUID); empty for an answer not stored yet, which gets
  * one when it is saved.
@@ -50,13 +49,14 @@ enum class GameOutcome(
  * @property itemId the card's id in its deck, e.g. `"pm-042"`.
  * @property category the Italian category the card is projected under in the person's interests,
  * e.g. `"Cibo"` or `"Partner · Carattere"`.
- * @property prompt the text shown (already in the person's gender), kept for the history.
+ * @property prompt the canonical Italian prompt, with neutral wording for group play.
  * @property real the person's answer (a code such as `"a"` / `"piu"`, or free text), `null` when skipped.
- * @property guess the user's guess, `null` for the activities that have no guessing phase.
- * @property outcome how the guess matched, `null` for the activities without a guess.
+ * @property guess Andrea's prediction when he made one about this person.
+ * @property outcome how the guess matched. In a group game both fields are null without a prediction.
  * @property fact the text projected into the person's interests (e.g. `"Sushi più di Pizza"`); `null`
  * when the answer says nothing worth keeping there (an "indifferent" vote, a free-text answer).
  * @property at when the answer was given, epoch millis.
+ * @property mode `group` for a group game, absent for games played on a single phone.
  */
 data class GameAnswer(
     val id: String = "",
@@ -71,4 +71,5 @@ data class GameAnswer(
     val outcome: GameOutcome?,
     val fact: String?,
     val at: Long,
+    val mode: String? = null,
 )
