@@ -48,7 +48,11 @@ export function Avatar({
     highlight?: boolean
     className?: string
 }) {
-    const turn = (p.id.charCodeAt(0) * 83) % 360
+    const seed = Array.from(p.id).reduce((n, c) => n * 31 + c.charCodeAt(0), 0)
+    const turn = (seed * 83) % 360
+    const tint = highlight
+        ? 'var(--color-gold)'
+        : `color-mix(in srgb, var(--color-gold) ${(seed * 29) % 79}%, var(--color-paper))`
     return (
         <span
             aria-hidden
@@ -58,7 +62,7 @@ export function Avatar({
                 className,
             )}
             style={{
-                background: `linear-gradient(${turn}deg, var(--color-surface), color-mix(in srgb,var(--color-${highlight ? 'gold' : 'muted'}) 38%,var(--color-hi)))`,
+                background: `linear-gradient(${turn}deg, var(--color-surface), color-mix(in srgb,${tint} ${highlight ? 28 : 30 + ((seed * 7) % 16)}%,var(--color-hi)))`,
             }}
         >
             {Array.from(p.name)[0]?.toUpperCase()}
@@ -68,6 +72,23 @@ export function Avatar({
                 </span>
             )}
         </span>
+    )
+}
+// Inspired by Avatar Circles (21st.dev / dillionverma), with local monograms.
+export function AvatarStack({ players }: { players: Player[] }) {
+    const visible = players.slice(0, 3)
+    const extra = players.length - visible.length
+    return (
+        <div aria-hidden className="flex shrink-0 -space-x-3">
+            {visible.map((p) => (
+                <Avatar key={p.id} p={p} className="size-9 text-xl ring-2 ring-ink" />
+            ))}
+            {extra > 0 && (
+                <span className="relative grid size-9 place-items-center rounded-full bg-hi text-xs font-medium text-gold ring-2 ring-ink">
+                    +{extra}
+                </span>
+            )}
+        </div>
     )
 }
 export function RoundHeader({ view, timer = true }: { view: GameView; timer?: boolean }) {

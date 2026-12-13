@@ -141,6 +141,12 @@ export function Identify({ view, send }: ScreenProps) {
                               )
                             : t('Tocca il tuo nome per entrare.', 'Tap your name to join.')}
                     </p>
+                    <p className="text-sm text-muted">
+                        {t(
+                            'A fine round gli altri vedranno le tue risposte. Andrea potrà salvarle nell’app.',
+                            'Others will see your answers after each round. Andrea can save them in the app.',
+                        )}
+                    </p>
                 </Rise>
                 {custom ? (
                     <form
@@ -154,7 +160,7 @@ export function Identify({ view, send }: ScreenProps) {
                             className="glass min-h-14 w-full rounded-inner px-5 text-base"
                             aria-label={t('Nome', 'Name')}
                             placeholder={t('Nome o soprannome', 'Name or nickname')}
-                            maxLength={24}
+                            maxLength={32}
                             autoComplete="nickname"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
@@ -167,7 +173,7 @@ export function Identify({ view, send }: ScreenProps) {
                 ) : (
                     <div className="space-y-3">
                         {available.map((p, i) => (
-                            <Rise key={p.id} delay={i * 0.06}>
+                            <Rise key={p.id} delay={Math.min(i, 8) * 0.06}>
                                 <Button
                                     size="lg"
                                     variant="secondary"

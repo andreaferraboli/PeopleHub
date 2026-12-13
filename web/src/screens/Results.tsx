@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowDown, ArrowRight, ArrowUp, Check, Minus } from 'lucide-react'
-import { Avatar, Bar, Rise, RoundHeader } from '@/components/Stage'
+import { Avatar, AvatarStack, Bar, Rise, RoundHeader } from '@/components/Stage'
 import { Button } from '@/components/ui/button'
 import { RiveScene } from '@/animation/RiveScene'
 import { answerText } from '@/game/decks'
@@ -94,11 +94,7 @@ export function Reveal({ view }: ScreenProps) {
                     })}
                 </Rise>
                 <Rise delay={1} className="flex items-center gap-4">
-                    <div className="flex -space-x-3">
-                        {winners.map((p) => (
-                            <Avatar p={p} key={p.id} className="size-10 text-xl ring-2 ring-ink" />
-                        ))}
-                    </div>
+                    <AvatarStack players={winners} />
                     <div>
                         <p className="caps mb-1 text-muted">{t('Risposte esatte', 'Correct guesses')}</p>
                         {winners.map((p) => p.name).join(', ') ||
@@ -185,8 +181,8 @@ export function Ranking({ view }: ScreenProps) {
 
 export function Podium({ view, send }: ScreenProps) {
     const { t, points } = locale(view.lang)
-    const second = useStageDelay(800)
-    const first = useStageDelay(1600)
+    const second = useStageDelay(view.players.length > 2 ? 800 : 0)
+    const first = useStageDelay(view.players.length > 2 ? 1600 : 800)
     const sorted = standings(view)
     return (
         <>
@@ -203,6 +199,7 @@ export function Podium({ view, send }: ScreenProps) {
                 >
                     {[2, 1, 3].map((place) => {
                         const p = sorted[place - 1]
+                        if (!p) return null
                         const shown = place === 1 ? first : place === 2 ? second : true
                         return (
                             <div key={place} className="min-w-0 flex-1">

@@ -49,6 +49,8 @@ function Either({ card, choose }: ChoiceProps) {
 
 function Gift({ card, choose }: ChoiceProps) {
     const x = useMotionValue(0)
+    const y = useMotionValue(0)
+    const maybe = useTransform(y, [-80, -15], [1, 0])
     const reduced = useReducedMotion()
     const rotate = useTransform(x, [-150, 150], [-12, 12])
     const yes = useTransform(x, [15, 80], [0, 1])
@@ -60,7 +62,7 @@ function Gift({ card, choose }: ChoiceProps) {
                 dragSnapToOrigin
                 dragDirectionLock
                 dragMomentum={false}
-                style={{ x, rotate: reduced ? 0 : rotate, touchAction: 'none' }}
+                style={{ x, y, rotate: reduced ? 0 : rotate, touchAction: 'none' }}
                 onDragEnd={(_, info) => {
                     const { x, y } = info.offset
                     if (Math.abs(x) > Math.abs(y) && Math.abs(x) > 65) choose(x > 0 ? 'yes' : 'no')
@@ -68,6 +70,9 @@ function Gift({ card, choose }: ChoiceProps) {
                 }}
                 className="glass relative flex min-h-60 w-full max-w-sm cursor-grab flex-col items-center justify-center gap-5 rounded-hero bg-linear-to-b from-hi to-surface p-7 select-none active:cursor-grabbing"
             >
+                <motion.span style={{ opacity: maybe }} className="absolute top-4 text-gold">
+                    <HelpCircle size={32} />
+                </motion.span>
                 <motion.span style={{ opacity: no }} className="absolute top-4 left-4 text-gold">
                     <X size={32} />
                 </motion.span>
@@ -135,7 +140,7 @@ export function Choice({ view, send }: ScreenProps) {
     const gift = card.game === 'regali'
     const priority = card.game === 'priorita'
     const heading = guess
-        ? t(`Cosa ha scelto ${star.name}?`, `What did ${star.name} pick?`)
+        ? t(`Cosa ha risposto ${star.name}?`, `What did ${star.name} answer?`)
         : t('Rispondi per te', 'Your own pick')
     return (
         <>
@@ -153,10 +158,10 @@ export function Choice({ view, send }: ScreenProps) {
                         <h1>
                             {guess ? (
                                 <>
-                                    {t('Cosa ha scelto ', 'What did ')}
+                                    {t('Cosa ha risposto ', 'What did ')}
                                     <em>
                                         {star.name}
-                                        {t('?', ' pick?')}
+                                        {t('?', ' answer?')}
                                     </em>
                                 </>
                             ) : gift ? (
@@ -294,11 +299,11 @@ export function Waiting({ view }: ScreenProps) {
                     </p>
                     <h2>{answerText(view.cards[view.index], answer?.answer)}</h2>
                 </div>
-                <div className="flex w-full justify-evenly gap-1">
+                <div className="flex w-full flex-wrap justify-center gap-x-1 gap-y-4">
                     {roster.map((p) => (
                         <div
                             key={p.id}
-                            className="flex min-w-0 flex-1 flex-col items-center gap-2 text-xs"
+                            className="flex w-1/5 min-w-14 max-w-24 flex-col items-center gap-2 text-xs"
                         >
                             <Avatar
                                 p={p}
