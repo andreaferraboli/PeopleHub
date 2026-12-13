@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { cachedPlayer, loadPlayer } from '@/lib/preload'
+import { RIVE_ENABLED } from './config'
 import { MotionScene } from './MotionScene'
 
 export type Scene =
@@ -30,24 +31,22 @@ function SceneContent({ scene }: { scene: Scene }) {
         <div className="relative size-full">
             {status !== 'ready' && <MotionScene scene={scene} reduced={false} />}
             {player && status !== 'failed' && (
-                <div className="absolute inset-0" style={{ opacity: status === 'ready' ? 1 : 0 }}>
-                    <player.Player scene={scene} file={player.file} onStatus={setStatus} />
-                </div>
+                <player.Player scene={scene} file={player.file} onStatus={setStatus} />
             )}
         </div>
     )
 }
 
 /** Decorative layer. The screen owns the hit targets, timer and accessible labels. */
-export function RiveScene(props: Scene & { className?: string }) {
-    const reduced = useReducedMotion()
+export const RiveScene = memo(function RiveScene(props: Scene & { className?: string }) {
+    const reduced = Boolean(useReducedMotion())
     return (
         <div aria-hidden="true" className={props.className} style={{ pointerEvents: 'none' }}>
-            {reduced ? (
-                <MotionScene scene={props} reduced />
+            {!RIVE_ENABLED || reduced ? (
+                <MotionScene scene={props} reduced={reduced} />
             ) : (
                 <SceneContent key={props.name} scene={props} />
             )}
         </div>
     )
-}
+})

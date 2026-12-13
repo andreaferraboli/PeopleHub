@@ -2,13 +2,19 @@ package com.peoplehub.feature.games.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import com.peoplehub.core.domain.model.GameType
+import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.feature.games.R
 
 internal data class GameEntry(
@@ -54,8 +60,22 @@ internal fun GameArtwork(
     modifier: Modifier = Modifier,
     alignment: Alignment = Alignment.Center,
 ) {
+    val bitmap = GameAssets.rememberArtwork(artwork)
+    if (bitmap == null) {
+        // The cover can still be decoding after a cold start or a memory trim.
+        val colors = PeopleHubTheme.colors
+        val velvet = remember(colors) { Brush.radialGradient(listOf(colors.g5, colors.surface)) }
+        val spark = remember { starPath(4, 1f, 0.24f) }
+        Canvas(modifier) {
+            drawRect(velvet)
+            translate(center.x, center.y) {
+                scale(size.minDimension * 0.16f, Offset.Zero) { drawPath(spark, colors.g1) }
+            }
+        }
+        return
+    }
     Image(
-        bitmap = GameAssets.artwork(LocalContext.current, artwork),
+        bitmap = bitmap,
         alignment = alignment,
         contentDescription = null,
         contentScale = ContentScale.Crop,

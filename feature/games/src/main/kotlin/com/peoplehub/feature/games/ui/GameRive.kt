@@ -21,15 +21,19 @@ import com.peoplehub.core.ui.theme.PeopleHubTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 
+// Free exports include a splash watermark. Enable only with a splash-free .riv export.
+internal const val RIVE_ENABLED = false
+
 internal enum class GameIllustration(
     val artboard: String,
+    val durationMillis: Int,
     val finishTimeoutMillis: Long = 0,
 ) {
-    Countdown("Countdown", finishTimeoutMillis = 4_000L),
-    Lock("Lock", finishTimeoutMillis = 2_500L),
-    Flame("Flame"),
-    Gift("Gift"),
-    Miss("Miss"),
+    Countdown("Countdown", 2500, finishTimeoutMillis = 4_000L),
+    Lock("Lock", 900, finishTimeoutMillis = 2_500L),
+    Flame("Flame", 1667),
+    Gift("Gift", 1400),
+    Miss("Miss", 1050),
 }
 
 private const val PLAY_TIMELINE = "Play"
@@ -46,27 +50,39 @@ internal fun GameRive(
     onFinished: (() -> Unit)? = null,
 ) {
     val animate = playing && !PeopleHubTheme.motion.reduced
+    if (!RIVE_ENABLED) {
+        GameMotion(illustration, modifier, animate, onFinished)
+        return
+    }
     val finished by rememberUpdatedState(onFinished)
     key(illustration, animate) {
         val completion = remember { CompletableDeferred<Unit>() }
         val listener = remember { PlaybackListener(completion) }
 
+        val gameFile = GameAssets.rememberAnimations { completion.complete(Unit) }
+        val loaded = gameFile != null
+
         if (animate && onFinished != null) {
-            LaunchedEffect(Unit) {
-                withTimeoutOrNull(illustration.finishTimeoutMillis) { completion.await() }
+            LaunchedEffect(loaded) {
+                // The timeout covers a stalled playback, not loading the file. A load
+                // failure completes the deferred, so this never waits forever.
+                if (loaded) {
+                    withTimeoutOrNull(illustration.finishTimeoutMillis) { completion.await() }
+                } else {
+                    completion.await()
+                }
                 finished?.invoke()
             }
         }
 
+        if (gameFile == null) {
+            GameMotion(illustration, modifier, animate = false)
+            return@key
+        }
         AndroidView(
             modifier = modifier,
             factory = { context ->
-                val gameFile = GameAssets.animations(context)
                 DecorativeRiveView(context).apply {
-                    if (gameFile == null) {
-                        completion.complete(Unit)
-                        return@apply
-                    }
                     if (animate && onFinished != null) registerListener(listener)
                     try {
                         setRiveFile(
@@ -76,6 +92,14 @@ internal fun GameRive(
                             autoplay = animate,
                             fit = Fit.CONTAIN,
                         )
+                        // Rive 10.3.2 retains each new artboard in File.dependencies AND
+                        // in the controller. Leave its lifetime with the controller so a
+                        // process-wide File doesn't accumulate every card ever displayed.
+                        // This relies on Rive 10.3.2 refcount internals (NativeObject.dependencies,
+                        // RefCount.release): recheck it whenever the rive dependency is bumped.
+                        controller.activeArtboard?.let { board ->
+                            if (gameFile.dependencies.remove(board)) board.release()
+                        }
                     } catch (error: RiveException) {
                         Log.e("GameRive", "Unable to load ${illustration.artboard}", error)
                         completion.complete(Unit)

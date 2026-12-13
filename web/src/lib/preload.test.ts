@@ -5,10 +5,25 @@ import { cachedPlayer, loadPlayer, preloadGameAssets } from './preload'
 
 afterEach(() => {
     vi.unstubAllGlobals()
+    vi.doUnmock('@/animation/config')
+    vi.resetModules()
     RuntimeLoader.setWasmBinary(null)
 })
 
-it('loads fonts but leaves Rive idle with reduced motion', () => {
+it('does not request animation assets even with full motion when disabled', () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) })
+    vi.stubGlobal('document', { fonts: [] })
+    expect(preloadGameAssets()).toBeNull()
+    expect(loadPlayer()).toBeNull()
+    expect(cachedPlayer()).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
+})
+
+it('loads fonts but leaves enabled Rive idle with reduced motion', async () => {
+    vi.doMock('@/animation/config', () => ({ RIVE_ENABLED: true }))
+    const { preloadGameAssets } = await import('./preload')
     const load = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) })
     vi.stubGlobal('document', { fonts: [{ load }, { load }] })
@@ -17,6 +32,8 @@ it('loads fonts but leaves Rive idle with reduced motion', () => {
 })
 
 it('imports the local Rive file once and keeps it alive between Wrapped cards', async () => {
+    vi.doMock('@/animation/config', () => ({ RIVE_ENABLED: true }))
+    const { cachedPlayer, loadPlayer, preloadGameAssets } = await import('./preload')
     const binary = await readFile('node_modules/@rive-app/canvas-lite/rive.wasm')
     RuntimeLoader.setWasmBinary(Uint8Array.from(binary).buffer)
     const bytes = await readFile('../feature/games/src/main/res/raw/peoplehub_group.riv')

@@ -34,7 +34,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -67,20 +69,22 @@ fun FlipCard(
     back: @Composable BoxScope.() -> Unit,
 ) {
     val reduced = PeopleHubTheme.motion.reduced
-    val rotation by animateFloatAsState(
-        targetValue = if (flipped) 180f else 0f,
-        animationSpec = if (reduced) tween(0) else spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessVeryLow),
-        label = "flip",
-    )
+    val rotation =
+        animateFloatAsState(
+            targetValue = if (flipped) 180f else 0f,
+            animationSpec = if (reduced) tween(0) else spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessVeryLow),
+            label = "flip",
+        )
+    val frontVisible by remember(rotation) { derivedStateOf { rotation.value <= 90f } }
     Box(
         modifier =
             modifier.graphicsLayer {
-                rotationY = rotation
+                rotationY = rotation.value
                 cameraDistance = 14f * density
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (rotation <= 90f) {
+        if (frontVisible) {
             front()
         } else {
             Box(
@@ -342,15 +346,13 @@ fun SegmentProgress(
                     Modifier
                         .weight(1f)
                         .height(6.dp)
-                        .background(c.track, CircleShape),
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(fill)
-                        .height(6.dp)
-                        .background(accent, CircleShape),
-                )
-            }
+                        .background(c.track, CircleShape)
+                        .drawBehind {
+                            val width = size.width * fill.coerceIn(0f, 1f)
+                            val radius = minOf(width, size.height) / 2f
+                            drawRoundRect(accent, size = Size(width, size.height), cornerRadius = CornerRadius(radius))
+                        },
+            )
         }
     }
 }

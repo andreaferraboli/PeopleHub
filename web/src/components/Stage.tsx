@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from 'motion/react'
 import { Check, Sparkle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
@@ -15,16 +14,10 @@ export function Rise({
     className?: string
     delay?: number
 }) {
-    const reduced = useReducedMotion()
     return (
-        <motion.div
-            className={className}
-            initial={reduced ? false : { y: 16, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.55, delay, ease: [0.2, 0.8, 0.2, 1] }}
-        >
+        <div className={cn('rise', className)} style={{ animationDelay: delay + 's' }}>
             {children}
-        </motion.div>
+        </div>
     )
 }
 export function Brand() {
@@ -139,14 +132,11 @@ export function RoundHeader({ view, timer = true }: { view: GameView; timer?: bo
     )
 }
 export function Bar({ percent, accent = true }: { percent: number; accent?: boolean }) {
-    const reduced = useReducedMotion()
     return (
         <div className="h-2 overflow-hidden rounded-full bg-track">
-            <motion.div
-                className={cn('h-full rounded-full', accent ? 'bg-gold' : 'bg-muted')}
-                initial={reduced ? false : { width: 0 }}
-                animate={{ width: percent + '%' }}
-                transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
+            <div
+                className={cn('bar-fill h-full rounded-full', accent ? 'bg-gold' : 'bg-muted')}
+                style={{ width: percent + '%' }}
             />
         </div>
     )

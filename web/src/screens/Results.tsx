@@ -32,12 +32,18 @@ export function Reveal({ view }: ScreenProps) {
               : t('Non stavolta', 'Not this time')
     return (
         <>
-            {star && <RiveScene name="RevealBurst" correct={correct} className="overlay z-10" />}
             <RoundHeader view={view} timer={false} />
             <div className="my-auto space-y-6 py-6">
                 {star ? (
                     <div className="flex flex-col items-center gap-3 text-center">
-                        <Avatar p={star} highlight className="size-16 text-3xl" />
+                        <div className="relative">
+                            <Avatar p={star} highlight className="size-16 text-3xl" />
+                            <RiveScene
+                                name="RevealBurst"
+                                correct={correct}
+                                className="absolute -top-6 -right-14 size-24"
+                            />
+                        </div>
                         <p className="caps text-muted">
                             {star.name} · {t('La risposta', 'The answer')}
                         </p>
@@ -236,7 +242,7 @@ export function Podium({ view, send }: ScreenProps) {
                         return (
                             <div key={place} className="min-w-0 flex-1">
                                 {shown && (
-                                    <Rise className="flex flex-col items-center">
+                                    <Rise className="podium-entry flex flex-col items-center">
                                         {place === 1 && (
                                             <RiveScene name="Crown" className="-mb-1 size-16" />
                                         )}
