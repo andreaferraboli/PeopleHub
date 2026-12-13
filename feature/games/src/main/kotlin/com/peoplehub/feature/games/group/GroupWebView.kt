@@ -41,6 +41,8 @@ internal fun GroupWebView(session: GroupSession, model: GroupViewModel) {
                     settings.apply {
                         javaScriptEnabled = true
                         domStorageEnabled = true
+                        // Honor Hosting's immutable /assets/ responses. The pinned HTML stays no-store.
+                        cacheMode = WebSettings.LOAD_DEFAULT
                         allowFileAccess = false
                         allowContentAccess = false
                         mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW

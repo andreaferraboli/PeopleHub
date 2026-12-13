@@ -1,5 +1,6 @@
-import { lazy, Suspense, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
+import { cachedPlayer, loadPlayer } from '@/lib/preload'
 import { MotionScene } from './MotionScene'
 
 export type Scene =
@@ -11,33 +12,42 @@ export type Scene =
     | { name: 'Badge'; kind: number }
     | { name: 'Crown' | 'JoinPop' | 'Spotlight' | 'Confetti' }
 
-// Don't request the runtime at all in builds without peoplehub_group.riv.
-const Player = __GROUP_RIVE__
-    ? lazy(() => import('./RivePlayer').catch(() => ({ default: () => <></> })))
-    : null
-
 function SceneContent({ scene }: { scene: Scene }) {
     const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
-    const reduced = useReducedMotion()
-    if (!Player || !__GROUP_RIVE__ || reduced || status === 'failed') {
-        return <MotionScene scene={scene} reduced={!!reduced} />
-    }
+    const [player, setPlayer] = useState(cachedPlayer)
+    useEffect(() => {
+        if (player) return
+        let active = true
+        void loadPlayer()?.then((assets) => {
+            if (active) setPlayer(assets)
+        })
+        return () => {
+            active = false
+        }
+    }, [player])
 
     return (
         <div className="relative size-full">
-            {status === 'loading' && <MotionScene scene={scene} reduced={false} />}
-            <Suspense fallback={null}>
-                <Player scene={scene} src={__GROUP_RIVE__} onStatus={setStatus} />
-            </Suspense>
+            {status !== 'ready' && <MotionScene scene={scene} reduced={false} />}
+            {player && status !== 'failed' && (
+                <div className="absolute inset-0" style={{ opacity: status === 'ready' ? 1 : 0 }}>
+                    <player.Player scene={scene} file={player.file} onStatus={setStatus} />
+                </div>
+            )}
         </div>
     )
 }
 
 /** Decorative layer. The screen owns the hit targets, timer and accessible labels. */
 export function RiveScene(props: Scene & { className?: string }) {
+    const reduced = useReducedMotion()
     return (
         <div aria-hidden="true" className={props.className} style={{ pointerEvents: 'none' }}>
-            <SceneContent key={props.name} scene={props} />
+            {reduced ? (
+                <MotionScene scene={props} reduced />
+            ) : (
+                <SceneContent key={props.name} scene={props} />
+            )}
         </div>
     )
 }

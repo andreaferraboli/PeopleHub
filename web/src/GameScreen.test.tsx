@@ -15,6 +15,18 @@ describe.each(['it', 'en'] as const)('static screen rendering in %s', (lang) => 
             expect(html).not.toContain('NaN')
         }
     })
+    it.each(['names', 'custom'] as const)('explains answer visibility on %s', async (phase) => {
+        const view = await preview(lang, 'regali', phase, false)
+        const notice =
+            lang === 'it'
+                ? 'A fine round gli altri vedranno le tue risposte.'
+                : 'Others will see your answers after each round.'
+        for (const live of [false, true]) {
+            const html = render({ ...view, live })
+            expect(html).toContain('>' + notice + '</p>')
+            expect(html).not.toMatch(/salvar|save them/i)
+        }
+    })
     it('only shows host controls to the host', async () => {
         for (const host of [false, true])
             expect(render(await preview(lang, 'regali', 'lobby', host)).includes('<nav')).toBe(host)

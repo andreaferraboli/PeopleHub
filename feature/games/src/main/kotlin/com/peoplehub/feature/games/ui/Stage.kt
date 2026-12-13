@@ -30,7 +30,8 @@ import kotlin.math.sin
  * gradients.
  */
 @Composable
-fun GamesTheme(content: @Composable () -> Unit) {
+fun GamesTheme(preloadRive: Boolean = false, content: @Composable () -> Unit) {
+    GameAssets.Preload(includeAnimations = preloadRive)
     PeopleHubTheme(darkTheme = true, content = content)
 }
 

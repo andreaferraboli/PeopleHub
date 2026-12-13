@@ -160,8 +160,8 @@ export function Identify({ view, send }: ScreenProps) {
                     </p>
                     <p className="text-sm text-muted">
                         {t(
-                            'A fine round gli altri vedranno le tue risposte. Andrea potrà salvarle nell’app.',
-                            'Others will see your answers after each round. Andrea can save them in the app.',
+                            'A fine round gli altri vedranno le tue risposte.',
+                            'Others will see your answers after each round.',
                         )}
                     </p>
                     {view.notice === 'taken' && (

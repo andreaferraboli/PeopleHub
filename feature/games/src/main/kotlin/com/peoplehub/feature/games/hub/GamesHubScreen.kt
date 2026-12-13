@@ -9,7 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -49,8 +48,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -110,7 +107,7 @@ fun GamesHubScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val query by viewModel.searchQuery.collectAsStateWithLifecycle()
-    GamesTheme {
+    GamesTheme(preloadRive = true) {
         val c = PeopleHubTheme.colors
         GameBackdrop(accent = c.glowStrong) {
             Scaffold(
@@ -245,10 +242,8 @@ private fun GamesHero() {
                 .border(1.dp, c.hi, VellutoShapes.CardLarge),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Image(
-            painter = painterResource(R.drawable.games_hero),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
+        GameArtwork(
+            artwork = R.drawable.games_hero,
             alignment = Alignment.CenterEnd,
             modifier = Modifier.matchParentSize(),
         )

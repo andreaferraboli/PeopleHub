@@ -1,10 +1,6 @@
 import { useEffect } from 'react'
-import { Fit, Layout, RuntimeLoader, useRive } from '@rive-app/react-canvas-lite'
-import wasm from '@rive-app/canvas-lite/rive.wasm?url'
+import { EventType, Fit, Layout, type RiveFile, useRive } from '@rive-app/react-canvas-lite'
 import type { Scene } from './RiveScene'
-
-RuntimeLoader.setWasmUrl(wasm)
-RuntimeLoader.setWasmFallbackUrl(null)
 
 const cover = new Layout({ fit: Fit.Cover })
 const contain = new Layout({ fit: Fit.Contain })
@@ -38,14 +34,14 @@ function binding(scene: Scene): Binding {
 
 type PlayerProps = {
     scene: Scene
-    src: string
+    file: RiveFile
     onStatus: (status: 'ready' | 'failed') => void
 }
 
-export default function RivePlayer({ scene, src, onStatus }: PlayerProps) {
+export default function RivePlayer({ scene, file, onStatus }: PlayerProps) {
     const { name } = scene
     const { rive, RiveComponent } = useRive({
-        src,
+        riveFile: file,
         artboard: name,
         stateMachine: 'Main',
         autoplay: false,
@@ -91,11 +87,23 @@ export default function RivePlayer({ scene, src, onStatus }: PlayerProps) {
             if (!rive.isPlaying) {
                 rive.play()
             }
-            onStatus('ready')
         } catch {
             onStatus('failed')
         }
     }, [rive, name, number, value, boolean, flag, trigger, onStatus])
+
+    // A loaded artboard can still be transparent at time zero. Wait for a timed frame
+    // after binding, without resubscribing on each TimerRing update.
+    useEffect(() => {
+        if (!rive) return
+        const firstFrame = ({ data }: { data?: unknown }) => {
+            if (typeof data !== 'number' || data <= 0) return
+            rive.off(EventType.Advance, firstFrame)
+            onStatus('ready')
+        }
+        rive.on(EventType.Advance, firstFrame)
+        return () => rive.off(EventType.Advance, firstFrame)
+    }, [rive, onStatus])
 
     return <RiveComponent className="absolute inset-0 size-full" />
 }
