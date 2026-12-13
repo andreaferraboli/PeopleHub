@@ -6,8 +6,6 @@
     <string name="games_hub_pick_person">Who are you playing with?</string>
     <string name="games_hub_search">Search people</string>
     <string name="games_hub_change_person">Change person</string>
-    <string name="games_hub_no_people_title">Nobody to play with yet</string>
-    <string name="games_hub_no_people_desc">Add a person first, then come back to play.</string>
     <string name="games_hub_no_match">Nobody matches the search</string>
     <string name="games_back">Back</string>
     <string name="games_play_with">Play with %1$s</string>

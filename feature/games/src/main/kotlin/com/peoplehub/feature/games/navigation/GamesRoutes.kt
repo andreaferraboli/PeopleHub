@@ -36,10 +36,11 @@ data class GamePlayRoute(
 )
 
 /**
- * Registers the games: the hub ([GamesRoute]) and the game screens ([GamePlayRoute]).
+ * Registers the games: the hub ([GamesRoute]), group play ([GroupGameRoute]) and one-phone game screens ([GamePlayRoute]).
  *
  * @param onBack leaves the current games screen.
  * @param onPersonClick opens a person's profile.
+ * @param onGroup opens the group play flow ([GroupGameRoute]).
  * @param onPlay starts [GameType] with a person (the app navigates to [GamePlayRoute]).
  */
 fun NavGraphBuilder.gamesSection(

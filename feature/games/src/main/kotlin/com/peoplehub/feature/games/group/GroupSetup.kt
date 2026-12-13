@@ -226,10 +226,13 @@ private fun GuestList(
     }
 }
 
-// PeopleHub stores nicknames in firstName. Keep the surname private and never cut a surrogate pair.
-private fun Person.defaultAlias(): String {
-    val name = firstName.replace('\n', ' ').replace('\r', ' ').trim()
-    return name.take(name.offsetByCodePoints(0, minOf(NAME_LIMIT, name.codePointCount(0, name.length)))).trimEnd()
+// PeopleHub stores nicknames in firstName. Keep the surname private unless firstName is blank.
+private fun Person.defaultAlias(): String = sanitizeAlias(firstName.ifBlank { fullName }).trim()
+
+private fun sanitizeAlias(raw: String): String {
+    val singleLine = raw.replace('\n', ' ').replace('\r', ' ')
+    val count = singleLine.codePointCount(0, singleLine.length)
+    return if (count <= NAME_LIMIT) singleLine else singleLine.take(singleLine.offsetByCodePoints(0, NAME_LIMIT))
 }
 
 @Composable
@@ -253,11 +256,10 @@ private fun GuestEditor(
             ) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = {
-                        if (it.codePointCount(0, it.length) <= NAME_LIMIT && '\n' !in it && '\r' !in it) name = it
-                    },
+                    onValueChange = { name = sanitizeAlias(it) },
                     singleLine = true,
                     supportingText = { Text(stringResource(R.string.group_name_hint)) },
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 if (person != null) {
                     Text(stringResource(R.string.group_linked, person.fullName))

@@ -179,9 +179,10 @@ private fun ImportPersonDialog(
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(space.m)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = { name = it.replace('\n', ' ').replace('\r', ' ') },
                     label = { Text(stringResource(R.string.group_profile_name)) },
                     singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Text(stringResource(R.string.group_gender))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(space.s), verticalArrangement = Arrangement.spacedBy(space.s)) {

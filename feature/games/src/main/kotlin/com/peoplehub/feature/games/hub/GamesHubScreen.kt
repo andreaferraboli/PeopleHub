@@ -140,6 +140,14 @@ fun GamesHubScreen(
                                 title = stringResource(R.string.group_title),
                                 description = stringResource(R.string.group_intro),
                                 icon = VellutoIcons.Users,
+                                action = {
+                                    VellutoButton(
+                                        text = stringResource(R.string.group_create),
+                                        icon = VellutoIcons.Users,
+                                        style = VellutoButtonStyle.Soft,
+                                        onClick = onGroup,
+                                    )
+                                },
                             )
                         },
                         errorContent = { ErrorView(message = stringResource(R.string.games_load_error)) },

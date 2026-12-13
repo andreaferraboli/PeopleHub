@@ -2,6 +2,7 @@ package com.peoplehub.feature.games.group
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -52,6 +53,7 @@ internal fun GroupWebView(session: GroupSession, model: GroupViewModel) {
             onRelease = { view ->
                 view.removeJavascriptInterface(BRIDGE)
                 view.stopLoading()
+                (view.parent as? ViewGroup)?.removeView(view)
                 view.destroy()
             },
         )
@@ -108,7 +110,8 @@ private class ControllerClient(
 
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         val uri = request.url
-        if (uri.scheme != "https" || uri.encodedAuthority !in allowedHosts) return blocked()
+        val defaultHttps = uri.port == -1 || uri.port == 443
+        if (uri.scheme != "https" || uri.host !in allowedHosts || !defaultHttps) return blocked()
         if (!request.isForMainFrame) return null
         if (uri.toString() != expected || request.method != "GET") return blocked()
         val response =
@@ -127,7 +130,12 @@ private class ControllerClient(
             connection.instanceFollowRedirects = false
             connection.connectTimeout = 15_000
             connection.readTimeout = 15_000
-            if (connection.responseCode != 200 || connection.contentType?.substringBefore(';') != "text/html") return blocked()
+            val contentType =
+                connection.contentType
+                    ?.substringBefore(';')
+                    ?.trim()
+                    ?.lowercase()
+            if (connection.responseCode != 200 || contentType != "text/html") return blocked()
             val bytes = connection.inputStream.use { it.readBytes() }
             val headers =
                 mapOf(

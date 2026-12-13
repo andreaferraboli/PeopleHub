@@ -114,6 +114,7 @@ internal class GroupViewModel
                     fail(EXPIRED)
                     // Hand expired games to the same cleanup used on the next launch.
                     runCatching { withTimeoutOrNull(30_000L) { games.recover() } }
+                        .onFailure { if (it is CancellationException) throw it }
                 }
             when (games.stage(session).first()) {
                 GroupStage.LOBBY -> {
@@ -137,6 +138,7 @@ internal class GroupViewModel
 
         fun cancelLobby() {
             val lobby = step as? GroupStep.Lobby ?: return
+            expiry?.cancel()
             transition {
                 games.cancelLobby(lobby.session)
                 current.value = UiState.Empty
@@ -179,6 +181,7 @@ internal class GroupViewModel
                 viewModelScope.launch {
                     val review =
                         runCatching { withTimeoutOrNull(30_000L) { readResult(session, decks::groupCards) } }
+                            .onFailure { if (it is CancellationException) throw it }
                             .getOrNull()
                     if (review != null && hostedSession == session) {
                         prepared = review
@@ -193,6 +196,7 @@ internal class GroupViewModel
                 if (prepared != null || games.stage(session).first() == GroupStage.ENDED) {
                     recap(session)
                 } else {
+                    expiry?.cancel()
                     current.value = UiState.Empty
                 }
             }
@@ -204,9 +208,14 @@ internal class GroupViewModel
             save(review, null)
         }
 
-        fun continueImport() {
+        fun continueImport(importing: Boolean = true) {
             val recap = step as? GroupStep.Recap ?: return
-            current.value = if (recap.review.remaining.isEmpty()) UiState.Empty else UiState.Success(recap.copy(importing = true))
+            current.value =
+                when {
+                    !importing -> UiState.Success(recap.copy(importing = false))
+                    recap.review.remaining.isEmpty() -> UiState.Empty
+                    else -> UiState.Success(recap.copy(importing = true))
+                }
         }
 
         fun decide(decision: GroupDecision) {
@@ -218,7 +227,15 @@ internal class GroupViewModel
             val people = getPeople(PeopleFilter()).first()
             val saved = importGame(review, people.mapTo(mutableSetOf()) { it.id }, decision)
             if (saved.remaining.isEmpty()) expiry?.cancel()
-            val available = people.filter { !it.birthdayOnly && it.id !in saved.links.personIds.values }
+            val activeSeats =
+                saved.final.result.players
+                    .mapTo(mutableSetOf()) { it.pid }
+            val activeIds =
+                saved.links.personIds
+                    .filterKeys { it in activeSeats }
+                    .values
+                    .toSet()
+            val available = people.filter { !it.birthdayOnly && it.id !in activeIds }
             current.value = UiState.Success(GroupStep.Recap(saved, available, decision != null && saved.remaining.isNotEmpty()))
         }
 

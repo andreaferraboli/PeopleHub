@@ -53,7 +53,7 @@ internal fun GroupPeoplePicker(
     val ids = chosen.map { it.id }
     val found =
         remember(people, query) {
-            val words = searchKey(query).split(' ')
+            val words = searchKey(query).trim().split(Regex("\\s+")).filter(String::isNotEmpty)
             people.filter { person ->
                 val key = searchKey(person.fullName)
                 words.all { it in key }

@@ -17,7 +17,6 @@ import com.peoplehub.core.ui.components.TextAction
 import com.peoplehub.core.ui.components.UiStateContent
 import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.feature.games.R
-import com.peoplehub.feature.games.ui.GamesTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,26 +72,30 @@ fun GroupRecoveryPrompt(inGroup: Boolean, onResume: () -> Unit) {
         if (inGroup && !result.expired) {
             LaunchedEffect(result) { model.dismiss() }
         } else {
-            GamesTheme {
-                AlertDialog(
-                    onDismissRequest = model::dismiss,
-                    title = { Text(stringResource(R.string.group_title)) },
-                    text = { Text(stringResource(if (result.expired) R.string.group_expired else R.string.group_interrupted)) },
-                    confirmButton = {
-                        if (result.expired) {
-                            TextAction(stringResource(R.string.group_close), model::dismiss)
-                        } else {
-                            TextAction(stringResource(R.string.group_resume), onClick = {
-                                model.dismiss()
-                                onResume()
-                            })
-                        }
-                    },
-                    dismissButton = {
-                        if (!result.expired) TextAction(stringResource(R.string.group_later), model::dismiss)
-                    },
-                )
-            }
+            val canResume = !inGroup && result.session != null
+            AlertDialog(
+                onDismissRequest = model::dismiss,
+                title = { Text(stringResource(R.string.group_title)) },
+                text = { Text(stringResource(if (result.expired) R.string.group_expired else R.string.group_interrupted)) },
+                confirmButton = {
+                    if (canResume) {
+                        TextAction(stringResource(R.string.group_resume), onClick = {
+                            model.dismiss()
+                            onResume()
+                        })
+                    } else {
+                        TextAction(stringResource(R.string.group_close), model::dismiss)
+                    }
+                },
+                dismissButton = {
+                    if (canResume) {
+                        TextAction(
+                            stringResource(if (result.expired) R.string.group_close else R.string.group_later),
+                            model::dismiss,
+                        )
+                    }
+                },
+            )
         }
     }
 }

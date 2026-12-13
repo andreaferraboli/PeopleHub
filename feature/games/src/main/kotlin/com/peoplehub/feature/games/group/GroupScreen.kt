@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.peoplehub.core.domain.group.GroupSession
 import com.peoplehub.core.domain.usecase.GroupDecision
 import com.peoplehub.core.ui.components.EmptyView
 import com.peoplehub.core.ui.components.GlassIconButton
@@ -45,14 +46,19 @@ internal fun GroupScreen(onBack: () -> Unit, model: GroupViewModel = hiltViewMod
     val step = (state as? UiState.Success)?.data
     var leaving by rememberSaveable { mutableStateOf(false) }
     var cancelling by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(step is GroupStep.Lobby, step is GroupStep.Host) {
+        if (step !is GroupStep.Lobby) cancelling = false
+        if (step !is GroupStep.Lobby && step !is GroupStep.Host) leaving = false
+    }
     val back: () -> Unit = {
         when (step) {
             is GroupStep.Host -> if (step.ended) model.close(step.session) else leaving = true
             is GroupStep.Lobby -> leaving = true
+            is GroupStep.Recap -> if (step.importing) model.continueImport(importing = false) else onBack()
             else -> onBack()
         }
     }
-    BackHandler(enabled = step is GroupStep.Host || step is GroupStep.Lobby, onBack = back)
+    BackHandler(enabled = step.interceptsBack(), onBack = back)
     GamesTheme {
         GameBackdrop(accent = PeopleHubTheme.colors.glowSoft) {
             Scaffold(
@@ -79,12 +85,38 @@ internal fun GroupScreen(onBack: () -> Unit, model: GroupViewModel = hiltViewMod
                 }
             }
         }
-        if (cancelling && step is GroupStep.Lobby) {
-            ExitDialog(cancelLobby = true, onDismiss = { cancelling = false }, onConfirm = model::cancelLobby)
-        } else if (leaving && (step is GroupStep.Host || step is GroupStep.Lobby)) {
-            ExitDialog(cancelLobby = false, onDismiss = { leaving = false }) {
-                if (step is GroupStep.Host) model.close(step.session) else onBack()
-            }
+        GroupDialogs(
+            step = step,
+            leaving = leaving,
+            cancelling = cancelling,
+            onDismissLeaving = { leaving = false },
+            onDismissCancelling = { cancelling = false },
+            onCancelLobby = model::cancelLobby,
+            onCloseHost = model::close,
+            onBack = onBack,
+        )
+    }
+}
+
+private fun GroupStep?.interceptsBack(): Boolean =
+    this is GroupStep.Host || this is GroupStep.Lobby || (this is GroupStep.Recap && importing)
+
+@Composable
+private fun GroupDialogs(
+    step: GroupStep?,
+    leaving: Boolean,
+    cancelling: Boolean,
+    onDismissLeaving: () -> Unit,
+    onDismissCancelling: () -> Unit,
+    onCancelLobby: () -> Unit,
+    onCloseHost: (GroupSession) -> Unit,
+    onBack: () -> Unit,
+) {
+    if (cancelling && step is GroupStep.Lobby) {
+        ExitDialog(cancelLobby = true, onDismiss = onDismissCancelling, onConfirm = onCancelLobby)
+    } else if (leaving && (step is GroupStep.Host || step is GroupStep.Lobby)) {
+        ExitDialog(cancelLobby = false, onDismiss = onDismissLeaving) {
+            if (step is GroupStep.Host) onCloseHost(step.session) else onBack()
         }
     }
 }
@@ -117,7 +149,7 @@ private fun GroupContent(step: GroupStep, model: GroupViewModel, onCancel: () ->
                     onSkip = { model.decide(GroupDecision.Skip) },
                 )
             } else {
-                GroupRecap(result, review.links.saved.size, review.remaining.size, model::continueImport)
+                GroupRecap(result, review.links.saved.size, review.remaining.size) { model.continueImport() }
             }
         }
     }
@@ -135,7 +167,7 @@ private fun GroupError(reason: String, onRetry: () -> Unit) {
         title = stringResource(R.string.group_title),
         description = stringResource(message),
         icon = VellutoIcons.CircleAlert,
-        modifier = Modifier.verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         action = {
             VellutoButton(
                 text = stringResource(if (reason == GroupViewModel.EXPIRED) R.string.group_new_game else R.string.group_retry),
