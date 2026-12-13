@@ -119,6 +119,24 @@ it('allows lookup with auth, never lists games or codes, keeps users private', a
   }
 });
 
+it('requires Google sign-in under users/{uid} and blocks anonymous uids even on their own path', async () => {
+  const ownProfile = 'users/andrea/people/p1';
+  const anonProfile = 'users/alice/people/p1';
+  await env.withSecurityRulesDisabled(ctx => put(ctx.firestore(), anonProfile, { name: 'Seed' }));
+  await assertSucceeds(put(owner, ownProfile, { name: 'Andrea' }));
+  await assertSucceeds(get(owner, ownProfile));
+  await assertSucceeds(list(owner, 'users/andrea/people'));
+  await assertSucceeds(change(owner, ownProfile, { name: 'Andrea 2' }));
+  await assertSucceeds(remove(owner, ownProfile));
+  await assertFails(get(a, anonProfile));
+  await assertFails(list(a, 'users/alice/people'));
+  await assertFails(put(a, 'users/alice/people/p2', { name: 'Anon' }));
+  await assertFails(change(a, anonProfile, { name: 'Edited' }));
+  await assertFails(remove(a, anonProfile));
+  await assertFails(get(signedOut, anonProfile));
+  await assertFails(put(signedOut, 'users/alice/people/p2', { name: 'Out' }));
+});
+
 it('reserves the controller binding for owner and game progression for controller', async () => {
   await create();
   await put(owner, claims, { byUid: {} });
