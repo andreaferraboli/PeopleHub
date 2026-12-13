@@ -2,30 +2,30 @@
 
 @font-face {
     font-family: Geist;
-    src: url('../../core/ui/src/main/res/font/geist_regular.ttf');
+    src: url('./assets/fonts/geist_regular.woff2') format('woff2');
     font-display: swap;
 }
 @font-face {
     font-family: Geist;
     font-weight: 500;
-    src: url('../../core/ui/src/main/res/font/geist_medium.ttf');
+    src: url('./assets/fonts/geist_medium.woff2') format('woff2');
     font-display: swap;
 }
 @font-face {
     font-family: Geist;
     font-weight: 600 900;
-    src: url('../../core/ui/src/main/res/font/geist_semibold.ttf');
+    src: url('./assets/fonts/geist_semibold.woff2') format('woff2');
     font-display: swap;
 }
 @font-face {
     font-family: 'Instrument Serif';
-    src: url('../../core/ui/src/main/res/font/instrument_serif_regular.ttf');
+    src: url('./assets/fonts/instrument_serif_regular.woff2') format('woff2');
     font-display: swap;
 }
 @font-face {
     font-family: 'Instrument Serif';
     font-style: italic;
-    src: url('../../core/ui/src/main/res/font/instrument_serif_italic.ttf');
+    src: url('./assets/fonts/instrument_serif_italic.woff2') format('woff2');
     font-display: swap;
 }
 @theme {
