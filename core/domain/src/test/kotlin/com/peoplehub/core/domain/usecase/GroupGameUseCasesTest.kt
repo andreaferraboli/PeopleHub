@@ -153,4 +153,30 @@ class GroupGameUseCasesTest {
                 games.finish(session)
             }
         }
+
+    @Test
+    fun `an open-join guest can be linked to a person whose reserved slot never joined`() =
+        runTest {
+            val before =
+                GroupLinks(
+                    personIds = mapOf(silent.pid to "lorenzo", "p04" to "marco"),
+                    genders = mapOf("p04" to Gender.MALE),
+                    saved = setOf(silent.pid),
+                )
+            val marco = Person("marco", "Marco", "Verdi", gender = Gender.MALE)
+            val done = importGame(review.copy(links = before), setOf("lorenzo", "marco"), GroupDecision.Link(marco))
+            val expectedAfter =
+                GroupLinks(
+                    personIds = mapOf(silent.pid to "lorenzo", guest.pid to "marco"),
+                    genders = mapOf(guest.pid to Gender.MALE),
+                    saved = setOf(silent.pid),
+                )
+            assertEquals(setOf(silent.pid, guest.pid), done.links.saved)
+            assertTrue("p04" !in done.links.personIds)
+            coVerifySequence {
+                games.decide(session, before, expectedAfter, null)
+                games.save(session, guest.pid, "marco", match { it.single().personId == "marco" })
+                games.finish(session)
+            }
+        }
 }

@@ -14,6 +14,7 @@ import com.peoplehub.core.data.local.DeviceStore
 import com.peoplehub.core.data.mapping.DocumentMapper
 import com.peoplehub.core.domain.group.GroupLinks
 import com.peoplehub.core.domain.group.GroupResult
+import com.peoplehub.core.domain.group.GroupSetup
 import com.peoplehub.core.domain.model.GameAnswer
 import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.core.domain.model.Person
@@ -45,9 +46,11 @@ internal class GroupResults
                     .await()
             val roster = roster(root.reference)
             check(auth.currentUid() == owner)
+            val game = checkNotNull(GameType.fromKey(root.getString("game")))
+            require(game in GroupSetup.games)
             return GroupResultMapper.read(
                 data = checkNotNull(final.data),
-                game = checkNotNull(GameType.fromKey(root.getString("game"))),
+                game = game,
                 roster = roster,
                 createdAt = checkNotNull(root.getTimestamp("createdAt")),
                 endedAt = checkNotNull(root.getTimestamp("phaseStartedAt")),

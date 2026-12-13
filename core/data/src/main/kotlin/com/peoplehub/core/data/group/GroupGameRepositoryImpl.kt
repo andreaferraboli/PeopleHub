@@ -68,12 +68,12 @@ internal class GroupGameRepositoryImpl
                         val session = record.session(uid)
                         when {
                             stage == "cleanup" -> cleanup.schedule(session)
+                            stage == "setup" -> cleanup.deleteParents(record, uid, includeFinal = false)
                             cleanup.expired(session) -> {
                                 // A retry can open a fresh lobby while the blind deletes are still in flight.
-                                if (stage != "setup") expired = true
+                                expired = true
                                 finish(session)
                             }
-                            stage == "setup" -> cleanup.deleteParents(record, uid, includeFinal = false)
                             pending == null || session.expireAt < pending.expireAt -> pending = session
                         }
                     }
@@ -88,7 +88,10 @@ internal class GroupGameRepositoryImpl
             callbackFlow<DocumentSnapshot> {
                 val registration =
                     root(session).addSnapshotListener(MetadataChanges.INCLUDE) { doc, failure ->
-                        if (failure != null) close(failure)
+                        if (failure != null) {
+                            close(failure)
+                            return@addSnapshotListener
+                        }
                         if (doc != null && !doc.metadata.isFromCache && !doc.metadata.hasPendingWrites()) trySend(doc)
                     }
                 awaitClose { registration.remove() }
@@ -101,7 +104,10 @@ internal class GroupGameRepositoryImpl
             callbackFlow<List<DocumentSnapshot>> {
                 val registration =
                     root(session).collection("players").addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, failure ->
-                        if (failure != null) close(failure)
+                        if (failure != null) {
+                            close(failure)
+                            return@addSnapshotListener
+                        }
                         if (snapshot != null && !snapshot.metadata.isFromCache && !snapshot.metadata.hasPendingWrites()) {
                             trySend(snapshot.documents)
                         }
@@ -109,7 +115,10 @@ internal class GroupGameRepositoryImpl
                 awaitClose { registration.remove() }
             }.map { players ->
                 check(owner() == session.ownerUid)
-                players.map { LobbyGuest(it.id, requireNotNull(it.getString("name")), it.getString("uid") != null) }
+                players.map {
+                    require(it.id in seats)
+                    LobbyGuest(it.id, requireNotNull(it.getString("name")), it.getString("uid") != null)
+                }
             }.distinctUntilChanged()
 
         override suspend fun bind(session: GroupSession, uid: String): Boolean {
@@ -128,7 +137,7 @@ internal class GroupGameRepositoryImpl
         override suspend fun cancelLobby(session: GroupSession) {
             lifecycle.withLock {
                 val record = link(session).get(Source.SERVER).await()
-                check(record.session(session.ownerUid) == session)
+                check(!record.metadata.hasPendingWrites() && record.session(session.ownerUid) == session)
                 check(root(session).get(Source.SERVER).await().stageOf(session) == GroupStage.LOBBY)
                 cleanup.deleteParents(record, session.ownerUid, includeFinal = false)
             }
@@ -143,8 +152,10 @@ internal class GroupGameRepositoryImpl
             val ids = (game.get("itemIds") as List<*>).map { it as String }
             check(ids.size.toLong() == game.getLong("roundCount"))
             check(game.getLong("roundCount") == record.getLong("roundCount"))
+            val gameType = requireNotNull(GameType.fromKey(game.getString("game")))
+            require(gameType in GroupSetup.games)
             return GroupFinal(
-                game = requireNotNull(GameType.fromKey(game.getString("game"))),
+                game = gameType,
                 spicy = requireNotNull(game.getBoolean("spicy")),
                 itemIds = ids,
                 round = Math.toIntExact(requireNotNull(game.getLong("round"))),

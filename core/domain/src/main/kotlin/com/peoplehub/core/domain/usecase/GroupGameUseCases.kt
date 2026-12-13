@@ -91,12 +91,13 @@ class ImportGroupGameUseCase
                 require(links.personIds[pid] !in liveIds)
                 val created = (decision as? GroupDecision.Create)?.let { newPerson(it) }
                 if (created != null) live.add(created.id)
+                val activeSeats = result.players.mapTo(mutableSetOf()) { it.pid }
                 links =
                     when (decision) {
-                        is GroupDecision.Create -> GroupImport.link(links, pid, requireNotNull(created))
+                        is GroupDecision.Create -> GroupImport.link(links, pid, requireNotNull(created), activeSeats)
                         is GroupDecision.Link -> {
                             require(decision.person.id in liveIds)
-                            GroupImport.link(links, pid, decision.person)
+                            GroupImport.link(links, pid, decision.person, activeSeats)
                         }
                         GroupDecision.Skip -> GroupImport.skip(links, pid)
                     }

@@ -27,17 +27,25 @@ object GroupImport {
         require(links.skipped.all { it in guests && it !in links.personIds })
     }
 
-    /** Bind a new or existing person, discarding the previous person's gender on replacement. */
+    /**
+     * Bind a new or existing person, discarding the previous person's gender on replacement.
+     * When [activeSeats] is given, an unclaimed reservation for an absent seat may be released
+     * so the person can be linked to their open-join seat without violating 1:1 uniqueness.
+     */
     fun link(
         links: GroupLinks,
         pid: String,
         person: Person,
+        activeSeats: Set<String>? = null,
     ): GroupLinks {
         requirePending(links, pid)
         require(person.id.isNotBlank())
-        require(links.personIds.none { (slot, id) -> slot != pid && id == person.id })
-        val genders = person.gender?.let { links.genders + (pid to it) } ?: (links.genders - pid)
-        return links.copy(personIds = links.personIds + (pid to person.id), genders = genders)
+        val conflicts = links.personIds.filter { (slot, id) -> slot != pid && id == person.id }.keys
+        require(conflicts.all { activeSeats != null && it !in activeSeats })
+        val personIds = links.personIds - conflicts + (pid to person.id)
+        val cleared = links.genders - conflicts
+        val genders = person.gender?.let { cleared + (pid to it) } ?: (cleared - pid)
+        return links.copy(personIds = personIds, genders = genders)
     }
 
     /** Decline one guest, even if a stale binding to a deleted person still exists. */

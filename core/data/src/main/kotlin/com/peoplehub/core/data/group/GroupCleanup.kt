@@ -3,6 +3,7 @@ package com.peoplehub.core.data.group
 import android.util.Log
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Source
 import com.peoplehub.core.data.cloud.CloudAuth
 import com.peoplehub.core.data.di.DataScope
@@ -17,8 +18,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import java.time.Clock
 import javax.inject.Inject
+import javax.inject.Singleton
 
 /** Retains the private link and the parent until every nested write has been acknowledged. */
+@Singleton
 internal class GroupCleanup
     @Inject
     constructor(
@@ -37,9 +40,9 @@ internal class GroupCleanup
             scope.launch {
                 if (!lock.withLock { scheduled.add(session.id) }) return@launch
                 try {
-                    // Any final already existed when cleanup was acknowledged. Give it a full minute
-                    // even after a restart, independent of the phone's clock and any change to it.
-                    delay(60_000L)
+                    // Freshly ended games keep the final readable for at least a minute.
+                    // Already-expired games are blocked by Firestore rules anyway.
+                    if (clock.millis() < session.expireAt + GRACE_MILLIS) delay(GRACE_MILLIS)
                     repeat(3) { attempt ->
                         val failure = runCatching { clean(session) }.exceptionOrNull() ?: return@launch
                         if (failure !is Exception || failure is CancellationException) throw failure
@@ -58,12 +61,19 @@ internal class GroupCleanup
             val link = db.document("users/$owner/groupGameLinks/${session.id}").get(Source.SERVER).await()
             if (!link.exists()) return
             check(!link.metadata.hasPendingWrites() && link.session(owner) == session && link.getString("stage") == "cleanup")
+            val roundCount = Math.toIntExact(requireNotNull(link.getLong("roundCount")))
             if (expired(session)) {
-                deleteRounds(session, Math.toIntExact(requireNotNull(link.getLong("roundCount"))), blind = true)
+                deleteRounds(session, roundCount, blind = true)
             } else {
-                val root = db.document("groupGames/${session.id}").get(Source.SERVER).await()
-                check(root.stageOf(session) == GroupStage.ENDED)
-                deleteRounds(session, Math.toIntExact(requireNotNull(root.getLong("round"))), blind = false)
+                try {
+                    val root = db.document("groupGames/${session.id}").get(Source.SERVER).await()
+                    check(root.stageOf(session) == GroupStage.ENDED)
+                    deleteRounds(session, Math.toIntExact(requireNotNull(root.getLong("round"))), blind = false)
+                } catch (failure: FirebaseFirestoreException) {
+                    if (failure.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw failure
+                    // Phone clock lagged behind server expiry: fall back to deterministic blind cleanup.
+                    deleteRounds(session, roundCount, blind = true)
+                }
             }
             deleteParents(link, owner, includeFinal = true)
         }
@@ -99,5 +109,9 @@ internal class GroupCleanup
             batch.delete(game)
             batch.delete(link.reference)
             batch.commit().await()
+        }
+
+        private companion object {
+            const val GRACE_MILLIS = 60_000L
         }
     }

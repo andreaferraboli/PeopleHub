@@ -68,6 +68,19 @@ class GroupImportTest {
     }
 
     @Test
+    fun `linking an open-join guest releases an absent reservation for the same person`() {
+        val absentPerson = Person(id = "absent", firstName = "Marco", lastName = "Bianchi", gender = Gender.MALE)
+        val activeSeats = result.players.mapTo(mutableSetOf()) { it.pid }
+        val updated = GroupImport.link(links, unlinked.pid, absentPerson, activeSeats)
+        assertEquals("absent", updated.personIds[unlinked.pid])
+        assertTrue("p04" !in updated.personIds)
+        assertEquals(Gender.MALE, updated.genders[unlinked.pid])
+        assertThrows(IllegalArgumentException::class.java) {
+            GroupImport.link(links, unlinked.pid, person, activeSeats)
+        }
+    }
+
+    @Test
     fun `invalid private checkpoints cannot make an occupied seat disappear on recovery`() {
         val broken =
             listOf(
