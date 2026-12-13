@@ -25,6 +25,7 @@ fun RegaliScreen(
         description = stringResource(R.string.games_desc_regali),
         onExit = onExit,
         onOpenPerson = onOpenPerson,
+        requireGender = false,
         answerContent = { turn -> RegaliSwipeTurn(turn = turn, onAnswer = viewModel::onAnswer) },
         revealContent = { turn -> RegaliReveal(turn = turn, cards = turn.cards, onNext = viewModel::onNext) },
     )

@@ -3,12 +3,12 @@
     <string name="games_trentasei_deck">Mazzo</string>
     <string name="games_trentasei_classic">Classico</string>
     <string name="games_trentasei_bonus">Fuori copione</string>
-    <string name="games_trentasei_bonus_hint">24 domande su ricordi buffi, piccole manie e storie vere da indovinare.</string>
+    <string name="games_trentasei_bonus_hint">24 domande su serate, figuracce e battute che capite solo voi. Leggi la domanda agli amici e tieni per te la risposta.</string>
     <string name="games_trentasei_bonus_number">Fuori copione · Domanda %1$d</string>
     <!-- Setup -->
     <string name="games_trentasei_start_from">Riparti da</string>
     <string name="games_trentasei_set_option">Set %1$s</string>
-    <string name="games_trentasei_resume_hint">Le 36 domande chiedono tempo: fermatevi quando volete e la prossima volta riprendete dal set a cui eravate arrivati.</string>
+    <string name="games_trentasei_resume_hint">36 domande personali, anche su famiglia e lutto. Potete saltare una carta o riprendere da un altro set.</string>
     <plurals name="games_trentasei_count">
         <item quantity="one">%1$d domanda in questa partita</item>
         <item quantity="many">%1$d domande in questa partita</item>

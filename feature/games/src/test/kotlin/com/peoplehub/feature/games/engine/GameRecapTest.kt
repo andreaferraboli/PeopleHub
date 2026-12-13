@@ -149,7 +149,10 @@ class GameRecapTest {
 
         val recap = recapOf(TrentaseiRules, questions, s, Gender.MALE)
 
-        assertEquals(listOf(RecapCard(RecapPrompt.Text(TrentaseiNotes.shortQuestion(long)), text("La scuola"), text("Lo sport"))), recap.close)
+        assertEquals(
+            listOf(RecapCard(RecapPrompt.Text(TrentaseiNotes.shortQuestion(long)), text("La scuola"), text("Lo sport"))),
+            recap.close,
+        )
         val prompt = (recap.close.single().prompt as RecapPrompt.Text).text
         assertTrue(prompt.endsWith("…"))
         assertTrue(recap.matched.isEmpty())

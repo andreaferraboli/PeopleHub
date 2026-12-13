@@ -2,6 +2,7 @@ package com.peoplehub.feature.games.trentasei
 
 import com.peoplehub.feature.games.deck.DeckParser
 import com.peoplehub.feature.games.deck.TrentaseiQuestion
+import com.peoplehub.feature.games.play.GameSetup
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -106,7 +107,11 @@ class TrentaseiPlanTest {
         val deck = DeckParser.parseTrentasei(source).getOrThrow().questions
         val classic = TrentaseiPlan.cardsFrom(deck, startSet = 1)
         val bonus = TrentaseiPlan.cardsFrom(deck, startSet = TrentaseiPlan.BONUS_SET)
-        val numbers = (37..60).toList()
+        val numbers = (61..84).toList()
+        val previousBonus = (37..60).map { "q36-$it" }.toSet()
+
+        assertEquals(numbers.first(), TrentaseiPlan.FIRST_BONUS_NUMBER)
+        assertEquals(bonus, TrentaseiPlan.cardsFrom(deck, GameSetup().startSet, previousBonus))
 
         assertEquals((1..36).toList(), classic.map { it.number })
         assertEquals(numbers, bonus.map { it.number })

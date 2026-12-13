@@ -32,7 +32,7 @@ internal val GameEntries =
             R.string.games_name_album,
             R.string.games_desc_album,
             R.drawable.games_archive,
-            R.string.games_audience_family,
+            R.string.games_audience_friends,
         ),
         GameEntry(
             GameType.PRIORITA,

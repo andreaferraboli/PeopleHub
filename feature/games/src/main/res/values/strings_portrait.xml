@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="games_name_indizi">Hidden Clues</string>
-    <string name="games_desc_indizi">One situation, three plausible answers. Guess which one the other person would pick.</string>
-    <string name="games_name_album">Family Album</string>
-    <string name="games_desc_album">An object, a place or a tradition opens up a story you can share and keep.</string>
+    <string name="games_desc_indizi">What would the other player do in this situation? Guess which answer they picked.</string>
+    <string name="games_name_album">Memory Album</string>
+    <string name="games_desc_album">Old photos, trips and nicknames. Tell the stories and compare your versions of what happened.</string>
     <string name="games_name_priorita">Couples’ Compass</string>
-    <string name="games_desc_priorita">One person ranks two priorities in a shared situation and the other tries to predict the order.</string>
+    <string name="games_desc_priorita">What matters most to you as a couple? Rank your top two picks and let the other player guess.</string>
     <string name="games_audience_friends">Friends and family</string>
-    <string name="games_audience_family">For family</string>
     <string name="games_audience_couple">For couples</string>
     <string name="games_hub_decks">Choose a game</string>
     <string name="games_hub_score">Score in past challenges: %1$d%%</string>

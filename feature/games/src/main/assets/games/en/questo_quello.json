@@ -15,15 +15,15 @@
       "spicy": false
     },
     {
-      "id": "qq-002",
+      "id": "qq-146",
       "category": "Cibo",
       "a": {
-        "label": "Sweet",
-        "emoji": "🍰"
+        "label": "Late-night kebab",
+        "emoji": "🥙"
       },
       "b": {
-        "label": "Savory",
-        "emoji": "🧀"
+        "label": "Late-night pastry",
+        "emoji": "🥐"
       },
       "spicy": false
     },
@@ -41,15 +41,15 @@
       "spicy": false
     },
     {
-      "id": "qq-004",
+      "id": "qq-147",
       "category": "Cibo",
       "a": {
-        "label": "Pasta",
+        "label": "Carbonara",
         "emoji": "🍝"
       },
       "b": {
-        "label": "Rice",
-        "emoji": "🍚"
+        "label": "Margherita pizza",
+        "emoji": "🍕"
       },
       "spicy": false
     },
@@ -132,15 +132,15 @@
       "spicy": false
     },
     {
-      "id": "qq-011",
+      "id": "qq-148",
       "category": "Cibo",
       "a": {
-        "label": "Spicy",
+        "label": "Extra spicy",
         "emoji": "🌶️"
       },
       "b": {
-        "label": "Mild",
-        "emoji": "🥗"
+        "label": "Extra garlic",
+        "emoji": "🧄"
       },
       "spicy": false
     },
@@ -171,15 +171,15 @@
       "spicy": false
     },
     {
-      "id": "qq-014",
+      "id": "qq-149",
       "category": "Cibo",
       "a": {
-        "label": "Aperitivo",
-        "emoji": "🍹"
+        "label": "Starters for everyone",
+        "emoji": "🍟"
       },
       "b": {
-        "label": "Digestif",
-        "emoji": "🥃"
+        "label": "Dessert for everyone",
+        "emoji": "🍰"
       },
       "spicy": false
     },
@@ -249,15 +249,15 @@
       "spicy": false
     },
     {
-      "id": "qq-020",
+      "id": "qq-150",
       "category": "Viaggi",
       "a": {
-        "label": "Hot",
-        "emoji": "☀️"
+        "label": "Window seat",
+        "emoji": "🪟"
       },
       "b": {
-        "label": "Cold",
-        "emoji": "❄️"
+        "label": "Aisle seat",
+        "emoji": "👣"
       },
       "spicy": false
     },
@@ -353,15 +353,15 @@
       "spicy": false
     },
     {
-      "id": "qq-028",
+      "id": "qq-151",
       "category": "Weekend",
       "a": {
-        "label": "Sports",
-        "emoji": "🏃"
+        "label": "Soccer in the park",
+        "emoji": "⚽"
       },
       "b": {
-        "label": "Relaxing",
-        "emoji": "🧘"
+        "label": "Bowling night",
+        "emoji": "🎳"
       },
       "spicy": false
     },
@@ -379,15 +379,15 @@
       "spicy": false
     },
     {
-      "id": "qq-030",
+      "id": "qq-152",
       "category": "Weekend",
       "a": {
-        "label": "Flea market",
-        "emoji": "🛍️"
+        "label": "Local food festival",
+        "emoji": "🎡"
       },
       "b": {
-        "label": "Shopping mall",
-        "emoji": "🏬"
+        "label": "Theme park",
+        "emoji": "🎢"
       },
       "spicy": false
     },
@@ -408,11 +408,11 @@
       "id": "qq-032",
       "category": "Weekend",
       "a": {
-        "label": "Big crowd",
+        "label": "Big party",
         "emoji": "👯"
       },
       "b": {
-        "label": "Just a few people",
+        "label": "Small dinner",
         "emoji": "🕯️"
       },
       "spicy": false
@@ -496,15 +496,15 @@
       "spicy": false
     },
     {
-      "id": "qq-039",
+      "id": "qq-153",
       "category": "Musica",
       "a": {
-        "label": "Vinyl",
-        "emoji": "📀"
+        "label": "Sing karaoke",
+        "emoji": "🎤"
       },
       "b": {
-        "label": "Streaming",
-        "emoji": "📱"
+        "label": "Be the DJ",
+        "emoji": "🎧"
       },
       "spicy": false
     },
@@ -574,15 +574,15 @@
       "spicy": false
     },
     {
-      "id": "qq-045",
+      "id": "qq-154",
       "category": "Musica",
       "a": {
-        "label": "Playing",
-        "emoji": "🎹"
+        "label": "Electric guitar",
+        "emoji": "🎸"
       },
       "b": {
-        "label": "Listening",
-        "emoji": "👂"
+        "label": "Drums",
+        "emoji": "🥁"
       },
       "spicy": false
     },
@@ -613,14 +613,14 @@
       "spicy": false
     },
     {
-      "id": "qq-048",
+      "id": "qq-155",
       "category": "Film e serie",
       "a": {
-        "label": "Cinema",
+        "label": "Outdoor cinema",
         "emoji": "🍿"
       },
       "b": {
-        "label": "Couch",
+        "label": "Movie on the couch",
         "emoji": "🛋️"
       },
       "spicy": false
@@ -685,8 +685,8 @@
         "emoji": "💬"
       },
       "b": {
-        "label": "Dubbed",
-        "emoji": "🇮🇹"
+        "label": "Dubbing",
+        "emoji": "🎙️"
       },
       "spicy": false
     },
@@ -707,11 +707,11 @@
       "id": "qq-055",
       "category": "Film e serie",
       "a": {
-        "label": "Rewatching the classics",
+        "label": "Old favorite",
         "emoji": "🔁"
       },
       "b": {
-        "label": "Always something new",
+        "label": "Brand new movie",
         "emoji": "🆕"
       },
       "spicy": false
@@ -730,15 +730,15 @@
       "spicy": false
     },
     {
-      "id": "qq-057",
+      "id": "qq-156",
       "category": "Casa",
       "a": {
-        "label": "Minimal",
-        "emoji": "⚪"
+        "label": "Pool table",
+        "emoji": "🎱"
       },
       "b": {
-        "label": "Full of stuff",
-        "emoji": "🏺"
+        "label": "Foosball table",
+        "emoji": "⚽"
       },
       "spicy": false
     },
@@ -795,28 +795,28 @@
       "spicy": false
     },
     {
-      "id": "qq-062",
+      "id": "qq-157",
       "category": "Casa",
       "a": {
-        "label": "Open windows",
-        "emoji": "🪟"
+        "label": "Pizza oven",
+        "emoji": "🍕"
       },
       "b": {
-        "label": "Air conditioning",
-        "emoji": "❄️"
+        "label": "Grill",
+        "emoji": "🔥"
       },
       "spicy": false
     },
     {
-      "id": "qq-063",
+      "id": "qq-158",
       "category": "Casa",
       "a": {
-        "label": "Warm light",
-        "emoji": "💡"
+        "label": "Home theater",
+        "emoji": "🎬"
       },
       "b": {
-        "label": "White light",
-        "emoji": "🔦"
+        "label": "Home karaoke",
+        "emoji": "🎤"
       },
       "spicy": false
     },
@@ -850,11 +850,11 @@
       "id": "qq-066",
       "category": "Abitudini",
       "a": {
-        "label": "Morning person",
+        "label": "Up at dawn",
         "emoji": "🌅"
       },
       "b": {
-        "label": "Night owl",
+        "label": "Bed at dawn",
         "emoji": "🌙"
       },
       "spicy": false
@@ -886,27 +886,27 @@
       "spicy": false
     },
     {
-      "id": "qq-069",
+      "id": "qq-159",
       "category": "Abitudini",
       "a": {
-        "label": "Texts",
-        "emoji": "💬"
+        "label": "Phone call",
+        "emoji": "📞"
       },
       "b": {
-        "label": "Phone calls",
-        "emoji": "📞"
+        "label": "Video call",
+        "emoji": "📹"
       },
       "spicy": false
     },
     {
-      "id": "qq-070",
+      "id": "qq-160",
       "category": "Abitudini",
       "a": {
-        "label": "Voice messages",
+        "label": "One long voice note",
         "emoji": "🎙️"
       },
       "b": {
-        "label": "Written texts",
+        "label": "Twenty texts in a row",
         "emoji": "✍️"
       },
       "spicy": false
@@ -925,41 +925,41 @@
       "spicy": false
     },
     {
-      "id": "qq-072",
+      "id": "qq-161",
       "category": "Abitudini",
       "a": {
-        "label": "Morning shower",
-        "emoji": "🌅"
+        "label": "Up on the first alarm",
+        "emoji": "⏰"
       },
       "b": {
-        "label": "Evening shower",
-        "emoji": "🌙"
+        "label": "Five more minutes",
+        "emoji": "😴"
       },
       "spicy": false
     },
     {
-      "id": "qq-073",
+      "id": "qq-162",
       "category": "Abitudini",
       "a": {
-        "label": "Book",
+        "label": "Bedtime book",
         "emoji": "📖"
       },
       "b": {
-        "label": "Phone",
+        "label": "Bedtime videos",
         "emoji": "📱"
       },
       "spicy": false
     },
     {
-      "id": "qq-074",
+      "id": "qq-163",
       "category": "Abitudini",
       "a": {
-        "label": "Shopping list",
+        "label": "Weekly grocery run",
         "emoji": "🛒"
       },
       "b": {
-        "label": "Shop by instinct",
-        "emoji": "🤷"
+        "label": "Last-minute dinner",
+        "emoji": "🥡"
       },
       "spicy": false
     },
@@ -977,158 +977,158 @@
       "spicy": false
     },
     {
-      "id": "qq-076",
+      "id": "qq-164",
       "category": "Abitudini",
       "a": {
-        "label": "Lots of social media",
+        "label": "Post stories",
         "emoji": "📲"
       },
       "b": {
-        "label": "Little social media",
-        "emoji": "🌿"
+        "label": "Watch everyone else’s",
+        "emoji": "👀"
       },
       "spicy": false
     },
     {
-      "id": "qq-077",
+      "id": "qq-165",
       "category": "Carattere",
       "a": {
-        "label": "Introvert",
-        "emoji": "🤫"
+        "label": "Break the ice",
+        "emoji": "👋"
       },
       "b": {
-        "label": "Extrovert",
-        "emoji": "🎉"
+        "label": "Wait for an introduction",
+        "emoji": "😊"
       },
       "spicy": false
     },
     {
-      "id": "qq-078",
+      "id": "qq-166",
       "category": "Carattere",
       "a": {
-        "label": "Rational",
+        "label": "Think it through",
         "emoji": "🧠"
       },
       "b": {
-        "label": "Emotional",
-        "emoji": "🥹"
+        "label": "Trust my gut",
+        "emoji": "💓"
       },
       "spicy": false
     },
     {
-      "id": "qq-079",
+      "id": "qq-167",
       "category": "Carattere",
       "a": {
-        "label": "Optimist",
+        "label": "Trust my luck",
         "emoji": "😎"
       },
       "b": {
-        "label": "Realist",
-        "emoji": "🧐"
+        "label": "Have a backup plan",
+        "emoji": "📝"
       },
       "spicy": false
     },
     {
-      "id": "qq-080",
+      "id": "qq-168",
       "category": "Carattere",
       "a": {
-        "label": "Being the boss",
-        "emoji": "👑"
+        "label": "Plan the night",
+        "emoji": "📅"
       },
       "b": {
-        "label": "Following",
+        "label": "Go along with the plans",
         "emoji": "🤝"
       },
       "spicy": false
     },
     {
-      "id": "qq-081",
+      "id": "qq-169",
       "category": "Carattere",
       "a": {
-        "label": "Brave",
+        "label": "Go first",
         "emoji": "🦁"
       },
       "b": {
-        "label": "Cautious",
+        "label": "Watch others try first",
         "emoji": "🐢"
       },
       "spicy": false
     },
     {
-      "id": "qq-082",
+      "id": "qq-170",
       "category": "Carattere",
       "a": {
-        "label": "Talking",
+        "label": "Tell stories",
         "emoji": "🗣️"
       },
       "b": {
-        "label": "Listening",
+        "label": "Listen to stories",
         "emoji": "👂"
       },
       "spicy": false
     },
     {
-      "id": "qq-083",
+      "id": "qq-171",
       "category": "Carattere",
       "a": {
-        "label": "Ironic",
+        "label": "One-liner",
         "emoji": "😏"
       },
       "b": {
-        "label": "Serious",
-        "emoji": "🧐"
+        "label": "Impression",
+        "emoji": "🎭"
       },
       "spicy": false
     },
     {
-      "id": "qq-084",
+      "id": "qq-172",
       "category": "Carattere",
       "a": {
-        "label": "Competitive",
+        "label": "Play to win",
         "emoji": "🏆"
       },
       "b": {
-        "label": "Laid-back",
-        "emoji": "☮️"
+        "label": "Play for laughs",
+        "emoji": "😂"
       },
       "spicy": false
     },
     {
-      "id": "qq-085",
+      "id": "qq-173",
       "category": "Carattere",
       "a": {
-        "label": "Forgive right away",
+        "label": "Make up right away",
         "emoji": "🕊️"
       },
       "b": {
-        "label": "Hold your ground",
-        "emoji": "🪨"
+        "label": "Sleep on it",
+        "emoji": "⌛"
       },
       "spicy": false
     },
     {
-      "id": "qq-086",
+      "id": "qq-174",
       "category": "Carattere",
       "a": {
-        "label": "Dreamer",
-        "emoji": "🌠"
+        "label": "Plan surprises",
+        "emoji": "🎁"
       },
       "b": {
-        "label": "Down-to-earth",
-        "emoji": "🔧"
+        "label": "Figure them out early",
+        "emoji": "🔍"
       },
       "spicy": false
     },
     {
-      "id": "qq-087",
+      "id": "qq-175",
       "category": "Carattere",
       "a": {
-        "label": "Laughing at yourself",
+        "label": "Laugh it off",
         "emoji": "🤪"
       },
       "b": {
-        "label": "Never an embarrassing moment",
-        "emoji": "🎩"
+        "label": "Play it cool",
+        "emoji": "😎"
       },
       "spicy": false
     },
@@ -1224,28 +1224,28 @@
       "spicy": false
     },
     {
-      "id": "qq-095",
+      "id": "qq-176",
       "category": "Amore",
       "a": {
-        "label": "An \"I love you\" a day",
+        "label": "Daily “I love you”",
         "emoji": "💬"
       },
       "b": {
-        "label": "Few \"I love you\"s, but sincere",
+        "label": "Special occasion “I love you”",
         "emoji": "🎯"
       },
       "spicy": false
     },
     {
-      "id": "qq-096",
+      "id": "qq-177",
       "category": "Amore",
       "a": {
-        "label": "Fight and make up right away",
-        "emoji": "⚡"
+        "label": "Flirt by text",
+        "emoji": "💬"
       },
       "b": {
-        "label": "Cool off and talk later",
-        "emoji": "🧊"
+        "label": "Flirt in person",
+        "emoji": "👀"
       },
       "spicy": false
     },
@@ -1276,14 +1276,14 @@
       "spicy": true
     },
     {
-      "id": "qq-099",
+      "id": "qq-178",
       "category": "Piccante",
       "a": {
-        "label": "Morning",
+        "label": "Morning kisses",
         "emoji": "🌅"
       },
       "b": {
-        "label": "Night",
+        "label": "Goodnight kisses",
         "emoji": "🌙"
       },
       "spicy": true
@@ -1380,14 +1380,14 @@
       "spicy": true
     },
     {
-      "id": "qq-107",
+      "id": "qq-179",
       "category": "Piccante",
       "a": {
-        "label": "Hotel",
+        "label": "Night at a hotel",
         "emoji": "🏨"
       },
       "b": {
-        "label": "Your own place",
+        "label": "Night at home",
         "emoji": "🏡"
       },
       "spicy": true
@@ -1419,41 +1419,41 @@
       "spicy": true
     },
     {
-      "id": "qq-110",
+      "id": "qq-180",
       "category": "Cibo",
       "a": {
-        "label": "Mop up every drop",
-        "emoji": "🍝"
+        "label": "Eat the crust",
+        "emoji": "🍕"
       },
       "b": {
-        "label": "Save room for dessert",
-        "emoji": "🍮"
+        "label": "Leave the crust",
+        "emoji": "🍽️"
       },
       "spicy": false
     },
     {
-      "id": "qq-111",
+      "id": "qq-181",
       "category": "Cibo",
       "a": {
-        "label": "Fries to pinch",
-        "emoji": "🥔"
-      },
-      "b": {
-        "label": "Your own off-limits fries",
+        "label": "Shared fries",
         "emoji": "🍟"
       },
+      "b": {
+        "label": "Separate fries",
+        "emoji": "🛡️"
+      },
       "spicy": false
     },
     {
-      "id": "qq-112",
+      "id": "qq-182",
       "category": "Cibo",
       "a": {
-        "label": "Takeout leftovers for breakfast",
-        "emoji": "🥡"
+        "label": "Pineapple pizza",
+        "emoji": "🍍"
       },
       "b": {
-        "label": "Pancakes for dinner",
-        "emoji": "🥞"
+        "label": "Pizza with fries",
+        "emoji": "🍕"
       },
       "spicy": false
     },
@@ -1461,116 +1461,116 @@
       "id": "qq-113",
       "category": "Cibo",
       "a": {
-        "label": "One bite of everything",
+        "label": "Try everything",
         "emoji": "🥟"
       },
       "b": {
-        "label": "Seconds of the best dish",
+        "label": "Seconds of my favorite",
         "emoji": "🍲"
       },
       "spicy": false
     },
     {
-      "id": "qq-114",
+      "id": "qq-183",
       "category": "Weekend",
       "a": {
-        "label": "Flea-market treasure hunt",
-        "emoji": "🏚️"
+        "label": "Host the party",
+        "emoji": "🏠"
       },
       "b": {
-        "label": "Two hours in the same café",
-        "emoji": "☕"
+        "label": "Go to a friend’s party",
+        "emoji": "🎉"
       },
       "spicy": false
     },
     {
-      "id": "qq-115",
+      "id": "qq-184",
       "category": "Weekend",
       "a": {
-        "label": "Look for stones by the river",
-        "emoji": "🪨"
+        "label": "Escape room",
+        "emoji": "🧩"
       },
       "b": {
-        "label": "Browse museums for free",
-        "emoji": "🏛️"
+        "label": "Go-kart race",
+        "emoji": "🏎️"
       },
       "spicy": false
     },
     {
-      "id": "qq-116",
+      "id": "qq-185",
       "category": "Weekend",
       "a": {
-        "label": "A photo at every stop",
+        "label": "Capture every moment",
         "emoji": "📸"
       },
       "b": {
-        "label": "Keep only the ticket stubs",
-        "emoji": "🎟️"
+        "label": "Phones away",
+        "emoji": "📵"
       },
       "spicy": false
     },
     {
-      "id": "qq-117",
+      "id": "qq-186",
       "category": "Weekend",
       "a": {
-        "label": "A bike ride with no destination",
-        "emoji": "🚲"
+        "label": "Sunrise after a party",
+        "emoji": "🌅"
       },
       "b": {
-        "label": "Finish that project at home",
-        "emoji": "🛠️"
+        "label": "Breakfast after a lie-in",
+        "emoji": "🥐"
       },
       "spicy": false
     },
     {
-      "id": "qq-118",
+      "id": "qq-187",
       "category": "Abitudini",
       "a": {
-        "label": "Check off three easy tasks",
-        "emoji": "📋"
+        "label": "Reply instantly",
+        "emoji": "📨"
       },
       "b": {
-        "label": "Get the worst task out of the way",
-        "emoji": "🧗"
+        "label": "Reply three days later",
+        "emoji": "🕒"
       },
       "spicy": false
     },
     {
-      "id": "qq-119",
+      "id": "qq-188",
       "category": "Abitudini",
       "a": {
-        "label": "Fresh air first thing",
-        "emoji": "🪟"
+        "label": "Voice notes at 2×",
+        "emoji": "🎧"
       },
       "b": {
-        "label": "Warm socks first thing",
-        "emoji": "🧦"
+        "label": "Voice notes at 1×",
+        "emoji": "🔊"
       },
       "spicy": false
     },
     {
-      "id": "qq-120",
+      "id": "qq-189",
       "category": "Abitudini",
       "a": {
-        "label": "Bag ready by the door",
+        "label": "Pack for anything",
         "emoji": "🎒"
       },
       "b": {
-        "label": "Everything in your coat pockets",
+        "label": "Travel light",
         "emoji": "🧥"
       },
       "spicy": false
     },
     {
-      "id": "qq-121",
+      "id": "qq-190",
       "category": "Abitudini",
       "a": {
-        "label": "Use the last roll to the end",
-        "emoji": "🧻"
+        "label": "Charge at 50%",
+        "emoji": "🔋"
       },
       "b": {
-        "label": "Stock up before the last roll",
-        "emoji": "📦"
+        "label": "Charge at 1%",
+        "emoji": "🪫"
       },
       "spicy": false
     },
@@ -1578,142 +1578,142 @@
       "id": "qq-122",
       "category": "Carattere",
       "a": {
-        "label": "Ask for help at the first snag",
+        "label": "Ask for help",
         "emoji": "🤝"
       },
       "b": {
-        "label": "Figure out the snag yourself",
+        "label": "Work it out myself",
         "emoji": "🧩"
       },
       "spicy": false
     },
     {
-      "id": "qq-123",
+      "id": "qq-191",
       "category": "Carattere",
       "a": {
-        "label": "Make a joke about the slipup",
-        "emoji": "🧁"
+        "label": "Bluff",
+        "emoji": "🎭"
       },
       "b": {
-        "label": "Own the slipup and move on",
-        "emoji": "📣"
+        "label": "Call a bluff",
+        "emoji": "🕵️"
       },
       "spicy": false
     },
     {
-      "id": "qq-124",
+      "id": "qq-192",
       "category": "Carattere",
       "a": {
-        "label": "Guide someone who got lost",
-        "emoji": "🧭"
+        "label": "Be in the spotlight",
+        "emoji": "🎤"
       },
       "b": {
-        "label": "Show them the route on a map",
-        "emoji": "🗺️"
+        "label": "Work behind the scenes",
+        "emoji": "🎬"
       },
       "spicy": false
     },
     {
-      "id": "qq-125",
+      "id": "qq-193",
       "category": "Carattere",
       "a": {
-        "label": "Fix it wonky today",
-        "emoji": "🧵"
+        "label": "Win the trophy",
+        "emoji": "🏅"
       },
       "b": {
-        "label": "Wait for the right patch",
-        "emoji": "🪡"
+        "label": "Win the cash prize",
+        "emoji": "💸"
       },
       "spicy": false
     },
     {
-      "id": "qq-126",
+      "id": "qq-194",
       "category": "Viaggi",
       "a": {
-        "label": "The first bakery to open",
-        "emoji": "🥐"
+        "label": "Shared vacation house",
+        "emoji": "🏡"
       },
       "b": {
-        "label": "The last diner to close",
+        "label": "Private hotel room",
+        "emoji": "🏨"
+      },
+      "spicy": false
+    },
+    {
+      "id": "qq-195",
+      "category": "Viaggi",
+      "a": {
+        "label": "Beach at sunrise",
+        "emoji": "🌅"
+      },
+      "b": {
+        "label": "City at night",
         "emoji": "🌆"
       },
       "spicy": false
     },
     {
-      "id": "qq-127",
+      "id": "qq-196",
       "category": "Viaggi",
       "a": {
-        "label": "A landmark at dawn without crowds",
-        "emoji": "🗿"
+        "label": "Drive everyone",
+        "emoji": "🚗"
       },
       "b": {
-        "label": "A lively neighborhood at dusk",
-        "emoji": "🏮"
+        "label": "Pick the playlist",
+        "emoji": "🎶"
       },
       "spicy": false
     },
     {
-      "id": "qq-128",
+      "id": "qq-197",
       "category": "Viaggi",
       "a": {
-        "label": "Take the local bus through villages",
-        "emoji": "🚌"
+        "label": "Souvenir magnet",
+        "emoji": "🧲"
       },
       "b": {
-        "label": "An all-access metro pass",
-        "emoji": "🚇"
+        "label": "Local treat",
+        "emoji": "🍫"
       },
       "spicy": false
     },
     {
-      "id": "qq-129",
-      "category": "Viaggi",
-      "a": {
-        "label": "A postcard from the trip",
-        "emoji": "📮"
-      },
-      "b": {
-        "label": "Spices from the market",
-        "emoji": "🧂"
-      },
-      "spicy": false
-    },
-    {
-      "id": "qq-130",
+      "id": "qq-198",
       "category": "Musica",
       "a": {
-        "label": "Front row at the gig",
+        "label": "Front row standing",
         "emoji": "🎸"
       },
       "b": {
-        "label": "Watch from near the exit",
-        "emoji": "🎟️"
+        "label": "Reserved seat",
+        "emoji": "🪑"
       },
       "spicy": false
     },
     {
-      "id": "qq-131",
+      "id": "qq-199",
       "category": "Musica",
       "a": {
-        "label": "The cooking remix",
-        "emoji": "🧑‍🍳"
+        "label": "Off-key duet",
+        "emoji": "🎤"
       },
       "b": {
-        "label": "Quiet to hear the pan sizzle",
-        "emoji": "🔈"
+        "label": "Group dance",
+        "emoji": "💃"
       },
       "spicy": false
     },
     {
-      "id": "qq-132",
+      "id": "qq-200",
       "category": "Musica",
       "a": {
-        "label": "A song with every word understood",
-        "emoji": "🖊️"
+        "label": "Know every lyric",
+        "emoji": "📝"
       },
       "b": {
-        "label": "A tune to sing with made-up words",
-        "emoji": "🎹"
+        "label": "Make up the words",
+        "emoji": "🎵"
       },
       "spicy": false
     },
@@ -1721,11 +1721,11 @@
       "id": "qq-133",
       "category": "Musica",
       "a": {
-        "label": "An album with no skipping",
+        "label": "Full album",
         "emoji": "💽"
       },
       "b": {
-        "label": "One catchy chorus on repeat",
+        "label": "One song on repeat",
         "emoji": "🔁"
       },
       "spicy": false
@@ -1734,155 +1734,155 @@
       "id": "qq-134",
       "category": "Film e serie",
       "a": {
-        "label": "Go in without watching the trailer",
+        "label": "Go in blind",
         "emoji": "🎞️"
       },
       "b": {
-        "label": "Choose after three trailers",
+        "label": "Watch the trailer first",
         "emoji": "🎬"
       },
       "spicy": false
     },
     {
-      "id": "qq-135",
+      "id": "qq-201",
       "category": "Film e serie",
       "a": {
-        "label": "Show the monster in five minutes",
-        "emoji": "👾"
+        "label": "Horror in the dark",
+        "emoji": "😱"
       },
       "b": {
-        "label": "Only glimpse the monster at the end",
-        "emoji": "🌫️"
+        "label": "Solve a mystery together",
+        "emoji": "🕵️"
       },
       "spicy": false
     },
     {
-      "id": "qq-136",
+      "id": "qq-202",
       "category": "Film e serie",
       "a": {
-        "label": "Terrible movie, great commentary",
-        "emoji": "🌋"
+        "label": "Live commentary",
+        "emoji": "🗨️"
       },
       "b": {
-        "label": "Great movie, absolute silence",
+        "label": "Silence until the credits",
         "emoji": "🤫"
       },
       "spicy": false
     },
     {
-      "id": "qq-137",
+      "id": "qq-203",
       "category": "Film e serie",
       "a": {
-        "label": "Talk through the ending right away",
-        "emoji": "🗨️"
+        "label": "Guess the ending",
+        "emoji": "🕵️"
       },
       "b": {
-        "label": "A quiet walk after the credits",
-        "emoji": "🚶"
+        "label": "Get surprised by a twist",
+        "emoji": "🤯"
       },
       "spicy": false
     },
     {
-      "id": "qq-138",
+      "id": "qq-204",
       "category": "Casa",
       "a": {
-        "label": "A hallway bench for dropping things",
-        "emoji": "🚪"
+        "label": "Seaside terrace",
+        "emoji": "🌊"
       },
       "b": {
-        "label": "Every key on its own hook",
-        "emoji": "🧺"
+        "label": "Downtown penthouse",
+        "emoji": "🌇"
       },
       "spicy": false
     },
     {
-      "id": "qq-139",
+      "id": "qq-205",
       "category": "Casa",
       "a": {
-        "label": "A chair in the sun by the window",
-        "emoji": "🪟"
+        "label": "Guest room",
+        "emoji": "🛏️"
       },
       "b": {
-        "label": "A nook with a lamp and blanket",
-        "emoji": "🧶"
+        "label": "Huge kitchen",
+        "emoji": "🍽️"
       },
       "spicy": false
     },
     {
-      "id": "qq-140",
+      "id": "qq-206",
       "category": "Casa",
       "a": {
-        "label": "Mismatched pots on the windowsill",
-        "emoji": "🪴"
+        "label": "Backyard pool",
+        "emoji": "🏊"
       },
       "b": {
-        "label": "One enormous plant",
-        "emoji": "🌿"
+        "label": "Rooftop hot tub",
+        "emoji": "🫧"
       },
       "spicy": false
     },
     {
-      "id": "qq-141",
+      "id": "qq-207",
       "category": "Casa",
       "a": {
-        "label": "A drawer for mystery cables",
-        "emoji": "🧰"
+        "label": "Tidy up after the party",
+        "emoji": "🧹"
       },
       "b": {
-        "label": "A label on every cable",
-        "emoji": "🏷️"
+        "label": "Leave it for tomorrow",
+        "emoji": "😴"
       },
       "spicy": false
     },
     {
-      "id": "qq-142",
+      "id": "qq-208",
       "category": "Amore",
       "a": {
-        "label": "A pastry picked up on the way",
+        "label": "Breakfast date",
         "emoji": "🥐"
       },
       "b": {
-        "label": "Twenty minutes together by the window",
-        "emoji": "🪟"
+        "label": "Late-night date",
+        "emoji": "🌙"
       },
       "spicy": false
     },
     {
-      "id": "qq-143",
+      "id": "qq-209",
       "category": "Amore",
       "a": {
-        "label": "A thoughtful gift that fixes a problem",
-        "emoji": "🔧"
+        "label": "Practical gift",
+        "emoji": "🎁"
       },
       "b": {
-        "label": "A little gift just for the laugh",
-        "emoji": "🪩"
+        "label": "Funny gift",
+        "emoji": "😂"
       },
       "spicy": false
     },
     {
-      "id": "qq-144",
+      "id": "qq-210",
       "category": "Amore",
       "a": {
-        "label": "Make up a tradition today",
-        "emoji": "🛋️"
-      },
-      "b": {
-        "label": "Recreate a photo from years ago",
+        "label": "Recreate the first photo",
         "emoji": "📷"
       },
+      "b": {
+        "label": "Repeat the first date",
+        "emoji": "🍽️"
+      },
       "spicy": false
     },
     {
-      "id": "qq-145",
+      "id": "qq-211",
       "category": "Amore",
       "a": {
-        "label": "An hour cooking in aprons together",
+        "label": "Cook together",
         "emoji": "🍝"
       },
       "b": {
-        "label": "Each with a book on the couch",
-        "emoji": "📚"
+        "label": "Order takeout",
+        "emoji": "🥡"
       },
       "spicy": false
     }

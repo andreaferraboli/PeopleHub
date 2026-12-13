@@ -82,9 +82,9 @@ private fun StartSetPicker(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PeopleHubTheme.spacing.sm)) {
         CapsLabel(text = stringResource(R.string.games_trentasei_deck))
         SegmentedPill(
-            options = listOf(stringResource(R.string.games_trentasei_classic), stringResource(R.string.games_trentasei_bonus)),
-            selectedIndex = if (bonus) 1 else 0,
-            onSelect = { onSelect(if (it == 1) TrentaseiPlan.BONUS_SET else classicSet) },
+            options = listOf(stringResource(R.string.games_trentasei_bonus), stringResource(R.string.games_trentasei_classic)),
+            selectedIndex = if (bonus) 0 else 1,
+            onSelect = { onSelect(if (it == 0) TrentaseiPlan.BONUS_SET else classicSet) },
         )
         if (!bonus) {
             CapsLabel(text = stringResource(R.string.games_trentasei_start_from))
@@ -112,7 +112,7 @@ private fun StartSetPicker(
 @Composable
 internal fun questionLabel(card: TrentaseiQuestion): String =
     if (card.set == TrentaseiPlan.BONUS_SET) {
-        stringResource(R.string.games_trentasei_bonus_number, card.number - TrentaseiPlan.CLASSIC_QUESTION_COUNT)
+        stringResource(R.string.games_trentasei_bonus_number, card.number - TrentaseiPlan.FIRST_BONUS_NUMBER + 1)
     } else {
         stringResource(R.string.games_trentasei_question_number, card.number, TrentaseiRules.roman(card.set))
     }

@@ -57,7 +57,9 @@ class GameRulesTest {
         assertEquals("Più: ti fa ridere", PiuMenoRules.fact(pm, "piu"))
         assertEquals("Meno: ti fa ridere", PiuMenoRules.fact(pm, "meno"))
         assertNull(PiuMenoRules.fact(pm, "indiff"))
-        assertEquals("Partner · Carattere", PiuMenoRules.category(pm))
+        assertEquals("Più o meno · Carattere", PiuMenoRules.category(pm))
+        assertEquals("Partner · Romanticismo", PiuMenoRules.category(pm.copy(category = "Romanticismo")))
+        assertEquals("Partner · Piccante", PiuMenoRules.category(pm.copy(category = "Piccante", spicy = true)))
         assertEquals("Il tuo fidanzato ti fa ridere", PiuMenoRules.prompt(pm, Gender.FEMALE))
     }
 
