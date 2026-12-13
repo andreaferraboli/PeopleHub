@@ -43,11 +43,20 @@ data class GroupReview(
     val cards: List<GroupCard>,
     val links: GroupLinks = final.links,
     val skippedCards: Set<String> = emptySet(),
+    val liveIds: Set<String> = emptySet(),
 ) {
-    /** Guests still needing an explicit decision, after saving every live link. */
+    /** Guests still needing work (live links waiting to save first, then explicit decisions). */
     val remaining: List<GroupPlayer>
-        get() = GroupImport.pending(final.result, links, emptySet())
+        get() = GroupImport.pending(final.result, links, liveIds)
 }
+
+/**
+ * Raised when an import decision targets a seat already linked to a live person whose answers
+ * still need saving. Extends [IllegalArgumentException] so stale-link checks stay consistent while
+ * callers can retry the save instead of surfacing a generic error.
+ */
+class PendingLinkedGuestException(val pid: String) :
+    IllegalArgumentException("Seat $pid is already linked to a live person and needs saving")
 
 /** Validate the entire result before saving even the first person's answers. */
 class ReadGroupResultUseCase
@@ -92,9 +101,14 @@ class ImportGroupGameUseCase
             if (decision == null) {
                 games.beginImport(session)
             } else {
-                val pid = review.remaining.first().pid
+                val target =
+                    GroupImport.pending(result, links, liveIds).firstOrNull()
+                        ?: throw IllegalArgumentException("No pending guests to decide")
                 // Never replace a live reservation with a decision made against a stale directory.
-                require(links.personIds[pid] !in liveIds)
+                if (links.personIds[target.pid] in liveIds) {
+                    throw PendingLinkedGuestException(target.pid)
+                }
+                val pid = target.pid
                 val created = (decision as? GroupDecision.Create)?.let { newPerson(it) }
                 if (created != null) live.add(created.id)
                 val activeSeats = result.players.mapTo(mutableSetOf()) { it.pid }
@@ -115,7 +129,7 @@ class ImportGroupGameUseCase
                 games.save(session, player.pid, personId, answers)
                 links = links.copy(saved = links.saved + player.pid)
             }
-            return review.copy(links = links).also {
+            return review.copy(links = links, liveIds = live.toSet()).also {
                 if (it.remaining.isEmpty()) games.finish(session)
             }
         }

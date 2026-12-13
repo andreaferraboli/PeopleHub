@@ -16,6 +16,7 @@ import com.peoplehub.core.domain.usecase.GetPeopleUseCase
 import com.peoplehub.core.domain.usecase.GroupDecision
 import com.peoplehub.core.domain.usecase.GroupReview
 import com.peoplehub.core.domain.usecase.ImportGroupGameUseCase
+import com.peoplehub.core.domain.usecase.PendingLinkedGuestException
 import com.peoplehub.core.domain.usecase.ReadGroupResultUseCase
 import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.feature.games.deck.DeckSource
@@ -225,7 +226,15 @@ internal class GroupViewModel
 
         private suspend fun save(review: GroupReview, decision: GroupDecision?) {
             val people = getPeople(PeopleFilter()).first()
-            val saved = importGame(review, people.mapTo(mutableSetOf()) { it.id }, decision)
+            val liveIds = people.mapTo(mutableSetOf()) { it.id }
+            val saved =
+                try {
+                    importGame(review, liveIds, decision)
+                } catch (_: PendingLinkedGuestException) {
+                    // A seat is already linked to a live person (e.g. a prior save failed or the
+                    // directory caught up): retry saving live links instead of failing generically.
+                    importGame(review, liveIds, decision = null)
+                }
             if (saved.remaining.isEmpty()) expiry?.cancel()
             val activeSeats =
                 saved.final.result.players

@@ -210,4 +210,18 @@ class GroupGameUseCasesTest {
                 games.finish(session)
             }
         }
+
+    @Test
+    fun `a decision while a live-linked guest still needs saving raises a specific error and retrying saves it`() =
+        runTest {
+            val failed = runCatching { importGame(review, setOf("lorenzo"), GroupDecision.Skip) }
+            val error = failed.exceptionOrNull()
+            assertTrue(error is PendingLinkedGuestException)
+            assertEquals(silent.pid, (error as PendingLinkedGuestException).pid)
+
+            val retried = importGame(review, setOf("lorenzo"), decision = null)
+            assertEquals(setOf(silent.pid), retried.links.saved)
+            assertEquals(listOf(guest), retried.remaining)
+            assertEquals(setOf("lorenzo"), retried.liveIds)
+        }
 }
