@@ -12,6 +12,7 @@ import com.google.firebase.firestore.MemoryCacheSettings
 import com.peoplehub.core.data.cloud.CloudAuth
 import com.peoplehub.core.data.cloud.CloudStore
 import com.peoplehub.core.data.cloud.FirestoreCloudStore
+import com.peoplehub.core.data.group.GroupGameRepositoryImpl
 import com.peoplehub.core.data.local.DeviceDataStore
 import com.peoplehub.core.data.local.DeviceStore
 import com.peoplehub.core.data.local.LocalMedia
@@ -28,6 +29,7 @@ import com.peoplehub.core.domain.repository.BackupRepository
 import com.peoplehub.core.domain.repository.CheckInRepository
 import com.peoplehub.core.domain.repository.EventRepository
 import com.peoplehub.core.domain.repository.GameAnswerRepository
+import com.peoplehub.core.domain.repository.GroupGameRepository
 import com.peoplehub.core.domain.repository.PeopleRepository
 import com.peoplehub.core.domain.repository.ReminderRepository
 import com.peoplehub.core.domain.repository.ReminderStateRepository
@@ -72,6 +74,10 @@ internal abstract class DataBindingsModule {
     @Binds
     @Singleton
     abstract fun bindGameAnswerRepository(impl: GameAnswerRepositoryImpl): GameAnswerRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindGroupGameRepository(impl: GroupGameRepositoryImpl): GroupGameRepository
 
     @Binds
     @Singleton

@@ -149,7 +149,12 @@ class DocumentMapperTest {
 
         assertEquals("piu_meno", doc["game"])
         assertEquals("close", doc["outcome"])
+        assertFalse(doc.containsKey("mode"))
         assertEquals(answer, DocumentMapper.gameAnswerFromDoc(CloudDoc("g-1", doc)))
+        val group = answer.copy(mode = "group", guess = null, outcome = null)
+        val groupDoc = DocumentMapper.gameAnswerToDoc(group)
+        assertEquals("group", groupDoc["mode"])
+        assertEquals(group, DocumentMapper.gameAnswerFromDoc(CloudDoc("g-1", groupDoc)))
         assertNull(DocumentMapper.gameAnswerFromDoc(CloudDoc("g-2", doc - "personId")))
         assertNull(DocumentMapper.gameAnswerFromDoc(CloudDoc("g-3", doc + ("game" to "poker"))))
         val activity = DocumentMapper.gameAnswerFromDoc(CloudDoc("g-4", doc + mapOf("guess" to null, "outcome" to null, "fact" to null)))

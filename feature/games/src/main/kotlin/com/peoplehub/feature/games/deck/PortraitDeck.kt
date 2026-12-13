@@ -15,4 +15,5 @@ data class PortraitCard(
     val prompt: String,
     val subject: String,
     val options: List<String> = emptyList(),
+    val spicy: Boolean = false,
 )

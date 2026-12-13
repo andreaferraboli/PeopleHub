@@ -6,9 +6,10 @@ their interests, and significant personal events with elapsed/remaining day coun
 
 **All data lives only in Cloud Firestore** (project `peoplehub-af26`, under the signed-in Google
 account): the app reads and writes it directly, keeps no local database and has nothing to sync, so a
-new install signs in and finds everything. The phone keeps only photos (with a small id -> file map)
+new install signs in and finds everything. The phone keeps photos (with a small id -> file map)
 and device preferences. Without a signed-in account the app shows the sign-in screen and nothing else.
-The other network use is the GitHub Releases self-updater. No analytics. See "Cloud data" below.
+Group play adds temporary shared rooms and a Firebase Hosting WebView with its own persistent
+anonymous session. The updater checks GitHub Releases. No analytics. See "Games" and "Cloud data" below.
 
 ## Stack
 
@@ -37,11 +38,11 @@ The other network use is the GitHub Releases self-updater. No analytics. See "Cl
 :app                  Hilt app, MainActivity (sign-in gate), type-safe NavHost, bottom nav, Dashboard +
                       Settings, sign-in screen, WorkManager workers, AlarmManager scheduler,
                       BroadcastReceivers, app DI (Clock)
-:core:domain   (JVM)  Models, repository interfaces, use cases, pure date math, deep-link constants
+:core:domain   (JVM)  Models, repository interfaces, use cases, date math, deep links, group results and import decisions
 :core:data            Firestore repositories (CloudStore + snapshot listeners), document mapping,
                       in-memory search and outing grouping, Firebase Auth, device DataStores (photo
                       map, preferences, sweep bookkeeping), one-off cleanup of the old Room database;
-                      the only module with Firebase dependencies
+                      group lobby, imports and cleanup, the only module with Android Firebase dependencies
 :core:ui              Compose theme (Velluto, see DESIGN.md), design-system components, icons, scenes, UiState
 :core:notifications   Notification channels + PeopleHubNotifier + action constants
 :core:dataio   (JVM)  JSON (kotlinx.serialization) + CSV import/export, DTOs, mappers
@@ -52,8 +53,8 @@ The other network use is the GitHub Releases self-updater. No analytics. See "Cl
 :feature:reminders    Per-person relationship reminders: list (filter, pause, done, delete), add/edit
                       (every field, next occurrence by hand, editable done history), the "why
                       irregular cadence" science screen
-:feature:games        Games played together on one phone (Più/Meno, Questo o quello, 36 domande, Swipe
-                      regali): hub, shared rite (pure state machine `engine/Ritual`, per-game `GameRules`),
+:feature:games        Games hub, one-phone rite (pure state machine `engine/Ritual`, per-game `GameRules`),
+                      group setup, QR lobby, host WebView, recap and guest import,
                       decks in assets/games/*.json (Italian, canonical: what is saved) and assets/games/en/
                       (English, played when the app is not in Italian), Rive illustrations authored
                       in `feature/games/rive`, always on the dark Velluto stage (`GamesTheme`)
@@ -123,9 +124,33 @@ are *already attending the edited outing*: a quick check-in on such a person is 
 own screen, and hiding them would leave that outing with nothing ticked — unremovable, and impossible
 to save at all, since an outing needs at least one attendee.
 
+## Games
+
+One-phone matches run in `engine/Ritual`. `SessionAnswers` saves the person's answers with
+Italian text, including partial turns. `GameHistory` checks the verdict for guessed cards.
+For `mode = "group"` any non-null `real` registers the card, even without Andrea's guess.
+
+Group play follows [the Android/web contract](docs/group-games.md). `GroupGameRoute` owns one
+`GroupViewModel` through setup, lobby, play, recap and import. The five decks are Questo o quello,
+Indizi, Regali, Priorità and Più/Meno. Group Più/Meno uses the neutral trait. Keep names editable,
+generate the QR locally with ZXing Core and share the same Hosting URL as the WebView.
+The web controller runs the rounds. The native bridge pins the game ID, owner and exact URL.
+An anonymous controller UID can bind once. Keep its browser session across reloads.
+`onEnded` preloads the server result while the stories play. `close` leaves the WebView.
+
+`GroupGameRepositoryImpl` uses direct server reads, listeners and acknowledged transactions in
+`:core:data`. Temporary documents have no sync fields. Only the owner's private
+`users/{uid}/groupGameLinks/{gameId}` maps guest slots to profiles and genders. Validate
+`results/final` against the roster and canonical cards before import. Save linked guests first,
+then offer create, link or skip for each remaining guest. Never save the host. `GroupAnswers`
+derives stable IDs per game, person and card. Rebuild interests with `GameProjection` on the full
+history. The saved checkpoint commits with the answers and projection. The signed-in app checks
+unfinished links on launch. Cleanup runs outside the screen, allows at least a minute for the
+finale and uses deterministic paths without public reads after expiry.
+
 ## Cloud data
 
-Firestore under `users/{uid}/` is the only copy of the data. The contract — collections, field names
+Firestore under `users/{uid}/` holds the permanent personal data. The contract — collections, field names
 and types, sync fields, tombstones — is **`docs/firestore-schema.md`**, shared with the MCP server in
 `mcp/` (which reads and writes the same documents): change it there first and keep the MCP in step.
 
@@ -327,8 +352,7 @@ source of truth.
   `api.github.com/repos/<owner>/<repo>/releases/latest`, parses the tag + the `.apk` asset, and if
   its derived versionCode exceeds the installed one shows a dialog. `ApkInstaller` downloads to the
   private cache and launches the system installer via a `FileProvider` (`REQUEST_INSTALL_PACKAGES`).
-  The Vault also has a manual "Check for updates". Apart from Firestore, this is the only network use
-  in the app.
+  The Vault also has a manual "Check for updates".
 - **Publishing** — two options (use one):
   - Local (Windows): `pwsh ./publish-update.ps1 -Version 1.1.1` — bumps the version, builds the
     signed APK, tags, pushes, and `gh release create`s with the APK attached.
