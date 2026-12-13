@@ -15,13 +15,13 @@ import { RiveScene } from '@/animation/RiveScene'
 import { Avatar, Rise, RoundHeader } from '@/components/Stage'
 import { Button } from '@/components/ui/button'
 import { answerText, type Card } from '@/game/decks'
-import { player, type ScreenProps } from '@/game/view'
+import { findPlayer, player, type ScreenProps } from '@/game/view'
 import { locale } from '@/lib/locale'
 import { cn } from '@/lib/utils'
 
-type ChoiceProps = { card: Card; choose: (code: string) => void }
+type ChoiceProps = { card: Card; choose: (code: string) => void; disabled?: boolean }
 
-function Either({ card, choose }: ChoiceProps) {
+function Either({ card, choose, disabled }: ChoiceProps) {
     return (
         <div className="relative grid w-full grid-cols-2 gap-3">
             {card.options.map(({ code, label, emoji }, i) => (
@@ -29,6 +29,7 @@ function Either({ card, choose }: ChoiceProps) {
                     <Button
                         className="relative h-full min-h-[clamp(180px,30dvh,285px)] w-full flex-col gap-5 rounded-hero p-4 hover:border-gold/60"
                         variant="secondary"
+                        disabled={disabled}
                         onClick={() => choose(code)}
                     >
                         <span className="absolute top-4 left-5 text-xs text-muted">
@@ -47,7 +48,7 @@ function Either({ card, choose }: ChoiceProps) {
     )
 }
 
-function Gift({ card, choose }: ChoiceProps) {
+function Gift({ card, choose, disabled }: ChoiceProps) {
     const x = useMotionValue(0)
     const y = useMotionValue(0)
     const maybe = useTransform(y, [-80, -15], [1, 0])
@@ -58,12 +59,13 @@ function Gift({ card, choose }: ChoiceProps) {
     return (
         <>
             <motion.div
-                drag
+                drag={!disabled}
                 dragSnapToOrigin
                 dragDirectionLock
                 dragMomentum={false}
                 style={{ x, y, rotate: reduced ? 0 : rotate, touchAction: 'none' }}
                 onDragEnd={(_, info) => {
+                    if (disabled) return
                     const { x, y } = info.offset
                     if (Math.abs(x) > Math.abs(y) && Math.abs(x) > 65) choose(x > 0 ? 'yes' : 'no')
                     else if (y < -65 && -y > Math.abs(x)) choose('maybe')
@@ -92,6 +94,7 @@ function Gift({ card, choose }: ChoiceProps) {
                         <Button
                             key={code}
                             variant={i === 2 ? 'soft' : 'secondary'}
+                            disabled={disabled}
                             className="flex-col rounded-inner px-1"
                             onClick={() => choose(code)}
                         >
@@ -108,7 +111,7 @@ function Gift({ card, choose }: ChoiceProps) {
     )
 }
 
-function Scale({ card, choose }: ChoiceProps) {
+function Scale({ card, choose, disabled }: ChoiceProps) {
     return (
         <div className="grid w-full grid-cols-3 gap-2">
             {card.options.map(({ code, label }, i) => {
@@ -117,6 +120,7 @@ function Scale({ card, choose }: ChoiceProps) {
                     <Button
                         variant="secondary"
                         key={code}
+                        disabled={disabled}
                         className="min-h-28 flex-col rounded-inner px-1 text-[13px] hover:border-gold/60 sm:text-[15px]"
                         onClick={() => choose(code)}
                     >
@@ -133,22 +137,24 @@ export function Choice({ view, send }: ScreenProps) {
     const { t, category } = locale(view.lang)
     const card = view.cards[view.index]
     const guess = view.phase === 'guess'
-    const star = player(view, view.round.star)
+    const star = guess ? findPlayer(view, view.round.star) : undefined
     const choose = (code: string) =>
         send({ type: 'vote', phase: guess ? 'guess' : 'answer', index: view.index, code })
     const either = card.game === 'questo_quello'
     const gift = card.game === 'regali'
     const priority = card.game === 'priorita'
-    const heading = guess
-        ? t(`Cosa ha risposto ${star.name}?`, `What did ${star.name} answer?`)
-        : t('Rispondi per te', 'Your own pick')
+    const showLiveCount = !view.live || view.me === view.host
+    const heading =
+        guess && star
+            ? t(`Cosa ha risposto ${star.name}?`, `What did ${star.name} answer?`)
+            : t('Rispondi per te', 'Your own pick')
     return (
         <>
             <RoundHeader view={view} />
             <div className="center-stage">
                 <Rise className="space-y-4">
                     <p className="caps text-muted">{category(card.category)}</p>
-                    {guess && <Avatar p={star} className="mx-auto size-16 text-3xl" highlight />}
+                    {guess && star && <Avatar p={star} className="mx-auto size-16 text-3xl" highlight />}
                     {card.game === 'piu_meno' && !guess && (
                         <span className="block text-5xl" aria-hidden>
                             {card.emoji}
@@ -156,7 +162,7 @@ export function Choice({ view, send }: ScreenProps) {
                     )}
                     {either || gift ? (
                         <h1>
-                            {guess ? (
+                            {guess && star ? (
                                 <>
                                     {t('Cosa ha risposto ', 'What did ')}
                                     <em>
@@ -203,13 +209,21 @@ export function Choice({ view, send }: ScreenProps) {
                             )}
                         </p>
                     )}
+                    {view.notice === 'late' && (
+                        <p role="status" className="text-sm font-medium text-gold">
+                            {t(
+                                'Tempo scaduto prima dell’invio.',
+                                'Time ran out before your pick arrived.',
+                            )}
+                        </p>
+                    )}
                 </Rise>
                 {either ? (
-                    <Either card={card} choose={choose} />
+                    <Either card={card} choose={choose} disabled={view.busy} />
                 ) : gift ? (
-                    <Gift card={card} choose={choose} />
+                    <Gift card={card} choose={choose} disabled={view.busy} />
                 ) : card.game === 'piu_meno' ? (
-                    <Scale card={card} choose={choose} />
+                    <Scale card={card} choose={choose} disabled={view.busy} />
                 ) : (
                     <div className="grid w-full gap-3">
                         {card.options.map(({ code, label }, i) => {
@@ -219,6 +233,7 @@ export function Choice({ view, send }: ScreenProps) {
                                     <Button
                                         size="lg"
                                         variant={selected ? 'soft' : 'secondary'}
+                                        disabled={view.busy}
                                         aria-pressed={priority ? selected : undefined}
                                         onClick={() => choose(code)}
                                         className="justify-start gap-4 rounded-inner px-4 py-3 text-left"
@@ -239,11 +254,13 @@ export function Choice({ view, send }: ScreenProps) {
                         })}
                     </div>
                 )}
-                <div className="inline-flex items-center gap-2 text-[13px] text-muted">
-                    <span className="size-1.5 rounded-full bg-gold" />
-                    {Object.keys(guess ? view.round.guesses : view.round.answers).length} /{' '}
-                    {view.players.length - Number(guess)} {t('risposte', 'answers')}
-                </div>
+                {showLiveCount && (
+                    <div className="inline-flex items-center gap-2 text-[13px] text-muted">
+                        <span className="size-1.5 rounded-full bg-gold" />
+                        {Object.keys(guess ? view.round.guesses : view.round.answers).length} /{' '}
+                        {view.players.length - Number(guess)} {t('risposte', 'answers')}
+                    </div>
+                )}
             </div>
         </>
     )
@@ -256,6 +273,7 @@ export function Waiting({ view }: ScreenProps) {
     const votes = guess ? view.round.guesses : view.round.answers
     const roster = view.players.filter((p) => !guess || p.id !== view.round.star)
     const answer = star ? view.round.answers[view.me] : votes[view.me]
+    const showLiveCount = !view.live || view.me === view.host
     return (
         <>
             {star && <RiveScene name="Spotlight" className="overlay -z-1" />}
@@ -300,25 +318,34 @@ export function Waiting({ view }: ScreenProps) {
                     <h2>{answerText(view.cards[view.index], answer?.answer)}</h2>
                 </div>
                 <div className="flex w-full flex-wrap justify-center gap-x-1 gap-y-4">
-                    {roster.map((p) => (
-                        <div
-                            key={p.id}
-                            className="flex w-1/5 min-w-14 max-w-24 flex-col items-center gap-2 text-xs"
-                        >
-                            <Avatar
-                                p={p}
-                                checked={!!votes[p.id]}
-                                className={votes[p.id] ? '' : 'opacity-45'}
-                            />
-                            <span>
-                                {p.name}
-                                {votes[p.id] && <span className="sr-only"> ✓</span>}
-                            </span>
-                        </div>
-                    ))}
+                    {roster.map((p) => {
+                        const done = !!votes[p.id]
+                        return (
+                            <div
+                                key={p.id}
+                                className="flex w-1/5 min-w-14 max-w-24 flex-col items-center gap-2 text-xs"
+                            >
+                                <Avatar
+                                    p={p}
+                                    checked={showLiveCount ? done : p.id === view.me}
+                                    className={showLiveCount ? (done ? '' : 'opacity-45') : ''}
+                                />
+                                <span>
+                                    {p.name}
+                                    {(showLiveCount ? done : p.id === view.me) && (
+                                        <span className="sr-only"> ✓</span>
+                                    )}
+                                </span>
+                            </div>
+                        )
+                    })}
                 </div>
                 <p role="status" className="text-sm text-muted">
-                    {Object.keys(votes).length} / {roster.length} {t('risposte', 'answers')}
+                    {showLiveCount
+                        ? `${Object.keys(votes).length} / ${roster.length} ${t('risposte', 'answers')}`
+                        : star
+                          ? t('Gli altri stanno scegliendo…', 'Everyone is making their pick…')
+                          : t('In attesa del gruppo…', 'Waiting for the group…')}
                 </p>
             </div>
         </>

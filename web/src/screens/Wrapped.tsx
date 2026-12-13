@@ -1,10 +1,9 @@
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Home } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Home, X } from 'lucide-react'
 import { RiveScene } from '@/animation/RiveScene'
 import { Bar, Rise } from '@/components/Stage'
 import { Button } from '@/components/ui/button'
-import { storyCount } from '@/game/memory'
 import { wrapped } from '@/game/rules'
-import { player, standings, type GameView, type ScreenProps } from '@/game/view'
+import { player, standings, storyCount, type GameView, type ScreenProps } from '@/game/view'
 import { locale } from '@/lib/locale'
 import { cn } from '@/lib/utils'
 
@@ -21,11 +20,13 @@ const awards = [
 function recap(v: GameView) {
     const { t, points } = locale(v.lang)
     const sorted = standings(v)
-    const stats = wrapped(
-        v.players.map((p) => p.id),
-        v.history,
-        v.me,
-    )
+    const stats =
+        v.recap ??
+        wrapped(
+            v.players.map((p) => p.id),
+            v.history,
+            v.me,
+        )
     const titles = [
         t('Chi ti conosce meglio', 'Who knows you best'),
         t('Chi conosci meglio', 'Who you know best'),
@@ -54,18 +55,30 @@ function recap(v: GameView) {
             t('Tempo medio per indovinare', 'Average time per correct guess'),
             t('Punteggio finale', 'Final score'),
         ][kind]
-        const display =
-            kind === 7
-                ? points(value)
-                : kind === 6
-                  ? (value / 1000).toLocaleString(v.lang, { maximumFractionDigits: 2 }) + ' s'
-                  : kind === 4 || kind === 5
-                    ? value + '%'
-                    : String(value)
+        const liveDescription = [
+            t('Ha indovinato più scelte tue', 'Guessed more of your picks than anyone'),
+            t('La persona che leggi meglio', 'The person you read best'),
+            t('Più risposte uguali alle tue', 'Most answers in common with you'),
+            t('Più scelte fuori dal coro', 'Most against-the-grain picks'),
+            t('Il libro aperto del gruppo', 'The group’s open book'),
+            t('Il più difficile da decifrare', 'Hardest to read'),
+            t('Il dito più rapido al reveal', 'Quickest on the draw'),
+            t('Punteggio finale', 'Final score'),
+        ][kind]
+        const hideMetric = Boolean(v.live && kind !== 7)
+        const display = hideMetric
+            ? null
+            : kind === 7
+              ? points(value)
+              : kind === 6
+                ? (value / 1000).toLocaleString(v.lang, { maximumFractionDigits: 2 }) + ' s'
+                : kind === 4 || kind === 5
+                  ? value + '%'
+                  : String(value)
         return {
             kind,
             title: titles[kind],
-            description,
+            description: hideMetric ? liveDescription : description,
             display,
             name: award ? player(v, award.id).name : null,
         }
@@ -161,7 +174,9 @@ export function Wrapped({ view, send }: ScreenProps) {
                         </h1>
                         {award.name ? (
                             <div className="space-y-2">
-                                <p className="text-4xl font-medium">{award.display}</p>
+                                {award.display && (
+                                    <p className="text-4xl font-medium">{award.display}</p>
+                                )}
                                 <p className="text-muted">{award.description}</p>
                             </div>
                         ) : (
@@ -222,14 +237,16 @@ export function Awards({ view, send }: ScreenProps) {
                             <p className="text-sm text-muted">{badge.title}</p>
                             <h3>{badge.name ?? '—'}</h3>
                         </div>
-                        {badge.name && <span className="text-gold">{badge.display}</span>}
+                        {badge.name && badge.display && (
+                            <span className="text-gold">{badge.display}</span>
+                        )}
                     </Rise>
                 ))}
             </div>
             <Categories view={view} />
-            <Button size="lg" onClick={() => send({ type: 'home' })}>
-                <Home />
-                {t('Torna alla home', 'Back home')}
+            <Button size="lg" onClick={() => send({ type: view.canClose ? 'close' : 'home' })}>
+                {view.canClose ? <X /> : <Home />}
+                {view.canClose ? t('Chiudi', 'Close') : t('Torna alla home', 'Back home')}
             </Button>
         </div>
     )

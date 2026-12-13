@@ -5,7 +5,7 @@ import { Avatar, AvatarStack, Bar, Rise, RoundHeader } from '@/components/Stage'
 import { Button } from '@/components/ui/button'
 import { RiveScene } from '@/animation/RiveScene'
 import { answerText } from '@/game/decks'
-import { player, standings, type ScreenProps } from '@/game/view'
+import { findPlayer, standings, type ScreenProps } from '@/game/view'
 import { locale } from '@/lib/locale'
 import { cn } from '@/lib/utils'
 
@@ -14,93 +14,125 @@ export function Reveal({ view }: ScreenProps) {
     const reduced = useReducedMotion()
     const { round, me, scores } = view
     const card = view.cards[view.index]
-    const star = player(view, round.star)
-    const actual = round.answers[star.id]?.answer
-    const winners = view.players.filter((p) => scores[p.id].outcome === 'match')
-    const { outcome, delta, streak } = scores[me]
-    const correct = outcome === 'match' || (star.id === me && delta > 0)
+    const star = findPlayer(view, round.star)
+    const actual = star ? round.answers[star.id]?.answer : undefined
+    const winners = view.players.filter((p) => scores[p.id]?.outcome === 'match')
+    const { outcome, delta, streak } = scores[me] ?? { outcome: null, delta: 0, streak: 0 }
+    const correct = outcome === 'match' || (!!star && star.id === me && delta > 0)
     const votes = Object.values(round.answers).flatMap((v) => (v ? [v.answer] : []))
     const options = card.game === 'priorita' ? [...new Set(votes)] : card.options.map((o) => o.code)
-    const verdict =
-        star.id === me
-            ? t('La tua scelta', 'Your choice')
-            : outcome === 'match'
-              ? t('Hai indovinato!', 'You got it!')
-              : outcome === 'close'
-                ? t('Quasi!', 'So close!')
-                : t('Non stavolta', 'Not this time')
+    const verdict = !star
+        ? t('Nessun protagonista in questo round', 'No protagonist this round')
+        : star.id === me
+          ? t('La tua scelta', 'Your choice')
+          : outcome === 'match'
+            ? t('Hai indovinato!', 'You got it!')
+            : outcome === 'close'
+              ? t('Quasi!', 'So close!')
+              : t('Non stavolta', 'Not this time')
     return (
         <>
-            <RiveScene name="RevealBurst" correct={correct} className="overlay z-10" />
+            {star && <RiveScene name="RevealBurst" correct={correct} className="overlay z-10" />}
             <RoundHeader view={view} timer={false} />
             <div className="my-auto space-y-6 py-6">
-                <div className="flex flex-col items-center gap-3 text-center">
-                    <Avatar p={star} highlight className="size-16 text-3xl" />
-                    <p className="caps text-muted">
-                        {star.name} · {t('La risposta', 'The answer')}
-                    </p>
-                    <Rise delay={0.25}>
-                        <h1 className={cn('text-gold italic', card.game === 'priorita' && 'text-4xl')}>
-                            {answerText(card, actual)}
-                        </h1>
-                    </Rise>
-                    <Rise delay={0.6} className="flex flex-wrap items-center justify-center gap-3">
-                        <h3>{verdict}</h3>
-                        <motion.span
-                            initial={reduced ? false : { y: 50, opacity: 0, scale: 0.7 }}
-                            animate={{ y: 0, opacity: 1, scale: 1 }}
-                            transition={{ type: 'spring', delay: 0.7, damping: 13 }}
-                            className="rounded-full bg-gold/15 px-3 py-1 text-lg font-semibold text-gold"
-                        >
-                            +{points(delta)}
-                        </motion.span>
-                        {streak > 1 && (
-                            <span className="flex items-center gap-1 font-semibold text-gold">
-                                <RiveScene name="Streak" count={streak} className="size-8" />
-                                {streak} {t('di fila', 'in a row')}
-                            </span>
-                        )}
-                    </Rise>
-                    {star.id !== me && !correct && (
-                        <p className="text-sm text-muted">
-                            {t('Avevi scelto', 'Your guess')} ·{' '}
-                            {answerText(card, round.guesses[me]?.answer)}
+                {star ? (
+                    <div className="flex flex-col items-center gap-3 text-center">
+                        <Avatar p={star} highlight className="size-16 text-3xl" />
+                        <p className="caps text-muted">
+                            {star.name} · {t('La risposta', 'The answer')}
                         </p>
-                    )}
-                </div>
+                        <Rise delay={0.25}>
+                            <h1
+                                className={cn(
+                                    'text-gold italic',
+                                    card.game === 'priorita' && 'text-4xl',
+                                )}
+                            >
+                                {answerText(card, actual)}
+                            </h1>
+                        </Rise>
+                        <Rise delay={0.6} className="flex flex-wrap items-center justify-center gap-3">
+                            <h3>{verdict}</h3>
+                            <motion.span
+                                initial={reduced ? false : { y: 50, opacity: 0, scale: 0.7 }}
+                                animate={{ y: 0, opacity: 1, scale: 1 }}
+                                transition={{ type: 'spring', delay: 0.7, damping: 13 }}
+                                className="rounded-full bg-gold/15 px-3 py-1 text-lg font-semibold text-gold"
+                            >
+                                +{points(delta)}
+                            </motion.span>
+                            {streak > 1 && (
+                                <span className="flex items-center gap-1 font-semibold text-gold">
+                                    <RiveScene name="Streak" count={streak} className="size-8" />
+                                    {streak} {t('di fila', 'in a row')}
+                                </span>
+                            )}
+                        </Rise>
+                        {star.id !== me && !correct && (
+                            <p className="text-sm text-muted">
+                                {round.guesses[me]
+                                    ? `${t('Avevi scelto', 'Your guess')} · ${answerText(card, round.guesses[me]?.answer)}`
+                                    : t('Nessuna previsione inviata', 'No guess submitted')}
+                            </p>
+                        )}
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-center gap-3 text-center">
+                        <p className="caps text-muted">{t('Round chiuso', 'Round closed')}</p>
+                        <h1 className="text-gold italic">
+                            {votes.length
+                                ? t('Round saltato', 'Round skipped')
+                                : t('Nessuna risposta', 'No answers')}
+                        </h1>
+                        <p className="text-muted">{verdict}</p>
+                    </div>
+                )}
                 <Rise delay={0.8} className="glass space-y-4 rounded-card p-5">
                     <p className="caps text-muted">{t('Le scelte del gruppo', 'Group picks')}</p>
-                    {options.map((code) => {
-                        const percent = Math.round(
-                            (votes.filter((v) => v === code).length * 100) / votes.length,
-                        )
-                        return (
-                            <div key={code} className="space-y-2">
-                                <div
-                                    className={cn(
-                                        'flex items-center justify-between gap-3 font-medium',
-                                        actual === code && 'text-gold',
-                                    )}
-                                >
-                                    <span>
-                                        {answerText(card, code)}{' '}
-                                        {actual === code && <Check size={16} className="inline" />}
-                                    </span>
-                                    <span>{percent}%</span>
+                    {votes.length === 0 ? (
+                        <p className="text-sm text-muted">
+                            {t(
+                                'Nessuno ha inviato una risposta in questo round.',
+                                'No one submitted an answer this round.',
+                            )}
+                        </p>
+                    ) : (
+                        options.map((code) => {
+                            const percent = Math.round(
+                                (votes.filter((v) => v === code).length * 100) / votes.length,
+                            )
+                            return (
+                                <div key={code} className="space-y-2">
+                                    <div
+                                        className={cn(
+                                            'flex items-center justify-between gap-3 font-medium',
+                                            actual === code && 'text-gold',
+                                        )}
+                                    >
+                                        <span>
+                                            {answerText(card, code)}{' '}
+                                            {actual === code && <Check size={16} className="inline" />}
+                                        </span>
+                                        <span>{percent}%</span>
+                                    </div>
+                                    <Bar percent={percent} accent={actual === code} />
                                 </div>
-                                <Bar percent={percent} accent={actual === code} />
-                            </div>
-                        )
-                    })}
+                            )
+                        })
+                    )}
                 </Rise>
-                <Rise delay={1} className="flex items-center gap-4">
-                    <AvatarStack players={winners} />
-                    <div>
-                        <p className="caps mb-1 text-muted">{t('Risposte esatte', 'Correct guesses')}</p>
-                        {winners.map((p) => p.name).join(', ') ||
-                            t('Nessuno ha indovinato', 'No one guessed it')}
-                    </div>
-                </Rise>
+                {star && (
+                    <Rise delay={1} className="flex items-center gap-4">
+                        <AvatarStack players={winners} />
+                        <div>
+                            <p className="caps mb-1 text-muted">
+                                {t('Risposte esatte', 'Correct guesses')}
+                            </p>
+                            {winners.map((p) => p.name).join(', ') ||
+                                t('Nessuno ha indovinato', 'No one guessed it')}
+                        </div>
+                    </Rise>
+                )}
             </div>
         </>
     )
@@ -166,7 +198,7 @@ export function Ranking({ view }: ScreenProps) {
                                     )}
                                     {reordered && (
                                         <span className="block text-xs text-gold">
-                                            +{view.scores[p.id].delta}
+                                            +{view.scores[p.id]?.delta ?? 0}
                                         </span>
                                     )}
                                 </span>

@@ -1,5 +1,18 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, ChevronRight, Clock3, Crown, UserPlus, WifiOff } from 'lucide-react'
+import {
+    AlertCircle,
+    ArrowLeft,
+    ArrowRight,
+    ChevronRight,
+    Clock3,
+    Crown,
+    Lock,
+    RefreshCw,
+    ShieldAlert,
+    UserPlus,
+    WifiOff,
+    X,
+} from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { RiveScene } from '@/animation/RiveScene'
 import { CardFan } from '@/components/CardFan'
@@ -17,11 +30,13 @@ export function Home({ view, send }: ScreenProps) {
         <>
             <header className="flex items-center justify-between">
                 <Brand />
-                <Button asChild size="default" variant="ghost">
-                    <a href="/demo">
-                        {t('Prova la demo', 'Try the demo')} <ArrowRight />
-                    </a>
-                </Button>
+                {!view.canClose && (
+                    <Button asChild size="default" variant="ghost">
+                        <a href="/demo">
+                            {t('Prova la demo', 'Try the demo')} <ArrowRight />
+                        </a>
+                    </Button>
+                )}
             </header>
             <div className="center-stage">
                 <CardFan />
@@ -56,7 +71,9 @@ export function Home({ view, send }: ScreenProps) {
                             autoComplete="off"
                             spellCheck={false}
                             value={code}
-                            onChange={(value) => setCode(value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, ''))}
+                            onChange={(value) =>
+                                setCode(value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, ''))
+                            }
                             pasteTransformer={(text) => text.replace(/[^a-hj-np-zA-HJ-NP-Z2-9]/g, '')}
                         >
                             {Array.from({ length: 6 }, (_, i) => (
@@ -147,6 +164,14 @@ export function Identify({ view, send }: ScreenProps) {
                             'Others will see your answers after each round. Andrea can save them in the app.',
                         )}
                     </p>
+                    {view.notice === 'taken' && (
+                        <p role="alert" className="text-sm font-medium text-gold">
+                            {t(
+                                'Quel posto è appena stato preso. Scegline un altro.',
+                                'That spot was just taken. Pick another one.',
+                            )}
+                        </p>
+                    )}
                 </Rise>
                 {custom ? (
                     <form
@@ -162,10 +187,11 @@ export function Identify({ view, send }: ScreenProps) {
                             placeholder={t('Nome o soprannome', 'Name or nickname')}
                             maxLength={32}
                             autoComplete="nickname"
+                            disabled={view.busy}
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                         />
-                        <Button type="submit" size="lg" disabled={!name.trim()}>
+                        <Button type="submit" size="lg" disabled={!name.trim() || view.busy}>
                             {t('Entra', 'Join')}
                             <ArrowRight />
                         </Button>
@@ -177,6 +203,7 @@ export function Identify({ view, send }: ScreenProps) {
                                 <Button
                                     size="lg"
                                     variant="secondary"
+                                    disabled={view.busy}
                                     className="justify-start gap-4 rounded-inner px-4 py-3 text-[17px]"
                                     onClick={() => send({ type: 'select', id: p.id })}
                                 >
@@ -195,6 +222,7 @@ export function Identify({ view, send }: ScreenProps) {
                             <Button
                                 size="lg"
                                 variant="ghost"
+                                disabled={view.busy}
                                 className="text-gold"
                                 onClick={() => send({ type: 'custom' })}
                             >
@@ -209,16 +237,28 @@ export function Identify({ view, send }: ScreenProps) {
     )
 }
 
-export function Lobby({ view }: ScreenProps) {
+export function Lobby({ view, send }: ScreenProps) {
     const { t, game } = locale(view.lang)
     const reduced = useReducedMotion()
     return (
         <>
-            <header className="flex items-center justify-between">
+            <header className="flex items-center justify-between gap-2">
                 <Brand />
-                <span className="caps text-muted">
-                    {view.cards.length} round{t('', 's')}
-                </span>
+                <div className="flex items-center gap-2">
+                    <span className="caps text-muted">
+                        {view.cards.length} round{t('', 's')}
+                    </span>
+                    {view.canClose && (
+                        <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={t('Chiudi', 'Close')}
+                            onClick={() => send({ type: 'close' })}
+                        >
+                            <X />
+                        </Button>
+                    )}
+                </div>
             </header>
             <div className="center-stage">
                 <div>
@@ -273,12 +313,25 @@ export function Lobby({ view }: ScreenProps) {
                         })}
                     </div>
                 </div>
+                {view.notice === 'retry' && (
+                    <p role="alert" className="text-sm font-medium text-gold">
+                        {t(
+                            'Avvio non riuscito. Tocca Avvia per riprovare.',
+                            'Couldn’t start automatically. Tap Start to try again.',
+                        )}
+                    </p>
+                )}
                 <p className="text-muted">
                     {view.me !== view.host
                         ? t('Andrea avvierà la partita tra poco.', 'Andrea will start the game soon.')
-                        : view.joined.length === view.players.length
-                          ? t('Ci siamo tutti!', 'Everyone’s here!')
-                          : t('Aspettiamo gli altri…', 'Waiting for the others…')}
+                        : view.joined.length < 2
+                          ? t('Aspettiamo almeno un giocatore…', 'Waiting for at least one player…')
+                          : view.joined.length === view.players.length
+                            ? t('Ci siamo tutti!', 'Everyone’s here!')
+                            : t(
+                                  'Puoi avviare o aspettare gli altri…',
+                                  'Ready to start, or wait for others…',
+                              )}
                 </p>
             </div>
         </>
@@ -287,27 +340,81 @@ export function Lobby({ view }: ScreenProps) {
 
 export function Issue({ view, send }: ScreenProps) {
     const { t } = locale(view.lang)
-    const offline = view.phase === 'offline'
-    const Icon = offline ? WifiOff : Clock3
+    const kind = view.issue ?? (view.phase === 'offline' ? 'offline' : 'expired')
+    const config = {
+        offline: {
+            Icon: WifiOff,
+            title: t('Sei offline', 'You’re offline'),
+            body: t('Controlla la connessione e riprova.', 'Check your connection and try again.'),
+            action: 'retry' as const,
+            label: t('Riprova', 'Try again'),
+        },
+        expired: {
+            Icon: Clock3,
+            title: t('Partita scaduta', 'Game expired'),
+            body: t(
+                'Codice inesistente, partita scaduta o già chiusa.',
+                'This code doesn’t exist, has expired, or the game has closed.',
+            ),
+            action: view.canClose ? ('close' as const) : ('home' as const),
+            label: view.canClose ? t('Chiudi', 'Close') : t('Torna alla home', 'Back home'),
+        },
+        started: {
+            Icon: Lock,
+            title: t('Partita già iniziata', 'Game already started'),
+            body: t(
+                'La partita è già in corso e non accetta nuovi giocatori.',
+                'This game is already in progress and isn’t accepting new players.',
+            ),
+            action: view.canClose ? ('close' as const) : ('home' as const),
+            label: view.canClose ? t('Chiudi', 'Close') : t('Torna alla home', 'Back home'),
+        },
+        session: {
+            Icon: ShieldAlert,
+            title: t('Sessione host non valida', 'Host session unavailable'),
+            body: t(
+                'La regia di questa partita appartiene a un’altra sessione.',
+                'Host controls for this game belong to another session.',
+            ),
+            action: view.canClose ? ('close' as const) : ('home' as const),
+            label: view.canClose ? t('Chiudi', 'Close') : t('Torna alla home', 'Back home'),
+        },
+        update: {
+            Icon: RefreshCw,
+            title: t('Aggiorna la pagina', 'Refresh required'),
+            body: t(
+                'Questa partita usa carte o dati non riconosciuti da questa versione.',
+                'This game uses cards or data not recognized by this version.',
+            ),
+            action: 'retry' as const,
+            label: t('Aggiorna', 'Refresh'),
+        },
+        error: {
+            Icon: AlertCircle,
+            title: t('Qualcosa è andato storto', 'Something went wrong'),
+            body: t('Riprova tra un momento.', 'Please try again in a moment.'),
+            action: 'retry' as const,
+            label: t('Riprova', 'Try again'),
+        },
+    }[kind]
+    const { Icon } = config
     return (
         <div className="center-stage">
             <div className="glass grid size-24 place-items-center rounded-card text-gold">
                 <Icon size={42} />
             </div>
-            <h1>
-                {offline ? t('Sei offline', 'You’re offline') : t('Partita scaduta', 'Game expired')}
-            </h1>
-            <p className="max-w-72 text-muted">
-                {offline
-                    ? t('Controlla la connessione e riprova.', 'Check your connection and try again.')
-                    : t(
-                          'Chiedi un nuovo codice a chi ha creato la partita.',
-                          'Ask your host for a new code.',
-                      )}
-            </p>
-            <Button size="lg" onClick={() => send({ type: offline ? 'retry' : 'home' })}>
-                {offline ? t('Riprova', 'Try again') : t('Torna alla home', 'Back home')}
-            </Button>
+            <h1>{config.title}</h1>
+            <p className="max-w-72 text-muted">{config.body}</p>
+            <div className="grid w-full max-w-xs gap-3">
+                <Button size="lg" onClick={() => send({ type: config.action })}>
+                    {config.label}
+                </Button>
+                {view.canClose && config.action === 'retry' && (
+                    <Button size="lg" variant="ghost" onClick={() => send({ type: 'close' })}>
+                        {t('Chiudi', 'Close')}
+                    </Button>
+                )}
+            </div>
         </div>
     )
 }

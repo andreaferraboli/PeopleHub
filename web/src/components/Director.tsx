@@ -9,19 +9,25 @@ export function Director({ view, send }: ScreenProps) {
         return null
     const lobby = view.phase === 'lobby'
     const canSkip = view.phase === 'answer' || view.phase === 'guess'
+    const canEnd = !lobby || !view.live
+    const startDisabled =
+        lobby &&
+        (view.live ? view.joined.length < 2 || !!view.busy : view.joined.length !== view.players.length)
     return (
         <nav
             aria-label={t('Regia', 'Host controls')}
             className="glass director flex items-center justify-between gap-1 rounded-full p-2"
         >
-            <Button
-                variant="ghost"
-                className="gap-1 px-2 text-[13px]"
-                onClick={() => send({ type: 'finish' })}
-            >
-                <Flag />
-                {t('Termina', 'End')}
-            </Button>
+            {canEnd && (
+                <Button
+                    variant="ghost"
+                    className="gap-1 px-2 text-[13px]"
+                    onClick={() => send({ type: 'finish' })}
+                >
+                    <Flag />
+                    {t('Termina', 'End')}
+                </Button>
+            )}
             {canSkip && (
                 <Button
                     variant="ghost"
@@ -34,7 +40,7 @@ export function Director({ view, send }: ScreenProps) {
             )}
             <Button
                 className="grow px-2 text-sm"
-                disabled={lobby && view.joined.length !== view.players.length}
+                disabled={startDisabled}
                 onClick={() => send({ type: lobby ? 'start' : 'next' })}
             >
                 {lobby ? (
