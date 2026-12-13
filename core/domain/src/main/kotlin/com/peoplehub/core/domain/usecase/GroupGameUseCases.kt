@@ -42,6 +42,7 @@ data class GroupReview(
     val final: GroupFinal,
     val cards: List<GroupCard>,
     val links: GroupLinks = final.links,
+    val skippedCards: Set<String> = emptySet(),
 ) {
     /** Guests still needing an explicit decision, after saving every live link. */
     val remaining: List<GroupPlayer>
@@ -56,9 +57,14 @@ class ReadGroupResultUseCase
     ) {
         suspend operator fun invoke(session: GroupSession, deck: suspend (GameType) -> List<GroupCard>): GroupReview {
             val final = games.readFinal(session)
-            val cards = deck(final.game).filter { final.spicy || !it.spicy }
-            GroupAnswers.validate(final.result, final.game, final.itemIds, final.round, cards)
-            return GroupReview(session, final, cards)
+            val allCards = deck(final.game)
+            if (!final.spicy) {
+                val spicyIds = allCards.filter { it.spicy }.mapTo(mutableSetOf()) { it.id }
+                require(final.itemIds.none { it in spicyIds })
+            }
+            val cards = allCards.filter { final.spicy || !it.spicy }
+            val skippedCards = GroupAnswers.validate(final.result, final.game, final.itemIds, final.round, cards)
+            return GroupReview(session, final, cards, skippedCards = skippedCards)
         }
     }
 
@@ -105,7 +111,7 @@ class ImportGroupGameUseCase
             }
             for (player in GroupImport.pending(result, links, live)) {
                 val personId = links.personIds[player.pid]?.takeIf { it in live } ?: continue
-                val answers = GroupAnswers.build(session.id, personId, result.game, player, review.cards)
+                val answers = GroupAnswers.build(session.id, personId, result.game, player, review.cards, review.skippedCards)
                 games.save(session, player.pid, personId, answers)
                 links = links.copy(saved = links.saved + player.pid)
             }

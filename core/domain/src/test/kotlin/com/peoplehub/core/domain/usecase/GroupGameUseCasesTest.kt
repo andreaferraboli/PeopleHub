@@ -179,4 +179,35 @@ class GroupGameUseCasesTest {
                 games.finish(session)
             }
         }
+
+    @Test
+    fun `skips unrecognized cards in the review and saves all recognized answers`() =
+        runTest {
+            val missing = GroupAnswer(2, "qq-999", "b", 200L, null, null)
+            val playerWithExtra = silent.copy(rank = 2, answers = listOf(answer, missing))
+            val driftedResult = GroupResult(card.game, 500L, listOf(host, playerWithExtra))
+            val driftedFinal =
+                GroupFinal(
+                    game = card.game,
+                    spicy = false,
+                    itemIds = listOf(card.id, "qq-999"),
+                    round = 2,
+                    result = driftedResult,
+                    links = links,
+                )
+            coEvery { games.readFinal(session) } returns driftedFinal
+
+            val loaded = read(session) { listOf(card) }
+            assertEquals(setOf("qq-999"), loaded.skippedCards)
+
+            val done = importGame(loaded, setOf("lorenzo"))
+            assertEquals(setOf("qq-999"), done.skippedCards)
+            assertTrue(done.remaining.isEmpty())
+            coVerifySequence {
+                games.readFinal(session)
+                games.beginImport(session)
+                games.save(session, silent.pid, "lorenzo", match { it.map { a -> a.itemId } == listOf(card.id) })
+                games.finish(session)
+            }
+        }
 }

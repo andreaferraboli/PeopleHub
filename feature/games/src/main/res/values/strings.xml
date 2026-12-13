@@ -144,6 +144,7 @@
     <string name="group_points">%1$d pts</string>
     <string name="group_saved">Profiles saved · %1$d</string>
     <string name="group_pending">Guests to review · %1$d</string>
+    <string name="group_skipped_cards">Unrecognized cards skipped · %1$d</string>
     <string name="group_review">Review guests</string>
     <string name="group_answers">Personal answers · %1$d</string>
     <string name="group_import_help">Choose a profile to save this player’s answers. If you skip, their answers won’t be saved.</string>

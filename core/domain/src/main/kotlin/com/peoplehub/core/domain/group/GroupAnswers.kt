@@ -7,20 +7,29 @@ import java.util.UUID
 
 /** Checks a confirmed result before any import and derives permanent answers solely from canonical cards. */
 object GroupAnswers {
-    /** Validate all seats together, including answers that will never be persisted. */
+    /**
+     * Validate all seats together, including answers that will never be persisted.
+     *
+     * Cards missing from the local deck or changed in option count (deck drift between web and APK)
+     * are skipped rather than rejecting the whole match. Returns the IDs of skipped played cards so
+     * they can be reported in the recap and excluded from every guest's import.
+     */
     fun validate(
         result: GroupResult,
         game: GameType,
         itemIds: List<String>,
         round: Int,
         cards: List<GroupCard>,
-    ) {
-        require(result.game == game)
+    ): Set<String> {
+        require(result.game == game && game in GroupSetup.games)
         require(itemIds.size in 1..30 && round in 1..itemIds.size)
         require(itemIds.distinct().size == itemIds.size)
+        require(cards.all { it.game == game })
         val byId = cards.associateBy { it.id }
-        require(itemIds.all { byId[it]?.game == game })
         validateStandings(result.players, round)
+
+        val skipped = linkedSetOf<String>()
+        itemIds.take(round).filterTo(skipped) { it !in byId }
 
         val guessedRounds = mutableSetOf<Int>()
         for (player in result.players) {
@@ -33,9 +42,14 @@ object GroupAnswers {
                 if (answer.guess != null) {
                     require(player.pid != "host" && guessedRounds.add(answer.round))
                 }
-                verifiedFact(byId.getValue(answer.itemId), answer)
+                verifyProtocol(game, answer)
+                val card = byId[answer.itemId]
+                if (card == null || !fitsLocalCard(card, answer)) {
+                    skipped += answer.itemId
+                }
             }
         }
+        return skipped
     }
 
     private fun validateStandings(
@@ -55,20 +69,27 @@ object GroupAnswers {
         }
     }
 
-    /** Map one guest of a validated result. A retry rewrites the same IDs for this person and match. */
+    /**
+     * Map one guest of a validated result, skipping unrecognized or drifted cards in [skippedCardIds].
+     * A retry rewrites the same IDs for this person and match.
+     */
     fun build(
         gameId: String,
         personId: String,
         game: GameType,
         player: GroupPlayer,
         cards: List<GroupCard>,
+        skippedCardIds: Set<String> = emptySet(),
     ): List<GameAnswer> {
         if (player.pid == "host") return emptyList()
         require(player.pid.matches(guestPid) && personId.isNotBlank())
         val byId = cards.associateBy { it.id }
-        return player.answers.map { answer ->
-            val card = requireNotNull(byId[answer.itemId])
+        return player.answers.mapNotNull { answer ->
+            if (answer.itemId in skippedCardIds) return@mapNotNull null
+            val card = byId[answer.itemId] ?: return@mapNotNull null
             require(card.game == game)
+            verifyProtocol(game, answer)
+            if (!fitsLocalCard(card, answer)) return@mapNotNull null
             val key = "$gameId/$personId/${card.id}"
             GameAnswer(
                 id = UUID.nameUUIDFromBytes(key.toByteArray(Charsets.UTF_8)).toString(),
@@ -81,28 +102,41 @@ object GroupAnswers {
                 real = answer.real,
                 guess = answer.guess,
                 outcome = answer.outcome,
-                fact = verifiedFact(card, answer),
+                fact = fact(card, answer.real),
                 at = answer.at,
                 mode = "group",
             )
         }
     }
 
-    private fun verifiedFact(
-        card: GroupCard,
+    private fun verifyProtocol(
+        game: GameType,
         answer: GroupAnswer,
-    ): String? {
-        val canonical = fact(card, answer.real)
+    ) {
+        require(GameScoring.isValidGroupCode(game, answer.real)) { "Invalid answer code" }
         val expected =
             answer.guess?.let { guess ->
-                fact(card, guess) // Guesses must use the same strict codes as answers.
-                GameScoring.scoreGroup(card.game, answer.real, guess)
+                require(GameScoring.isValidGroupCode(game, guess)) { "Invalid guess code" }
+                GameScoring.scoreGroup(game, answer.real, guess)
             }
         require(answer.outcome == expected)
-        return canonical
     }
 
-    /** Null denotes a valid indifferent vote. Any other unsupported code invalidates the result. */
+    private fun fitsLocalCard(
+        card: GroupCard,
+        answer: GroupAnswer,
+    ): Boolean =
+        when (card) {
+            is GroupCard.Portrait ->
+                GameScoring.portraitIndices(card.game, answer.real, card.options.size) != null &&
+                    (answer.guess == null || GameScoring.portraitIndices(card.game, answer.guess, card.options.size) != null)
+            is GroupCard.Pair,
+            is GroupCard.Gift,
+            is GroupCard.Trait,
+            -> true
+        }
+
+    /** Null denotes a valid indifferent vote. Callers must validate protocol codes first. */
     private fun fact(
         card: GroupCard,
         code: String,
@@ -110,14 +144,8 @@ object GroupAnswers {
         when (card) {
             is GroupCard.Pair ->
                 requireNotNull(GameScoring.factQuestoQuello(card.a, card.b, code)) { "Invalid pair choice" }.saved
-            is GroupCard.Gift -> {
-                require(GameScoring.isValidGroupCode(card.game, code)) { "Invalid gift vote" }
-                GameScoring.factRegali(card.prompt, code)?.saved
-            }
-            is GroupCard.Trait -> {
-                require(GameScoring.isValidGroupCode(card.game, code)) { "Invalid trait vote" }
-                GameScoring.factPiuMeno(card.trait, code)?.saved
-            }
+            is GroupCard.Gift -> GameScoring.factRegali(card.prompt, code)?.saved
+            is GroupCard.Trait -> GameScoring.factPiuMeno(card.trait, code)?.saved
             is GroupCard.Portrait ->
                 requireNotNull(GameScoring.factPortrait(card.game, card.subject, card.options, code)) {
                     "Invalid portrait choice"

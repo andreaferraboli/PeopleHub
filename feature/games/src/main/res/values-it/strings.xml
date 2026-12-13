@@ -144,6 +144,7 @@
     <string name="group_points">%1$d pt</string>
     <string name="group_saved">Profili salvati · %1$d</string>
     <string name="group_pending">Ospiti da collegare · %1$d</string>
+    <string name="group_skipped_cards">Carte non riconosciute saltate · %1$d</string>
     <string name="group_review">Gestisci gli ospiti</string>
     <string name="group_answers">Risposte personali · %1$d</string>
     <string name="group_import_help">Scegli un profilo per salvare le risposte di questa persona. Se salti, le risposte non verranno salvate.</string>

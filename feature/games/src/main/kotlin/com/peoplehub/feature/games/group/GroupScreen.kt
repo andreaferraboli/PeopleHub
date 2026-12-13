@@ -149,7 +149,9 @@ private fun GroupContent(step: GroupStep, model: GroupViewModel, onCancel: () ->
                     onSkip = { model.decide(GroupDecision.Skip) },
                 )
             } else {
-                GroupRecap(result, review.links.saved.size, review.remaining.size) { model.continueImport() }
+                GroupRecap(result, review.links.saved.size, review.remaining.size, review.skippedCards.size) {
+                    model.continueImport()
+                }
             }
         }
     }
