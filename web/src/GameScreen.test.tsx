@@ -46,3 +46,98 @@ it('renders a two-player podium and caps the stack in a full room', () => {
     expect(html).toContain('Guest 14')
     expect(html).toMatch(/>\+1\d<\/span>/)
 })
+
+it('renders skipped and empty reveals without crashing or NaN', () => {
+    const base = preview('it', 'questo_quello', 'reveal', true)
+    const empty = render({
+        ...base,
+        live: true,
+        round: { ...base.round, star: '', answers: {}, guesses: {} },
+    })
+    expect(empty).toContain('Nessuna risposta')
+    expect(empty).not.toContain('NaN')
+
+    const skipped = render({
+        ...base,
+        live: true,
+        round: { ...base.round, star: '', guesses: {} },
+    })
+    expect(skipped).toContain('Round saltato')
+    expect(skipped).not.toContain('NaN')
+})
+
+it('renders live Wrapped from view.recap without bogus zeroes and uses Close in WebView', () => {
+    const base = preview('it', 'questo_quello', 'wrapped', true)
+    const liveView: GameView = {
+        ...base,
+        live: true,
+        canClose: true,
+        history: [],
+        story: 1,
+        recap: {
+            knowsYouBest: { id: 'b', value: 0 },
+            youKnowBest: { id: 'c', value: 0 },
+            soulmate: { id: 'd', value: 0 },
+            contrarian: { id: 'e', value: 0 },
+            predictable: { id: 'b', value: 0 },
+            mysterious: null,
+            fastest: { id: 'c', value: 0 },
+            categories: [
+                {
+                    category: 'Cibo',
+                    answers: 5,
+                    guesses: 4,
+                    matches: 3,
+                    close: 0,
+                    misses: 1,
+                    percent: 75,
+                },
+            ],
+        },
+    }
+    const storyHtml = render(liveView)
+    expect(storyHtml).toContain('Giulia')
+    expect(storyHtml).not.toContain('>0<')
+
+    const awardsHtml = render({ ...liveView, phase: 'awards' })
+    expect(awardsHtml).toContain('Chiudi')
+    expect(awardsHtml).toContain('75%')
+    expect(awardsHtml).not.toContain('>0%<')
+})
+
+it('renders all live issue variants, notices, and live lobby director rules', () => {
+    const base = preview('it', 'regali', 'lobby', true)
+    const lobbyHtml = render({
+        ...base,
+        live: true,
+        canClose: true,
+        joined: ['a', 'b'],
+        notice: 'retry',
+    })
+    expect(lobbyHtml).not.toContain('Termina')
+    expect(lobbyHtml).toContain('Avvio non riuscito')
+
+    const takenHtml = render({
+        ...preview('it', 'regali', 'names', false),
+        live: true,
+        notice: 'taken',
+    })
+    expect(takenHtml).toContain('appena stato preso')
+
+    const guestWaiting = render({
+        ...preview('it', 'regali', 'waiting', false),
+        live: true,
+    })
+    expect(guestWaiting).toContain('In attesa del gruppo')
+    expect(guestWaiting).not.toContain('/ 5 risposte')
+
+    for (const issue of ['offline', 'expired', 'started', 'session', 'update', 'error'] as const) {
+        const html = render({
+            ...preview('en', 'regali', issue === 'offline' ? 'offline' : 'expired', false),
+            live: true,
+            canClose: true,
+            issue,
+        })
+        expect(html).toContain('Close')
+    }
+})
