@@ -172,6 +172,14 @@ export function Identify({ view, send }: ScreenProps) {
                             )}
                         </p>
                     )}
+                    {view.notice === 'failed' && (
+                        <p role="alert" className="text-sm font-medium text-gold">
+                            {t(
+                                'Connessione instabile. Riprova tra un attimo.',
+                                'Connection unstable. Please try again in a moment.',
+                            )}
+                        </p>
+                    )}
                 </Rise>
                 {custom ? (
                     <form

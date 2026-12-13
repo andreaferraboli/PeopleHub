@@ -16,17 +16,44 @@ export class Unavailable extends Error {
     }
 }
 
+const TRANSIENT_CODES = new Set([
+    'unavailable',
+    'aborted',
+    'deadline-exceeded',
+    'resource-exhausted',
+    'auth/network-request-failed',
+    'network-request-failed',
+])
+
+export function isTransient(e: unknown): boolean {
+    if (e instanceof Unavailable) return false
+    const code = (e as { code?: string })?.code
+    if (typeof code === 'string') return TRANSIENT_CODES.has(code)
+    if (e instanceof TypeError) return true
+    if (e instanceof Error && /network|offline|timeout|failed to fetch|load failed/i.test(e.message))
+        return true
+    return false
+}
+
 export function failure(e: unknown): Issue {
     if (e instanceof Unavailable) return e.reason
     const code = (e as { code?: string })?.code
-    if (code === 'permission-denied' || code === 'not-found') return 'expired'
+    if (code === 'not-found') return 'expired'
     if (code === 'unavailable' || code === 'deadline-exceeded' || code === 'auth/network-request-failed')
         return 'offline'
     return 'error'
 }
 
 export async function resolveGame(db: Firestore, code: string) {
-    const lookup = await getDocFromServer(doc(db, 'groupCodes', code))
+    let lookup
+    try {
+        lookup = await getDocFromServer(doc(db, 'groupCodes', code))
+    } catch (e) {
+        const errCode = (e as { code?: string })?.code
+        if (errCode === 'permission-denied' || errCode === 'not-found')
+            throw new Unavailable('expired')
+        throw e
+    }
     const id = lookup.data()?.gameId
     if (!id) throw new Unavailable('expired')
     return doc(db, 'groupGames', id)

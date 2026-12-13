@@ -45,7 +45,7 @@ export type GameView = {
     canClose?: boolean
     issue?: Issue
     busy?: boolean
-    notice?: 'taken' | 'late' | 'retry'
+    notice?: 'taken' | 'late' | 'retry' | 'failed'
     recap?: ReturnType<typeof wrapped>
 }
 export function validCode(code: string) {

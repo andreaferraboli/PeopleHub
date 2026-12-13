@@ -217,6 +217,14 @@ export function Choice({ view, send }: ScreenProps) {
                             )}
                         </p>
                     )}
+                    {view.notice === 'failed' && (
+                        <p role="alert" className="text-sm font-medium text-gold">
+                            {t(
+                                'Invio non riuscito. Controlla la connessione e riprova.',
+                                'Couldn’t send your pick. Check your connection and try again.',
+                            )}
+                        </p>
+                    )}
                 </Rise>
                 {either ? (
                     <Either card={card} choose={choose} disabled={view.busy} />

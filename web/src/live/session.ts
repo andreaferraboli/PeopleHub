@@ -7,13 +7,14 @@ import {
     setDoc,
     type DocumentReference,
     type SnapshotMetadata,
+    type Timestamp,
     type Unsubscribe,
 } from 'firebase/firestore'
 import type { Language } from '@/game/decks'
 import { storyCount, type Action, type GameView, type Player } from '@/game/view'
 import { ServerClock, duration } from './clock'
 import { advance, publish } from './controller'
-import { claim, failure, host, participants, type Issue, Unavailable } from './lobby'
+import { claim, failure, host, isTransient, participants, type Issue, Unavailable } from './lobby'
 import { cardsFor, finish, project } from './projection'
 import { toRound, toScores } from './summary'
 import type { GameDoc, Input, Summary } from './types'
@@ -32,17 +33,36 @@ type Options = {
     bridge?: Bridge
     render: (view: GameView | null) => void
     error: (issue: Issue) => void
+    backoff?: (attempt: number) => number
+    submitTimeoutMs?: number
 }
+type Command = 'start' | 'next' | 'skip' | 'finish'
+const defaultBackoff = (attempt: number) => Math.min(8000, 300 * 2 ** Math.min(attempt, 5))
+const defaultSubmitTimeoutMs = 6000
 const confirmed = ({ metadata: m }: { metadata: SnapshotMetadata }) =>
     !m.fromCache && !m.hasPendingWrites
 const metadata = { includeMetadataChanges: true }
-type Step = { game: GameDoc; cleanups: Unsubscribe[]; moving: boolean }
+type Step = {
+    game: GameDoc
+    cleanups: Unsubscribe[]
+    moving: boolean
+    enterRetry?: ReturnType<typeof setTimeout>
+    enterAttempts: number
+    moveRetry?: ReturnType<typeof setTimeout>
+    moveAttempts: number
+    pendingCommand?: Command
+    publishRetry?: ReturnType<typeof setTimeout>
+    publishAttempts: number
+    publishing: boolean
+}
 
 /** One confirmed step owns all its subscriptions. Async continuations check identity before acting. */
 export class Session {
     private step?: Step
     private view?: GameView
     private stopRoot?: Unsubscribe
+    private rootRetry?: ReturnType<typeof setTimeout>
+    private rootAttempts = 0
     private timer?: ReturnType<typeof setInterval>
     private roster: Player[] = []
     private me = ''
@@ -56,11 +76,25 @@ export class Session {
     constructor(private options: Options) {}
 
     start() {
+        this.attachRoot()
+        this.timer = setInterval(() => this.tick(), 150)
+        if (typeof window !== 'undefined') window.addEventListener('online', this.onOnline)
+        return () => this.stop()
+    }
+
+    private delay(attempt: number) {
+        return (this.options.backoff ?? defaultBackoff)(attempt)
+    }
+
+    private attachRoot() {
+        if (this.stopped || this.ended) return
+        this.stopRoot?.()
         this.stopRoot = onSnapshot(
             this.options.root,
             metadata,
             (snap) => {
                 if (!confirmed(snap) || this.stopped || this.ended) return
+                this.rootAttempts = 0
                 const g = snap.data() as GameDoc | undefined
                 if (!g || g.code !== this.options.code) return this.fail(new Unavailable('expired'))
                 const last = this.step?.game
@@ -76,37 +110,135 @@ export class Session {
                     this.clock.calibrate(g.phaseStartedAt, this.movingSince)
                 this.movingSince = undefined
                 this.resetStep()
-                const step: Step = { game: g, cleanups: [], moving: false }
+                const step: Step = {
+                    game: g,
+                    cleanups: [],
+                    moving: false,
+                    enterAttempts: 0,
+                    moveAttempts: 0,
+                    publishAttempts: 0,
+                    publishing: false,
+                }
                 this.step = step
-                this.enter(step).catch((error) => this.fail(error, step))
+                this.runEnter(step)
             },
-            this.fail,
+            (error) => this.handleRootError(error),
         )
-        this.timer = setInterval(() => this.tick(), 150)
-        return () => this.stop()
+    }
+
+    private handleRootError(error: unknown) {
+        if (this.stopped || this.ended) return
+        if (!isTransient(error)) return this.fail(error)
+        this.stopRoot?.()
+        this.stopRoot = undefined
+        clearTimeout(this.rootRetry)
+        this.rootRetry = setTimeout(() => {
+            this.rootRetry = undefined
+            this.attachRoot()
+        }, this.delay(this.rootAttempts++))
+    }
+
+    private onOnline = () => {
+        if (this.stopped || this.ended) return
+        if (this.rootRetry) {
+            clearTimeout(this.rootRetry)
+            this.rootRetry = undefined
+            this.rootAttempts = 0
+            this.attachRoot()
+        }
+        const step = this.step
+        if (!step) return
+        if (step.enterRetry) {
+            clearTimeout(step.enterRetry)
+            step.enterRetry = undefined
+            step.enterAttempts = 0
+            this.runEnter(step)
+        }
+        if (step.moveRetry && step.pendingCommand) {
+            const cmd = step.pendingCommand
+            clearTimeout(step.moveRetry)
+            step.moveRetry = undefined
+            step.pendingCommand = undefined
+            step.moveAttempts = 0
+            this.move(step, cmd)
+        }
+        if (step.publishRetry) {
+            clearTimeout(step.publishRetry)
+            step.publishRetry = undefined
+            step.publishAttempts = 0
+            this.runPublish(step)
+        }
+    }
+
+    private clearStepListeners(step: Step) {
+        step.cleanups.forEach((stop) => stop())
+        step.cleanups = []
+    }
+
+    private clearStepTimers(step: Step) {
+        clearTimeout(step.enterRetry)
+        clearTimeout(step.moveRetry)
+        clearTimeout(step.publishRetry)
+        step.enterRetry = undefined
+        step.moveRetry = undefined
+        step.publishRetry = undefined
+        step.pendingCommand = undefined
     }
 
     private resetStep() {
-        this.step?.cleanups.forEach((stop) => stop())
+        if (this.step) {
+            this.clearStepTimers(this.step)
+            this.clearStepListeners(this.step)
+        }
         this.step = undefined
         this.view = undefined
     }
+
     private stop() {
         this.stopped = true
+        clearTimeout(this.rootRetry)
+        this.rootRetry = undefined
         this.stopRoot?.()
+        this.stopRoot = undefined
         clearInterval(this.timer)
+        if (typeof window !== 'undefined') window.removeEventListener('online', this.onOnline)
         this.resetStep()
     }
+
     private fail = (error: unknown, step?: Step) => {
         if (this.stopped || (step && step !== this.step)) return
         this.stop()
         this.options.error(failure(error))
     }
+
+    private runEnter(step: Step) {
+        this.enter(step).catch((error) => this.handleStepError(step, error))
+    }
+
+    private handleStepError(step: Step, error: unknown) {
+        if (this.stopped || this.ended || step !== this.step) return
+        if (!isTransient(error)) return this.fail(error, step)
+        this.clearStepListeners(step)
+        clearTimeout(step.enterRetry)
+        clearTimeout(step.publishRetry)
+        step.publishRetry = undefined
+        step.publishing = false
+        step.enterRetry = setTimeout(() => {
+            step.enterRetry = undefined
+            if (this.step === step && !this.stopped && !this.ended) this.runEnter(step)
+        }, this.delay(step.enterAttempts++))
+    }
+
+    private hasSummary(round: number) {
+        return round > 0 && this.history.length >= round && Boolean(this.history[round - 1])
+    }
+
     private show(view: GameView) {
         const next = this.options.bridge ? { ...view, canClose: true } : view
         this.view = next
         this.options.render(next)
     }
+
     private async enter(step: Step) {
         const { game: g } = step
         const { uid, root, lang, bridge } = this.options
@@ -136,7 +268,9 @@ export class Session {
             if (step !== this.step) return
             const final = checkFinal(data.data(), g, cards, this.roster)
             this.ended = true
+            clearTimeout(this.rootRetry)
             this.stopRoot?.()
+            this.stopRoot = undefined
             clearInterval(this.timer)
             this.show(finish(view, final))
             return
@@ -167,6 +301,7 @@ export class Session {
                 metadata,
                 (snapshot) => {
                     if (!confirmed(snapshot) || step !== this.step) return
+                    step.enterAttempts = 0
                     const roster = [
                         host,
                         ...snapshot.docs.map((d) => ({ id: d.id, name: d.data().name as string })),
@@ -185,13 +320,14 @@ export class Session {
                         joined,
                         phase: me ? 'lobby' : custom ? 'custom' : 'names',
                         busy: this.view?.busy,
+                        notice: this.view?.notice,
                     })
                     if (bridge && !attempted && joined.length > 1) {
                         attempted = true
                         this.move(step, 'start')
                     }
                 },
-                (error) => this.fail(error, step),
+                (error) => this.handleStepError(step, error),
             ),
         )
     }
@@ -211,6 +347,7 @@ export class Session {
         }
         const receive = (inputs: Record<string, Input>) => {
             if (this.step !== step) return
+            step.enterAttempts = 0
             // The controller needs the count, never render another player's choice in this phase.
             const votes = Object.fromEntries(
                 Object.entries(inputs).map(([id, input]) => [
@@ -227,7 +364,7 @@ export class Session {
             if (bridge && Object.keys(inputs).length === this.roster.length - Number(guessing))
                 this.move(step, 'next')
         }
-        const fail = (e: unknown) => this.fail(e, step)
+        const onError = (e: unknown) => this.handleStepError(step, e)
         const inputs = collection(round, kind)
         if (bridge) {
             step.cleanups.push(
@@ -238,7 +375,7 @@ export class Session {
                         if (confirmed(s))
                             receive(Object.fromEntries(s.docs.map((d) => [d.id, d.data() as Input])))
                     },
-                    fail,
+                    onError,
                 ),
             )
         } else if (star) receive({})
@@ -250,33 +387,68 @@ export class Session {
                     (s) => {
                         if (confirmed(s)) receive(s.exists() ? { [this.me]: s.data() as Input } : {})
                     },
-                    fail,
+                    onError,
                 ),
             )
+    }
+
+    private runPublish(step: Step) {
+        const g = step.game
+        if (
+            !this.options.bridge ||
+            step.publishing ||
+            this.step !== step ||
+            this.stopped ||
+            this.ended ||
+            g.phase !== 'reveal' ||
+            this.hasSummary(g.round)
+        )
+            return
+        step.publishing = true
+        publish(this.options.root, g, this.roster, this.history)
+            .then(() => {
+                if (this.step === step) {
+                    step.publishing = false
+                    step.publishAttempts = 0
+                }
+            })
+            .catch((e) => {
+                if (this.stopped || this.ended || this.step !== step) return
+                step.publishing = false
+                if (isTransient(e)) {
+                    clearTimeout(step.publishRetry)
+                    step.publishRetry = setTimeout(() => {
+                        step.publishRetry = undefined
+                        this.runPublish(step)
+                    }, this.delay(step.publishAttempts++))
+                } else {
+                    this.fail(e, step)
+                }
+            })
     }
 
     private watchSummary(step: Step, view: GameView) {
         const { root, bridge } = this.options
         const g = step.game
         const ref = doc(root, 'rounds', String(g.round))
-        let publishing = false
         step.cleanups.push(
             onSnapshot(
                 ref,
                 metadata,
                 (s) => {
                     if (!confirmed(s) || this.step !== step) return
+                    step.enterAttempts = 0
                     if (!s.exists()) {
-                        if (bridge && !publishing && g.phase === 'reveal') {
-                            publishing = true
-                            publish(root, g, this.roster, this.history).catch((e) => this.fail(e, step))
-                        }
+                        if (bridge && g.phase === 'reveal') this.runPublish(step)
                         return
                     }
                     try {
                         const card = view.cards[view.index]
                         const summary = checkSummary(s.data(), card, view.joined)
                         if (summary.protagonistId !== g.protagonistId) throw new Unavailable('update')
+                        clearTimeout(step.publishRetry)
+                        step.publishRetry = undefined
+                        step.publishAttempts = 0
                         this.history[view.index] = summary
                         const prev = this.history[view.index - 1]
                         this.show({
@@ -285,12 +457,13 @@ export class Session {
                             scores: toScores(summary),
                             previous: prev ? toScores(prev) : {},
                         })
-                        if (g.endRequested) this.move(step, 'next')
+                        if (g.endRequested || this.clock.elapsed(g) >= duration[g.phase])
+                            this.move(step, 'next')
                     } catch (e) {
                         this.fail(e, step)
                     }
                 },
-                (e) => this.fail(e, step),
+                (e) => this.handleStepError(step, e),
             ),
         )
     }
@@ -305,11 +478,28 @@ export class Session {
         const elapsed = this.clock.elapsed(g)
         if ((g.phase === 'answer' || g.phase === 'guess') && this.view.elapsed !== elapsed)
             this.show({ ...this.view, elapsed })
-        if (elapsed >= duration[g.phase]) this.move(step, 'next')
+        if (
+            elapsed >= duration[g.phase] &&
+            ((g.phase !== 'reveal' && g.phase !== 'leaderboard') || this.hasSummary(g.round))
+        )
+            this.move(step, 'next')
     }
 
-    private move(step: Step, command: 'start' | 'next' | 'skip' | 'finish') {
-        if (!this.options.bridge || step.moving || this.step !== step || this.ended) return
+    private move(step: Step, command: Command, manual = false) {
+        if (!this.options.bridge || this.step !== step || this.ended || this.stopped) return
+        if (
+            (step.game.phase === 'reveal' || step.game.phase === 'leaderboard') &&
+            !this.hasSummary(step.game.round)
+        )
+            return
+        if (step.moving) return
+        if (step.moveRetry) {
+            if (!manual) return
+            clearTimeout(step.moveRetry)
+            step.moveRetry = undefined
+            step.pendingCommand = undefined
+            step.moveAttempts = 0
+        }
         step.moving = true
         this.movingSince = performance.now()
         advance(this.options.root, step.game, this.roster, this.history, command)
@@ -317,15 +507,44 @@ export class Session {
                 if (!changed && this.step === step) {
                     this.movingSince = undefined
                     step.moving = false
+                    step.moveAttempts = 0
                 }
             })
             .catch((e) => {
-                if (step === this.step && command === 'start' && this.view) {
-                    step.moving = false
-                    this.movingSince = undefined
-                    this.show({ ...this.view, notice: 'retry' })
-                } else this.fail(e, step)
+                if (this.stopped || this.ended || step !== this.step) return
+                step.moving = false
+                this.movingSince = undefined
+                if (isTransient(e)) {
+                    if (command === 'start' && this.view) this.show({ ...this.view, notice: 'retry' })
+                    clearTimeout(step.moveRetry)
+                    step.pendingCommand = command
+                    step.moveRetry = setTimeout(() => {
+                        step.moveRetry = undefined
+                        step.pendingCommand = undefined
+                        if (this.step === step && !this.stopped && !this.ended)
+                            this.move(step, command)
+                    }, this.delay(step.moveAttempts++))
+                    return
+                }
+                if (command === 'start' && this.view) this.show({ ...this.view, notice: 'retry' })
+                else this.fail(e, step)
             })
+    }
+
+    private withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+        return new Promise<T>((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('submit timeout')), ms)
+            promise.then(
+                (value) => {
+                    clearTimeout(timer)
+                    resolve(value)
+                },
+                (err) => {
+                    clearTimeout(timer)
+                    reject(err)
+                },
+            )
+        })
     }
 
     private async submit(step: Step, view: GameView, code: string) {
@@ -338,22 +557,53 @@ export class Session {
             this.show({ ...view, firstPick: view.firstPick ? undefined : code })
             return
         }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            this.show({ ...view, busy: false, notice: 'failed' })
+            return
+        }
         const value = view.firstPick ? view.firstPick + ',' + code : code
         const ref = doc(root, 'rounds', String(g.round), kind, this.me)
         this.show({ ...view, busy: true, notice: undefined, firstPick: undefined })
+        const timeout = this.options.submitTimeoutMs ?? defaultSubmitTimeoutMs
         const sent = performance.now()
         let committed = true
+        let writeErr: unknown
         try {
-            await setDoc(ref, { value, at: serverTimestamp() })
-        } catch {
+            await this.withTimeout(setDoc(ref, { value, at: serverTimestamp() }), timeout)
+        } catch (e) {
             committed = false
+            writeErr = e
         }
         const confirmedAt = performance.now()
         // A lost acknowledgement and a rejected duplicate can both mean our vote already exists.
-        const own = await getDocFromServer(ref)
-        if (committed && own.exists()) this.clock.calibrate(own.data().at, sent, confirmedAt)
+        let ownExists = false
+        let ownAt: Timestamp | undefined
+        let readErr: unknown
+        try {
+            const own = await this.withTimeout(getDocFromServer(ref), Math.min(timeout, 3000))
+            if (own.exists()) {
+                ownExists = true
+                ownAt = own.data().at as Timestamp | undefined
+            }
+        } catch (e) {
+            readErr = e
+        }
+        if (committed && ownExists && ownAt) this.clock.calibrate(ownAt, sent, confirmedAt)
         if (this.step !== step || !this.view) return
-        this.show({ ...this.view, busy: false, notice: own.exists() ? undefined : 'late' })
+        if (ownExists || (committed && (!readErr || isTransient(readErr)))) {
+            this.show({ ...this.view, busy: false, notice: undefined })
+            return
+        }
+        if ((!committed && isTransient(writeErr)) || (readErr && isTransient(readErr))) {
+            this.show({ ...this.view, busy: false, notice: 'failed' })
+            return
+        }
+        if (readErr) {
+            this.show({ ...this.view, busy: false })
+            this.fail(readErr, step)
+            return
+        }
+        this.show({ ...this.view, busy: false, notice: 'late' })
     }
 
     send(action: Action, source: GameView) {
@@ -382,7 +632,7 @@ export class Session {
             action.type === 'next' ||
             action.type === 'finish'
         ) {
-            this.move(step, action.type)
+            this.move(step, action.type, true)
             return
         }
         if (v.busy) return
@@ -392,8 +642,13 @@ export class Session {
             this.show({ ...v, phase: 'custom', notice: undefined })
         if (action.type === 'back' && v.phase === 'custom') this.show({ ...v, phase: 'names' })
         if ((action.type === 'select' || action.type === 'name') && !this.options.bridge && !v.me) {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                this.show({ ...v, busy: false, notice: 'failed' })
+                return
+            }
+            const timeout = this.options.submitTimeoutMs ?? defaultSubmitTimeoutMs
             this.show({ ...v, busy: true, notice: undefined })
-            claim(this.options.root, this.options.uid, action)
+            this.withTimeout(claim(this.options.root, this.options.uid, action), timeout)
                 .then((id) => {
                     if (this.step !== step || !this.view) return
                     this.show({
@@ -403,7 +658,11 @@ export class Session {
                         phase: id ? this.view.phase : 'names',
                     })
                 })
-                .catch((e) => this.fail(e, step))
+                .catch((e) => {
+                    if (this.step !== step || !this.view) return
+                    if (isTransient(e)) this.show({ ...this.view, busy: false, notice: 'failed' })
+                    else this.fail(e, step)
+                })
         }
     }
 }
