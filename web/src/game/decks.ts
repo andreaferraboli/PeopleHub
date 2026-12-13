@@ -1,14 +1,4 @@
 import type { Game } from './rules'
-import pairs from '../../../feature/games/src/main/assets/games/questo_quello.json'
-import pairsEn from '../../../feature/games/src/main/assets/games/en/questo_quello.json'
-import clues from '../../../feature/games/src/main/assets/games/indizi.json'
-import cluesEn from '../../../feature/games/src/main/assets/games/en/indizi.json'
-import gifts from '../../../feature/games/src/main/assets/games/regali.json'
-import giftsEn from '../../../feature/games/src/main/assets/games/en/regali.json'
-import priorities from '../../../feature/games/src/main/assets/games/priorita.json'
-import prioritiesEn from '../../../feature/games/src/main/assets/games/en/priorita.json'
-import traits from '../../../feature/games/src/main/assets/games/piu_meno.json'
-import traitsEn from '../../../feature/games/src/main/assets/games/en/piu_meno.json'
 
 export type Language = 'it' | 'en'
 export type Option = { code: string; label: string; emoji?: string }
@@ -24,77 +14,163 @@ export type Card = {
 }
 export const games: Game[] = ['questo_quello', 'indizi', 'regali', 'priorita', 'piu_meno']
 
-// Keep Italian ids, categories, availability and order even if a translation is missing.
-function localize<T extends { id: string; category: string; spicy?: boolean }>(
-    canonical: T[],
-    english: T[],
-    language: Language,
-    display: (entry: T, it: boolean) => Pick<Card, 'prompt' | 'options' | 'emoji'>,
-) {
-    const translations = new Map(english.map((item) => [item.id, item]))
-    return canonical.map((item) => {
-        const translation = language === 'en' ? translations.get(item.id) : undefined
-        return {
-            id: item.id,
-            category: item.category,
-            spicy: item.spicy ?? false,
-            ...display(translation ?? item, !translation),
-        }
-    })
-}
+// Keep malformed or missing translations from breaking builds of the Italian game.
+const sources = import.meta.glob<string>(
+    [
+        '../../../feature/games/src/main/assets/games/{questo_quello,indizi,regali,priorita,piu_meno}.json',
+        '../../../feature/games/src/main/assets/games/en/{questo_quello,indizi,regali,priorita,piu_meno}.json',
+    ],
+    { eager: true, query: '?raw', import: 'default' },
+)
 
 function labels(codes: string[], names: string[]) {
     return codes.map((code, i) => ({ code, label: names[i] }))
 }
 
-function entries(game: Game, lang: Language) {
+function text(value: unknown): value is string {
+    return typeof value === 'string' && value.trim().length > 0
+}
+
+function object(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function icon(value: unknown) {
+    return typeof value === 'string' ? value : ''
+}
+
+/** Mirrors DeckParser. Gendered variants validate the card but never supply its group prompt. */
+function parseCard(game: Game, lang: Language, entry: unknown): Card | undefined {
+    if (!object(entry)) return
+    const {
+        id,
+        category,
+        spicy,
+        a,
+        b,
+        prompt,
+        subject,
+        options,
+        title,
+        trait,
+        forMale,
+        forFemale,
+        emoji,
+    } = entry
+    if (!text(id) || typeof category !== 'string') return
+    const base = { id, category, game, spicy: spicy === true }
+    const it = lang === 'it'
     switch (game) {
         case 'questo_quello':
-            return localize(pairs.pairs, pairsEn.pairs, lang, ({ a, b }, it) => ({
+            if (!object(a) || !object(b) || !text(a.label) || !text(b.label)) return
+            return {
+                ...base,
                 prompt: it ? 'Cosa scegli?' : 'Which one?',
                 options: [
-                    { code: 'a', ...a },
-                    { code: 'b', ...b },
+                    { code: 'a', label: a.label, emoji: icon(a.emoji) },
+                    { code: 'b', label: b.label, emoji: icon(b.emoji) },
                 ],
-            }))
+            }
         case 'indizi':
         case 'priorita':
-            return localize(
-                game === 'indizi' ? clues.cards : priorities.cards,
-                game === 'indizi' ? cluesEn.cards : prioritiesEn.cards,
-                lang,
-                ({ prompt, options }) => ({
-                    prompt,
-                    options: options.map((label, i) => ({ code: String(i), label })),
-                }),
-            ).filter((card) => game !== 'indizi' || card.options.length === 3)
+            if (
+                !text(prompt) ||
+                !text(subject) ||
+                !text(category) ||
+                !Array.isArray(options) ||
+                options.length < 3 ||
+                options.length > 5 ||
+                !options.every(text) ||
+                new Set(options).size !== options.length
+            )
+                return
+            return { ...base, prompt, options: options.map((label, i) => ({ code: String(i), label })) }
         case 'regali':
-            return localize(gifts.gifts, giftsEn.gifts, lang, ({ title, emoji }, it) => ({
+            if (!text(title)) return
+            return {
+                ...base,
                 prompt: title,
-                emoji,
+                emoji: icon(emoji),
                 options: labels(
                     ['no', 'maybe', 'yes'],
                     it ? ['No', 'Forse', 'Sì'] : ['No', 'Maybe', 'Yes'],
                 ),
-            }))
+            }
         case 'piu_meno':
-            return localize(traits.cards, traitsEn.cards, lang, ({ trait, emoji }, it) => ({
+            if (!text(forMale) || !text(forFemale) || !text(trait)) return
+            return {
+                ...base,
                 prompt: it
-                    ? `Quanto ti piace una persona che ${trait}?`
-                    : `How do you feel about someone who ${trait}?`,
-                emoji,
+                    ? `Una persona ${trait}. Per te è un punto in più o in meno?`
+                    : `Someone ${trait}. Is that a plus or a minus for you?`,
+                emoji: icon(emoji),
                 options: labels(
                     ['meno', 'indiff', 'piu'],
-                    it ? ['Meno', 'Indifferente', 'Più'] : ['Less', 'Neutral', 'More'],
+                    it ? ['Meno', 'Indifferente', 'Più'] : ['Minus', 'Neutral', 'Plus'],
                 ),
-            }))
+            }
     }
 }
 
+function parse(game: Game, lang: Language, source: string) {
+    const cards = new Map<string, Card>()
+    let data: unknown
+    try {
+        data = JSON.parse(source)
+    } catch {
+        return cards
+    }
+    if (!object(data)) return cards
+    const entries = game === 'questo_quello' ? data.pairs : game === 'regali' ? data.gifts : data.cards
+    if (Array.isArray(entries))
+        for (const entry of entries) {
+            const card = parseCard(game, lang, entry)
+            if (card && !cards.has(card.id)) cards.set(card.id, card)
+        }
+    return cards
+}
+
+/** DeckLocalization overlays only labels and prompts. Order, codes, emoji and flags stay Italian. */
+export function localize(game: Game, canonical: string, english?: string): Card[] {
+    const cards = Array.from(parse(game, 'it', canonical).values())
+    if (!english) return cards
+    const translations = parse(game, 'en', english)
+    return cards.map((card) => {
+        const translated = translations.get(card.id)
+        if (!translated || translated.options.length !== card.options.length) return card
+        return {
+            ...card,
+            prompt: translated.prompt,
+            options: card.options.map((option, i) => ({
+                ...option,
+                label: translated.options[i].label,
+            })),
+        }
+    })
+}
+
 export function deck(game: Game, lang: Language, spicy = false): Card[] {
-    return entries(game, lang)
-        .filter((card) => spicy || !card.spicy)
-        .map((card) => ({ ...card, game }))
+    const path = '../../../feature/games/src/main/assets/games/'
+    const file = game + '.json'
+    return localize(
+        game,
+        sources[path + file],
+        lang === 'en' ? sources[path + 'en/' + file] : undefined,
+    ).filter((card) => spicy || !card.spicy)
+}
+
+/** Fisher–Yates on a copy of the canonical, already filtered deck. */
+export function shuffle(cards: Card[], count: number): Card[] {
+    if (!Number.isInteger(count) || count < 1 || count > cards.length)
+        throw new RangeError('Insufficient cards')
+    const hand = [...cards]
+    for (let i = hand.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        const held = hand[i]
+        hand[i] = hand[j]
+        hand[j] = held
+    }
+    return hand.slice(0, count)
 }
 
 // Deal across categories so that even a short demo has a meaningful recap.
