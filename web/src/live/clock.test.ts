@@ -17,7 +17,7 @@ function docWith(phase: GameDoc['phase'], startMs: number, expireMs: number): Ga
         phase,
         phaseStartedAt: Timestamp.fromMillis(startMs),
         round: 1,
-        itemIds: ['qq-001', 'qq-002', 'qq-003'],
+        itemIds: ['qq-001', 'qq-146', 'qq-003'],
         optionCount: 2,
         protagonistId: null,
         guessStartedAt: null,

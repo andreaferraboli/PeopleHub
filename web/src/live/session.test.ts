@@ -61,7 +61,7 @@ function makeGameDoc(overrides: Partial<GameDoc> = {}): GameDoc {
         phase: 'answer',
         phaseStartedAt: Timestamp.fromMillis(now),
         round: 1,
-        itemIds: ['qq-001', 'qq-002', 'qq-003'],
+        itemIds: ['qq-001', 'qq-146', 'qq-003'],
         optionCount: 2,
         protagonistId: null,
         guessStartedAt: null,

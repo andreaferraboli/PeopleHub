@@ -75,7 +75,7 @@ function join(db, uid, id, extra) {
 }
 
 const advance = (phase, patch = {}) => change(host, root, { phase, phaseStartedAt: stamp(), ...patch });
-const start = (optionCount = 2) => advance('answer', { round: 1, itemIds: ['qq-001', 'qq-002'], optionCount });
+const start = (optionCount = 2) => advance('answer', { round: 1, itemIds: ['qq-001', 'qq-146'], optionCount });
 async function playing(game, count) {
   await lobby(game ? { game } : {});
   await join(a, 'alice', 'p01');
@@ -150,7 +150,7 @@ it('reserves the controller binding for owner and game progression for controlle
   await assertFails(change(host, root, { openJoin: false }));
   await assertFails(advance('guess'));
   await assertFails(change(a, root, { phase: 'answer', phaseStartedAt: stamp(), round: 1,
-    itemIds: ['qq-001', 'qq-002'], optionCount: 2 }));
+    itemIds: ['qq-001', 'qq-146'], optionCount: 2 }));
   await assertSucceeds(start());
   await assertFails(join(b, 'bob', 'p02', { name: 'Late' }));
   await assertFails(clean(host));
@@ -243,7 +243,7 @@ it('requires a published round, resumes after leaderboard and blocks new rounds 
   await lobby({ roundCount: 5 });
   await join(a, 'alice', 'p01');
   await join(b, 'bob', 'p02');
-  const itemIds = ['qq-001', 'qq-002', 'qq-003', 'qq-004', 'qq-005'];
+  const itemIds = ['qq-001', 'qq-146', 'qq-003', 'qq-147', 'qq-005'];
   await advance('answer', { round: 1, itemIds, optionCount: 2 });
   for (let n = 1; n <= 3; n++) {
     await advance('reveal');
