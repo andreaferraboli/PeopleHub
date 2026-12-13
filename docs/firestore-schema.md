@@ -1,10 +1,15 @@
 # Firestore schema (app + MCP contract)
 
-Project: `peoplehub-af26`. Everything lives under `users/{uid}/`, where `uid` is the Firebase Auth
+Project: `peoplehub-af26`. Persistent personal data lives under `users/{uid}/`, where `uid` is the Firebase Auth
 uid of the Google account signed in on the phone. This is the **only** copy of the data: the Android
 app reads and writes these documents directly (snapshot listeners, memory-only cache, no local
 database, nothing to sync), and the MCP server reads and writes the same documents. This file is the
 contract between them: change it here first.
+
+The separate [group games contract](group-games.md) defines temporary top-level
+`groupGames` and `groupCodes`, plus private `users/{uid}/groupGameLinks/{gameId}`.
+Their IDs, timestamps and physical cleanup follow that contract. The sync fields and
+tombstones below apply to the saved answers, outside that temporary protocol.
 
 ## Ids
 
@@ -156,15 +161,16 @@ On `reminders`, the app lets the user set `nextFireAt` by hand (start of the cho
 set that way wins over the cadence recompute on that save.
 
 ### `gameAnswers/{id}`
-One document per card played in a game (Games section of the app, played in person on the phone: the
-person answers, the user guesses, then both are revealed). Written by the app at the end of a match, read by the MCP
-(`list_game_answers`). The app derives the id from `sessionId` and `itemId` (name-based UUID), so a retried save
-rewrites the same documents.
+One document per person and card played. The app writes them at the end of a match and the MCP
+reads them (`list_game_answers`). The name-based UUID uses `sessionId/itemId` for one-phone games
+and `sessionId/personId/itemId` for group games (UTF-8, Java `UUID.nameUUIDFromBytes`).
+Retries rewrite the same documents and each participant keeps a separate answer.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `personId` | string | the person who answered |
 | `sessionId` | string (UUID) | the match; every answer of one match shares it |
+| `mode` | optional string | `"group"` for [group games](group-games.md), absent for one-phone games. Group answers carry Andrea's guess and outcome only when he submitted a guess about this person as protagonist |
 | `game` | string | `piu_meno`, `questo_quello`, `trentasei`, `regali`, `indizi`, `album` or `priorita` |
 | `itemId` | string | the card's id in its deck, e.g. `pm-042`: the same in every language, the key of the merge |
 | `category` | string | Italian category the answer is projected under, e.g. `Cibo`, `Partner · Carattere` |
@@ -203,7 +209,9 @@ person's `interests` from their **whole** game history (`GameProjection` in `cor
 **Playing again.** The same game can be played again with the same person; the history keeps every
 answer and the **latest one wins** everywhere (interests above, notes below).
 
-- A card is *registered* for a person when `gameAnswers` holds a complete answer to the same (`game`,
+- A group card (`mode == "group"`) is *registered* for a person as soon as a live answer for the
+  same (`game`, `itemId`) has a non-null `real`, even with null `guess` and `outcome`.
+- In one-phone games a card is *registered* for a person when `gameAnswers` holds a complete answer to the same (`game`,
   `itemId`): a non-null `real` and, for a card Andrea guesses, a non-null `outcome`. A match left half
   way still writes the person's answers (with `guess`/`outcome` null), but those cards are not registered
   and come back; in the games played in turns by block (Questo o quello, Swipe regali) that is every card
@@ -255,8 +263,9 @@ settings (exact alarms, sweep dates, language, widget pin) stay on the phone.
 
 ## Security rules
 
-`firestore.rules`: a signed-in user reads and writes only `users/{their uid}/**`. The MCP server uses
-a service account and enforces the same scoping in code.
+Under `users/`, `firestore.rules` restricts each signed-in user to `users/{their uid}/**`. The MCP
+server uses a service account and enforces the same scoping in code. The separate
+[group games rules](group-games.md) govern the two temporary public collections.
 
 ## Notes on the Android client
 

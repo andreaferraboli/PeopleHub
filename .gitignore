@@ -30,3 +30,8 @@ journaling.md
 /web/dist/
 /web/coverage/
 /web/.21st/
+# Firestore emulator and rule tests
+/firestore-tests/node_modules/
+/firestore-debug.log
+/firebase-debug.log
+/.firebase/
