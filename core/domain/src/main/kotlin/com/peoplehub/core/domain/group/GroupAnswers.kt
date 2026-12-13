@@ -1,15 +1,12 @@
 package com.peoplehub.core.domain.group
 
 import com.peoplehub.core.domain.model.GameAnswer
-import com.peoplehub.core.domain.model.GameOutcome
 import com.peoplehub.core.domain.model.GameType
+import com.peoplehub.core.domain.util.GameScoring
 import java.util.UUID
-import kotlin.math.abs
 
 /** Checks a confirmed result before any import and derives permanent answers solely from canonical cards. */
 object GroupAnswers {
-    private val scale = listOf("meno", "indiff", "piu")
-
     /** Validate all seats together, including answers that will never be persisted. */
     fun validate(
         result: GroupResult,
@@ -99,26 +96,10 @@ object GroupAnswers {
         val expected =
             answer.guess?.let { guess ->
                 fact(card, guess) // Guesses must use the same strict codes as answers.
-                outcome(card.game, answer.real, guess)
+                GameScoring.scoreGroup(card.game, answer.real, guess)
             }
         require(answer.outcome == expected)
         return canonical
-    }
-
-    private fun outcome(
-        game: GameType,
-        real: String,
-        guess: String,
-    ): GameOutcome {
-        if (real == guess) return GameOutcome.MATCH
-        val close =
-            when (game) {
-                GameType.REGALI -> real == "maybe" || guess == "maybe"
-                GameType.PIU_MENO -> abs(scale.indexOf(real) - scale.indexOf(guess)) == 1
-                GameType.PRIORITA -> real.substringBefore(',') == guess.substringBefore(',')
-                else -> false
-            }
-        return if (close) GameOutcome.CLOSE else GameOutcome.MISS
     }
 
     /** Null denotes a valid indifferent vote. Any other unsupported code invalidates the result. */
@@ -128,40 +109,18 @@ object GroupAnswers {
     ): String? =
         when (card) {
             is GroupCard.Pair ->
-                when (code) {
-                    "a" -> "${card.a} più di ${card.b}"
-                    "b" -> "${card.b} più di ${card.a}"
-                    else -> throw IllegalArgumentException("Invalid pair choice")
-                }
-            is GroupCard.Gift ->
-                when (code) {
-                    "yes" -> "Sì: ${card.prompt}"
-                    "no" -> "No: ${card.prompt}"
-                    "maybe" -> null
-                    else -> throw IllegalArgumentException("Invalid gift vote")
-                }
-            is GroupCard.Trait ->
-                when (code) {
-                    "piu" -> "Più: ${card.trait}"
-                    "meno" -> "Meno: ${card.trait}"
-                    "indiff" -> null
-                    else -> throw IllegalArgumentException("Invalid trait vote")
-                }
-            is GroupCard.Portrait -> portraitFact(card, code)
-        }
-
-    private fun portraitFact(
-        card: GroupCard.Portrait,
-        code: String,
-    ): String {
-        val choices = code.split(',')
-        val size = if (card.game == GameType.PRIORITA) 2 else 1
-        require(choices.size == size && choices.distinct().size == size)
-        val labels =
-            choices.map { choice ->
-                val index = card.options.indices.firstOrNull { it.toString() == choice }
-                card.options[requireNotNull(index)]
+                requireNotNull(GameScoring.factQuestoQuello(card.a, card.b, code)) { "Invalid pair choice" }.saved
+            is GroupCard.Gift -> {
+                require(GameScoring.isValidGroupCode(card.game, code)) { "Invalid gift vote" }
+                GameScoring.factRegali(card.prompt, code)?.saved
             }
-        return "${card.subject}: ${labels.joinToString(" → ")}"
-    }
+            is GroupCard.Trait -> {
+                require(GameScoring.isValidGroupCode(card.game, code)) { "Invalid trait vote" }
+                GameScoring.factPiuMeno(card.trait, code)?.saved
+            }
+            is GroupCard.Portrait ->
+                requireNotNull(GameScoring.factPortrait(card.game, card.subject, card.options, code)) {
+                    "Invalid portrait choice"
+                }.saved
+        }
 }
