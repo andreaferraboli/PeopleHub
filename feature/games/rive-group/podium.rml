@@ -1,0 +1,143 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Podium" x="780" y="350" width="200" height="280" clip="true" id="0:800" styleId="0:801" defaultStateMachineId="0:802" viewModelId="0:803" viewModelInstanceId="0:804">
+        <LayoutComponentStyle name="Artboard Style" id="0:801"/>
+        <Joystick name="Place" xId="0:820" posX="100" posY="340">
+            <DataBindContext sourcePathIds="0:803-0:806" propertyKey="299" converterId="0:807"/>
+        </Joystick>
+        <!-- The column extends below the clip during lift. Its cap stays circular. -->
+        <Node name="Lift" x="100" opacity="0" id="0:810">
+            <Node name="Rank" y="67" id="0:811">
+                <Node name="Bounce" y="63" id="0:812">
+                    <Solo name="Digit" y="12" activeComponentId="0:814" id="0:813">
+                        <Shape name="First" id="0:814">
+                            <PointsPath><StraightVertex x="-14" y="-15"/><StraightVertex x="3" y="-27"/><StraightVertex x="3" y="27"/></PointsPath>
+                            <PointsPath><StraightVertex x="-13" y="27"/><StraightVertex x="18" y="27"/></PointsPath>
+                            <Stroke thickness="10" cap="round" join="round"><SolidColor colorValue="FF221E1A"/></Stroke>
+                        </Shape>
+                        <Shape name="Second" id="0:815">
+                            <PointsPath>
+                                <StraightVertex x="-17" y="-14"/><CubicMirroredVertex x="0" y="-27" rotation="0" distance="10"/>
+                                <CubicMirroredVertex x="17" y="-13" rotation="1.571" distance="10"/>
+                                <StraightVertex x="-18" y="26"/><StraightVertex x="19" y="26"/>
+                            </PointsPath>
+                            <Stroke thickness="10" cap="round" join="round"><SolidColor colorValue="FF221E1A"/></Stroke>
+                        </Shape>
+                        <Shape name="Third" id="0:816">
+                            <PointsPath>
+                                <StraightVertex x="-16" y="-26"/><StraightVertex x="15" y="-26"/><StraightVertex x="-4" y="-4"/>
+                                <CubicMirroredVertex x="17" y="10" rotation="1.571" distance="10"/>
+                                <CubicMirroredVertex x="0" y="27" rotation="3.142" distance="10"/><StraightVertex x="-17" y="19"/>
+                            </PointsPath>
+                            <Stroke thickness="10" cap="round" join="round"><SolidColor colorValue="FF221E1A"/></Stroke>
+                        </Shape>
+                    </Solo>
+                </Node>
+                <Shape name="Impact" opacity="0" id="0:817">
+                    <Star points="4" innerRadius=".26" x="-69" y="-12" width="28" height="38"/>
+                    <Star points="4" innerRadius=".28" x="56" y="-15" width="23" height="35"/>
+                    <Ellipse x="79" y="1" width="7" height="7"/><Ellipse x="-40" y="-22" width="6" height="6"/>
+                    <Fill><SolidColor colorValue="FFF5F1EA"/></Fill>
+                </Shape>
+                <Shape name="Cap">
+                    <Ellipse width="180" height="34"/>
+                    <Stroke thickness="2"><SolidColor colorValue="BFF5F1EA"/></Stroke>
+                    <Fill><SolidColor colorValue="FFFFC83D" id="0:818"/></Fill>
+                    <Fill><LinearGradient startY="-17" endY="17">
+                        <GradientStop position="0" colorValue="BBF5F1EA"/><GradientStop position="1" colorValue="22F5F1EA"/>
+                    </LinearGradient></Fill>
+                </Shape>
+                <Shape name="Moulding" y="16">
+                    <Ellipse width="178" height="34"/><Stroke thickness="2"><SolidColor colorValue="44F5F1EA"/></Stroke>
+                </Shape>
+                <Shape name="Flutes">
+                    <Rectangle x="-70" y="140" width="2" height="256"/><Rectangle x="70" y="140" width="2" height="256"/>
+                    <Rectangle x="-62" y="140" width="1" height="256"/><Rectangle x="62" y="140" width="1" height="256"/>
+                    <Fill><SolidColor colorValue="55F5F1EA"/></Fill>
+                </Shape>
+                <Shape name="Falloff" y="135">
+                    <Rectangle width="180" height="270"/>
+                    <Fill><LinearGradient startY="-83" endY="99"><GradientStop position="0" colorValue="00221E1A"/><GradientStop position="1" colorValue="CC221E1A"/></LinearGradient></Fill>
+                </Shape>
+                <Shape name="Polish" y="135">
+                    <Rectangle width="180" height="270"/>
+                    <Fill><LinearGradient startX="-90" endX="90">
+                        <GradientStop position="0" colorValue="80221E1A"/><GradientStop position=".18" colorValue="00F5F1EA"/>
+                        <GradientStop position=".37" colorValue="55F5F1EA"/><GradientStop position=".66" colorValue="00F5F1EA"/><GradientStop position="1" colorValue="88221E1A"/>
+                    </LinearGradient></Fill>
+                </Shape>
+                <Shape name="Base" y="135">
+                    <Rectangle width="180" height="270"/><Fill><SolidColor colorValue="FFFFC83D" id="0:819"/></Fill>
+                </Shape>
+            </Node>
+        </Node>
+        <StateMachine name="Main" id="0:802">
+            <StateMachineLayer name="Standings">
+                <AnyState x="380" y="-120">
+                    <StateTransition stateToId="0:822">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:803-0:805" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="160" y="-120"/><EntryState><StateTransition stateToId="0:821"/></EntryState>
+                <AnimationState x="160" stateName="Ready" animationId="0:824" id="0:821"/>
+                <AnimationState x="380" stateName="Rise" animationId="0:825" id="0:822" reset="true">
+                    <StateTransition stateToId="0:823" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="600" stateName="Placed" animationId="0:826" id="0:823"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Rank" duration="20" id="0:820">
+            <KeyedObject objectId="0:813"><KeyedProperty property="activeComponentId">
+                <KeyFrameId frame="0" value="0:814"/><KeyFrameId frame="5" value="0:815"/><KeyFrameId frame="15" value="0:816"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:811"><KeyedProperty property="y">
+                <KeyFrameDouble frame="0" value="67"/><KeyFrameDouble frame="5" value="112"/><KeyFrameDouble frame="15" value="157"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:818"><KeyedProperty property="colorValue">
+                <KeyFrameColor frame="0" value="FFFFC83D"/><KeyFrameColor frame="5" value="FFF5F1EA"/><KeyFrameColor frame="15" value="FFA8A097"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:819"><KeyedProperty property="colorValue">
+                <KeyFrameColor frame="0" value="FFFFC83D"/><KeyFrameColor frame="5" value="FFF5F1EA"/><KeyFrameColor frame="15" value="FFA8A097"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation name="Ready" duration="1" id="0:824"/>
+        <LinearAnimation name="Placed" duration="1" id="0:826">
+            <KeyedObject objectId="0:810"><KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation name="Rise" duration="70" id="0:825">
+            <KeyedObject objectId="0:810">
+                <KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="0" value="238" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".75" x2=".28" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="23" value="-13" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".56" amplitude="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="53" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:812">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble frame="12" value="102" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="26" value="44" interpolationType="cubic"><CubicEaseInterpolator x1=".5" y1="0" x2=".8" y2=".6"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="36" value="71" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".54" amplitude="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="69" value="63"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble frame="12" value="0" interpolationType="linear"/><KeyFrameDouble frame="24" value="1" interpolationType="linear"/><KeyFrameDouble frame="36" value="1.21" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".5" amplitude="1"/></KeyFrameDouble><KeyFrameDouble frame="69" value="1"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble frame="12" value="0" interpolationType="linear"/><KeyFrameDouble frame="24" value="1.16" interpolationType="linear"/><KeyFrameDouble frame="36" value=".76" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".5" amplitude="1"/></KeyFrameDouble><KeyFrameDouble frame="69" value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:817">
+                <KeyedProperty property="opacity"><KeyFrameDouble frame="24" value="0" interpolationType="linear"/><KeyFrameDouble frame="37" value="1" interpolationType="linear"/><KeyFrameDouble frame="65" value="0"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble frame="24" value="28" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble><KeyFrameDouble frame="65" value="-29"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <DataConverterRangeMapper name="Podium index" id="0:807" minInput="1" maxInput="3" minOutput="-1" maxOutput="1" clampLower="true" clampUpper="true"/>
+    <ViewModel name="Podium" id="0:803" defaultInstanceId="0:804">
+        <ViewModelPropertyNumber name="place" id="0:806"/>
+        <ViewModelPropertyTrigger name="play" id="0:805"/>
+        <ViewModelInstance name="Default" exports="true" id="0:804">
+            <ViewModelInstanceNumber viewModelPropertyId="0:806" propertyValue="1"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:805" propertyValue="0"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>
