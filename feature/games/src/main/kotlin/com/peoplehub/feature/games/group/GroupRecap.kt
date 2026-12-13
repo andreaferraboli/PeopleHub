@@ -45,6 +45,7 @@ internal fun GroupRecap(
     result: GroupResult,
     savedCount: Int,
     pendingCount: Int,
+    skippedCardsCount: Int = 0,
     onContinue: () -> Unit,
 ) {
     val c = PeopleHubTheme.colors
@@ -56,6 +57,13 @@ internal fun GroupRecap(
             Text(stringResource(R.string.group_saved, savedCount), style = MaterialTheme.typography.bodyMedium, color = c.text)
             if (pendingCount > 0) {
                 Text(stringResource(R.string.group_pending, pendingCount), style = MaterialTheme.typography.bodyMedium, color = c.text2)
+            }
+            if (skippedCardsCount > 0) {
+                Text(
+                    text = stringResource(R.string.group_skipped_cards, skippedCardsCount),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.warn,
+                )
             }
         }
         VellutoButton(

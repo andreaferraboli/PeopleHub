@@ -89,6 +89,7 @@
     <string name="group_recap_title">Riepilogo</string>
     <string name="group_import_title">Salva le risposte</string>
     <string name="group_error">Non riesco a recuperare la partita. Controlla la connessione e riprova prima della scadenza, 24 ore dopo la creazione.</string>
+    <string name="group_host_sync_error">Problema di connessione con la partita. Tocca Riprova.</string>
     <string name="group_host_lost">Questo telefono ha perso la sessione di regia. Non è possibile trasferire i comandi a un’altra sessione.</string>
     <string name="group_expired">La partita è scaduta. Le risposte che non hai salvato sono andate perse.</string>
     <string name="group_exit_title">Uscire dalla partita?</string>
@@ -144,6 +145,7 @@
     <string name="group_points">%1$d pt</string>
     <string name="group_saved">Profili salvati · %1$d</string>
     <string name="group_pending">Ospiti da collegare · %1$d</string>
+    <string name="group_skipped_cards">Carte non riconosciute saltate · %1$d</string>
     <string name="group_review">Gestisci gli ospiti</string>
     <string name="group_answers">Risposte personali · %1$d</string>
     <string name="group_import_help">Scegli un profilo per salvare le risposte di questa persona. Se salti, le risposte non verranno salvate.</string>

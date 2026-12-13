@@ -3,6 +3,7 @@ package com.peoplehub.feature.games.play
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.internalToRoute
 import com.peoplehub.core.domain.model.GameAnswer
+import com.peoplehub.core.domain.model.GameFact
 import com.peoplehub.core.domain.model.GameOutcome
 import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.core.domain.model.Person
@@ -18,7 +19,6 @@ import com.peoplehub.feature.games.deck.LocalizedDeck
 import com.peoplehub.feature.games.deck.QuestoQuelloChoice
 import com.peoplehub.feature.games.deck.QuestoQuelloDeck
 import com.peoplehub.feature.games.deck.QuestoQuelloPair
-import com.peoplehub.feature.games.engine.GameFact
 import com.peoplehub.feature.games.engine.QuestoQuelloRules
 import com.peoplehub.feature.games.engine.RecapAnswer
 import com.peoplehub.feature.games.engine.RecapPrompt

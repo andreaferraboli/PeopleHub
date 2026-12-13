@@ -1,8 +1,10 @@
 package com.peoplehub.feature.games.engine
 
+import com.peoplehub.core.domain.model.GameFact
 import com.peoplehub.core.domain.model.GameOutcome
 import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.core.domain.model.Gender
+import com.peoplehub.core.domain.util.GameScoring
 import com.peoplehub.core.domain.util.TrentaseiNotes
 import com.peoplehub.feature.games.deck.GiftCard
 import com.peoplehub.feature.games.deck.PiuMenoCard
@@ -88,12 +90,12 @@ interface GameRules<C> {
  * block: the person votes every card, then Andrea guesses them all, then the reveals.
  */
 object PiuMenoRules : GameRules<PiuMenoCard> {
-    const val MORE: String = "piu"
-    const val NEUTRAL: String = "indiff"
-    const val LESS: String = "meno"
+    const val MORE: String = GameScoring.PIU_MENO_MORE
+    const val NEUTRAL: String = GameScoring.PIU_MENO_NEUTRAL
+    const val LESS: String = GameScoring.PIU_MENO_LESS
 
     /** The three votes in scale order (less, neutral, more). */
-    val scale: List<String> = listOf(LESS, NEUTRAL, MORE)
+    val scale: List<String> = GameScoring.piuMenoScale
 
     override val type: GameType = GameType.PIU_MENO
     override val order: TurnOrder = TurnOrder.BLOCK
@@ -111,16 +113,7 @@ object PiuMenoRules : GameRules<PiuMenoCard> {
         card: PiuMenoCard,
         real: String,
         guess: String,
-    ): GameOutcome {
-        val a = scale.indexOf(real)
-        val b = scale.indexOf(guess)
-        return when {
-            a < 0 || b < 0 -> GameOutcome.MISS
-            a == b -> GameOutcome.MATCH
-            kotlin.math.abs(a - b) == 1 -> GameOutcome.CLOSE
-            else -> GameOutcome.MISS
-        }
-    }
+    ): GameOutcome = GameScoring.score(type, real, guess)
 
     override fun answerLabel(
         card: PiuMenoCard,
@@ -136,18 +129,13 @@ object PiuMenoRules : GameRules<PiuMenoCard> {
     override fun gameFact(
         card: PiuMenoCard,
         real: String,
-    ): GameFact? =
-        when (real) {
-            MORE -> GameFact.More(card.trait)
-            LESS -> GameFact.Less(card.trait)
-            else -> null
-        }
+    ): GameFact? = GameScoring.factPiuMeno(card.trait, real)
 }
 
 /** Questo o quello: "a" | "b", same pick is a match, otherwise a miss. */
 object QuestoQuelloRules : GameRules<QuestoQuelloPair> {
-    const val A: String = "a"
-    const val B: String = "b"
+    const val A: String = GameScoring.QUESTO_QUELLO_A
+    const val B: String = GameScoring.QUESTO_QUELLO_B
 
     override val type: GameType = GameType.QUESTO_QUELLO
     override val order: TurnOrder = TurnOrder.BLOCK
@@ -171,7 +159,7 @@ object QuestoQuelloRules : GameRules<QuestoQuelloPair> {
         card: QuestoQuelloPair,
         real: String,
         guess: String,
-    ): GameOutcome = if (real == guess) GameOutcome.MATCH else GameOutcome.MISS
+    ): GameOutcome = GameScoring.score(type, real, guess)
 
     override fun answerLabel(
         card: QuestoQuelloPair,
@@ -188,12 +176,7 @@ object QuestoQuelloRules : GameRules<QuestoQuelloPair> {
     override fun gameFact(
         card: QuestoQuelloPair,
         real: String,
-    ): GameFact? =
-        when (real) {
-            A -> GameFact.Prefers(chosen = card.a.label, other = card.b.label)
-            B -> GameFact.Prefers(chosen = card.b.label, other = card.a.label)
-            else -> null
-        }
+    ): GameFact? = GameScoring.factQuestoQuello(card.a.label, card.b.label, real)
 }
 
 /** The 36 questions: free text judged by the person; activities have no guess and no fact. */
@@ -249,9 +232,9 @@ object TrentaseiRules : GameRules<TrentaseiQuestion> {
 
 /** Swipe regali: "yes" | "no" | "maybe"; maybe against yes/no is close, yes against no a miss. */
 object RegaliRules : GameRules<GiftCard> {
-    const val YES: String = "yes"
-    const val NO: String = "no"
-    const val MAYBE: String = "maybe"
+    const val YES: String = GameScoring.REGALI_YES
+    const val NO: String = GameScoring.REGALI_NO
+    const val MAYBE: String = GameScoring.REGALI_MAYBE
 
     override val type: GameType = GameType.REGALI
     override val order: TurnOrder = TurnOrder.BLOCK
@@ -269,12 +252,7 @@ object RegaliRules : GameRules<GiftCard> {
         card: GiftCard,
         real: String,
         guess: String,
-    ): GameOutcome =
-        when {
-            real == guess -> GameOutcome.MATCH
-            real == MAYBE || guess == MAYBE -> GameOutcome.CLOSE
-            else -> GameOutcome.MISS
-        }
+    ): GameOutcome = GameScoring.score(type, real, guess)
 
     override fun answerLabel(
         card: GiftCard,
@@ -290,10 +268,5 @@ object RegaliRules : GameRules<GiftCard> {
     override fun gameFact(
         card: GiftCard,
         real: String,
-    ): GameFact? =
-        when (real) {
-            YES -> GameFact.Yes(card.title)
-            NO -> GameFact.No(card.title)
-            else -> null
-        }
+    ): GameFact? = GameScoring.factRegali(card.title, real)
 }

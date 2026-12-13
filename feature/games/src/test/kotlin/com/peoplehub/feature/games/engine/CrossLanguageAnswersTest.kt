@@ -1,6 +1,7 @@
 package com.peoplehub.feature.games.engine
 
 import com.peoplehub.core.domain.model.GameAnswer
+import com.peoplehub.core.domain.model.GameFact
 import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Interest
 import com.peoplehub.core.domain.util.GameProjection

@@ -89,6 +89,7 @@
     <string name="group_recap_title">Recap</string>
     <string name="group_import_title">Save answers</string>
     <string name="group_error">Couldn’t load the game. Check your connection and try again before it expires, 24 hours after creation.</string>
+    <string name="group_host_sync_error">Connection problem with the game. Tap Try again.</string>
     <string name="group_host_lost">This phone lost its host session. Control can’t be transferred to another session.</string>
     <string name="group_expired">The game expired. Any unsaved answers were lost.</string>
     <string name="group_exit_title">Leave the game?</string>
@@ -144,6 +145,7 @@
     <string name="group_points">%1$d pts</string>
     <string name="group_saved">Profiles saved · %1$d</string>
     <string name="group_pending">Guests to review · %1$d</string>
+    <string name="group_skipped_cards">Unrecognized cards skipped · %1$d</string>
     <string name="group_review">Review guests</string>
     <string name="group_answers">Personal answers · %1$d</string>
     <string name="group_import_help">Choose a profile to save this player’s answers. If you skip, their answers won’t be saved.</string>

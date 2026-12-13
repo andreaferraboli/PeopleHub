@@ -112,8 +112,8 @@ class GroupAnswersTest {
                 pair to listOf("Pizza", "B", ""),
                 gift to listOf("si"),
                 trait to listOf("più"),
-                clue to listOf("3", "0,1", "01", "-1", "+0"),
-                priority to listOf("0", "0,0", "2, 1", "1,3", "1,0,2"),
+                clue to listOf("5", "0,1", "01", "-1", "+0"),
+                priority to listOf("0", "0,0", "2, 1", "1,5", "1,0,2"),
             )
         cases.forEach { (card, invalid) ->
             invalid.forEach { code ->
@@ -149,10 +149,72 @@ class GroupAnswersTest {
         assertThrows(IllegalArgumentException::class.java) { validate(withSecond) }
         assertThrows(IllegalArgumentException::class.java) { validate(ids = listOf(other.id, pair.id)) }
         assertThrows(IllegalArgumentException::class.java) { validate(ids = listOf(pair.id, pair.id)) }
-        assertThrows(IllegalArgumentException::class.java) { validate(ids = listOf(pair.id, "unknown")) }
+        assertEquals(emptySet<String>(), validate(ids = listOf(pair.id, "unknown"), round = 1))
+        assertEquals(setOf("unknown"), validate(ids = listOf(pair.id, "unknown"), round = 2))
         assertThrows(IllegalArgumentException::class.java) { validate(result.copy(game = GameType.ALBUM)) }
         assertThrows(IllegalArgumentException::class.java) { validate(result.copy(endedAt = 122L)) }
         assertThrows(IllegalArgumentException::class.java) { validate(round = 0) }
+    }
+
+    @Test
+    fun `skips absent cards and changed portrait cards while saving all recognized answers`() {
+        val missingAnswer = GroupAnswer(2, "qq-999", "a", 200L, "a", GameOutcome.MATCH)
+        val playerWithMissing = guest.copy(answers = listOf(answer, missingAnswer))
+        val matchWithMissing = GroupResult(pair.game, 500L, listOf(host, playerWithMissing))
+
+        val skippedMissing =
+            GroupAnswers.validate(matchWithMissing, pair.game, listOf(pair.id, "qq-999"), 2, listOf(pair))
+        assertEquals(setOf("qq-999"), skippedMissing)
+        val builtPairs = GroupAnswers.build("game", "person", pair.game, playerWithMissing, listOf(pair), skippedMissing)
+        assertEquals(listOf(pair.id), builtPairs.map { it.itemId })
+
+        val badMissingOutcome = missingAnswer.copy(outcome = GameOutcome.MISS)
+        assertThrows(IllegalArgumentException::class.java) {
+            GroupAnswers.validate(
+                GroupResult(pair.game, 500L, listOf(host, guest.copy(answers = listOf(answer, badMissingOutcome)))),
+                pair.game,
+                listOf(pair.id, "qq-999"),
+                2,
+                listOf(pair),
+            )
+        }
+
+        val secondClue = clue.copy(id = "in-002")
+        val driftedClue = GroupAnswer(1, clue.id, "3", 100L, "3", GameOutcome.MATCH)
+        val okClue = GroupAnswer(2, secondClue.id, "1", 150L, null, null)
+        val otherClueAnswers = listOf(GroupAnswer(1, clue.id, "0", 110L, null, null), okClue)
+        val otherGuest = guest.copy(pid = "p02", points = 0, rank = 3, answers = otherClueAnswers)
+        val clueMatch =
+            GroupResult(GameType.INDIZI, 500L, listOf(host, guest.copy(answers = listOf(driftedClue, okClue)), otherGuest))
+
+        val skippedClues =
+            GroupAnswers.validate(clueMatch, GameType.INDIZI, listOf(clue.id, secondClue.id), 2, listOf(clue, secondClue))
+        assertEquals(setOf(clue.id), skippedClues)
+        val builtFirst = GroupAnswers.build("game", "p1", GameType.INDIZI, clueMatch.players[1], listOf(clue, secondClue), skippedClues)
+        val builtOther = GroupAnswers.build("game", "p2", GameType.INDIZI, otherGuest, listOf(clue, secondClue), skippedClues)
+        assertEquals(listOf(secondClue.id), builtFirst.map { it.itemId })
+        assertEquals(listOf(secondClue.id), builtOther.map { it.itemId })
+
+        val secondPriority = priority.copy(id = "pr-002")
+        val driftedPriority = GroupAnswer(1, priority.id, "1,3", 100L, "1,0", GameOutcome.CLOSE)
+        val okPriority = GroupAnswer(2, secondPriority.id, "2,0", 150L, null, null)
+        val priorityPlayer = guest.copy(answers = listOf(driftedPriority, okPriority))
+        val priorityMatch = GroupResult(GameType.PRIORITA, 500L, listOf(host, priorityPlayer))
+        val skippedPriority =
+            GroupAnswers.validate(
+                priorityMatch,
+                GameType.PRIORITA,
+                listOf(priority.id, secondPriority.id),
+                2,
+                listOf(priority, secondPriority),
+            )
+        assertEquals(setOf(priority.id), skippedPriority)
+        assertEquals(
+            listOf(secondPriority.id),
+            GroupAnswers.build("game", "p1", GameType.PRIORITA, priorityPlayer, listOf(priority, secondPriority), skippedPriority).map {
+                it.itemId
+            },
+        )
     }
 
     @Test
