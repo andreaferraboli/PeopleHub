@@ -23,9 +23,13 @@ on:
   push:
     branches:
       - master
-    # The MCP server lives in the same repo but is not part of the APK.
+    # Non-APK paths live in the same repo and should not trigger an Android release.
     paths-ignore:
       - 'mcp/**'
+      - 'web/**'
+      - 'firestore-tests/**'
+      - 'firestore.rules'
+      - 'firebase.json'
   workflow_dispatch:
     inputs:
       version:

@@ -393,6 +393,24 @@ passo 2, senza finale.
 Dalla radice con Node 22, Java 21 e Firebase CLI. L'emulatore usa la porta 8188 e un progetto demo.
 
 ```sh
+npm ci --prefix web
 npm ci --prefix firestore-tests
-firebase emulators:exec --only firestore --project demo-peoplehub 'npm --prefix firestore-tests test'
+npm --prefix web run typecheck
+npm --prefix web run lint
+npm --prefix web run test
+npm --prefix web run build
+firebase emulators:exec --only firestore --project demo-peoplehub 'npm --prefix firestore-tests test && npm --prefix web run test:emulator'
 ```
+
+## Deploy manuale
+
+Non c'è deploy automatico da CI (servirebbero segreti Firebase nel repository). Dopo il build
+della webapp, pubblicare Hosting e regole Firestore manualmente dalla radice con:
+
+```sh
+npm --prefix web run build
+firebase deploy --only hosting,firestore:rules
+```
+
+Ripetere build e deploy manuale anche ogni volta che cambiano i mazzi in
+`feature/games/src/main/assets/games/`, perché Vite li incorpora al momento del build web.
