@@ -1,10 +1,16 @@
 package com.peoplehub.feature.games.ui
 
+import android.content.ComponentCallbacks2
 import android.content.Context
+import android.content.res.Configuration
 import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFontFamilyResolver
@@ -17,25 +23,53 @@ import app.rive.runtime.kotlin.core.errors.RiveException
 import com.peoplehub.core.ui.theme.PeopleHubFonts
 import com.peoplehub.feature.games.R
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Share the nodpi covers across navigation transitions, without retaining an Activity or a View. */
 internal object GameAssets {
     private val images = ConcurrentHashMap<Int, ImageBitmap>()
-    private var file: File? = null
-    private var users = 0
+    private val watchingMemory = AtomicBoolean(false)
 
-    fun artwork(context: Context, @DrawableRes id: Int): ImageBitmap =
-        images.computeIfAbsent(id) {
-            ImageBitmap.imageResource(context.resources, it).apply { prepareToDraw() }
+    // The covers are only a warm cache: drop them once the UI is hidden or memory runs low.
+    // Screens still showing a cover keep their own reference until they leave composition.
+    private val trimImages =
+        object : ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) {
+                if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) images.clear()
+            }
+
+            override fun onConfigurationChanged(newConfig: Configuration) = Unit
+
+            @Deprecated("Superseded by onTrimMemory")
+            override fun onLowMemory() {
+                images.clear()
+            }
         }
 
+    // Keep the original reference for the process. Views acquire their own.
+    @Volatile
+    private var file: File? = null
+
+    // Both computeIfAbsent and the native importer may block on a concurrent preload.
+    // Only consult the finished values synchronously from composition.
+    private fun artwork(
+        context: Context,
+        @DrawableRes id: Int,
+    ): ImageBitmap {
+        if (watchingMemory.compareAndSet(false, true)) {
+            context.applicationContext.registerComponentCallbacks(trimImages)
+        }
+        return images.computeIfAbsent(id) {
+            ImageBitmap.imageResource(context.resources, it).apply { prepareToDraw() }
+        }
+    }
+
     @Synchronized
-    fun animations(context: Context): File? {
+    private fun animations(context: Context): File? {
         file?.let { return it }
         AppInitializer.getInstance(context).initializeComponent(RiveInitializer::class.java)
         val bytes = context.resources.openRawResource(R.raw.peoplehub_games).use { it.readBytes() }
@@ -47,11 +81,30 @@ internal object GameAssets {
         }
     }
 
-    @Synchronized
-    private fun clear() {
-        images.clear()
-        file?.release()
-        file = null
+    @Composable
+    fun rememberArtwork(
+        @DrawableRes id: Int,
+    ): ImageBitmap? {
+        // Keep this screen's own reference: a cache trim must not flash the placeholder on recomposition.
+        remember(id) { images[id] }?.let { return it }
+        val context = LocalContext.current.applicationContext
+        return key(id) {
+            val bitmap by produceState<ImageBitmap?>(null, context, id) {
+                value = withContext(Dispatchers.IO) { artwork(context, id) }
+            }
+            bitmap
+        }
+    }
+
+    @Composable
+    fun rememberAnimations(onError: () -> Unit): File? {
+        file?.let { return it }
+        val context = LocalContext.current.applicationContext
+        val loaded by produceState<File?>(null, context) {
+            value = withContext(Dispatchers.IO) { animations(context) }
+            if (value == null) onError()
+        }
+        return loaded
     }
 
     @Composable
@@ -60,29 +113,22 @@ internal object GameAssets {
         val context = LocalContext.current.applicationContext
         val fonts = LocalFontFamilyResolver.current
         LaunchedEffect(context, fonts, includeAnimations) {
-            // The dashboard card, hub and games can overlap during navigation. Only the last
-            // composition releases our reference. Each RiveAnimationView owns its own reference.
-            users++
-            try {
-                withContext(Dispatchers.IO) {
-                    if (includeAnimations) launch { animations(context) }
-                    artwork(context, R.drawable.games_hero)
-                    GameEntries.forEach {
-                        ensureActive()
-                        artwork(context, it.artwork)
-                    }
-                    try {
-                        fonts.preload(PeopleHubFonts.Display)
-                        fonts.preload(PeopleHubFonts.Body)
-                    } catch (error: IllegalStateException) {
-                        ensureActive()
-                        Log.w("GameAssets", "Unable to preload game fonts", error)
-                    }
+            if (RIVE_ENABLED && includeAnimations) launch(Dispatchers.IO) { animations(context) }
+            launch(Dispatchers.IO) {
+                artwork(context, R.drawable.games_hero)
+                GameEntries.forEach {
+                    ensureActive()
+                    artwork(context, it.artwork)
                 }
-                awaitCancellation()
-            } finally {
-                users--
-                if (users == 0) clear()
+            }
+            withContext(Dispatchers.IO) {
+                try {
+                    fonts.preload(PeopleHubFonts.Display)
+                    fonts.preload(PeopleHubFonts.Body)
+                } catch (error: IllegalStateException) {
+                    ensureActive()
+                    Log.w("GameAssets", "Unable to preload game fonts", error)
+                }
             }
         }
     }

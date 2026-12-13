@@ -276,7 +276,7 @@ private class PieceShapes {
     val heart = heartPath()
 }
 
-private fun starPath(
+internal fun starPath(
     points: Int,
     outer: Float,
     inner: Float,

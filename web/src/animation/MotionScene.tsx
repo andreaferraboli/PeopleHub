@@ -1,39 +1,61 @@
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
 import { Compass, Eye, Heart, Moon, Play, Sparkles, Timer, Trophy, Users } from 'lucide-react'
-import { motion } from 'motion/react'
 import type { Scene } from './RiveScene'
+import './scenes.css'
 
-const pop = { type: 'spring', stiffness: 280, damping: 16 } as const
 const badgeIcons = [Users, Eye, Heart, Compass, Sparkles, Moon, Timer, Trophy]
+const star = 'M0 -7 Q.8 -1 5 0 Q.8 1 0 7 Q-.8 1 -5 0 Q-.8 -1 0 -7'
 
-function TimerRing({
-    scene,
-    reduced,
-}: {
-    scene: Extract<Scene, { name: 'TimerRing' }>
-    reduced: boolean
-}) {
-    const pulse = scene.urgent && !reduced
+// Grouped orbits keep the number of animated layers independent of the number of sparks.
+function Sparks({ radius = 49 }: { radius?: number }) {
     return (
-        <motion.svg
-            viewBox="0 0 56 56"
-            className="size-full -rotate-90 fill-none stroke-current text-gold"
-            animate={{ opacity: pulse ? [1, 0.55, 1] : 1 }}
-            transition={pulse ? { duration: 0.6, repeat: 4 } : { duration: 0 }}
-        >
+        <g fill="currentColor">
+            {[0, 1].map((band) => (
+                <g key={band} className={band ? 'spark-dust' : 'spark-light'}>
+                    {[0, 1, 2, 3].map((i) => (
+                        <g key={i} transform={`rotate(${i * 90 + 22 + band * 35} 60 60)`}>
+                            <g transform={`translate(60 ${60 - radius + (i % 2) * 4})`}>
+                                {band ? <circle r={1 + (i % 2)} /> : <path d={star} />}
+                            </g>
+                        </g>
+                    ))}
+                </g>
+            ))}
+        </g>
+    )
+}
+
+function TimerRing({ progress, urgent }: Extract<Scene, { name: 'TimerRing' }>) {
+    const id = useId()
+    const angle = 360 * Math.max(0, Math.min(1, progress))
+    // Rotate two fixed semicircles inside stationary windows. Only the transforms change.
+    return (
+        <svg viewBox="0 0 56 56" className="size-full fill-none text-gold">
             <circle cx="28" cy="28" r="25" strokeWidth="3" className="stroke-paper/15" />
-            <circle
-                cx="28"
-                cy="28"
-                r="25"
-                strokeWidth="3"
-                strokeLinecap="round"
-                pathLength="1"
-                strokeDasharray="1"
-                strokeDashoffset={1 - scene.progress}
-                opacity={scene.progress > 0 ? 1 : 0}
-            />
-        </motion.svg>
+            <g className={urgent ? 'dial-pulse' : ''}>
+                {[0, 1].map((half) => (
+                    <g key={half}>
+                        <clipPath id={id + half}>
+                            <rect x={half ? 0 : 28} width="28" height="56" />
+                        </clipPath>
+                        <g clipPath={`url(#${id + half})`}>
+                            <path
+                                d="M28 53A25 25 0 0 1 28 3"
+                                stroke="currentColor"
+                                strokeWidth="3"
+                                transform={`rotate(${half ? Math.max(angle, 180) : Math.min(angle, 180)} 28 28)`}
+                            />
+                        </g>
+                    </g>
+                ))}
+                {angle > 0 && (
+                    <g transform={`rotate(${angle} 28 28)`}>
+                        <circle cx="28" cy="3" r="3" fill="currentColor" />
+                        <circle cx="28" cy="3" r="1.8" className="fill-paper" />
+                    </g>
+                )}
+            </g>
+        </svg>
     )
 }
 
@@ -41,222 +63,324 @@ function Confetti() {
     return (
         <div className="relative size-full overflow-hidden">
             {Array.from({ length: 48 }, (_, i) => (
-                <motion.span
+                <span
                     key={i}
-                    className={`absolute -top-4 h-3 w-1.5 rounded-xs ${i % 3 === 0 ? 'bg-paper' : 'bg-gold'}`}
-                    style={{ left: `${(i * 37) % 100}%` }}
-                    animate={{
-                        y: ['0dvh', '108dvh'],
-                        x: [0, (i % 2 ? 1 : -1) * (18 + i), 0],
-                        rotate: [i * 13, i * 13 + 540],
-                        rotateY: i % 2 ? 720 : -720,
-                    }}
-                    transition={{
-                        duration: 1.8 + (i % 7) * 0.18,
-                        delay: (i % 11) * 0.09,
-                        ease: 'linear',
-                    }}
-                />
+                    className={`shower absolute ${i % 3 === 0 ? 'text-paper' : 'text-gold'}`}
+                    style={
+                        {
+                            left: `${(i * 37) % 100}%`,
+                            top: `${((i * 13) % 42) - 27}%`,
+                            '--drift': `${(i % 2 ? 1 : -1) * (18 + i)}px`,
+                            '--turn': `${i * 43}deg`,
+                            animationDuration: `${1.25 + (i % 6) * 0.11}s`,
+                        } as CSSProperties
+                    }
+                >
+                    {i % 7 === 0 ? (
+                        <svg width="16" height="20" viewBox="-6 -8 12 16">
+                            <path d={star} fill="currentColor" />
+                        </svg>
+                    ) : (
+                        <span
+                            className={`block bg-current ${i % 4 ? 'h-3.5 w-1.5 rounded-xs' : 'size-2 rounded-full'}`}
+                        />
+                    )}
+                </span>
             ))}
         </div>
     )
 }
 
-function Burst({ correct }: { correct: boolean }) {
+function Spotlight() {
+    const id = useId()
     return (
-        <motion.svg
-            viewBox="0 0 120 120"
-            className={`size-full ${correct ? 'text-gold' : 'text-muted'}`}
-            initial={{ scale: 0.2, opacity: 0 }}
-            animate={{ scale: 1, opacity: [0, 1, 0] }}
-            transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+        <svg
+            viewBox="0 0 360 640"
+            preserveAspectRatio="none"
+            className="mx-auto h-full w-full max-w-2xl text-gold"
         >
-            {Array.from({ length: 16 }, (_, i) => (
-                <g key={i} transform={`rotate(${22.5 * i} 60 60)`} fill="currentColor">
-                    {correct ? (
-                        i % 2 ? (
-                            <circle cx="60" cy="14" r="1.5" />
-                        ) : (
-                            <path d="M60 2 Q61 14 65 15 Q61 16 60 25 Q59 16 55 15 Q59 14 60 2" />
-                        )
-                    ) : (
-                        <path d="M60 10 L58 26 L61 24 L60 32 L64 21 L61 23 Z" />
-                    )}
+            <defs>
+                <linearGradient id={id} x2="0" y2="1">
+                    <stop stopColor="currentColor" stopOpacity=".48" />
+                    <stop offset="1" stopColor="currentColor" stopOpacity=".015" />
+                </linearGradient>
+                <radialGradient id={id + 'pool'}>
+                    <stop stopColor="currentColor" stopOpacity=".2" />
+                    <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+                </radialGradient>
+            </defs>
+            <g className="spot-sweep">
+                <g fill={`url(#${id})`}>
+                    <path d="M161 0H199L337 480H23Z" />
+                    <path d="M168 0H176L120 390H60ZM188 0H192L270 310H248Z" opacity=".48" />
                 </g>
-            ))}
-        </motion.svg>
+                <ellipse cx="180" cy="480" rx="177" ry="48" fill={`url(#${id}pool)`} />
+                <ellipse
+                    cx="180"
+                    cy="480"
+                    rx="157"
+                    ry="36"
+                    stroke="currentColor"
+                    strokeOpacity=".27"
+                    fill="none"
+                />
+                <g transform="translate(120 255)" opacity=".68">
+                    <Sparks radius={94} />
+                </g>
+            </g>
+            <ellipse cx="180" cy="0" rx="20" ry="5" className="fill-paper" />
+        </svg>
     )
 }
 
-/** Motion equivalents also supply static, final poses with reduced motion. */
+function Lighting({ id }: { id: string }) {
+    return (
+        <defs>
+            <linearGradient id={id} x2=".82" y2="1">
+                <stop stopColor="currentColor" />
+                <stop
+                    offset=".32"
+                    stopColor="color-mix(in srgb, currentColor 32%, var(--color-paper))"
+                />
+                <stop offset=".63" stopColor="currentColor" />
+                <stop offset="1" stopColor="color-mix(in srgb, currentColor 58%, var(--color-ink))" />
+            </linearGradient>
+            <radialGradient id={id + 'halo'}>
+                <stop stopColor="currentColor" stopOpacity=".42" />
+                <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+            </radialGradient>
+        </defs>
+    )
+}
+
+// Keep the coin, ribbons and sparks on separate composited layers during rapid story changes.
+function Badge({ kind }: { kind: number }) {
+    const Icon = badgeIcons[kind] ?? Trophy
+    const id = useId()
+    return (
+        <div className="relative size-full text-gold">
+            <div className="badge-mint absolute inset-0">
+                <svg viewBox="0 0 120 120" className="badge-ribbons absolute size-full">
+                    <path
+                        d="M39 62L20 115L37 109L45 119L59 73L75 119L83 109L100 115L80 62Z"
+                        className="fill-paper"
+                    />
+                    <path d="M42 67L25 113M77 67L94 113" stroke="currentColor" strokeWidth="2" />
+                    <path d="M31 85L39 63H80L89 85Q60 99 31 85" className="fill-ink/25" />
+                </svg>
+                <svg viewBox="0 0 120 120" className="absolute size-full" fill={`url(#${id})`}>
+                    <Lighting id={id} />
+                    <circle cx="60" cy="50" r="50" fill={`url(#${id}halo)`} />
+                    <circle cx="60" cy="50" r="37" className="stroke-paper" strokeWidth=".6" />
+                    <circle cx="60" cy="50" r="33" className="fill-ink/45 stroke-paper/80" />
+                    <circle cx="60" cy="50" r="31" />
+                    <circle
+                        cx="60"
+                        cy="50"
+                        r="28"
+                        fill="none"
+                        className="stroke-ink/40"
+                        strokeDasharray=".8 2.4"
+                    />
+                    <Icon x="43" y="33" size="34" className="text-hi" />
+                </svg>
+                <div className="absolute top-[11.67%] left-[20%] size-3/5 overflow-hidden rounded-full">
+                    <div className="badge-shine size-full" />
+                </div>
+            </div>
+            <svg viewBox="0 0 120 120" className="badge-sparks absolute size-full">
+                <Sparks radius={54} />
+            </svg>
+        </div>
+    )
+}
+
+function Shine() {
+    return <path className="foil-shine fill-paper" d="M-16 0H0L-48 120H-64ZM5 0H9L-39 120H-43Z" />
+}
+
+function Crown({ foil }: { foil: string }) {
+    const clip = useId()
+    const shape = 'M24 86L15 41L41 58L60 23L79 58L105 41L96 86Z'
+    return (
+        <g className="crown-drop" fill={foil}>
+            <path d={shape} className="stroke-paper/70" />
+            <path d="M24 86L41 58L54 86L79 58L96 86Z" className="fill-ink/15" />
+            <path d="M60 51L66 63L60 75L54 63Z" className="fill-hi" />
+            <rect x="22" y="83" width="76" height="11" rx="5" className="stroke-paper/80" />
+            {[15, 60, 105].map((x) => (
+                <circle key={x} cx={x} cy={x === 60 ? 22 : 40} r="5" className="stroke-paper/70" />
+            ))}
+            <clipPath id={clip}>
+                <path d={shape} />
+            </clipPath>
+            <g clipPath={`url(#${clip})`}>
+                <Shine />
+            </g>
+        </g>
+    )
+}
+
+function Podium({ place, foil }: { place: number; foil: string }) {
+    const id = useId()
+    return (
+        <g className="podium-rise">
+            <linearGradient id={id} x2="0" y2="1">
+                <stop stopColor="currentColor" stopOpacity=".84" />
+                <stop offset="1" stopColor="currentColor" stopOpacity={place === 1 ? '.2' : '.14'} />
+            </linearGradient>
+            <path d="M4 20H116V120H4Z" fill={`url(#${id})`} />
+            <path d="M15 22V120M20 22V120M100 22V120M105 22V120" className="stroke-paper/30" />
+            <ellipse cx="60" cy="20" rx="56" ry="10" fill={foil} className="stroke-paper/70" />
+            <text x="60" y="92" textAnchor="middle" fontSize="68" className="fill-ink font-serif">
+                {place}
+            </text>
+            <g transform="translate(88 18)">
+                <path d={star} className="spark-glint fill-paper" />
+            </g>
+        </g>
+    )
+}
+
+function Countdown({ value, foil }: { value: number; foil: string }) {
+    return (
+        <>
+            <circle cx="60" cy="60" r="48" className="fill-surface stroke-gold/40" />
+            <g className="dial-turn" stroke={foil} fill="none" strokeLinecap="round">
+                <path d="M60 9A51 51 0 0 1 101 90M60 111A51 51 0 0 1 19 30" strokeWidth="2" />
+                <path transform="translate(60 9)" d={star} fill={foil} />
+            </g>
+            {Array.from({ length: 12 }, (_, i) => (
+                <path
+                    key={i}
+                    transform={`rotate(${i * 30} 60 60)`}
+                    d={i % 3 ? 'M60 17V19' : 'M60 16V22'}
+                    stroke={foil}
+                    strokeWidth="1.5"
+                />
+            ))}
+            <g className="dial-tick">
+                {value === 0 ? (
+                    <Play x="40" y="38" size="44" fill={foil} />
+                ) : (
+                    <text
+                        textAnchor="middle"
+                        x="60"
+                        y="82"
+                        fontSize="63"
+                        className="fill-paper font-medium"
+                    >
+                        {value}
+                    </text>
+                )}
+            </g>
+        </>
+    )
+}
+
+function Burst({ correct, foil }: { correct: boolean; foil: string }) {
+    return (
+        <g className={correct ? 'burst-match' : 'burst-miss'}>
+            <Sparks />
+            <g className="burst-rays" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                {Array.from({ length: 8 }, (_, i) => (
+                    <path key={i} transform={`rotate(${45 * i} 60 60)`} d="M60 6V20" />
+                ))}
+            </g>
+            <g className="burst-seal">
+                <circle cx="60" cy="60" r="30" fill={foil} />
+                <circle cx="60" cy="60" r="26" fill="none" className="stroke-ink/25" />
+                <path
+                    d={correct ? 'M47 60L56 69L74 50' : 'M50 50L70 70M70 50L50 70'}
+                    className="stroke-hi"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                />
+            </g>
+        </g>
+    )
+}
+
+function Flame({ count, foil }: { count: number; foil: string }) {
+    return (
+        <g
+            transform={`translate(60 105) scale(${Math.min(1, 0.78 + count * 0.055)}) translate(-60 -105)`}
+        >
+            <g className="flame-ignite">
+                <path
+                    fill={foil}
+                    d="M60 108C17 108 12 70 33 42Q34 54 43 60Q59 32 47 7Q76 22 80 54Q88 49 90 38C114 77 94 108 60 108Z"
+                />
+                <path
+                    className="flame-core fill-paper"
+                    d="M60 106Q35 101 50 76L55 85Q65 71 63 58Q92 97 60 106Z"
+                />
+            </g>
+        </g>
+    )
+}
+
+// Transient overlays disappear at rest. The other illustrations keep their final pose.
 export function MotionScene({ scene, reduced }: { scene: Scene; reduced: boolean }) {
     const id = useId()
     const foil = `url(#${id})`
     switch (scene.name) {
+        case 'Badge':
+            return <Badge key={scene.kind} kind={scene.kind} />
         case 'TimerRing':
-            return <TimerRing scene={scene} reduced={reduced} />
+            return <TimerRing {...scene} />
         case 'Confetti':
             return reduced ? null : <Confetti />
-        case 'JoinPop':
-        case 'RevealBurst':
-            return reduced ? null : (
-                <Burst correct={scene.name === 'RevealBurst' ? scene.correct : true} />
-            )
         case 'Spotlight':
-            return (
-                <motion.svg
-                    className="size-full text-gold"
-                    viewBox="0 0 100 100"
-                    preserveAspectRatio="none"
-                    initial={reduced ? false : { opacity: 0, scaleX: 0.3 }}
-                    animate={{ opacity: 1, scaleX: 1 }}
-                    transition={{ duration: 0.8 }}
-                >
-                    <defs>
-                        <linearGradient id={id} x2="0" y2="1">
-                            <stop stopColor="currentColor" stopOpacity=".32" />
-                            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-                        </linearGradient>
-                    </defs>
-                    <path fill={foil} d="M40 0H60L100 88H0Z" />
-                </motion.svg>
-            )
-        case 'Countdown':
-            return (
-                <motion.svg
-                    viewBox="0 0 120 120"
-                    key={scene.value}
-                    className="size-full text-gold"
-                    initial={reduced ? false : { scale: 1.35, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={pop}
-                >
-                    <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" opacity=".3" />
-                    {scene.value === 0 ? (
-                        <Play x="33" y="30" size="60" fill="currentColor" />
-                    ) : (
-                        <text
-                            textAnchor="middle"
-                            x="60"
-                            y="90"
-                            fontSize="86"
-                            fontWeight="500"
-                            fill="currentColor"
-                        >
-                            {scene.value}
-                        </text>
-                    )}
-                </motion.svg>
-            )
-    }
-
-    const BadgeIcon = scene.name === 'Badge' ? (badgeIcons[scene.kind] ?? Trophy) : Trophy
-    const crown = scene.name === 'Crown'
-    return (
-        <motion.svg
-            viewBox="0 0 120 120"
-            className="size-full text-gold"
-            initial={
-                reduced
-                    ? false
-                    : { y: crown ? -40 : 16, scale: 0.55, opacity: 0, rotate: crown ? -18 : 0 }
-            }
-            animate={{ y: 0, scale: 1, opacity: 1, rotate: 0 }}
-            transition={pop}
-        >
-            <defs>
-                <linearGradient id={id} x2="0.9" y2="1">
-                    <stop stopColor="currentColor" />
-                    <stop offset=".32" stopColor="var(--color-paper)" />
-                    <stop offset=".58" stopColor="currentColor" />
-                    <stop
-                        offset="1"
-                        stopColor="color-mix(in srgb, var(--color-gold) 55%, var(--color-ink))"
-                    />
-                </linearGradient>
-            </defs>
-            {scene.name === 'Podium' && (
-                <g className={scene.place === 1 ? 'text-gold' : 'text-muted'}>
-                    <rect
-                        x="4"
-                        y="14"
-                        width="112"
-                        height="106"
-                        rx="14"
-                        fill="currentColor"
-                        opacity=".12"
-                    />
-                    <rect
-                        x="4"
-                        y="14"
-                        width="112"
-                        height="106"
-                        rx="14"
+            return <Spotlight />
+        case 'JoinPop':
+            return reduced ? null : (
+                <svg viewBox="0 0 120 120" className="join-pop size-full text-gold">
+                    <circle
+                        cx="60"
+                        cy="60"
+                        r="47"
                         fill="none"
                         stroke="currentColor"
-                        opacity=".36"
+                        strokeWidth="2"
+                        opacity=".6"
                     />
+                    <Sparks radius={52} />
+                    <circle cx="97" cy="82" r="13" className="fill-paper" />
                     <path
-                        fill={foil}
-                        d="M7 20Q11 14 18 14H102Q109 14 113 20Q106 17 102 17H18Q14 17 7 20"
+                        d="M91 82H103M97 76V88"
+                        className="stroke-hi"
+                        strokeWidth="4"
+                        strokeLinecap="round"
                     />
-                    <motion.text
-                        x="60"
-                        y="90"
-                        fill="currentColor"
-                        textAnchor="middle"
-                        fontSize="68"
-                        fontWeight="500"
-                        initial={reduced ? false : { y: -10 }}
-                        animate={{ y: 0 }}
-                        transition={pop}
-                    >
-                        {scene.place}
-                    </motion.text>
-                </g>
+                </svg>
+            )
+        case 'RevealBurst':
+            if (reduced) return null
+    }
+
+    const muted =
+        (scene.name === 'RevealBurst' && !scene.correct) ||
+        (scene.name === 'Podium' && scene.place !== 1)
+    const pose = scene.name === 'Countdown' ? scene.value : scene.name
+    return (
+        <svg
+            key={pose}
+            viewBox="0 0 120 120"
+            className={`size-full overflow-visible ${muted ? 'text-muted' : 'text-gold'}`}
+        >
+            <Lighting id={id} />
+            {scene.name !== 'RevealBurst' && scene.name !== 'Podium' && (
+                <circle cx="60" cy="60" r="60" fill={`url(#${id}halo)`} />
             )}
-            {crown && (
-                <g fill={foil} stroke="currentColor" strokeLinejoin="round">
-                    <path d="M20 88L10 36L40 58L60 22L80 58L110 36L100 88Z" />
-                    <rect x="21" y="93" width="78" height="7" rx="3" />
-                    <path d="M60 54L68 66L60 78L52 66Z" className="fill-ink/60" />
-                    {[10, 60, 110].map((x) => (
-                        <circle key={x} cx={x} cy={x === 60 ? 17 : 32} r="5" />
-                    ))}
-                </g>
-            )}
-            {scene.name === 'Streak' && (
-                <motion.g
-                    initial={reduced ? false : { scale: 0.4 }}
-                    animate={{ scale: Math.min(1, 0.76 + scene.count * 0.05) }}
-                    transition={pop}
-                >
-                    <path
-                        fill={foil}
-                        d="M60 114C16 110 10 69 36 42Q33 55 48 59Q69 35 50 5Q83 14 85 55Q94 54 94 39C117 70 106 110 60 114Z"
-                    />
-                    <path
-                        className="fill-ink/60"
-                        d="M60 109Q37 97 55 79L56 90Q69 80 67 66Q92 94 60 109Z"
-                    />
-                </motion.g>
-            )}
-            {scene.name === 'Badge' && (
-                <motion.g
-                    initial={reduced ? false : { scaleX: 0.1 }}
-                    animate={{ scaleX: 1 }}
-                    transition={pop}
-                >
-                    <path
-                        d="M41 69L22 114L44 106L53 118L63 77L70 118L80 106L100 114L82 69Z"
-                        fill={foil}
-                    />
-                    <circle cx="60" cy="50" r="45" fill={foil} />
-                    <circle cx="60" cy="50" r="40" className="fill-ink/90" />
-                    <circle cx="60" cy="50" r="36" fill="none" stroke={foil} strokeDasharray="1 3" />
-                    <BadgeIcon x="38" y="28" size="44" strokeWidth="1.6" />
-                </motion.g>
-            )}
-        </motion.svg>
+            {scene.name === 'Crown' && <Crown foil={foil} />}
+            {scene.name === 'Podium' && <Podium place={scene.place} foil={foil} />}
+            {scene.name === 'Countdown' && <Countdown value={scene.value} foil={foil} />}
+            {scene.name === 'Streak' && <Flame count={scene.count} foil={foil} />}
+            {scene.name === 'RevealBurst' && <Burst correct={scene.correct} foil={foil} />}
+            {(scene.name === 'Crown' || scene.name === 'Streak') && <Sparks radius={54} />}
+        </svg>
     )
 }

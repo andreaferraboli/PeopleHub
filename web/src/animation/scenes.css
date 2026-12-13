@@ -1,0 +1,265 @@
+/* All SVG scenes share a 120-unit dial. Static gradients provide depth without filters. */
+.badge-mint,
+.crown-drop,
+.spark-light,
+.spark-dust,
+.burst-rays,
+.burst-seal,
+.dial-turn,
+.dial-tick {
+    transform-origin: 50% 50%;
+}
+.badge-mint {
+    animation: mint 0.76s ease-in-out;
+}
+@keyframes mint {
+    0% {
+        transform: translateY(9px) rotate(-13deg) scale(0.72);
+    }
+    14% {
+        transform: translateY(11px) rotate(-15deg) scale(0.68);
+    }
+    52% {
+        transform: translateY(-3px) rotate(4deg) scale(1.055);
+    }
+    78% {
+        transform: rotate(-1.5deg) scale(0.98);
+    }
+}
+.badge-ribbons {
+    transform-origin: 50% 54%;
+    animation: unfold 0.7s 0.08s cubic-bezier(0.2, 0.8, 0.25, 1.35) backwards;
+}
+@keyframes unfold {
+    from {
+        transform: scale(0.75, 0.5);
+    }
+}
+.badge-sparks {
+    animation: shimmer 1s 0.45s ease-out backwards;
+}
+.badge-sparks .spark-light,
+.badge-sparks .spark-dust {
+    animation: none;
+}
+.badge-shine {
+    opacity: 0;
+    background: linear-gradient(
+        112deg,
+        transparent 38%,
+        var(--color-paper) 40% 54%,
+        transparent 56% 59%,
+        var(--color-paper) 60% 62%,
+        transparent 63%
+    );
+    animation: gleam 0.81s 0.56s ease-in-out;
+}
+@keyframes gleam {
+    from {
+        transform: translateX(-100%);
+    }
+    45% {
+        opacity: 0.58;
+    }
+    to {
+        transform: translateX(100%);
+    }
+}
+.foil-shine {
+    opacity: 0;
+    animation: polish 0.81s 0.56s ease-in-out;
+}
+@keyframes polish {
+    0% {
+        opacity: 0;
+        transform: translateX(0);
+    }
+    45% {
+        opacity: 0.63;
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(190px);
+    }
+}
+.spark-light {
+    animation: shimmer 1s 0.45s ease-out backwards;
+}
+.spark-dust {
+    animation: shimmer 0.86s 0.24s ease-out backwards;
+}
+@keyframes shimmer {
+    0% {
+        opacity: 0.4;
+        transform: scale(0.84) rotate(-17deg);
+    }
+    53% {
+        opacity: 1;
+        transform: scale(1.05) rotate(3deg);
+    }
+}
+.crown-drop {
+    animation: coronation 0.83s cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes coronation {
+    0% {
+        transform: translateY(-15px) rotate(-14deg) scale(0.8);
+    }
+    44% {
+        transform: translateY(6px) rotate(6deg) scale(1.07, 0.88);
+    }
+    72% {
+        transform: translateY(-3px) rotate(-3deg);
+    }
+}
+.podium-rise,
+.flame-ignite,
+.flame-core {
+    transform-origin: 50% 88%;
+}
+.podium-rise {
+    animation: podium 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes podium {
+    0% {
+        transform: translateY(12px) scaleY(0.5);
+    }
+    64% {
+        transform: scaleY(1.04);
+    }
+}
+.spark-glint {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glint 0.66s 0.5s ease-in-out;
+}
+@keyframes glint {
+    50% {
+        transform: scale(1.8) rotate(45deg);
+    }
+}
+.flame-ignite {
+    animation: ignite 0.9s 0.6s ease-in-out backwards;
+}
+.flame-core {
+    animation: ignite 0.65s 0.8s ease-out backwards;
+}
+.burst-match .spark-light,
+.burst-miss .spark-light,
+.join-pop .spark-light {
+    animation-delay: 0s;
+}
+@keyframes ignite {
+    0% {
+        transform: scale(0.8, 0.58) rotate(-10deg);
+    }
+    37% {
+        transform: scale(0.9, 1.05) rotate(5deg);
+    }
+    68% {
+        transform: scale(1.07, 0.92) rotate(-3deg);
+    }
+}
+.dial-turn {
+    animation: dial 0.76s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes dial {
+    from {
+        transform: rotate(-115deg);
+    }
+}
+.dial-tick,
+.burst-seal {
+    animation: tick 0.59s ease-in-out;
+}
+@keyframes tick {
+    0% {
+        transform: scale(0.7) rotate(-6deg);
+    }
+    45% {
+        transform: scale(1.12) rotate(2deg);
+    }
+    72% {
+        transform: scale(0.96);
+    }
+}
+.dial-pulse {
+    animation: urgent 0.7s ease-in-out infinite;
+}
+@keyframes urgent {
+    50% {
+        opacity: 0.52;
+    }
+}
+.spot-sweep {
+    transform-origin: 50% 0;
+    animation: sweep 1.6s ease-in-out;
+}
+@keyframes sweep {
+    0% {
+        transform: rotate(12deg) scaleX(0.72);
+        opacity: 0.65;
+    }
+    54% {
+        transform: rotate(-4deg);
+    }
+    80% {
+        transform: rotate(1deg);
+    }
+}
+.burst-match,
+.burst-miss,
+.join-pop {
+    transform-origin: center;
+    opacity: 0;
+    animation: burst 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.burst-miss {
+    animation-duration: 0.97s;
+}
+.join-pop {
+    animation-duration: 0.9s;
+    overflow: visible;
+}
+.burst-rays {
+    animation: shimmer 0.8s ease-out;
+}
+@keyframes burst {
+    0% {
+        opacity: 0.82;
+        transform: scale(0.7) rotate(-9deg);
+    }
+    35% {
+        opacity: 1;
+        transform: scale(1.04) rotate(2deg);
+    }
+    62% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.15);
+    }
+}
+.shower {
+    opacity: 0;
+    animation: flutter linear;
+}
+@keyframes flutter {
+    0% {
+        opacity: 0.9;
+        transform: translate(0, 0) rotate(var(--turn));
+    }
+    37% {
+        transform: translate(var(--drift), 39dvh) rotate(calc(var(--turn) + 155deg)) rotateY(230deg);
+    }
+    74% {
+        opacity: 1;
+        transform: translate(0, 84dvh) rotate(calc(var(--turn) + 330deg)) rotateY(480deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--drift), 125dvh) rotate(calc(var(--turn) + 520deg)) rotateY(720deg);
+    }
+}

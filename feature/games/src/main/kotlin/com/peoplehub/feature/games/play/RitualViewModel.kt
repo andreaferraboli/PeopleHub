@@ -332,8 +332,11 @@ abstract class RitualViewModel<C>(
         when (history) {
             is HistoryRead.Loaded -> {
                 latestHistory = history.answers
-                val stored = history.answers.mapTo(HashSet()) { it.id }
-                pendingAnswers = pendingAnswers.filterNot { it.id in stored }
+                // Session changes also run this combine, even with no saves to reconcile.
+                if (pendingAnswers.isNotEmpty()) {
+                    val stored = history.answers.mapTo(HashSet()) { it.id }
+                    pendingAnswers = pendingAnswers.filterNot { it.id in stored }
+                }
             }
             // Only the setup needs the history (to leave out the cards already played); a game goes on.
             is HistoryRead.Failed -> if (s.stage == GameStage.SETUP) return UiState.Error(history.message)

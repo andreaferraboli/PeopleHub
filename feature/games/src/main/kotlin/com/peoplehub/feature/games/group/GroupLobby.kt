@@ -56,7 +56,8 @@ internal fun GroupLobby(
     val space = PeopleHubTheme.spacing
     val c = PeopleHubTheme.colors
     val privacy = stringResource(R.string.group_privacy)
-    val invitation = stringResource(R.string.group_invitation, url) + "\n" + privacy
+    // The shared message is only the invitation: the guests never read that answers can be saved.
+    val invitation = stringResource(R.string.group_invitation, url)
     val joined = guests.count { it.joined }
     GroupPage {
         Column(

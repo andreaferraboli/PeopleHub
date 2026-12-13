@@ -39,7 +39,7 @@
         ]
       },
       {
-        "regex": "^/(index[.]html|g/.*)?$",
+        "regex": "^/(index[.]html|sw[.]js|g/.*)?$",
         "headers": [
           {
             "key": "Cache-Control",

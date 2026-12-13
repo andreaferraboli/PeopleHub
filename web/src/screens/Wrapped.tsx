@@ -143,50 +143,56 @@ export function Wrapped({ view, send }: ScreenProps) {
                     {index + 1} / {storyCount}
                 </span>
             </div>
-            <Rise className="center-stage" key={index}>
-                {index === 0 ? (
-                    <>
-                        <RiveScene name="Badge" kind={7} className="size-36" />
-                        <h1>
-                            {player(view, view.me).name}
-                            <br />
-                            <em>{t('il tuo Wrapped', 'your Wrapped')}</em>
-                        </h1>
-                        <p className="text-[clamp(3rem,15vw,5.75rem)] leading-none font-medium tracking-tight">
-                            {points(view.scores[view.me]?.points ?? 0)}
-                        </p>
-                        <p className="caps text-muted">
-                            {t('Posizione', 'Rank')} {place} / {view.players.length}
-                        </p>
-                    </>
-                ) : last ? (
-                    <Categories view={view} />
-                ) : (
-                    <>
-                        <RiveScene
-                            name="Badge"
-                            kind={award.kind}
-                            className="size-[clamp(116px,25dvh,212px)]"
-                        />
-                        <h2>{award.title}</h2>
-                        <h1 className="text-[clamp(3.5rem,18vw,5.75rem)]">
-                            <em>{award.name ?? '—'}</em>
-                        </h1>
-                        {award.name ? (
-                            <div className="space-y-2">
-                                {award.display && (
-                                    <p className="text-4xl font-medium">{award.display}</p>
-                                )}
-                                <p className="text-muted">{award.description}</p>
-                            </div>
-                        ) : (
-                            <p className="text-muted">
-                                {t('Nessuna corrispondenza in questa partita.', 'No match this game.')}
-                            </p>
-                        )}
-                    </>
+            <div className="center-stage">
+                {!last && (
+                    <RiveScene
+                        name="Badge"
+                        kind={index === 0 ? 7 : award.kind}
+                        className={index === 0 ? 'size-36' : 'size-[clamp(116px,25dvh,212px)]'}
+                    />
                 )}
-            </Rise>
+                <Rise key={index} className="flex w-full flex-col items-center gap-5">
+                    {index === 0 ? (
+                        <>
+                            <h1>
+                                {player(view, view.me).name}
+                                <br />
+                                <em>{t('il tuo Wrapped', 'your Wrapped')}</em>
+                            </h1>
+                            <p className="text-[clamp(3rem,15vw,5.75rem)] leading-none font-medium tracking-tight">
+                                {points(view.scores[view.me]?.points ?? 0)}
+                            </p>
+                            <p className="caps text-muted">
+                                {t('Posizione', 'Rank')} {place} / {view.players.length}
+                            </p>
+                        </>
+                    ) : last ? (
+                        <Categories view={view} />
+                    ) : (
+                        <>
+                            <h2>{award.title}</h2>
+                            <h1 className="text-[clamp(3.5rem,18vw,5.75rem)]">
+                                <em>{award.name ?? '—'}</em>
+                            </h1>
+                            {award.name ? (
+                                <div className="space-y-2">
+                                    {award.display && (
+                                        <p className="text-4xl font-medium">{award.display}</p>
+                                    )}
+                                    <p className="text-muted">{award.description}</p>
+                                </div>
+                            ) : (
+                                <p className="text-muted">
+                                    {t(
+                                        'Nessuna corrispondenza in questa partita.',
+                                        'No match this game.',
+                                    )}
+                                </p>
+                            )}
+                        </>
+                    )}
+                </Rise>
+            </div>
             <div className="absolute inset-0 flex">
                 <button
                     className="w-1/3 disabled:cursor-default"
