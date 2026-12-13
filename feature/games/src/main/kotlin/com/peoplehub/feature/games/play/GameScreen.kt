@@ -149,7 +149,7 @@ fun <C> GameScreen(
     val notice by viewModel.notice.collectAsStateWithLifecycle()
     LaunchedEffect(closed) { if (closed) onExit() }
 
-    GamesTheme {
+    GamesTheme(preloadRive = true) {
         val accent = gameAccent(type)
         val artwork = GameEntries.first { it.type == type }.artwork
         val c = PeopleHubTheme.colors

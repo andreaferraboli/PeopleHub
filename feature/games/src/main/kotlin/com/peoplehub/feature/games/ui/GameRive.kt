@@ -12,15 +12,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.startup.AppInitializer
 import app.rive.runtime.kotlin.RiveAnimationView
-import app.rive.runtime.kotlin.RiveInitializer
 import app.rive.runtime.kotlin.controllers.RiveFileController
 import app.rive.runtime.kotlin.core.Fit
 import app.rive.runtime.kotlin.core.PlayableInstance
 import app.rive.runtime.kotlin.core.errors.RiveException
 import com.peoplehub.core.ui.theme.PeopleHubTheme
-import com.peoplehub.feature.games.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -64,12 +61,16 @@ internal fun GameRive(
         AndroidView(
             modifier = modifier,
             factory = { context ->
-                AppInitializer.getInstance(context).initializeComponent(RiveInitializer::class.java)
+                val gameFile = GameAssets.animations(context)
                 DecorativeRiveView(context).apply {
+                    if (gameFile == null) {
+                        completion.complete(Unit)
+                        return@apply
+                    }
                     if (animate && onFinished != null) registerListener(listener)
                     try {
-                        setRiveResource(
-                            resId = R.raw.peoplehub_games,
+                        setRiveFile(
+                            file = gameFile,
                             artboardName = illustration.artboard,
                             animationName = PLAY_TIMELINE,
                             autoplay = animate,

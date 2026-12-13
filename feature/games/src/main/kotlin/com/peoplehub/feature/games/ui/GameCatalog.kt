@@ -4,9 +4,10 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.feature.games.R
 
@@ -51,9 +52,11 @@ internal val GameEntries =
 internal fun GameArtwork(
     @DrawableRes artwork: Int,
     modifier: Modifier = Modifier,
+    alignment: Alignment = Alignment.Center,
 ) {
     Image(
-        painter = painterResource(artwork),
+        bitmap = GameAssets.artwork(LocalContext.current, artwork),
+        alignment = alignment,
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = modifier,
