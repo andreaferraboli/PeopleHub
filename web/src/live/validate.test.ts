@@ -5,7 +5,7 @@ import { finalResult, summarize } from './summary'
 import { checkFinal, checkSummary } from './validate'
 import type { GameDoc } from './types'
 
-const cards = deal('priorita', 'en')
+const cards = await deal('priorita', 'en')
 const roster = [
     { id: 'host', name: 'Andrea' },
     { id: 'p02', name: 'Bernie' },

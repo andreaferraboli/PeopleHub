@@ -5,7 +5,7 @@ import { finalResult, summarize, toRound, toScores } from './summary'
 
 const ids = ['p02', 'host', 'p01']
 const roster = ids.map((id) => ({ id, name: id === 'host' ? 'Andrea' : 'Ali' }))
-const cards = deck('priorita', 'it')
+const cards = await deck('priorita', 'it')
 const start = new Timestamp(1_800_000_000, 999_500_000)
 const input = (value: string, at = start) => ({ value, at })
 

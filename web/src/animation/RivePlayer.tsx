@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { Fit, Layout, RuntimeLoader, useRive } from '@rive-app/react-webgl2'
-import wasm from '@rive-app/webgl2/rive.wasm?url'
+import { Fit, Layout, RuntimeLoader, useRive } from '@rive-app/react-canvas-lite'
+import wasm from '@rive-app/canvas-lite/rive.wasm?url'
 import type { Scene } from './RiveScene'
 
 RuntimeLoader.setWasmUrl(wasm)

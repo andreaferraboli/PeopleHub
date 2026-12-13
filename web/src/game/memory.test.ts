@@ -6,15 +6,15 @@ import { screens } from '@/lib/locale'
 
 const tick = (v: GameView, ms = 16000) => reduce(v, { type: 'tick', ms })
 describe.each(games)('simulation %s', (game) => {
-    it('previews every screen in both roles', () => {
+    it('previews every screen in both roles', async () => {
         for (const name of Object.keys(screens) as Screen[]) {
             for (const host of [true, false]) {
-                expect(screen(preview('it', game, name, host))).toBe(name)
+                expect(screen(await preview('it', game, name, host))).toBe(name)
             }
         }
     })
-    it('runs a full guest game including timeouts and stories', () => {
-        let v = reduce(initial('it', game, 'VEL7TX'), { type: 'select', id: 'c' })
+    it('runs a full guest game including timeouts and stories', async () => {
+        let v = reduce(await initial('it', game, 'VEL7TX'), { type: 'select', id: 'c' })
         expect(v.phase).toBe('lobby')
         for (let i = 0; i < 30 && v.phase !== 'podium'; i++) v = tick(v)
         expect(v.phase).toBe('podium')
@@ -23,8 +23,8 @@ describe.each(games)('simulation %s', (game) => {
         for (let i = 0; i <= storyCount; i++) v = reduce(v, { type: 'next' })
         expect(v.phase).toBe('awards')
     })
-    it('advances as soon as the last answer arrives and ignores stale taps', () => {
-        let v = tick(preview('it', game, 'answer', true), 8000)
+    it('advances as soon as the last answer arrives and ignores stale taps', async () => {
+        let v = tick(await preview('it', game, 'answer', true), 8000)
         const vote = {
             type: 'vote',
             phase: 'answer',
@@ -42,13 +42,13 @@ describe.each(games)('simulation %s', (game) => {
         expect(reduce(v, vote)).toBe(v)
     })
 })
-it('guards entry and host commands', () => {
-    const v = initial('en', 'indizi', 'ABC247')
+it('guards entry and host commands', async () => {
+    const v = await initial('en', 'indizi', 'ABC247')
     expect(reduce(v, { type: 'select', id: 'a' })).toBe(v)
     const guest = reduce(reduce(v, { type: 'custom' }), { type: 'name', name: ' Mia ' })
     expect(guest.players.find((p) => p.id === guest.me)?.name).toBe('Mia')
     expect(reduce(guest, { type: 'finish' })).toBe(guest)
-    const lobby = tick(preview('en', 'indizi', 'lobby', true))
+    const lobby = tick(await preview('en', 'indizi', 'lobby', true))
     const started = reduce(lobby, { type: 'start' })
     expect(started.phase).toBe('countdown')
     expect(reduce(tick(started), { type: 'skip' }).index).toBe(1)

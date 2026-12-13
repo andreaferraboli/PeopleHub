@@ -8,19 +8,19 @@ import { screens } from './lib/locale'
 
 const render = (view: GameView) => renderToStaticMarkup(<GameScreen view={view} send={() => {}} />)
 describe.each(['it', 'en'] as const)('static screen rendering in %s', (lang) => {
-    it.each(games)('renders every %s preview without a browser', (game) => {
+    it.each(games)('renders every %s preview without a browser', async (game) => {
         for (const name of Object.keys(screens) as Screen[]) {
-            const html = render(preview(lang, game, name, true))
+            const html = render(await preview(lang, game, name, true))
             expect(html).toBeTruthy()
             expect(html).not.toContain('NaN')
         }
     })
-    it('only shows host controls to the host', () => {
+    it('only shows host controls to the host', async () => {
         for (const host of [false, true])
-            expect(render(preview(lang, 'regali', 'lobby', host)).includes('<nav')).toBe(host)
+            expect(render(await preview(lang, 'regali', 'lobby', host)).includes('<nav')).toBe(host)
     })
-    it('navigates through every story to the public awards', () => {
-        let v = preview(lang, 'indizi', 'wrapped', false)
+    it('navigates through every story to the public awards', async () => {
+        let v = await preview(lang, 'indizi', 'wrapped', false)
         for (let i = 0; i < storyCount; i++) {
             expect(v.story).toEqual(i)
             expect(render(v)).toContain(i + 1 + ' / ' + storyCount)
@@ -30,10 +30,10 @@ describe.each(['it', 'en'] as const)('static screen rendering in %s', (lang) => 
         expect(reduce(v, { type: 'back' }).story).toBe(storyCount - 1)
     })
 })
-it('renders a two-player podium and caps the stack in a full room', () => {
-    const v = preview('it', 'indizi', 'podium', true)
+it('renders a two-player podium and caps the stack in a full room', async () => {
+    const v = await preview('it', 'indizi', 'podium', true)
     expect(render({ ...v, players: v.players.slice(0, 2) })).not.toContain('#3')
-    const reveal = preview('it', 'indizi', 'reveal', true)
+    const reveal = await preview('it', 'indizi', 'reveal', true)
     const guests = Array.from({ length: 15 }, (_, i) => ({ id: 'p' + i, name: 'Guest ' + i }))
     const scores = Object.fromEntries(
         guests.map(({ id }) => [id, { points: 100, delta: 100, streak: 1, outcome: 'match' as const }]),
@@ -47,8 +47,8 @@ it('renders a two-player podium and caps the stack in a full room', () => {
     expect(html).toMatch(/>\+1\d<\/span>/)
 })
 
-it('renders skipped and empty reveals without crashing or NaN', () => {
-    const base = preview('it', 'questo_quello', 'reveal', true)
+it('renders skipped and empty reveals without crashing or NaN', async () => {
+    const base = await preview('it', 'questo_quello', 'reveal', true)
     const empty = render({
         ...base,
         live: true,
@@ -66,8 +66,8 @@ it('renders skipped and empty reveals without crashing or NaN', () => {
     expect(skipped).not.toContain('NaN')
 })
 
-it('renders live Wrapped from view.recap without bogus zeroes and uses Close in WebView', () => {
-    const base = preview('it', 'questo_quello', 'wrapped', true)
+it('renders live Wrapped from view.recap without bogus zeroes and uses Close in WebView', async () => {
+    const base = await preview('it', 'questo_quello', 'wrapped', true)
     const liveView: GameView = {
         ...base,
         live: true,
@@ -105,8 +105,8 @@ it('renders live Wrapped from view.recap without bogus zeroes and uses Close in 
     expect(awardsHtml).not.toContain('>0%<')
 })
 
-it('renders all live issue variants, notices, and live lobby director rules', () => {
-    const base = preview('it', 'regali', 'lobby', true)
+it('renders all live issue variants, notices, and live lobby director rules', async () => {
+    const base = await preview('it', 'regali', 'lobby', true)
     const lobbyHtml = render({
         ...base,
         live: true,
@@ -118,14 +118,21 @@ it('renders all live issue variants, notices, and live lobby director rules', ()
     expect(lobbyHtml).toContain('Avvio non riuscito')
 
     const takenHtml = render({
-        ...preview('it', 'regali', 'names', false),
+        ...(await preview('it', 'regali', 'names', false)),
         live: true,
         notice: 'taken',
     })
     expect(takenHtml).toContain('appena stato preso')
 
+    const failedChoiceHtml = render({
+        ...(await preview('it', 'regali', 'answer', false)),
+        live: true,
+        notice: 'failed',
+    })
+    expect(failedChoiceHtml).toContain('Invio non riuscito')
+
     const guestWaiting = render({
-        ...preview('it', 'regali', 'waiting', false),
+        ...(await preview('it', 'regali', 'waiting', false)),
         live: true,
     })
     expect(guestWaiting).toContain('In attesa del gruppo')
@@ -133,7 +140,7 @@ it('renders all live issue variants, notices, and live lobby director rules', ()
 
     for (const issue of ['offline', 'expired', 'started', 'session', 'update', 'error'] as const) {
         const html = render({
-            ...preview('en', 'regali', issue === 'offline' ? 'offline' : 'expired', false),
+            ...(await preview('en', 'regali', issue === 'offline' ? 'offline' : 'expired', false)),
             live: true,
             canClose: true,
             issue,

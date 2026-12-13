@@ -15,13 +15,25 @@ export type Card = {
 export const games: Game[] = ['questo_quello', 'indizi', 'regali', 'priorita', 'piu_meno']
 
 // Keep malformed or missing translations from breaking builds of the Italian game.
+// Load only the deck needed for the active game so all five JSON decks stay out of the main chunk.
 const sources = import.meta.glob<string>(
     [
         '../../../feature/games/src/main/assets/games/{questo_quello,indizi,regali,priorita,piu_meno}.json',
         '../../../feature/games/src/main/assets/games/en/{questo_quello,indizi,regali,priorita,piu_meno}.json',
     ],
-    { eager: true, query: '?raw', import: 'default' },
+    { query: '?raw', import: 'default' },
 )
+const sourceCache = new Map<string, string>()
+
+async function readSource(key: string): Promise<string | undefined> {
+    const cached = sourceCache.get(key)
+    if (cached !== undefined) return cached
+    const loader = sources[key]
+    if (!loader) return undefined
+    const raw = await loader()
+    sourceCache.set(key, raw)
+    return raw
+}
 
 function labels(codes: string[], names: string[]) {
     return codes.map((code, i) => ({ code, label: names[i] }))
@@ -149,14 +161,15 @@ export function localize(game: Game, canonical: string, english?: string): Card[
     })
 }
 
-export function deck(game: Game, lang: Language, spicy = false): Card[] {
+export async function deck(game: Game, lang: Language, spicy = false): Promise<Card[]> {
     const path = '../../../feature/games/src/main/assets/games/'
     const file = game + '.json'
-    return localize(
-        game,
-        sources[path + file],
-        lang === 'en' ? sources[path + 'en/' + file] : undefined,
-    ).filter((card) => spicy || !card.spicy)
+    const [canonical, english] = await Promise.all([
+        readSource(path + file),
+        lang === 'en' ? readSource(path + 'en/' + file) : Promise.resolve(undefined),
+    ])
+    if (!canonical) return []
+    return localize(game, canonical, english).filter((card) => spicy || !card.spicy)
 }
 
 /** Fisher–Yates on a copy of the canonical, already filtered deck. */
@@ -174,8 +187,8 @@ export function shuffle(cards: Card[], count: number): Card[] {
 }
 
 // Deal across categories so that even a short demo has a meaningful recap.
-export function deal(game: Game, lang: Language, spicy = false) {
-    const cards = deck(game, lang, spicy)
+export async function deal(game: Game, lang: Language, spicy = false): Promise<Card[]> {
+    const cards = await deck(game, lang, spicy)
     const first = new Map<string, Card>()
     const rest: Card[] = []
     for (const card of cards) {

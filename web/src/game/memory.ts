@@ -1,6 +1,6 @@
 import { validCode, storyCount } from './view'
 export { storyCount } from './view'
-import { deal, type Language } from './decks'
+import { deal, type Card, type Language } from './decks'
 import { rotate, scoreRound, type Game, type Round } from './rules'
 import type { Action, GameView, Phase, Screen } from './view'
 
@@ -30,13 +30,8 @@ function newRound(v: Pick<GameView, 'cards' | 'index' | 'history'>): Round {
     }
 }
 
-export function initial(
-    lang: Language,
-    game: Game = 'questo_quello',
-    code = '',
-    spicy = false,
-): GameView {
-    const start = { cards: deal(game, lang, spicy), index: 0, history: [] }
+function initialWithCards(lang: Language, cards: Card[], code = ''): GameView {
+    const start = { cards, index: 0, history: [] }
     return {
         ...start,
         lang,
@@ -53,6 +48,15 @@ export function initial(
         previous: {},
         story: 0,
     }
+}
+
+export async function initial(
+    lang: Language,
+    game: Game = 'questo_quello',
+    code = '',
+    spicy = false,
+): Promise<GameView> {
+    return initialWithCards(lang, await deal(game, lang, spicy), code)
 }
 function move(v: GameView, phase: Phase): GameView {
     return { ...v, phase, elapsed: 0, firstPick: undefined }
@@ -232,23 +236,23 @@ export function reduce(v: GameView, action: Action): GameView {
                 ? advance(v)
                 : v
         case 'home':
-            return initial(v.lang, v.round.game)
+            return initialWithCards(v.lang, v.cards)
         case 'retry':
-            return v.phase === 'offline' ? initial(v.lang, v.round.game, v.code) : v
+            return v.phase === 'offline' ? initialWithCards(v.lang, v.cards, v.code) : v
         case 'close':
             return v
     }
 }
 
 /** Direct screen entry uses the same votes, rotation and scoring as the running game. */
-export function preview(
+export async function preview(
     lang: Language,
     game: Game,
     screen: Screen,
     asHost: boolean,
     spicy = false,
-): GameView {
-    const start = initial(lang, game, demoCode, spicy)
+): Promise<GameView> {
+    const start = await initial(lang, game, demoCode, spicy)
     let v = { ...start, me: asHost ? 'a' : 'c' }
     if (['home', 'names', 'custom', 'gender', 'expired', 'offline'].includes(screen))
         return move({ ...v, me: 'c' }, screen as Phase)

@@ -1,7 +1,7 @@
 import { deck, type Card, type Language } from '@/game/decks'
 import type { GameView, Issue, Player } from '@/game/view'
 import { duration } from './clock'
-import { displayNames, Unavailable } from './lobby'
+import { displayNames, Unavailable } from './errors'
 import type { Final, GameDoc } from './types'
 
 export function shellView(
@@ -39,8 +39,8 @@ export function shellView(
     }
 }
 
-export function cardsFor(game: GameDoc, lang: Language) {
-    const cards = deck(game.game, lang, game.spicy)
+export async function cardsFor(game: GameDoc, lang: Language) {
+    const cards = await deck(game.game, lang, game.spicy)
     if (cards.length < game.roundCount) throw new Unavailable('update')
     if (game.phase === 'lobby') return cards.slice(0, game.roundCount)
     const byId = new Map(cards.map((c) => [c.id, c]))

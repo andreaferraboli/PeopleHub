@@ -14,7 +14,7 @@ import {
     X,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import { RiveScene } from '@/animation/RiveScene'
+import { MotionScene } from '@/animation/MotionScene'
 import { CardFan } from '@/components/CardFan'
 import { Avatar, Brand, Rise } from '@/components/Stage'
 import { Button } from '@/components/ui/button'
@@ -295,7 +295,15 @@ export function Lobby({ view, send }: ScreenProps) {
                                     transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                                     className="relative flex w-1/3 flex-col items-center gap-2 px-1"
                                 >
-                                    <RiveScene name="JoinPop" className="absolute -top-5 size-24" />
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute -top-5 size-24"
+                                    >
+                                        <MotionScene
+                                            scene={{ name: 'JoinPop' }}
+                                            reduced={!!reduced}
+                                        />
+                                    </div>
                                     <Avatar
                                         p={p}
                                         highlight={id === view.me}

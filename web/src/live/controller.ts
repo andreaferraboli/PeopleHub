@@ -8,7 +8,7 @@ import {
     type DocumentReference,
     type Transaction,
 } from 'firebase/firestore'
-import { deck, shuffle } from '@/game/decks'
+import { deck, shuffle, type Card } from '@/game/decks'
 import { rotate } from '@/game/rules'
 import type { Player } from '@/game/view'
 import { finalResult, summarize } from './summary'
@@ -28,8 +28,7 @@ async function current(tx: Transaction, root: DocumentReference, expected: GameD
         return g
 }
 
-function hand(g: GameDoc) {
-    const cards = deck(g.game, 'it', g.spicy)
+function handFrom(cards: Card[], g: GameDoc) {
     if (g.phase === 'lobby') return shuffle(cards, g.roundCount)
     const byId = new Map(cards.map((c) => [c.id, c]))
     return g.itemIds.map((id) => {
@@ -39,13 +38,14 @@ function hand(g: GameDoc) {
     })
 }
 
-export function advance(
+export async function advance(
     root: DocumentReference,
     expected: GameDoc,
     roster: Player[],
     history: Summary[],
     command: Command,
 ): Promise<boolean> {
+    const deckCards = await deck(expected.game, 'it', expected.spicy)
     return runTransaction(root.firestore, async (tx) => {
         const g = await current(tx, root, expected)
         if (!g || g.phase === 'ended' || (g.phase === 'lobby') !== (command === 'start')) return false
@@ -64,7 +64,7 @@ export function advance(
             case 'lobby': {
                 const claims = await tx.get(doc(root, 'lobby/claims'))
                 if (!Object.keys(claims.data()?.byUid ?? {}).length) return false
-                const cards = hand(g)
+                const cards = handFrom(deckCards, g)
                 return transition('answer', {
                     round: 1,
                     itemIds: cards.map((c) => c.id),
@@ -95,14 +95,14 @@ export function advance(
             case 'leaderboard': {
                 if (history.length !== g.round) return false
                 if (ending || g.round === g.roundCount) {
-                    const final = finalResult(roster, history, hand(g))
+                    const final = finalResult(roster, history, handFrom(deckCards, g))
                     tx.set(doc(root, 'results/final'), { ...final, endedAt: serverTimestamp() })
                     return transition('ended')
                 }
                 if (g.phase === 'reveal' && g.round % 3 === 0) return transition('leaderboard')
                 return transition('answer', {
                     round: g.round + 1,
-                    optionCount: hand(g)[g.round].options.length,
+                    optionCount: handFrom(deckCards, g)[g.round].options.length,
                     protagonistId: null,
                     guessStartedAt: null,
                 })
@@ -123,6 +123,7 @@ export async function publish(
     roster: Player[],
     history: Summary[],
 ): Promise<void> {
+    const deckCards = await deck(expected.game, 'it', expected.spicy)
     // Even a server query can include a local overlay for a late host vote awaiting rejection.
     await waitForPendingWrites(root.firestore)
     return runTransaction(root.firestore, async (tx) => {
@@ -136,7 +137,7 @@ export async function publish(
             inputs(round, 'guesses'),
         ])
         const summary = summarize(
-            hand(g)[g.round - 1],
+            handFrom(deckCards, g)[g.round - 1],
             roster.map((p) => p.id),
             history.at(-1),
             g.protagonistId,

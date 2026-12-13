@@ -1,141 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
-import { Pause, Play, RotateCcw, Settings2, WifiOff, X } from 'lucide-react'
-import { useReducedMotion } from 'motion/react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { WifiOff } from 'lucide-react'
 import { Brand } from '@/components/Stage'
 import { Button } from '@/components/ui/button'
-import { games, type Language } from '@/game/decks'
-import { preview, reduce } from '@/game/memory'
-import type { Game } from '@/game/rules'
-import { screen, validCode, type Action, type GameView, type Issue, type Screen } from '@/game/view'
-import { locale, screens } from '@/lib/locale'
-import { connect } from '@/live/firebase'
-import { failure, resolveGame, Unavailable } from '@/live/lobby'
+import type { Language } from '@/game/decks'
+import { screen, validCode, type Action, type GameView, type Issue } from '@/game/view'
+import { useFeedback } from '@/lib/feedback'
+import { locale } from '@/lib/locale'
+import { failure, Unavailable } from '@/live/errors'
 import { shellView } from '@/live/projection'
-import { Session } from '@/live/session'
+import type { Session } from '@/live/session'
 import { GameScreen } from './GameScreen'
 
-type Preview = { lang: Language; game: Game; name: Screen; host: boolean; spicy: boolean }
-
-function Controls({
-    settings,
-    paused,
-    reset,
-    pause,
-}: {
-    settings: Preview
-    paused: boolean
-    reset: (patch: Partial<Preview>) => void
-    pause: () => void
-}) {
-    const { t, screenName, game } = locale(settings.lang)
-    const [open, setOpen] = useState(false)
-    const select = 'min-w-0 rounded-tile bg-row px-2 text-sm'
-    return (
-        <div className="relative z-30 mb-3 border-b border-line pb-3">
-            <div className="grid grid-cols-[1fr_1fr_auto_auto] items-center gap-1">
-                <select
-                    className={select}
-                    aria-label={t('Schermata', 'Screen')}
-                    value={settings.name}
-                    onChange={(e) => reset({ name: e.target.value as Screen })}
-                >
-                    {(Object.keys(screens) as Screen[]).map((name) => (
-                        <option key={name} value={name}>
-                            {screenName(name)}
-                        </option>
-                    ))}
-                </select>
-                <select
-                    className={select}
-                    aria-label={t('Gioco', 'Game')}
-                    value={settings.game}
-                    onChange={(e) => reset({ game: e.target.value as Game })}
-                >
-                    {games.map((g) => (
-                        <option key={g} value={g}>
-                            {game(g)}
-                        </option>
-                    ))}
-                </select>
-                <Button
-                    size="icon"
-                    variant="soft"
-                    aria-label={paused ? t('Riprendi', 'Resume') : t('Pausa', 'Pause')}
-                    onClick={pause}
-                >
-                    {paused ? <Play /> : <Pause />}
-                </Button>
-                <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={t('Opzioni demo', 'Demo settings')}
-                    aria-expanded={open}
-                    onClick={() => setOpen(!open)}
-                >
-                    {open ? <X /> : <Settings2 />}
-                </Button>
-            </div>
-            {open && (
-                <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
-                    <select
-                        className={select}
-                        aria-label={t('Ruolo', 'Role')}
-                        value={settings.host ? 'host' : 'guest'}
-                        onChange={(e) =>
-                            reset({
-                                host: e.target.value === 'host',
-                                name: ['home', 'names', 'custom', 'gender'].includes(settings.name)
-                                    ? 'lobby'
-                                    : settings.name,
-                            })
-                        }
-                    >
-                        <option value="host">Host</option>
-                        <option value="guest">{t('Ospite', 'Guest')}</option>
-                    </select>
-                    <select
-                        className={select}
-                        aria-label={t('Lingua', 'Language')}
-                        value={settings.lang}
-                        onChange={(e) => reset({ lang: e.target.value as Language })}
-                    >
-                        <option value="it">Italiano</option>
-                        <option value="en">English</option>
-                    </select>
-                    <label className="flex min-h-12 cursor-pointer items-center gap-3 px-3">
-                        <input
-                            type="checkbox"
-                            className="size-5 accent-gold"
-                            checked={settings.spicy}
-                            onChange={(e) => reset({ spicy: e.target.checked })}
-                        />
-                        Spicy
-                    </label>
-                    <Button variant="secondary" onClick={() => reset({})}>
-                        <RotateCcw />
-                        {t('Rivedi', 'Replay')}
-                    </Button>
-                    <Button asChild variant="ghost" className="col-span-2">
-                        <a href="/">{t('Esci dalla demo', 'Exit demo')}</a>
-                    </Button>
-                </div>
-            )}
-        </div>
-    )
-}
-
-function useFeedback(view: GameView | null) {
-    const reduced = useReducedMotion()
-    const name = view ? screen(view) : null
-    const step = view?.phase === 'countdown' ? Math.floor(view.elapsed / 1000) : 0
-    const firstPick = view?.firstPick
-    useEffect(() => {
-        if (!name || reduced || typeof navigator.vibrate !== 'function') return
-        if (name === 'reveal' || name === 'podium') navigator.vibrate([45, 60, 65])
-        else if (['countdown', 'protagonist', 'waiting', 'waitingGuess'].includes(name) || firstPick)
-            navigator.vibrate(18)
-    }, [name, reduced, firstPick, step])
-}
+const DemoApp = lazy(() => import('./DemoApp'))
 
 function parseRoute(path: string) {
     const match = path.match(/^\/g\/([^/]+)\/?$/)
@@ -147,63 +23,6 @@ function parseRoute(path: string) {
         // Keep raw value when percent-encoding is malformed.
     }
     return { hasRoute: true, code: raw.trim().toUpperCase() }
-}
-
-function DemoApp({ lang }: { lang: Language }) {
-    const [view, setView] = useState(() => preview(lang, 'questo_quello', 'answer', true))
-    const [paused, setPaused] = useState(true)
-    const [spicy, setSpicy] = useState(false)
-    const [version, setVersion] = useState(0)
-    const name = screen(view)
-    const settings = { lang: view.lang, name, host: view.me === view.host, game: view.round.game, spicy }
-
-    function reset(patch: Partial<Preview>) {
-        const next = { ...settings, ...patch }
-        setView(preview(next.lang, next.game, next.name, next.host, next.spicy))
-        setVersion((v) => v + 1)
-        setSpicy(next.spicy)
-        setPaused(next.name !== 'lobby')
-    }
-
-    const send = (action: Action) => {
-        setPaused(false)
-        setView((v) => reduce(v, action))
-    }
-
-    useFeedback(view)
-    useEffect(() => {
-        document.documentElement.lang = view.lang
-        document.title = 'PeopleHub · ' + locale(view.lang).screenName(name)
-        window.scrollTo(0, 0)
-    }, [name, view.lang, view.index, version, view.story])
-
-    useEffect(() => {
-        if (
-            paused ||
-            !['answer', 'guess', 'countdown', 'lobby', 'reveal', 'ranking'].includes(view.phase)
-        )
-            return
-        let last = performance.now()
-        const timer = setInterval(() => {
-            const now = performance.now()
-            const ms = now - last
-            last = now
-            setView((v) => reduce(v, { type: 'tick', ms }))
-        }, 100)
-        return () => clearInterval(timer)
-    }, [paused, view.phase, view.index, version])
-
-    return (
-        <main className="stage">
-            <Controls
-                settings={settings}
-                reset={reset}
-                paused={paused}
-                pause={() => setPaused(!paused)}
-            />
-            <GameScreen key={version} view={view} send={send} />
-        </main>
-    )
 }
 
 function LiveApp({ lang, path }: { lang: Language; path: string }) {
@@ -247,6 +66,8 @@ function LiveApp({ lang, path }: { lang: Language; path: string }) {
         let stop: (() => void) | undefined
         ;(async () => {
             if (navigator.onLine === false) throw new Unavailable('offline')
+            const { connect, resolveGame, Session } = await import('@/live/client')
+            if (cancelled) return
             const { db, uid } = await connect()
             if (cancelled) return
             const root = await resolveGame(db, code)
@@ -393,5 +214,19 @@ function LiveApp({ lang, path }: { lang: Language; path: string }) {
 
 export function App({ lang, path }: { lang: Language; path: string }) {
     const demo = path === '/demo' || path === '/demo/'
-    return demo ? <DemoApp lang={lang} /> : <LiveApp lang={lang} path={path} />
+    if (demo)
+        return (
+            <Suspense
+                fallback={
+                    <main className="stage">
+                        <div className="center-stage">
+                            <Brand />
+                        </div>
+                    </main>
+                }
+            >
+                <DemoApp lang={lang} />
+            </Suspense>
+        )
+    return <LiveApp lang={lang} path={path} />
 }

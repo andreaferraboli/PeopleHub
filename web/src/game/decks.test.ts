@@ -2,26 +2,32 @@ import { describe, expect, it } from 'vitest'
 import { deck, deal, games, localize, shuffle, answerText } from './decks'
 
 describe.each(games)('%s', (game) => {
-    it('uses the same ids, categories and codes in both languages', () => {
-        const signature = (lang: 'it' | 'en') =>
-            deck(game, lang, true).map((c) => [c.id, c.category, c.options.map((o) => o.code)])
-        expect(signature('en')).toEqual(signature('it'))
-        expect(deck(game, 'it').every((c) => !c.spicy)).toBe(true)
-        expect(new Set(deal(game, 'it').map((c) => c.id)).size).toBe(5)
+    it('uses the same ids, categories and codes in both languages', async () => {
+        const signature = async (lang: 'it' | 'en') =>
+            (await deck(game, lang, true)).map((c) => [c.id, c.category, c.options.map((o) => o.code)])
+        expect(await signature('en')).toEqual(await signature('it'))
+        expect((await deck(game, 'it')).every((c) => !c.spicy)).toBe(true)
+        expect(new Set((await deal(game, 'it')).map((c) => c.id)).size).toBe(5)
     })
 })
-it('preserves 3–5 choices, ordered pairs and neutral group prompts in both languages', () => {
-    expect(new Set(deck('indizi', 'en').map((c) => c.options.length))).toEqual(new Set([3, 4, 5]))
-    const first = deck('priorita', 'it')[0]
+it('preserves 3–5 choices, ordered pairs and neutral group prompts in both languages', async () => {
+    expect(new Set((await deck('indizi', 'en')).map((c) => c.options.length))).toEqual(
+        new Set([3, 4, 5]),
+    )
+    const first = (await deck('priorita', 'it'))[0]
     expect(answerText(first, '2,0')).toBe(first.options[2].label + ' → ' + first.options[0].label)
-    expect(deck('piu_meno', 'it')[0].prompt).toBe(
+    expect((await deck('piu_meno', 'it'))[0].prompt).toBe(
         'Una persona ti fa ridere fino alle lacrime. Per te è un punto in più o in meno?',
     )
-    expect(deck('piu_meno', 'en')[0].prompt).toBe(
+    expect((await deck('piu_meno', 'en'))[0].prompt).toBe(
         'Someone makes you laugh until you cry. Is that a plus or a minus for you?',
     )
-    expect(deck('piu_meno', 'it')[0].options.map((o) => o.code)).toEqual(['meno', 'indiff', 'piu'])
-    expect(deck('regali', 'en')[0].options.map((o) => o.code)).toEqual(['no', 'maybe', 'yes'])
+    expect((await deck('piu_meno', 'it'))[0].options.map((o) => o.code)).toEqual([
+        'meno',
+        'indiff',
+        'piu',
+    ])
+    expect((await deck('regali', 'en'))[0].options.map((o) => o.code)).toEqual(['no', 'maybe', 'yes'])
 })
 
 it('uses the first valid card, preserves canonical metadata and ignores unknown ids', () => {
@@ -69,8 +75,8 @@ it('rejects invalid options and falls back to the full Italian card on a transla
     }
 })
 
-it('deals without replacement or mutating the original and refuses insufficient decks', () => {
-    const cards = deck('indizi', 'en')
+it('deals without replacement or mutating the original and refuses insufficient decks', async () => {
+    const cards = await deck('indizi', 'en')
     const original = cards.map((c) => c.id)
     expect(new Set(shuffle(cards, 30).map((c) => c.id)).size).toBe(30)
     expect(cards.map((c) => c.id)).toEqual(original)

@@ -251,7 +251,8 @@ export class Session {
             if (g.controllerUid !== uid) throw new Unavailable('session')
             if (g.phase === 'ended') bridge.onEnded(root.id)
         }
-        const cards = cardsFor(g, lang)
+        const cards = await cardsFor(g, lang)
+        if (this.step !== step) return
         if (g.phase === 'lobby') {
             this.watchLobby(step, project(g, lang, cards, [], ''))
             return

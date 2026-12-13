@@ -6,43 +6,10 @@ import {
     type Firestore,
     type DocumentReference,
 } from 'firebase/firestore'
-import type { Issue, Player } from '@/game/view'
+import { Unavailable } from './errors'
 import type { GameDoc } from './types'
 
-export type { Issue } from '@/game/view'
-export class Unavailable extends Error {
-    constructor(readonly reason: Issue) {
-        super(reason)
-    }
-}
-
-const TRANSIENT_CODES = new Set([
-    'unavailable',
-    'aborted',
-    'deadline-exceeded',
-    'resource-exhausted',
-    'auth/network-request-failed',
-    'network-request-failed',
-])
-
-export function isTransient(e: unknown): boolean {
-    if (e instanceof Unavailable) return false
-    const code = (e as { code?: string })?.code
-    if (typeof code === 'string') return TRANSIENT_CODES.has(code)
-    if (e instanceof TypeError) return true
-    if (e instanceof Error && /network|offline|timeout|failed to fetch|load failed/i.test(e.message))
-        return true
-    return false
-}
-
-export function failure(e: unknown): Issue {
-    if (e instanceof Unavailable) return e.reason
-    const code = (e as { code?: string })?.code
-    if (code === 'not-found') return 'expired'
-    if (code === 'unavailable' || code === 'deadline-exceeded' || code === 'auth/network-request-failed')
-        return 'offline'
-    return 'error'
-}
+export { displayNames, failure, isTransient, Unavailable, type Issue } from './errors'
 
 export async function resolveGame(db: Firestore, code: string) {
     let lookup
@@ -90,14 +57,6 @@ export function claim(root: DocumentReference, uid: string, choice: Choice) {
         tx.update(claims, new FieldPath('byUid', uid), slot.id)
         return slot.id
     })
-}
-
-export function displayNames(roster: Player[]) {
-    return roster.map((p) =>
-        roster.some((other) => other.id !== p.id && other.name.toLowerCase() === p.name.toLowerCase())
-            ? { ...p, name: p.name + ' · ' + (p.id === 'host' ? 'Host' : p.id.slice(1)) }
-            : p,
-    )
 }
 
 export async function participants(root: DocumentReference, uid: string, controller: boolean) {
