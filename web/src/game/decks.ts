@@ -51,7 +51,7 @@ function icon(value: unknown) {
     return typeof value === 'string' ? value : ''
 }
 
-/** Mirrors DeckParser. Gendered variants validate the card but never supply its group prompt. */
+/** Mirrors DeckParser. Cards in piu_meno are already neutral (forMale === forFemale). */
 function parseCard(game: Game, lang: Language, entry: unknown): Card | undefined {
     if (!object(entry)) return
     const {
@@ -112,13 +112,11 @@ function parseCard(game: Game, lang: Language, entry: unknown): Card | undefined
             if (!text(forMale) || !text(forFemale) || !text(trait)) return
             return {
                 ...base,
-                prompt: it
-                    ? `Una persona ${trait}. Per te è un punto in più o in meno?`
-                    : `Someone ${trait}. Is that a plus or a minus for you?`,
+                prompt: forMale,
                 emoji: icon(emoji),
                 options: labels(
                     ['meno', 'indiff', 'piu'],
-                    it ? ['Meno', 'Indifferente', 'Più'] : ['Minus', 'Neutral', 'Plus'],
+                    it ? ['Meno', 'Indifferente', 'Più'] : ['Less', 'Indifferent', 'More'],
                 ),
             }
     }

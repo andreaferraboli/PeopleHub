@@ -156,11 +156,13 @@ L'uguaglianza esatta è `match`, i casi indicati sono `close`, ogni altro tentat
 | `indizi` · cards | prompt e options | indice decimale zero-based `"0"`…`"4"` entro options.length · 3…5 | mai |
 | `regali` · gifts | title, emoji, swipe destra/sinistra/su o pulsanti | `yes`, `no`, `maybe` rispettivamente · 3 | solo uno dei due è maybe |
 | `priorita` · cards | prompt e options, due tap ordinati distinti | due indici validi come Indizi separati da virgola senza spazi, es. `2,0` · 3…5 | prima uguale, seconda diversa |
-| `piu_meno` · cards | trait, emoji | scala `meno`, `indiff`, `piu` · 3 | distanza 1 sulla scala |
+| `piu_meno` · cards | testo neutro della carta (`forMale` / `forFemale`, identici), emoji | scala `meno`, `indiff`, `piu` · 3 | distanza 1 sulla scala |
 
-Più/Meno usa esattamente “Una persona {trait}. Per te è un punto in più o in meno?” oppure
-“Someone {trait}. Is that a plus or a minus for you?”. Il tratto è già all'indicativo.
-Offrire anche Indifferente. Ignorare `forMale` e `forFemale`. Tutti e cinque i mazzi così
+Più/Meno mostra il testo della carta così com'è (le carte del mazzo sono già frasi neutre con
+`forMale == forFemale`), senza wrapper su `trait` (che serve solo per i fatti salvati). La UI
+affianca la domanda “Ne vorresti di più o di meno?” / “Would you like more or less?” (e in
+previsione “Cosa ha risposto {nome}?” / “What did {nome} answer?”) e la scala Meno / Indifferente
+/ Più (Less / Indifferent / More), come nel gioco su un telefono. Tutti e cinque i mazzi così
 presentati sono neutri. L'app mantiene il genere noto nei link privati. Il web chiederà una
 preferenza di formulazione solo davanti a una variante che realmente la richieda, localmente
 senza trasmetterla. Album e 36 domande sono esclusi.
@@ -350,7 +352,7 @@ stessa sessione. Gli ID delle partite su un solo telefono restano invariati.
 
 Ricostruire `category`, `prompt` e `fact` dalla **carta italiana canonica**. I segnaposto
 nella tabella indicano i testi del mazzo. Riprodurre `GameRules`, `PortraitRules` e
-`GameFact.saved` con la sola variante di prompt di gruppo per Più/Meno.
+`GameFact.saved`.
 
 | Gioco | category | prompt | fact |
 |---|---|---|---|
@@ -358,7 +360,7 @@ nella tabella indicano i testi del mazzo. Riprodurre `GameRules`, `PortraitRules
 | indizi | category | prompt | `{subject}: {opzione}` |
 | priorita | category | prompt | `{subject}: {prima} → {seconda}` |
 | regali | `Regali` | title | `Sì: {title}` o `No: {title}`, null per maybe |
-| piu_meno | `Partner · {category}` | domanda neutra italiana con trait | `Più: {trait}` o `Meno: {trait}`, null per indiff |
+| piu_meno | `Partner · {category}` se `spicy` o `Romanticismo`, altrimenti `Più o meno · {category}` | testo neutro della carta (`forMale`) | `Più: {trait}` o `Meno: {trait}`, null per indiff |
 
 Una risposta di gruppo con real non null **registra** la carta in GameHistory anche senza
 guess o outcome. Aggiornare `interests` tramite GameProjection sulla storia completa, includendo

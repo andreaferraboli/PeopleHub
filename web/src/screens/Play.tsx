@@ -147,7 +147,9 @@ export function Choice({ view, send }: ScreenProps) {
     const heading =
         guess && star
             ? t(`Cosa ha risposto ${star.name}?`, `What did ${star.name} answer?`)
-            : t('Rispondi per te', 'Your own pick')
+            : card.game === 'piu_meno'
+              ? t('Ne vorresti di più o di meno?', 'Would you like more or less?')
+              : t('Rispondi per te', 'Your own pick')
     return (
         <>
             <RoundHeader view={view} />

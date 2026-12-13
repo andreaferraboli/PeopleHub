@@ -132,7 +132,7 @@ For `mode = "group"` any non-null `real` registers the card, even without Andrea
 
 Group play follows [the Android/web contract](docs/group-games.md). `GroupGameRoute` owns one
 `GroupViewModel` through setup, lobby, play, recap and import. The five decks are Questo o quello,
-Indizi, Regali, Priorità and Più/Meno. Group Più/Meno uses the neutral trait. Keep names editable,
+Indizi, Regali, Priorità and Più/Meno. Group Più/Meno shows the neutral card text directly. Keep names editable,
 generate the QR locally with ZXing Core and share the same Hosting URL as the WebView.
 The web controller runs the rounds. The native bridge pins the game ID, owner and exact URL.
 An anonymous controller UID can bind once. Keep its browser session across reloads.

@@ -148,3 +148,21 @@ it('renders all live issue variants, notices, and live lobby director rules', as
         expect(html).toContain('Close')
     }
 })
+
+it('renders Più/Meno with the neutral card text and scale question in both languages', async () => {
+    const itHtml = render(await preview('it', 'piu_meno', 'answer', false))
+    expect(itHtml).toContain('Ne vorresti di più o di meno?')
+    expect(itHtml).toContain('Risate fino alle lacrime per battute pessime')
+    expect(itHtml).not.toContain('Una persona ')
+    expect(itHtml).toContain('Meno')
+    expect(itHtml).toContain('Indifferente')
+    expect(itHtml).toContain('Più')
+
+    const enHtml = render(await preview('en', 'piu_meno', 'answer', false))
+    expect(enHtml).toContain('Would you like more or less?')
+    expect(enHtml).toContain('Laughing until we cry at terrible jokes')
+    expect(enHtml).not.toContain('Someone ')
+    expect(enHtml).toContain('Less')
+    expect(enHtml).toContain('Indifferent')
+    expect(enHtml).toContain('More')
+})

@@ -24,6 +24,7 @@ const categories: Record<string, string> = {
     'Tempo libero': 'Free time',
     Viaggi: 'Travel',
     'Vita insieme': 'Life together',
+    Weekend: 'Weekend',
     'Indizi · Rituali': 'Little rituals',
     'Indizi · Curiosità': 'Curiosities',
     'Indizi · Scelte': 'Everyday choices',

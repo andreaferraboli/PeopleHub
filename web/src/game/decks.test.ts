@@ -17,15 +17,20 @@ it('preserves 3–5 choices, ordered pairs and neutral group prompts in both lan
     const first = (await deck('priorita', 'it'))[0]
     expect(answerText(first, '2,0')).toBe(first.options[2].label + ' → ' + first.options[0].label)
     expect((await deck('piu_meno', 'it'))[0].prompt).toBe(
-        'Una persona ti fa ridere fino alle lacrime. Per te è un punto in più o in meno?',
+        'Risate fino alle lacrime per battute pessime',
     )
     expect((await deck('piu_meno', 'en'))[0].prompt).toBe(
-        'Someone makes you laugh until you cry. Is that a plus or a minus for you?',
+        'Laughing until we cry at terrible jokes',
     )
-    expect((await deck('piu_meno', 'it'))[0].options.map((o) => o.code)).toEqual([
-        'meno',
-        'indiff',
-        'piu',
+    expect((await deck('piu_meno', 'it'))[0].options).toEqual([
+        { code: 'meno', label: 'Meno' },
+        { code: 'indiff', label: 'Indifferente' },
+        { code: 'piu', label: 'Più' },
+    ])
+    expect((await deck('piu_meno', 'en'))[0].options).toEqual([
+        { code: 'meno', label: 'Less' },
+        { code: 'indiff', label: 'Indifferent' },
+        { code: 'piu', label: 'More' },
     ])
     expect((await deck('regali', 'en'))[0].options.map((o) => o.code)).toEqual(['no', 'maybe', 'yes'])
 })
