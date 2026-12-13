@@ -14,12 +14,33 @@ import org.junit.jupiter.api.Test
 
 class GroupAnswersTest {
     private val pair = GroupCard.Pair("qq-001", "Cibo", "Pizza", "Sushi")
-    private val other = GroupCard.Pair("qq-002", "Cibo", "Dolce", "Salato")
-    private val gift = GroupCard.Gift("rg-001", "Un concerto")
-    private val trait = GroupCard.Trait("pm-001", "Carattere", "ti fa ridere")
+    private val other = GroupCard.Pair("qq-146", "Cibo", "Kebab dopo la festa", "Cornetto dopo la festa")
+    private val gift = GroupCard.Gift("rg-001", "Biglietti per il concerto del tuo artista preferito")
+    private val trait =
+        GroupCard.Trait(
+            id = "pm-121",
+            deckCategory = "Carattere",
+            prompt = "Risate fino alle lacrime per battute pessime",
+            trait = "risate fino alle lacrime per battute pessime",
+        )
     private val clue =
-        GroupCard.Portrait(GameType.INDIZI, "in-001", "Rituali", "Cosa bevi?", "Bevanda", listOf("Tè", "Acqua", "Caffè"))
-    private val priority = clue.copy(game = GameType.PRIORITA, id = "pr-001")
+        GroupCard.Portrait(
+            GameType.INDIZI,
+            "in-067",
+            "Indizi · Rituali",
+            "Torni da una vacanza con gli amici. Qual è la prima cosa che fai?",
+            "Rientro dopo una vacanza",
+            listOf("Svuoto la valigia", "Mi butto sul letto", "Guardo le foto del viaggio"),
+        )
+    private val priority =
+        GroupCard.Portrait(
+            GameType.PRIORITA,
+            "pr-001",
+            "Coppia · Cura",
+            "Domani hai un colloquio importante. Cosa ti aiuterebbe stasera?",
+            "Prima di un impegno",
+            listOf("Fare una prova insieme", "Uscire per distrarmi", "Preparare tutto per domani"),
+        )
     private val answer = GroupAnswer(1, pair.id, "b", 123L, null, null)
     private val host = GroupPlayer("host", "Andrea", 0, 2, emptyList())
     private val guest = GroupPlayer("p01", "Lollo", 500, 1, listOf(answer))
@@ -76,8 +97,8 @@ class GroupAnswersTest {
     @Test
     fun `both match and miss are retained and portrait facts follow canonical option order`() {
         val hit = mapped(clue, "1", "1", GameOutcome.MATCH)
-        assertEquals("Cosa bevi?", hit.prompt)
-        assertEquals("Bevanda: Acqua", hit.fact)
+        assertEquals("Torni da una vacanza con gli amici. Qual è la prima cosa che fai?", hit.prompt)
+        assertEquals("Rientro dopo una vacanza: Mi butto sul letto", hit.fact)
         assertEquals("1", hit.guess)
         assertEquals(GameOutcome.MATCH, hit.outcome)
         val miss = mapped(pair, "a", "b", GameOutcome.MISS)
@@ -85,7 +106,7 @@ class GroupAnswersTest {
         assertEquals("b", miss.guess)
         assertEquals(GameOutcome.MISS, miss.outcome)
         val close = mapped(priority, "2,0", "2,1", GameOutcome.CLOSE)
-        assertEquals("Bevanda: Caffè → Tè", close.fact)
+        assertEquals("Prima di un impegno: Preparare tutto per domani → Fare una prova insieme", close.fact)
         assertEquals("2,1", close.guess)
         assertEquals(GameOutcome.CLOSE, close.outcome)
         assertEquals(GameOutcome.MISS, mapped(priority, "0,2", "2,0", GameOutcome.MISS).outcome)
@@ -94,15 +115,17 @@ class GroupAnswersTest {
     @Test
     fun `gifts and traits keep indifferent votes without projecting a fact`() {
         assertEquals("Regali", mapped(gift, "yes").category)
-        assertEquals("Sì: Un concerto", mapped(gift, "yes", "no", GameOutcome.MISS).fact)
-        assertEquals("No: Un concerto", mapped(gift, "no", "maybe", GameOutcome.CLOSE).fact)
+        assertEquals("Sì: Biglietti per il concerto del tuo artista preferito", mapped(gift, "yes", "no", GameOutcome.MISS).fact)
+        assertEquals("No: Biglietti per il concerto del tuo artista preferito", mapped(gift, "no", "maybe", GameOutcome.CLOSE).fact)
         assertNull(mapped(gift, "maybe", "maybe", GameOutcome.MATCH).fact)
         val plus = mapped(trait, "piu", "indiff", GameOutcome.CLOSE)
-        assertEquals("Partner · Carattere", plus.category)
-        assertEquals("Una persona ti fa ridere. Per te è un punto in più o in meno?", plus.prompt)
-        assertEquals("Più: ti fa ridere", plus.fact)
-        assertEquals("Meno: ti fa ridere", mapped(trait, "meno", "piu", GameOutcome.MISS).fact)
+        assertEquals("Più o meno · Carattere", plus.category)
+        assertEquals("Risate fino alle lacrime per battute pessime", plus.prompt)
+        assertEquals("Più: risate fino alle lacrime per battute pessime", plus.fact)
+        assertEquals("Meno: risate fino alle lacrime per battute pessime", mapped(trait, "meno", "piu", GameOutcome.MISS).fact)
         assertNull(mapped(trait, "indiff", "meno", GameOutcome.CLOSE).fact)
+        assertEquals("Partner · Romanticismo", mapped(trait.copy(deckCategory = "Romanticismo"), "piu").category)
+        assertEquals("Partner · Piccante", mapped(trait.copy(id = "pm-072", deckCategory = "Piccante", spicy = true), "piu").category)
     }
 
     @Test
@@ -179,7 +202,7 @@ class GroupAnswersTest {
             )
         }
 
-        val secondClue = clue.copy(id = "in-002")
+        val secondClue = clue.copy(id = "in-068")
         val driftedClue = GroupAnswer(1, clue.id, "3", 100L, "3", GameOutcome.MATCH)
         val okClue = GroupAnswer(2, secondClue.id, "1", 150L, null, null)
         val otherClueAnswers = listOf(GroupAnswer(1, clue.id, "0", 110L, null, null), okClue)
@@ -195,7 +218,7 @@ class GroupAnswersTest {
         assertEquals(listOf(secondClue.id), builtFirst.map { it.itemId })
         assertEquals(listOf(secondClue.id), builtOther.map { it.itemId })
 
-        val secondPriority = priority.copy(id = "pr-002")
+        val secondPriority = priority.copy(id = "pr-067")
         val driftedPriority = GroupAnswer(1, priority.id, "1,3", 100L, "1,0", GameOutcome.CLOSE)
         val okPriority = GroupAnswer(2, secondPriority.id, "2,0", 150L, null, null)
         val priorityPlayer = guest.copy(answers = listOf(driftedPriority, okPriority))

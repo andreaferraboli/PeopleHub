@@ -21,7 +21,7 @@ internal suspend fun DeckSource.groupCards(game: GameType): List<GroupCard> =
             }
         GameType.PIU_MENO ->
             piuMeno().getOrThrow().canonical.cards.map {
-                GroupCard.Trait(it.id, it.category, it.trait, it.spicy)
+                GroupCard.Trait(it.id, it.category, it.forMale, it.trait, it.spicy)
             }
         GameType.ALBUM, GameType.TRENTASEI -> error("Unsupported group game")
     }

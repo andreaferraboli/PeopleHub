@@ -86,15 +86,16 @@ sealed interface GroupCard {
         override val category = "Regali"
     }
 
-    /** Neutral group prompt, independent of the gender of any linked person. */
+    /** Neutral card text and trait for Più/Meno, independent of any linked person's gender. */
     data class Trait(
         override val id: String,
         val deckCategory: String,
+        override val prompt: String,
         val trait: String,
         override val spicy: Boolean = false,
     ) : GroupCard {
         override val game = GameType.PIU_MENO
-        override val category = "Partner · $deckCategory"
-        override val prompt = "Una persona $trait. Per te è un punto in più o in meno?"
+        override val category =
+            if (spicy || deckCategory == "Romanticismo") "Partner · $deckCategory" else "Più o meno · $deckCategory"
     }
 }

@@ -136,13 +136,13 @@ class DocumentMapperTest {
                 personId = "p-1",
                 sessionId = "s-1",
                 game = GameType.PIU_MENO,
-                itemId = "pm-042",
-                category = "Partner · Carattere",
-                prompt = "Il tuo fidanzato ti fa ridere",
+                itemId = "pm-121",
+                category = "Più o meno · Carattere",
+                prompt = "Risate fino alle lacrime per battute pessime",
                 real = "piu",
                 guess = "indiff",
                 outcome = GameOutcome.CLOSE,
-                fact = "Più: ti fa ridere",
+                fact = "Più: risate fino alle lacrime per battute pessime",
                 at = 1_234L,
             )
         val doc = DocumentMapper.gameAnswerToDoc(answer)

@@ -49,7 +49,7 @@ class GroupGameUseCasesTest {
             val create = CreateGroupGameUseCase(games)
             val reserved = GroupGuest("  Ada  ", "ada", Gender.FEMALE)
             val setup = GroupSetup(roundCount = 1, guests = listOf(reserved))
-            val cards = listOf(card, card, card.copy(id = "qq-002", spicy = true))
+            val cards = listOf(card, card, card.copy(id = "qq-098", spicy = true))
             coEvery { games.create(any()) } returns session
 
             val invalid =
