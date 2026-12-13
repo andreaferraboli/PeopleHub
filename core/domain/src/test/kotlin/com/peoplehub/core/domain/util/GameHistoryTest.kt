@@ -122,6 +122,20 @@ class GameHistoryTest {
     }
 
     @Test
+    fun `a group answer registers the card even without a guess but a missing real never does`() {
+        val history =
+            listOf(
+                answer("qq-1", outcome = null).copy(mode = "group"),
+                answer("qq-2", real = null).copy(mode = "group"),
+                answer("qq-3", outcome = null),
+                answer("qq-4", game = GameType.REGALI).copy(mode = "group"),
+            )
+        val pending = listOf(answer("qq-5", outcome = null).copy(mode = "group"))
+
+        assertEquals(setOf("qq-1", "qq-5"), GameHistory.playedItemIds(GameType.QUESTO_QUELLO, history, pending, needsGuess))
+    }
+
+    @Test
     fun `a card answered again later counts once any of its answers is complete`() {
         val history = listOf(answer("qq-1"), answer("qq-1", outcome = null))
 

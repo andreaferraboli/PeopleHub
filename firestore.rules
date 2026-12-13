@@ -1,8 +1,230 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function google() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if google() && request.auth.uid == uid;
+    }
+    function anonymous() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function owner(g) {
+      return google() && request.auth.uid == g.ownerUid;
+    }
+    function controller(g) {
+      return anonymous() && request.auth.uid == g.controllerUid;
+    }
+    function live(g) {
+      return request.auth != null && request.time < g.expireAt;
+    }
+    function validGameId(id) {
+      return id is string && id.matches('[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}');
+    }
+    function gamePath(id) {
+      return /databases/$(database)/documents/groupGames/$(id);
+    }
+
+    match /groupCodes/{code} {
+      function pointsToGame(d) {
+        let g = getAfter(gamePath(d.gameId)).data;
+        return d.keys().hasOnly(['gameId', 'expireAt']) && owner(g)
+          && code == g.code && d.expireAt == g.expireAt && live(g);
+      }
+      allow get: if live(resource.data);
+      allow create: if validGameId(request.resource.data.gameId) && pointsToGame(request.resource.data);
+      allow delete: if owner(get(gamePath(resource.data.gameId)).data)
+        && !existsAfter(gamePath(resource.data.gameId));
+    }
+
+    match /groupGames/{gameId} {
+      function game() {
+        return get(gamePath(gameId)).data;
+      }
+      function claimsPath() {
+        return /databases/$(database)/documents/groupGames/$(gameId)/lobby/claims;
+      }
+      function codePath(code) {
+        return /databases/$(database)/documents/groupCodes/$(code);
+      }
+      function guestId(id) {
+        return id is string && id.matches('p(0[1-9]|1[0-9])');
+      }
+      function member(g) {
+        return controller(g) || (anonymous() && request.auth.uid in get(claimsPath()).data.byUid);
+      }
+      function fullRoster(players) {
+        return players is map
+          && players.keys().toSet() == get(claimsPath()).data.byUid.values().toSet().union(['host'].toSet());
+      }
+      function canClean(g) {
+        return owner(g) && (g.phase in ['lobby', 'ended'] || !live(g));
+      }
+      function initial(g) {
+        return owner(g) && validGameId(gameId)
+          && g.keys().hasOnly(['ownerUid', 'controllerUid', 'code', 'game', 'roundCount',
+            'spicy', 'openJoin', 'createdAt', 'expireAt', 'phase', 'phaseStartedAt', 'round',
+            'itemIds', 'optionCount', 'protagonistId', 'guessStartedAt', 'endRequested'])
+          && g.code.matches('[A-HJ-NP-Z2-9]{6}')
+          && getAfter(codePath(g.code)).data.gameId == gameId
+          && g.game in ['questo_quello', 'indizi', 'regali', 'priorita', 'piu_meno']
+          && g.roundCount is int && g.roundCount >= 1 && g.roundCount <= 30
+          && g.spicy is bool && g.openJoin is bool && g.controllerUid == null
+          && g.createdAt == request.time && g.phaseStartedAt == request.time
+          && g.expireAt is timestamp
+          && g.expireAt >= request.time + duration.value(1438, 'm')
+          && g.expireAt <= request.time + duration.value(1440, 'm')
+          && g.phase == 'lobby' && g.round == 0 && g.itemIds == [] && g.optionCount == 0
+          && g.protagonistId == null && g.guessStartedAt == null && g.endRequested == false;
+      }
+      function bind(g, d) {
+        return owner(g) && d.diff(g).affectedKeys().hasOnly(['controllerUid'])
+          && d.controllerUid is string && d.controllerUid.matches('[A-Za-z0-9_-]{1,128}')
+          && !(d.controllerUid in get(claimsPath()).data.byUid)
+          && (g.controllerUid == null || d.controllerUid == g.controllerUid);
+      }
+      function nextAnswer(g, d) {
+        return d.phase == 'answer' && !g.endRequested && !d.endRequested
+          && d.round == g.round + 1 && d.round <= g.roundCount
+          && d.protagonistId == null && d.guessStartedAt == null
+          && d.optionCount is int && (g.game in ['indizi', 'priorita']
+            ? (d.optionCount >= 3 && d.optionCount <= 5)
+            : d.optionCount == (g.game == 'questo_quello' ? 2 : 3))
+          && (g.phase == 'lobby'
+            ? (get(claimsPath()).data.byUid.size() > 0 && d.itemIds is list
+              && d.itemIds.size() == g.roundCount && d.itemIds.toSet().size() == g.roundCount)
+            : ((g.phase == 'leaderboard' || (g.phase == 'reveal' && g.round % 3 != 0))
+              && d.itemIds == g.itemIds));
+      }
+      function sameRound(g, d) {
+        return d.round == g.round && d.itemIds == g.itemIds && d.optionCount == g.optionCount
+          && (!g.endRequested || d.endRequested)
+          && ((g.phase == 'answer' && d.guessStartedAt == null
+              && ((d.phase == 'guess' && !d.endRequested
+                  && (d.protagonistId == 'host' || d.protagonistId in get(claimsPath()).data.byUid.values())
+                  && exists(/databases/$(database)/documents/groupGames/$(gameId)/rounds/$(g.round)/answers/$(d.protagonistId)))
+                || (d.phase == 'reveal' && d.protagonistId == null)))
+            || (g.phase == 'guess' && d.phase == 'reveal'
+              && d.protagonistId == g.protagonistId && d.guessStartedAt == g.phaseStartedAt)
+            || (g.phase in ['reveal', 'leaderboard'] && d.protagonistId == g.protagonistId
+              && d.guessStartedAt == g.guessStartedAt
+              && ((g.phase == 'reveal' && d.phase == 'leaderboard' && !d.endRequested
+                  && g.round % 3 == 0 && g.round < g.roundCount)
+                || (d.phase == 'ended' && (d.endRequested || g.round == g.roundCount)
+                  && existsAfter(/databases/$(database)/documents/groupGames/$(gameId)/results/final)))));
+      }
+      function advance(g, d) {
+        return controller(g) && g.phase != 'ended'
+          && d.diff(g).affectedKeys().hasOnly(['phase', 'round', 'phaseStartedAt', 'itemIds',
+            'optionCount', 'protagonistId', 'guessStartedAt', 'endRequested'])
+          && d.phaseStartedAt == request.time && d.round is int && d.endRequested is bool
+          && (g.phase != 'reveal'
+            || exists(/databases/$(database)/documents/groupGames/$(gameId)/rounds/$(g.round)))
+          && (nextAnswer(g, d) || sameRound(g, d));
+      }
+
+      allow get: if live(resource.data);
+      allow create: if initial(request.resource.data);
+      allow update: if live(resource.data)
+        && (bind(resource.data, request.resource.data) || advance(resource.data, request.resource.data));
+      allow delete: if canClean(resource.data) && !existsAfter(codePath(resource.data.code));
+
+      // Both sides of the claim must change together. One anonymous uid gets one slot.
+      match /lobby/claims {
+        function claim(g, d) {
+          let uid = request.auth.uid;
+          let id = d.byUid[uid];
+          return anonymous() && !controller(g) && live(g) && g.phase == 'lobby'
+            && d.keys().hasOnly(['byUid']) && guestId(id)
+            && !(uid in resource.data.byUid)
+            && d.byUid.diff(resource.data.byUid).affectedKeys().hasOnly([uid])
+            && getAfter(/databases/$(database)/documents/groupGames/$(gameId)/players/$(id)).data.uid == uid;
+        }
+        allow get: if live(game());
+        allow create: if owner(game()) && live(game()) && game().phase == 'lobby'
+          && request.resource.data == {'byUid': {}};
+        allow update: if claim(game(), request.resource.data);
+        allow delete: if canClean(game());
+      }
+
+      match /players/{id} {
+        function slot(d) {
+          return guestId(id) && d.keys().hasOnly(['name', 'uid']) && d.name is string
+            && d.name.size() <= 32 && d.name.matches('.*[^\\s].*');
+        }
+        function joining(g, d) {
+          return anonymous() && !controller(g) && d.uid == request.auth.uid
+            && getAfter(claimsPath()).data.byUid[request.auth.uid] == id;
+        }
+        allow get, list: if live(game());
+        allow create: if live(game()) && game().phase == 'lobby' && slot(request.resource.data)
+          && ((owner(game()) && request.resource.data.uid == null)
+            || (game().openJoin && joining(game(), request.resource.data)));
+        allow update: if live(game()) && game().phase == 'lobby' && resource.data.uid == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
+          && joining(game(), request.resource.data);
+        allow delete: if canClean(game());
+      }
+
+      match /rounds/{n} {
+        function current(g) {
+          return n == string(g.round);
+        }
+        function mine(g, id) {
+          return id == 'host' ? controller(g)
+            : (anonymous() && guestId(id) && get(claimsPath()).data.byUid[request.auth.uid] == id);
+        }
+        function validValue(g, v) {
+          return v is string && (
+            (g.game == 'questo_quello' && v in ['a', 'b'])
+            || (g.game == 'piu_meno' && v in ['piu', 'indiff', 'meno'])
+            || (g.game == 'regali' && v in ['yes', 'no', 'maybe'])
+            || (g.game == 'indizi' && v.matches('[0-4]') && int(v) < g.optionCount)
+            || (g.game == 'priorita' && v.matches('[0-4],[0-4]')
+              && v[0] != v[2] && int(v[0]) < g.optionCount && int(v[2]) < g.optionCount));
+        }
+        function submit(g, id, d, phase, seconds) {
+          return live(g) && current(g) && g.phase == phase && mine(g, id)
+            && (phase == 'answer' || id != g.protagonistId)
+            && request.time < g.phaseStartedAt + duration.value(seconds, 's')
+            && d.keys().hasOnly(['value', 'at']) && d.at == request.time && validValue(g, d.value);
+        }
+        function published(g) {
+          return int(n) < g.round || (current(g) && g.phase in ['reveal', 'leaderboard', 'ended']);
+        }
+        allow get: if live(game()) && published(game()) && (owner(game()) || member(game()));
+        allow create: if live(game()) && controller(game()) && current(game()) && game().phase == 'reveal'
+          && request.resource.data.keys().hasOnly(['itemId', 'protagonistId', 'answers', 'guesses', 'scores'])
+          && request.resource.data.itemId == game().itemIds[game().round - 1]
+          && request.resource.data.protagonistId == game().protagonistId
+          && request.resource.data.answers is map && request.resource.data.guesses is map
+          && fullRoster(request.resource.data.scores);
+        allow delete: if canClean(game());
+
+        match /{kind}/{id} {
+          allow get: if kind in ['answers', 'guesses'] && live(game()) && (controller(game()) || mine(game(), id));
+          allow list: if kind in ['answers', 'guesses'] && live(game()) && (controller(game())
+            || (owner(game()) && game().phase == 'ended'));
+          allow create: if (kind == 'answers' && submit(game(), id, request.resource.data, 'answer', 20))
+            || (kind == 'guesses' && submit(game(), id, request.resource.data, 'guess', 15));
+          allow delete: if kind in ['answers', 'guesses'] && canClean(game());
+        }
+      }
+
+      match /results/final {
+        function finalResult(g, d) {
+          return live(g) && controller(g) && g.phase in ['reveal', 'leaderboard']
+            && getAfter(gamePath(gameId)).data.phase == 'ended'
+            && d.keys().hasOnly(['game', 'endedAt', 'players', 'awards', 'categories'])
+            && d.game == g.game && d.endedAt == request.time
+            && fullRoster(d.players) && d.awards is map && d.categories is list;
+        }
+        allow get: if live(game()) && game().phase == 'ended' && (owner(game()) || member(game()));
+        allow create: if finalResult(game(), request.resource.data);
+        allow delete: if canClean(game());
+      }
     }
   }
 }

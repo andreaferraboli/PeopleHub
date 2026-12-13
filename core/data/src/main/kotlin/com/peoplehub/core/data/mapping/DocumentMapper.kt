@@ -267,6 +267,7 @@ internal object DocumentMapper {
             outcome = GameOutcome.fromKey(d.string("outcome")),
             fact = d.string("fact"),
             at = d.long("at") ?: d.long("updatedAt") ?: 0L,
+            mode = d.string("mode"),
         )
     }
 
@@ -283,7 +284,7 @@ internal object DocumentMapper {
             "outcome" to answer.outcome?.key,
             "fact" to answer.fact,
             "at" to answer.at,
-        )
+        ) + answer.mode?.let { mapOf("mode" to it) }.orEmpty()
 
     /** `"male"` / `"female"`; anything else (absent, null, unknown) reads as not set. */
     private fun genderFromValue(value: String?): Gender? =

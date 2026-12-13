@@ -1,0 +1,200 @@
+@import 'tailwindcss';
+
+@font-face {
+    font-family: Geist;
+    src: url('./assets/fonts/geist_regular.woff2') format('woff2');
+    font-display: swap;
+}
+@font-face {
+    font-family: Geist;
+    font-weight: 500;
+    src: url('./assets/fonts/geist_medium.woff2') format('woff2');
+    font-display: swap;
+}
+@font-face {
+    font-family: Geist;
+    font-weight: 600 900;
+    src: url('./assets/fonts/geist_semibold.woff2') format('woff2');
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Instrument Serif';
+    src: url('./assets/fonts/instrument_serif_regular.woff2') format('woff2');
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Instrument Serif';
+    font-style: italic;
+    src: url('./assets/fonts/instrument_serif_italic.woff2') format('woff2');
+    font-display: swap;
+}
+@theme {
+    --font-sans: Geist, sans-serif;
+    --font-serif: 'Instrument Serif', serif;
+    --color-gold: #ffc83d;
+    --color-paper: #f5f1ea;
+    --color-muted: #a8a097;
+    --color-ink: #0b0a09;
+    --color-surface: #161412;
+    --color-hi: #221e1a;
+    --color-row: #1f1c19;
+    --color-line: rgb(255 255 255 / 8%);
+    --color-track: rgb(255 255 255 / 14%);
+    --radius-tile: 14px;
+    --radius-inner: 20px;
+    --radius-card: 26px;
+    --radius-hero: 30px;
+    --shadow-glow: 0 14px 34px rgb(255 200 61 / 20%);
+    --shadow-card: 0 14px 30px rgb(0 0 0 / 30%);
+    --default-transition-duration: 0.2s;
+    --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+    :root {
+        color-scheme: dark;
+        background: var(--color-ink);
+        color: var(--color-paper);
+        font-variant-numeric: tabular-nums;
+    }
+    body {
+        margin: 0;
+        font-size: 15px;
+        -webkit-tap-highlight-color: transparent;
+    }
+    button,
+    a,
+    select {
+        touch-action: manipulation;
+        cursor: pointer;
+        min-height: 48px;
+        min-width: 48px;
+    }
+    button:disabled {
+        cursor: default;
+    }
+    :focus-visible {
+        outline: 2px solid var(--color-gold);
+        outline-offset: 4px;
+    }
+    svg.lucide {
+        stroke-width: 1.6;
+    }
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-serif);
+        line-height: 1.04;
+        text-wrap: balance;
+    }
+    h1 {
+        font-size: clamp(2.6rem, 12vw, 3.875rem);
+        letter-spacing: -0.022em;
+    }
+    h2 {
+        font-size: 2rem;
+    }
+    h3 {
+        font-size: 1.625rem;
+    }
+    em {
+        color: var(--color-gold);
+    }
+    p {
+        text-wrap: pretty;
+    }
+}
+@utility glass {
+    border: 1px solid var(--color-line);
+    background-color: rgb(255 255 255 / 5.5%);
+    box-shadow:
+        inset 0 1px rgb(255 255 255 / 12%),
+        var(--shadow-card);
+}
+@utility caps {
+    font-size: 0.73rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    line-height: 1.45;
+}
+@utility mark {
+    background: linear-gradient(
+        140deg,
+        color-mix(in srgb, var(--color-gold), white 60%),
+        var(--color-gold) 55%,
+        color-mix(in srgb, var(--color-gold), black 24%)
+    );
+    box-shadow:
+        inset 0 1px rgb(255 255 255 / 60%),
+        0 6px 18px rgb(255 200 61 / 18%);
+}
+@utility stage {
+    position: relative;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 32rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-wrap: anywhere;
+    padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+        max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+@utility center-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    flex: 1;
+    gap: 20px;
+    padding-block: 24px;
+}
+@utility director {
+    position: sticky;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 20;
+    background: rgb(30 27 24 / 85%);
+    backdrop-filter: blur(24px);
+}
+@utility overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+#root {
+    isolation: isolate;
+    overflow: clip;
+}
+#root::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(ellipse 32rem 30rem at calc(50% + 10rem) 2%, rgb(255 200 61 / 11%), transparent),
+        radial-gradient(ellipse 25rem 26rem at calc(50% - 13rem) 90%, rgb(255 200 61 / 5%), transparent);
+    animation: breathe 7s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+    to {
+        opacity: 0.55;
+    }
+}
+@keyframes float {
+    50% {
+        translate: 0 -7px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

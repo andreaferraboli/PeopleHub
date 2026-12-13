@@ -1,10 +1,10 @@
-package com.peoplehub.feature.games.engine
+package com.peoplehub.core.domain.model
 
 /**
- * A fact about the person learnt from one answer, kept structured so the end screen can word it in the
- * language of play, from the card as it was played. [saved] is the Italian text that goes into the
- * answer's `fact` (and from there into the interests): built from the Italian card, it is what
- * [GameRules.fact] returns.
+ * A fact about the person learnt from one answer, kept structured so the end screen can word it in
+ * the language of play, from the card as it was played. [saved] is the Italian text that goes into
+ * the answer's `fact` (and from there into the interests): built from the Italian card, it is what
+ * both one-phone play and group imports persist.
  */
 sealed interface GameFact {
     /** The fact as it is saved, in Italian: "Più: …", "Sì: …", "X più di Y". */

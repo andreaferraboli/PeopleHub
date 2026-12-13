@@ -1,0 +1,7 @@
+name: peoplehub_group
+main: Countdown
+exclude:
+  - previews
+logs:
+  file: build/rive.log
+  problems: build/problems.log

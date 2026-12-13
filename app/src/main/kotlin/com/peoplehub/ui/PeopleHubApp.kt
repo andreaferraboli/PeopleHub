@@ -29,6 +29,8 @@ import com.peoplehub.core.ui.components.LocalNavHazeState
 import com.peoplehub.core.ui.components.NavBarItem
 import com.peoplehub.core.ui.components.VellutoNavBar
 import com.peoplehub.core.ui.theme.PeopleHubTheme
+import com.peoplehub.feature.games.group.GroupRecoveryPrompt
+import com.peoplehub.feature.games.navigation.GroupGameRoute
 import com.peoplehub.navigation.DashboardRoute
 import com.peoplehub.navigation.PeopleHubNavHost
 import com.peoplehub.navigation.TopLevelDestination
@@ -89,6 +91,12 @@ fun PeopleHubApp(navController: NavHostController = rememberNavController()) {
                         .navigationBarsPadding()
                         .padding(start = spacing.gutter, end = spacing.gutter, bottom = spacing.navBottom),
             )
+        }
+    }
+
+    if (currentDestination != null) {
+        GroupRecoveryPrompt(inGroup = currentDestination.hasRoute<GroupGameRoute>()) {
+            navController.navigate(GroupGameRoute) { launchSingleTop = true }
         }
     }
 

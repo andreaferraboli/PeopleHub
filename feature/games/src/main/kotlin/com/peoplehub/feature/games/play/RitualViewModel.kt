@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.peoplehub.core.domain.model.GameAnswer
+import com.peoplehub.core.domain.model.GameFact
 import com.peoplehub.core.domain.model.GameOutcome
 import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Person
@@ -15,7 +16,6 @@ import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
 import com.peoplehub.core.domain.util.GameHistory
 import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.feature.games.deck.LocalizedDeck
-import com.peoplehub.feature.games.engine.GameFact
 import com.peoplehub.feature.games.engine.GameRecap
 import com.peoplehub.feature.games.engine.GameRules
 import com.peoplehub.feature.games.engine.Recap

@@ -8,8 +8,9 @@ import kotlin.random.Random
  * Pure rules for playing the same game again with the same person: which cards are already
  * registered and which ones a new match deals.
  *
- * A card is **registered** for a person when their game history holds a *complete* answer to it: the
- * same (`game`, `itemId`) with a non-null `real` and, when the card is guessed by Andrea, a non-null
+ * In a group game the person's own answer registers a card, even when Andrea had no guess.
+ * In a one-phone game a card is **registered** for a person when their history holds a complete
+ * answer for the same (`game`, `itemId`) with a non-null `real` and, for cards Andrea guesses, a non-null
  * `outcome`. A match left half way saves the person's answers without a guess or a verdict (to keep
  * them in the history and in the interests), but those cards were not really played, so they stay new;
  * in the games played in turns by block (Questo o quello, Swipe regali) that is every card the person
@@ -28,7 +29,7 @@ object GameHistory {
      * snapshot may not have arrived yet.
      *
      * @param needsGuess whether the card [itemId] is guessed by Andrea (the game's rules); an answer to
-     * such a card counts only with an `outcome`.
+     * such a card in a one-phone game counts only with an `outcome`.
      */
     fun playedItemIds(
         game: GameType,
@@ -37,7 +38,8 @@ object GameHistory {
         needsGuess: (itemId: String) -> Boolean,
     ): Set<String> =
         (history.asSequence() + pending.asSequence())
-            .filter { it.game == game && it.real != null && (it.outcome != null || !needsGuess(it.itemId)) }
+            .filter { it.game == game && it.real != null }
+            .filter { it.mode == "group" || it.outcome != null || !needsGuess(it.itemId) }
             .mapTo(mutableSetOf()) { it.itemId }
 
     /**

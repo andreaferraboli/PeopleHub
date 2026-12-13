@@ -1,0 +1,108 @@
+<Rive version="1" kind="fragment">
+    <Artboard name="Streak" x="1180" width="200" height="220" id="0:500" styleId="0:501" defaultStateMachineId="0:502" viewModelId="0:503" viewModelInstanceId="0:504">
+        <LayoutComponentStyle name="Artboard Style" id="0:501"/>
+        <Node name="Heat" x="100" y="188" scaleX=".6" scaleY=".55">
+            <DataBindContext sourcePathIds="0:503-0:506" propertyKey="16" converterId="0:507"/>
+            <DataBindContext sourcePathIds="0:503-0:506" propertyKey="17" converterId="0:508"/>
+            <Node name="Torch" id="0:510">
+                <Shape name="Heart of fire" id="0:511">
+                    <PointsPath isClosed="true">
+                        <CubicMirroredVertex x="0" y="-2" rotation="3.142" distance="16"/>
+                        <CubicMirroredVertex x="-25" y="-30" rotation="-1.571" distance="12"/>
+                        <StraightVertex x="-11" y="-55" radius="2"/>
+                        <StraightVertex x="-8" y="-37" radius="2"/>
+                        <CubicMirroredVertex x="11" y="-75" rotation="-1.44" distance="5"/>
+                        <CubicMirroredVertex x="29" y="-31" rotation="1.571" distance="17"/>
+                    </PointsPath>
+                    <Fill><LinearGradient startY="-70" endY="-3">
+                        <GradientStop position="0" colorValue="FFFFE49B"/><GradientStop position="1" colorValue="FFF5F1EA"/>
+                    </LinearGradient></Fill>
+                </Shape>
+                <Shape name="Flame">
+                    <PointsPath isClosed="true">
+                        <CubicMirroredVertex x="0" y="0" rotation="3.142" distance="33"/>
+                        <CubicMirroredVertex x="-57" y="-56" rotation="-1.571" distance="24"/>
+                        <StraightVertex x="-36" y="-106" radius="3"/>
+                        <CubicDetachedVertex x="-25" y="-68" inRotation="-2.08" inDistance="10" outRotation="-.9" outDistance="36"/>
+                        <StraightVertex x="-8" y="-151" radius="3"/>
+                        <CubicMirroredVertex x="32" y="-78" rotation="1.52" distance="17"/>
+                        <StraightVertex x="48" y="-100" radius="2"/>
+                        <CubicMirroredVertex x="59" y="-56" rotation="1.571" distance="26"/>
+                    </PointsPath>
+                    <Fill><LinearGradient startX="-24" startY="-145" endX="16" endY="-4">
+                        <GradientStop position="0" colorValue="FFFFEDB1"/><GradientStop position=".44" colorValue="FFFFC83D"/>
+                        <GradientStop position=".8" colorValue="FFF0AC1C"/><GradientStop position="1" colorValue="FFAF7422"/>
+                    </LinearGradient></Fill>
+                </Shape>
+            </Node>
+            <Shape name="Sparks" opacity="0" id="0:512">
+                <Star points="4" innerRadius=".33" x="-67" y="-44" width="18" height="30"/>
+                <Star points="4" innerRadius=".3" x="46" y="-69" width="20" height="33"/>
+                <Ellipse x="76" y="-14" width="8" height="13"/><Ellipse x="-33" y="-84" width="7" height="13"/>
+                <Ellipse x="-78" y="5" width="6" height="10"/>
+                <Fill><SolidColor colorValue="FFFFC83D"/></Fill>
+            </Shape>
+            <Shape name="Glow" y="-65">
+                <Ellipse width="198" height="188"/>
+                <Fill><RadialGradient endX="92"><GradientStop position="0" colorValue="99FFC83D"/><GradientStop position="1" colorValue="00FFC83D"/></RadialGradient></Fill>
+            </Shape>
+        </Node>
+        <StateMachine name="Main" id="0:502">
+            <StateMachineLayer name="Ignition">
+                <AnyState x="380" y="-120">
+                    <StateTransition stateToId="0:514">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:503-0:505" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="160" y="-120"/><EntryState><StateTransition stateToId="0:513"/></EntryState>
+                <AnimationState x="160" stateName="Steady" animationId="0:515" id="0:513"/>
+                <AnimationState x="380" stateName="Ignite" animationId="0:516" id="0:514" reset="true">
+                    <StateTransition stateToId="0:513" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Steady" duration="1" id="0:515"/>
+        <LinearAnimation name="Ignite" duration="54" id="0:516">
+            <KeyedObject objectId="0:510">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble frame="0" value=".72" interpolationType="linear"/><KeyFrameDouble frame="5" value="1.22" interpolationType="linear"/>
+                    <KeyFrameDouble frame="11" value=".88" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".55" amplitude="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="46" value="1"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble frame="0" value=".62" interpolationType="cubic"><CubicEaseInterpolator x1=".7" y1="0" x2=".8" y2=".6"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="11" value="1.19" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".57" amplitude="1"/></KeyFrameDouble>
+                    <KeyFrameDouble frame="48" value="1"/>
+                </KeyedProperty>
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble frame="0" value="-.19" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="12" value=".14" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="24" value="-.09" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="36" value=".04" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble frame="54" value="0"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:511"><KeyedProperty property="scaleY">
+                <KeyFrameDouble frame="0" value=".45" interpolationType="linear"/><KeyFrameDouble frame="16" value="1.32" interpolationType="elastic"><ElasticInterpolator easingValue="easeOut" period=".48" amplitude="1"/></KeyFrameDouble><KeyFrameDouble frame="54" value="1"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:512">
+                <KeyedProperty property="y"><KeyFrameDouble frame="6" value="0" interpolationType="linear"/><KeyFrameDouble frame="49" value="-94"/></KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble frame="6" value=".27" interpolationType="cubic"><CubicEaseInterpolator x1=".2" y1=".8" x2=".2" y2="1"/></KeyFrameDouble><KeyFrameDouble frame="49" value="1.18"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble frame="6" value="0" interpolationType="linear"/><KeyFrameDouble frame="13" value="1"/><KeyFrameDouble frame="27" value="1" interpolationType="linear"/><KeyFrameDouble frame="49" value="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <DataConverterRangeMapper name="Flame width" id="0:507" minInput="1" maxInput="10" minOutput=".6" maxOutput="1" clampLower="true" clampUpper="true"/>
+    <DataConverterRangeMapper name="Flame height" id="0:508" minInput="1" maxInput="10" minOutput=".55" maxOutput="1" clampLower="true" clampUpper="true"/>
+    <ViewModel name="Streak" id="0:503" defaultInstanceId="0:504">
+        <ViewModelPropertyNumber name="count" id="0:506"/>
+        <ViewModelPropertyTrigger name="play" id="0:505"/>
+        <ViewModelInstance name="Default" exports="true" id="0:504">
+            <ViewModelInstanceNumber viewModelPropertyId="0:506" propertyValue="1"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:505" propertyValue="0"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

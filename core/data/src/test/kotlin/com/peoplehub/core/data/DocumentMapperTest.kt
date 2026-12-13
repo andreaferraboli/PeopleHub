@@ -136,20 +136,25 @@ class DocumentMapperTest {
                 personId = "p-1",
                 sessionId = "s-1",
                 game = GameType.PIU_MENO,
-                itemId = "pm-042",
-                category = "Partner · Carattere",
-                prompt = "Il tuo fidanzato ti fa ridere",
+                itemId = "pm-121",
+                category = "Più o meno · Carattere",
+                prompt = "Risate fino alle lacrime per battute pessime",
                 real = "piu",
                 guess = "indiff",
                 outcome = GameOutcome.CLOSE,
-                fact = "Più: ti fa ridere",
+                fact = "Più: risate fino alle lacrime per battute pessime",
                 at = 1_234L,
             )
         val doc = DocumentMapper.gameAnswerToDoc(answer)
 
         assertEquals("piu_meno", doc["game"])
         assertEquals("close", doc["outcome"])
+        assertFalse(doc.containsKey("mode"))
         assertEquals(answer, DocumentMapper.gameAnswerFromDoc(CloudDoc("g-1", doc)))
+        val group = answer.copy(mode = "group", guess = null, outcome = null)
+        val groupDoc = DocumentMapper.gameAnswerToDoc(group)
+        assertEquals("group", groupDoc["mode"])
+        assertEquals(group, DocumentMapper.gameAnswerFromDoc(CloudDoc("g-1", groupDoc)))
         assertNull(DocumentMapper.gameAnswerFromDoc(CloudDoc("g-2", doc - "personId")))
         assertNull(DocumentMapper.gameAnswerFromDoc(CloudDoc("g-3", doc + ("game" to "poker"))))
         val activity = DocumentMapper.gameAnswerFromDoc(CloudDoc("g-4", doc + mapOf("guess" to null, "outcome" to null, "fact" to null)))
