@@ -36,6 +36,7 @@ internal fun GroupWebView(session: GroupSession, model: GroupViewModel) {
             modifier = Modifier.fillMaxSize(),
             factory = { context ->
                 WebView(context).apply {
+                    keepScreenOn = true
                     setBackgroundColor(backgroundArgb)
                     settings.apply {
                         javaScriptEnabled = true
@@ -51,6 +52,7 @@ internal fun GroupWebView(session: GroupSession, model: GroupViewModel) {
                 }
             },
             onRelease = { view ->
+                view.keepScreenOn = false
                 view.removeJavascriptInterface(BRIDGE)
                 view.stopLoading()
                 (view.parent as? ViewGroup)?.removeView(view)
