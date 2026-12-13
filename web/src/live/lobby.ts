@@ -1,14 +1,15 @@
 import {
     doc,
+    FieldPath,
     getDocFromServer,
     runTransaction,
     type Firestore,
     type DocumentReference,
 } from 'firebase/firestore'
-import type { Player } from '@/game/view'
+import type { Issue, Player } from '@/game/view'
 import type { GameDoc } from './types'
 
-export type Issue = 'expired' | 'offline' | 'started' | 'session' | 'update' | 'error'
+export type { Issue } from '@/game/view'
 export class Unavailable extends Error {
     constructor(readonly reason: Issue) {
         super(reason)
@@ -39,8 +40,9 @@ export function claim(root: DocumentReference, uid: string, choice: Choice) {
     return runTransaction(root.firestore, async (tx) => {
         const claims = doc(root, 'lobby/claims')
         const [gameDoc, index] = await Promise.all([tx.get(root), tx.get(claims)])
+        if (!gameDoc.exists() || !index.exists()) throw new Unavailable('expired')
         const game = gameDoc.data() as GameDoc
-        const byUid: Record<string, string> = index.data()!.byUid
+        const byUid: Record<string, string> = index.data().byUid ?? {}
         if (Object.hasOwn(byUid, uid)) return byUid[uid]
         if (game.phase !== 'lobby') throw new Unavailable('started')
         if ('id' in choice) {
@@ -48,7 +50,7 @@ export function claim(root: DocumentReference, uid: string, choice: Choice) {
             const slot = doc(root, 'players', choice.id)
             if ((await tx.get(slot)).data()?.uid !== null) return null
             tx.update(slot, { uid })
-            tx.update(claims, { byUid: { ...byUid, [uid]: choice.id } })
+            tx.update(claims, new FieldPath('byUid', uid), choice.id)
             return choice.id
         }
         const name = choice.name.trim()
@@ -58,7 +60,7 @@ export function claim(root: DocumentReference, uid: string, choice: Choice) {
         const slot = slots.find((s) => !s.exists())
         if (!slot) return null
         tx.set(slot.ref, { uid, name })
-        tx.update(claims, { byUid: { ...byUid, [uid]: slot.id } })
+        tx.update(claims, new FieldPath('byUid', uid), slot.id)
         return slot.id
     })
 }
@@ -72,8 +74,9 @@ export function displayNames(roster: Player[]) {
 }
 
 export async function participants(root: DocumentReference, uid: string, controller: boolean) {
-    const byUid: Record<string, string> = (await getDocFromServer(doc(root, 'lobby/claims'))).data()!
-        .byUid
+    const claimsData = (await getDocFromServer(doc(root, 'lobby/claims'))).data()
+    if (!claimsData?.byUid) throw new Unavailable('expired')
+    const byUid: Record<string, string> = claimsData.byUid
     const me = controller ? 'host' : byUid[uid]
     if (!me) throw new Unavailable('started')
     const guests = await Promise.all(

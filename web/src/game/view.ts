@@ -2,6 +2,7 @@ import type { Card, Language } from './decks'
 import type { Round, Score, wrapped } from './rules'
 
 export type Gender = 'male' | 'female' | 'neutral'
+export type Issue = 'expired' | 'offline' | 'started' | 'session' | 'update' | 'error'
 export type Player = { id: string; name: string; gender?: Gender }
 export type Phase =
     | 'home'
@@ -41,6 +42,8 @@ export type GameView = {
     previous: Record<string, Score>
     story: number
     live?: boolean
+    canClose?: boolean
+    issue?: Issue
     busy?: boolean
     notice?: 'taken' | 'late' | 'retry'
     recap?: ReturnType<typeof wrapped>
@@ -57,7 +60,7 @@ export type Action =
     | { type: 'gender'; gender: Gender }
     | { type: 'vote'; code: string; phase: 'answer' | 'guess'; index: number }
     | { type: 'tick'; ms: number }
-    | { type: 'custom' | 'back' | 'start' | 'next' | 'skip' | 'finish' | 'home' | 'retry' }
+    | { type: 'custom' | 'back' | 'start' | 'next' | 'skip' | 'finish' | 'home' | 'retry' | 'close' }
 
 export type ScreenProps = { view: GameView; send: (action: Action) => void }
 
@@ -70,8 +73,12 @@ export function screen(v: GameView): Screen {
     return v.phase
 }
 
+export function findPlayer(v: GameView, id: string) {
+    return v.players.find((p) => p.id === id)
+}
+
 export function player(v: GameView, id: string) {
-    return v.players.find((p) => p.id === id)!
+    return findPlayer(v, id)!
 }
 
 export function standings(v: GameView, previous = false) {

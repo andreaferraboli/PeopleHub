@@ -235,6 +235,8 @@ export function reduce(v: GameView, action: Action): GameView {
             return initial(v.lang, v.round.game)
         case 'retry':
             return v.phase === 'offline' ? initial(v.lang, v.round.game, v.code) : v
+        case 'close':
+            return v
     }
 }
 

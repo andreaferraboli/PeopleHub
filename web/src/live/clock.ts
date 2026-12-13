@@ -21,6 +21,10 @@ export class ServerClock {
         this.best = delay
     }
 
+    isCalibrated() {
+        return this.best < Infinity
+    }
+
     now() {
         return performance.now() + this.offset
     }

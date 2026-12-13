@@ -1,8 +1,43 @@
 import { deck, type Card, type Language } from '@/game/decks'
-import type { GameView, Player } from '@/game/view'
+import type { GameView, Issue, Player } from '@/game/view'
 import { duration } from './clock'
 import { displayNames, Unavailable } from './lobby'
 import type { Final, GameDoc } from './types'
+
+export function shellView(
+    lang: Language,
+    phase: 'home' | 'expired' | 'offline',
+    opts: { code?: string; issue?: Issue; canClose?: boolean } = {},
+): GameView {
+    return {
+        lang,
+        live: true,
+        canClose: opts.canClose,
+        issue: opts.issue,
+        code: opts.code ?? '',
+        me: '',
+        host: 'host',
+        players: [],
+        joined: [],
+        freeEntry: false,
+        phase,
+        cards: [],
+        index: 0,
+        elapsed: 0,
+        story: 0,
+        round: {
+            star: '',
+            game: 'questo_quello',
+            category: '',
+            limitMs: 0,
+            answers: {},
+            guesses: {},
+        },
+        scores: {},
+        previous: {},
+        history: [],
+    }
+}
 
 export function cardsFor(game: GameDoc, lang: Language) {
     const cards = deck(game.game, lang, game.spicy)
