@@ -117,7 +117,7 @@ object GroupAnswers {
         val expected =
             answer.guess?.let { guess ->
                 require(GameScoring.isValidGroupCode(game, guess)) { "Invalid guess code" }
-                GameScoring.scoreGroup(game, answer.real, guess)
+                GameScoring.score(game, answer.real, guess)
             }
         require(answer.outcome == expected)
     }

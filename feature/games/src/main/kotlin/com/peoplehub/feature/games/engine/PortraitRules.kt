@@ -28,7 +28,7 @@ internal class PortraitRules(override val type: GameType) : GameRules<PortraitCa
         guess: String,
     ): GameOutcome? {
         if (!needsGuess(card)) return null
-        return GameScoring.scorePortrait(type, real, guess, card.options.size)
+        return GameScoring.score(type, real, guess, card.options.size)
     }
 
     override fun answerLabel(

@@ -113,7 +113,7 @@ object PiuMenoRules : GameRules<PiuMenoCard> {
         card: PiuMenoCard,
         real: String,
         guess: String,
-    ): GameOutcome = GameScoring.scorePiuMeno(real, guess)
+    ): GameOutcome = GameScoring.score(type, real, guess)
 
     override fun answerLabel(
         card: PiuMenoCard,
@@ -159,7 +159,7 @@ object QuestoQuelloRules : GameRules<QuestoQuelloPair> {
         card: QuestoQuelloPair,
         real: String,
         guess: String,
-    ): GameOutcome = GameScoring.scoreQuestoQuello(real, guess)
+    ): GameOutcome = GameScoring.score(type, real, guess)
 
     override fun answerLabel(
         card: QuestoQuelloPair,
@@ -252,7 +252,7 @@ object RegaliRules : GameRules<GiftCard> {
         card: GiftCard,
         real: String,
         guess: String,
-    ): GameOutcome = GameScoring.scoreRegali(real, guess)
+    ): GameOutcome = GameScoring.score(type, real, guess)
 
     override fun answerLabel(
         card: GiftCard,

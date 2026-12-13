@@ -27,11 +27,25 @@ object GameScoring {
     /** Protocol maximum number of options for Indizi and Priorità cards. */
     const val MAX_PORTRAIT_OPTIONS: Int = 5
 
-    /** Questo o quello: exact match or miss. */
-    fun scoreQuestoQuello(
+    /** Computes the verdict of [real] against [guess] for any of the five structured games. */
+    fun score(
+        game: GameType,
         real: String,
         guess: String,
-    ): GameOutcome = if (real == guess) GameOutcome.MATCH else GameOutcome.MISS
+        optionCount: Int = MAX_PORTRAIT_OPTIONS,
+    ): GameOutcome =
+        when (game) {
+            GameType.QUESTO_QUELLO -> if (real == guess) GameOutcome.MATCH else GameOutcome.MISS
+            GameType.REGALI ->
+                when {
+                    real == guess -> GameOutcome.MATCH
+                    real == REGALI_MAYBE || guess == REGALI_MAYBE -> GameOutcome.CLOSE
+                    else -> GameOutcome.MISS
+                }
+            GameType.PIU_MENO -> scoreScale(real, guess)
+            GameType.INDIZI, GameType.PRIORITA -> scorePortrait(game, real, guess, optionCount)
+            GameType.TRENTASEI, GameType.ALBUM -> throw IllegalArgumentException("Unsupported structured game: $game")
+        }
 
     /** Questo o quello fact naming the chosen side first, or `null` for an unknown code. */
     fun factQuestoQuello(
@@ -45,21 +59,6 @@ object GameScoring {
             else -> null
         }
 
-    /** Più/Meno: equal is a match, adjacent on the 3-step scale is close, opposite or unknown is miss. */
-    fun scorePiuMeno(
-        real: String,
-        guess: String,
-    ): GameOutcome {
-        val a = piuMenoScale.indexOf(real)
-        val b = piuMenoScale.indexOf(guess)
-        return when {
-            a < 0 || b < 0 -> GameOutcome.MISS
-            a == b -> GameOutcome.MATCH
-            abs(a - b) == 1 -> GameOutcome.CLOSE
-            else -> GameOutcome.MISS
-        }
-    }
-
     /** Più/Meno fact, or `null` for neutral/unknown votes. */
     fun factPiuMeno(
         trait: String,
@@ -69,17 +68,6 @@ object GameScoring {
             PIU_MENO_MORE -> GameFact.More(trait)
             PIU_MENO_LESS -> GameFact.Less(trait)
             else -> null
-        }
-
-    /** Swipe regali: equal is a match, maybe against yes/no is close, yes against no is miss. */
-    fun scoreRegali(
-        real: String,
-        guess: String,
-    ): GameOutcome =
-        when {
-            real == guess -> GameOutcome.MATCH
-            real == REGALI_MAYBE || guess == REGALI_MAYBE -> GameOutcome.CLOSE
-            else -> GameOutcome.MISS
         }
 
     /** Swipe regali fact, or `null` for maybe/unknown votes. */
@@ -127,23 +115,6 @@ object GameScoring {
         code: String,
     ): List<String> = portraitIndices(game, code, options.size)?.map { options[it] }.orEmpty()
 
-    /** Indizi / Priorità verdict: exact match, first-priority match is close for Priorità, else miss. */
-    fun scorePortrait(
-        game: GameType,
-        real: String,
-        guess: String,
-        optionCount: Int,
-    ): GameOutcome {
-        val actual = portraitIndices(game, real, optionCount)
-        val predicted = portraitIndices(game, guess, optionCount)
-        return when {
-            actual == null || predicted == null -> GameOutcome.MISS
-            actual == predicted -> GameOutcome.MATCH
-            game == GameType.PRIORITA && actual.first() == predicted.first() -> GameOutcome.CLOSE
-            else -> GameOutcome.MISS
-        }
-    }
-
     /** Indizi / Priorità fact joining selected labels with `" → "`, or `null` when invalid. */
     fun factPortrait(
         game: GameType,
@@ -168,17 +139,33 @@ object GameScoring {
             GameType.TRENTASEI, GameType.ALBUM -> false
         }
 
-    /** Computes the outcome for two valid protocol codes of a group [game]. */
-    fun scoreGroup(
+    private fun scoreScale(
+        real: String,
+        guess: String,
+    ): GameOutcome {
+        val a = piuMenoScale.indexOf(real)
+        val b = piuMenoScale.indexOf(guess)
+        return when {
+            a < 0 || b < 0 -> GameOutcome.MISS
+            a == b -> GameOutcome.MATCH
+            abs(a - b) == 1 -> GameOutcome.CLOSE
+            else -> GameOutcome.MISS
+        }
+    }
+
+    private fun scorePortrait(
         game: GameType,
         real: String,
         guess: String,
-    ): GameOutcome =
-        when (game) {
-            GameType.QUESTO_QUELLO -> scoreQuestoQuello(real, guess)
-            GameType.REGALI -> scoreRegali(real, guess)
-            GameType.PIU_MENO -> scorePiuMeno(real, guess)
-            GameType.INDIZI, GameType.PRIORITA -> scorePortrait(game, real, guess, MAX_PORTRAIT_OPTIONS)
-            GameType.TRENTASEI, GameType.ALBUM -> throw IllegalArgumentException("Unsupported group game: $game")
+        optionCount: Int,
+    ): GameOutcome {
+        val actual = portraitIndices(game, real, optionCount)
+        val predicted = portraitIndices(game, guess, optionCount)
+        return when {
+            actual == null || predicted == null -> GameOutcome.MISS
+            actual == predicted -> GameOutcome.MATCH
+            game == GameType.PRIORITA && actual.first() == predicted.first() -> GameOutcome.CLOSE
+            else -> GameOutcome.MISS
         }
+    }
 }

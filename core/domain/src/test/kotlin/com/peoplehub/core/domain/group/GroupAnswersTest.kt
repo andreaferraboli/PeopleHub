@@ -182,20 +182,18 @@ class GroupAnswersTest {
         val secondClue = clue.copy(id = "in-002")
         val driftedClue = GroupAnswer(1, clue.id, "3", 100L, "3", GameOutcome.MATCH)
         val okClue = GroupAnswer(2, secondClue.id, "1", 150L, null, null)
-        val otherGuest = guest.copy(pid = "p02", points = 0, rank = 3, answers = listOf(GroupAnswer(1, clue.id, "0", 110L, null, null), okClue))
-        val clueMatch = GroupResult(GameType.INDIZI, 500L, listOf(host, guest.copy(answers = listOf(driftedClue, okClue)), otherGuest))
+        val otherClueAnswers = listOf(GroupAnswer(1, clue.id, "0", 110L, null, null), okClue)
+        val otherGuest = guest.copy(pid = "p02", points = 0, rank = 3, answers = otherClueAnswers)
+        val clueMatch =
+            GroupResult(GameType.INDIZI, 500L, listOf(host, guest.copy(answers = listOf(driftedClue, okClue)), otherGuest))
 
         val skippedClues =
             GroupAnswers.validate(clueMatch, GameType.INDIZI, listOf(clue.id, secondClue.id), 2, listOf(clue, secondClue))
         assertEquals(setOf(clue.id), skippedClues)
-        assertEquals(
-            listOf(secondClue.id),
-            GroupAnswers.build("game", "p1", GameType.INDIZI, clueMatch.players[1], listOf(clue, secondClue), skippedClues).map { it.itemId },
-        )
-        assertEquals(
-            listOf(secondClue.id),
-            GroupAnswers.build("game", "p2", GameType.INDIZI, otherGuest, listOf(clue, secondClue), skippedClues).map { it.itemId },
-        )
+        val builtFirst = GroupAnswers.build("game", "p1", GameType.INDIZI, clueMatch.players[1], listOf(clue, secondClue), skippedClues)
+        val builtOther = GroupAnswers.build("game", "p2", GameType.INDIZI, otherGuest, listOf(clue, secondClue), skippedClues)
+        assertEquals(listOf(secondClue.id), builtFirst.map { it.itemId })
+        assertEquals(listOf(secondClue.id), builtOther.map { it.itemId })
 
         val secondPriority = priority.copy(id = "pr-002")
         val driftedPriority = GroupAnswer(1, priority.id, "1,3", 100L, "1,0", GameOutcome.CLOSE)
