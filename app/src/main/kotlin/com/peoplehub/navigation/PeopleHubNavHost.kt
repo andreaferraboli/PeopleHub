@@ -21,7 +21,9 @@ import com.peoplehub.feature.people.navigation.BirthdayOnlyRoute
 import com.peoplehub.feature.people.navigation.EditOutingRoute
 import com.peoplehub.feature.people.navigation.OutingsCalendarRoute
 import com.peoplehub.feature.people.navigation.PeopleListRoute
+import com.peoplehub.feature.people.navigation.PersonDetailActions
 import com.peoplehub.feature.people.navigation.PersonDetailRoute
+import com.peoplehub.feature.people.navigation.PersonWrappedRoute
 import com.peoplehub.feature.people.navigation.RecordMeetupRoute
 import com.peoplehub.feature.people.navigation.peopleSection
 import com.peoplehub.feature.reminders.navigation.AddEditReminderRoute
@@ -50,15 +52,19 @@ fun PeopleHubNavHost(navController: NavHostController, modifier: Modifier = Modi
         }
 
         peopleSection(
+            detail =
+                PersonDetailActions(
+                    onEditPerson = { navController.navigate(AddEditPersonRoute(it)) },
+                    onEventClick = { navController.navigate(EventDetailRoute(it)) },
+                    onAddReminder = { personId -> navController.navigate(AddEditReminderRoute(personId = personId)) },
+                    onEditReminder = { navController.navigate(AddEditReminderRoute(reminderId = it)) },
+                    onPlayGames = { navController.navigate(GamesRoute(it)) },
+                    onWrapped = { navController.navigate(PersonWrappedRoute(it)) },
+                ),
             onPersonClick = { navController.navigate(PersonDetailRoute(it)) },
             onAddPerson = { navController.navigate(AddEditPersonRoute()) },
-            onEditPerson = { navController.navigate(AddEditPersonRoute(it)) },
-            onEventClick = { navController.navigate(EventDetailRoute(it)) },
             onRecordMeetup = { navController.navigate(RecordMeetupRoute) },
             onEditOuting = { navController.navigate(EditOutingRoute(it)) },
-            onAddReminder = { personId -> navController.navigate(AddEditReminderRoute(personId = personId)) },
-            onEditReminder = { navController.navigate(AddEditReminderRoute(reminderId = it)) },
-            onPlayGames = { navController.navigate(GamesRoute(it)) },
             onBack = { navController.popBackStack() },
         )
 

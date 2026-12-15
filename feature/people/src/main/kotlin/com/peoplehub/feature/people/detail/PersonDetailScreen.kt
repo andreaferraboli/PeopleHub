@@ -1,6 +1,7 @@
 package com.peoplehub.feature.people.detail
 
 import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
@@ -27,10 +28,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,12 +53,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -66,12 +72,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.peoplehub.core.domain.model.CheckIn
 import com.peoplehub.core.domain.model.CheckInStatus
 import com.peoplehub.core.domain.model.CheckInThreshold
-import com.peoplehub.core.domain.model.OutingTimes
 import com.peoplehub.core.domain.model.Interest
+import com.peoplehub.core.domain.model.OutingTimes
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.model.PersonEvent
 import com.peoplehub.core.domain.model.Reminder
 import com.peoplehub.core.domain.model.UpcomingBirthday
+import com.peoplehub.core.domain.person.PersonMatch
+import com.peoplehub.core.domain.person.PersonSection
 import com.peoplehub.core.domain.util.DateCalculations
 import com.peoplehub.core.ui.components.AmbientGlow
 import com.peoplehub.core.ui.components.CapsLabel
@@ -84,7 +92,6 @@ import com.peoplehub.core.ui.components.GlassIconButton
 import com.peoplehub.core.ui.components.GlassPanel
 import com.peoplehub.core.ui.components.Hairline
 import com.peoplehub.core.ui.components.OutingTimeFields
-import com.peoplehub.core.ui.components.outingTimeRangeLabel
 import com.peoplehub.core.ui.components.PeopleHubTopBar
 import com.peoplehub.core.ui.components.PersonAvatar
 import com.peoplehub.core.ui.components.SegmentedPill
@@ -97,6 +104,7 @@ import com.peoplehub.core.ui.components.UiStateContent
 import com.peoplehub.core.ui.components.VellutoBackground
 import com.peoplehub.core.ui.components.VellutoButton
 import com.peoplehub.core.ui.components.VellutoButtonStyle
+import com.peoplehub.core.ui.components.outingTimeRangeLabel
 import com.peoplehub.core.ui.icon.VellutoIcons
 import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.state.UiState
@@ -132,12 +140,6 @@ private const val PLAY_RISE_INDEX = 2
 /** Scale the "play" pill pops in from, as the accent FAB does. */
 private const val PLAY_POP_FROM = 0.8f
 
-private fun Instant.localDate(): LocalDate = atZone(ZoneId.systemDefault()).toLocalDate()
-
-private fun Instant.formatHistoryCaption(): String = atZone(ZoneId.systemDefault()).format(HistoryCaptionFormatter)
-
-private fun Instant.formatHistoryDay(): String = atZone(ZoneId.systemDefault()).format(HistoryDayFormatter)
-
 private fun LocalDate.monthLabel(): String = format(MonthFormatter).trimEnd('.')
 
 private fun LocalDateTime.monthLabel(): String = format(MonthFormatter).trimEnd('.')
@@ -164,9 +166,12 @@ fun PersonDetailScreen(
     onAddReminder: (String) -> Unit,
     onEditReminder: (String) -> Unit,
     onPlayGames: (String) -> Unit,
+    onWrapped: (String) -> Unit,
     viewModel: PersonDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val query = viewModel.searchQuery.collectAsStateWithLifecycle().value
+    BackHandler(enabled = query != null) { viewModel.onSearchQuery(null) }
     val closed by viewModel.closed.collectAsStateWithLifecycle()
     val importMessage by viewModel.importMessage.collectAsStateWithLifecycle()
     val checkInError by viewModel.checkInError.collectAsStateWithLifecycle()
@@ -174,7 +179,6 @@ fun PersonDetailScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val c = PeopleHubTheme.colors
-    val spacing = PeopleHubTheme.spacing
 
     LaunchedEffect(closed) {
         if (closed) onBack()
@@ -229,54 +233,28 @@ fun PersonDetailScreen(
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                PeopleHubTopBar(
-                    title = "",
-                    navigationIcon = {
-                        GlassIconButton(
-                            icon = VellutoIcons.ArrowLeft,
-                            description = stringResource(R.string.action_back),
-                            onClick = onBack,
-                            modifier = Modifier.padding(start = spacing.s),
-                        )
-                    },
-                    actions = {
-                        val data = (state as? UiState.Success)?.data
-                        if (data != null) {
-                            Row(
-                                modifier = Modifier.padding(end = spacing.s),
-                                horizontalArrangement = Arrangement.spacedBy(spacing.s),
-                            ) {
-                                GlassIconButton(
-                                    icon = VellutoIcons.Download,
-                                    description = stringResource(R.string.detail_import_json),
-                                    onClick = { importLauncher.launch(arrayOf("application/json")) },
-                                )
-                                GlassIconButton(
-                                    icon = VellutoIcons.Upload,
-                                    description = stringResource(R.string.detail_export_json),
-                                    onClick = { exportLauncher.launch(suggestedExportName(data.person.fullName)) },
-                                )
-                                GlassIconButton(
-                                    icon = VellutoIcons.Pencil,
-                                    description = stringResource(R.string.detail_edit),
-                                    onClick = { onEdit(data.person.id) },
-                                )
-                                GlassIconButton(
-                                    icon = VellutoIcons.Trash2,
-                                    description = stringResource(R.string.detail_delete),
-                                    onClick = { showDeleteDialog = true },
-                                    tint = c.err,
-                                )
-                            }
-                        }
-                    },
-                )
+                if (query != null && exportData != null) {
+                    ProfileSearchBar(query, viewModel::onSearchQuery)
+                } else {
+                    ProfileTopBar(
+                        person = exportData?.person,
+                        onBack = onBack,
+                        onSearch = { viewModel.onSearchQuery("") },
+                        onWrapped = onWrapped,
+                        onEdit = onEdit,
+                        onImport = { importLauncher.launch(arrayOf("application/json")) },
+                        onExport = { exportLauncher.launch(suggestedExportName(it.fullName)) },
+                        onDelete = { showDeleteDialog = true },
+                    )
+                }
             },
             snackbarHost = { SnackbarHost(snackbarHostState) },
         ) { innerPadding ->
             UiStateContent(state = state) { data ->
                 PersonDetailContent(
                     data = data,
+                    searchState = if (query != null) viewModel.searchResults.collectAsStateWithLifecycle().value else null,
+                    onCloseSearch = { viewModel.onSearchQuery(null) },
                     modifier = Modifier.padding(innerPadding),
                     onCheckIn = viewModel::onCheckIn,
                     isCheckInValid = viewModel::isCheckInValid,
@@ -334,6 +312,71 @@ fun PersonDetailScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProfileTopBar(
+    person: Person?,
+    onBack: () -> Unit,
+    onSearch: () -> Unit,
+    onWrapped: (String) -> Unit,
+    onEdit: (String) -> Unit,
+    onImport: () -> Unit,
+    onExport: (Person) -> Unit,
+    onDelete: () -> Unit,
+) {
+    val spacing = PeopleHubTheme.spacing
+    var expanded by remember { mutableStateOf(false) }
+    PeopleHubTopBar(
+        title = "",
+        navigationIcon = {
+            GlassIconButton(
+                icon = VellutoIcons.ArrowLeft,
+                description = stringResource(R.string.action_back),
+                onClick = onBack,
+                modifier = Modifier.padding(start = spacing.s),
+            )
+        },
+        actions = {
+            if (person != null) {
+                Row(Modifier.padding(end = spacing.s), horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
+                    GlassIconButton(VellutoIcons.Search, stringResource(R.string.detail_search), onSearch)
+                    GlassIconButton(VellutoIcons.ChartNoAxesColumn, stringResource(R.string.detail_stats), { onWrapped(person.id) })
+                    GlassIconButton(VellutoIcons.Pencil, stringResource(R.string.detail_edit), { onEdit(person.id) })
+                    Box {
+                        GlassIconButton(VellutoIcons.MoreVertical, stringResource(R.string.detail_more), { expanded = true })
+                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.detail_import_json)) },
+                                leadingIcon = { Icon(VellutoIcons.Download, null) },
+                                onClick = {
+                                    expanded = false
+                                    onImport()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.detail_export_json)) },
+                                leadingIcon = { Icon(VellutoIcons.Upload, null) },
+                                onClick = {
+                                    expanded = false
+                                    onExport(person)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.detail_delete), color = PeopleHubTheme.colors.err) },
+                                leadingIcon = { Icon(VellutoIcons.Trash2, null, tint = PeopleHubTheme.colors.err) },
+                                onClick = {
+                                    expanded = false
+                                    onDelete()
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        },
+    )
+}
+
 /**
  * The stateless body of the person detail screen: the portrait hero, the "I saw them today" and
  * "play" actions, the segmented tab switch and the selected tab. Only local UI state (tab, open dialogs) lives here.
@@ -351,13 +394,37 @@ internal fun PersonDetailContent(
     onEditReminder: (String) -> Unit,
     onPlayGames: (String) -> Unit,
     modifier: Modifier = Modifier,
+    searchState: UiState<List<PersonMatch>>? = null,
+    onCloseSearch: () -> Unit = {},
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    val listState = rememberLazyListState()
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showCheckInDialog by remember { mutableStateOf(false) }
     var showAppendNoteDialog by remember { mutableStateOf(false) }
     val history = remember { CheckInHistoryState() }
     history.prune(data.history.map { it.id }.toSet())
     val spacing = PeopleHubTheme.spacing
+
+    if (searchState != null) {
+        ProfileSearchResults(searchState, modifier) { match ->
+            onCloseSearch()
+            history.clearSelection()
+            when (match.section) {
+                PersonSection.EVENTS -> onEventClick(match.id)
+                PersonSection.REMINDERS -> onEditReminder(match.id)
+                PersonSection.OUTINGS -> {
+                    selectedTab = 1
+                    val index = data.history.indexOfFirst { it.id == match.id }
+                    if (index >= 0) listState.requestScrollToItem(DETAIL_HEADER_ITEMS + 1 + index)
+                }
+                else -> {
+                    selectedTab = 0
+                    listState.requestScrollToItem(data.infoIndex(match.section))
+                }
+            }
+        }
+        return
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         // Pinned above the page while picking check-ins, so the count and the delete action stay
@@ -372,6 +439,7 @@ internal fun PersonDetailContent(
         // One list for the whole page: the hero, the action and the tab switch scroll away with the
         // tab's content, instead of the content scrolling inside the space left under them.
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(bottom = spacing.section),
         ) {
@@ -455,6 +523,7 @@ internal fun PersonDetailContent(
     history.editing?.let { checkIn ->
         CheckInEditDialog(
             checkIn = checkIn,
+            zone = data.zone,
             onSave = { note, date, times ->
                 history.editing = null
                 onEditCheckIn(checkIn, note, date, times)
@@ -620,9 +689,7 @@ private fun DetailHero(
                 horizontalArrangement = Arrangement.spacedBy(spacing.xs, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
-                person.tags
-                    .take(3)
-                    .forEach { tag -> CategoryChip(label = tag) }
+                person.tags.forEach { tag -> CategoryChip(label = tag) }
             }
         }
         if (person.isFamily) {
@@ -641,6 +708,18 @@ private fun DetailHero(
                 modifier = Modifier.padding(top = spacing.m),
             )
         }
+    }
+}
+
+// The hero, actions and tabs precede every tab. Check-ins also have a cadence panel.
+private const val DETAIL_HEADER_ITEMS = 3
+
+private fun PersonDetailData.infoIndex(section: PersonSection): Int {
+    val interests = DETAIL_HEADER_ITEMS + if (nextBirthday != null) 1 else 0
+    return when (section) {
+        PersonSection.NOTES -> interests + if (person.interests.isNotEmpty()) 1 else 0
+        PersonSection.INTERESTS -> interests
+        else -> 0
     }
 }
 
@@ -769,6 +848,8 @@ private fun LazyListScope.checkInTabItems(
         itemsIndexed(data.history, key = { _, checkIn -> checkIn.id }) { index, checkIn ->
             CheckInRow(
                 checkIn = checkIn,
+                zone = data.zone,
+                gap = data.gaps[checkIn.id],
                 selectionMode = history.selectionMode,
                 selected = checkIn.id in history.selectedIds,
                 onClick = {
@@ -870,6 +951,8 @@ private fun CadencePanel(
 @Composable
 private fun CheckInRow(
     checkIn: CheckIn,
+    zone: ZoneId,
+    gap: Long?,
     selectionMode: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
@@ -878,7 +961,8 @@ private fun CheckInRow(
 ) {
     val c = PeopleHubTheme.colors
     val spacing = PeopleHubTheme.spacing
-    val day = checkIn.timestamp.localDate()
+    val local = checkIn.timestamp.atZone(zone)
+    val day = local.toLocalDate()
     SurfaceCard(
         modifier = modifier.fillMaxWidth(),
         shape = VellutoShapes.CardSmall,
@@ -903,11 +987,23 @@ private fun CheckInRow(
                 CapsLabel(
                     text =
                         if (end == null) {
-                            checkIn.timestamp.formatHistoryCaption()
+                            local.format(HistoryCaptionFormatter)
                         } else {
-                            "${checkIn.timestamp.formatHistoryDay()} • ${outingTimeRangeLabel(checkIn.timestamp, end)}"
+                            "${local.format(HistoryDayFormatter)} • ${outingTimeRangeLabel(checkIn.timestamp, end, zone)}"
                         },
                 )
+                if (gap != null) {
+                    Text(
+                        text =
+                            if (gap == 0L) {
+                                stringResource(R.string.detail_same_day)
+                            } else {
+                                pluralStringResource(R.plurals.detail_after_days, gap.toInt(), gap)
+                            },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = c.accentTextSurface,
+                    )
+                }
                 val note = checkIn.note
                 if (!note.isNullOrBlank()) {
                     Text(
@@ -994,7 +1090,12 @@ private fun LazyListScope.remindersTabItems(
             onClick = onAddReminder,
             style = VellutoButtonStyle.Soft,
             icon = VellutoIcons.Plus,
-            modifier = Modifier.tabItem(first = true).fillMaxWidth().padding(bottom = PeopleHubTheme.spacing.xs).riseIn(3),
+            modifier =
+                Modifier
+                    .tabItem(first = true)
+                    .fillMaxWidth()
+                    .padding(bottom = PeopleHubTheme.spacing.xs)
+                    .riseIn(3),
         )
     }
     if (data.reminders.isEmpty()) {
@@ -1229,16 +1330,16 @@ private val CHECK_IN_DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPatter
 @Composable
 private fun CheckInEditDialog(
     checkIn: CheckIn,
+    zone: ZoneId,
     onSave: (String?, LocalDate, OutingTimes?) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val today = remember { LocalDate.now() }
-    val zone = remember { ZoneId.systemDefault() }
-    val initialDate = remember(checkIn.id) { checkIn.timestamp.atZone(zone).toLocalDate() }
+    val today = remember(zone) { LocalDate.now(zone) }
+    val initialDate = remember(checkIn.id, zone) { checkIn.timestamp.atZone(zone).toLocalDate() }
     var note by remember(checkIn.id) { mutableStateOf(checkIn.note.orEmpty()) }
-    var times by remember(checkIn.id) { mutableStateOf(OutingTimes.of(checkIn.timestamp, checkIn.endAt, zone)) }
-    var selectedDate by remember(checkIn.id) { mutableStateOf(initialDate) }
+    var times by remember(checkIn.id, zone) { mutableStateOf(OutingTimes.of(checkIn.timestamp, checkIn.endAt, zone)) }
+    var selectedDate by remember(checkIn.id, zone) { mutableStateOf(initialDate) }
     var showDatePicker by remember { mutableStateOf(false) }
     val spacing = PeopleHubTheme.spacing
 
@@ -1268,7 +1369,11 @@ private fun CheckInEditDialog(
                 OutingTimeFields(
                     times = times,
                     onTimesChange = { times = it },
-                    defaultStart = checkIn.timestamp.atZone(zone).toLocalTime().truncatedTo(ChronoUnit.MINUTES),
+                    defaultStart =
+                        checkIn.timestamp
+                            .atZone(zone)
+                            .toLocalTime()
+                            .truncatedTo(ChronoUnit.MINUTES),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 VellutoButton(
@@ -1406,6 +1511,7 @@ private fun previewDetailData(): PersonDetailData {
             ),
         relatedEvents = emptyList(),
         reminders = emptyList(),
+        zone = zone,
     )
 }
 

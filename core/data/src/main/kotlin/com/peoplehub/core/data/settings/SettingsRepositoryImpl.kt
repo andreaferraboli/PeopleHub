@@ -39,6 +39,7 @@ internal class SettingsRepositoryImpl
                     birthdayReminderOffsets = cloud.offsets,
                     useExactAlarms = prefs[USE_EXACT_ALARMS] ?: true,
                     dailyReminderHour = cloud.dailyReminderHour,
+                    timeZone = cloud.timeZone,
                 )
             }
 
