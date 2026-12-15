@@ -7,21 +7,22 @@ import androidx.navigation.toRoute
 import com.peoplehub.core.domain.model.CheckIn
 import com.peoplehub.core.domain.model.CheckInStatus
 import com.peoplehub.core.domain.model.CheckInThreshold
-import com.peoplehub.core.domain.model.EventFilter
 import com.peoplehub.core.domain.model.OutingTimes
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.model.PersonEvent
 import com.peoplehub.core.domain.model.Reminder
 import com.peoplehub.core.domain.model.UpcomingBirthday
 import com.peoplehub.core.domain.model.isValidOutingSpan
+import com.peoplehub.core.domain.person.PersonMatch
+import com.peoplehub.core.domain.person.searchPerson
 import com.peoplehub.core.domain.usecase.CheckInPersonUseCase
 import com.peoplehub.core.domain.usecase.DeleteCheckInsUseCase
 import com.peoplehub.core.domain.usecase.DeletePersonUseCase
-import com.peoplehub.core.domain.usecase.GetEventsUseCase
-import com.peoplehub.core.domain.usecase.GetPersonRemindersUseCase
 import com.peoplehub.core.domain.usecase.GetSettingsUseCase
-import com.peoplehub.core.domain.usecase.ObserveCheckInHistoryUseCase
+import com.peoplehub.core.domain.usecase.ObservePersonHistoryUseCase
+import com.peoplehub.core.domain.usecase.ObservePersonLinksUseCase
 import com.peoplehub.core.domain.usecase.ObservePersonUseCase
+import com.peoplehub.core.domain.usecase.ObserveReminderCompletionsUseCase
 import com.peoplehub.core.domain.usecase.RecordMeetupUseCase
 import com.peoplehub.core.domain.usecase.UpdateCheckInUseCase
 import com.peoplehub.core.domain.usecase.UpsertPersonUseCase
@@ -31,6 +32,7 @@ import com.peoplehub.feature.people.ExportPersonUseCase
 import com.peoplehub.feature.people.ImportPersonUseCase
 import com.peoplehub.feature.people.navigation.PersonDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,12 +40,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 
 /** Aggregated detail state for a single person across the Info / Check-in / Related tabs. */
@@ -57,6 +61,8 @@ data class PersonDetailData(
     val history: List<CheckIn>,
     val relatedEvents: List<PersonEvent>,
     val reminders: List<Reminder>,
+    val zone: ZoneId,
+    val gaps: Map<String, Long> = emptyMap(),
 )
 
 @HiltViewModel
@@ -65,10 +71,10 @@ class PersonDetailViewModel
     constructor(
         savedStateHandle: SavedStateHandle,
         private val observePerson: ObservePersonUseCase,
-        observeHistory: ObserveCheckInHistoryUseCase,
-        getEvents: GetEventsUseCase,
-        getPersonReminders: GetPersonRemindersUseCase,
+        observeHistory: ObservePersonHistoryUseCase,
+        observeLinks: ObservePersonLinksUseCase,
         getSettings: GetSettingsUseCase,
+        observeCompletions: ObserveReminderCompletionsUseCase,
         private val checkInPerson: CheckInPersonUseCase,
         private val recordMeetup: RecordMeetupUseCase,
         private val updateCheckIn: UpdateCheckInUseCase,
@@ -102,15 +108,14 @@ class PersonDetailViewModel
         val state: StateFlow<UiState<PersonDetailData>> =
             combine(
                 observePerson(personId),
-                observeHistory(personId),
-                getEvents(EventFilter(personId = personId)),
-                getPersonReminders(personId),
+                observeHistory(personId).flowOn(Dispatchers.Default),
+                observeLinks(personId),
                 getSettings(),
-            ) { person, history, events, reminders, settings ->
+            ) { person, history, (events, reminders), settings ->
                 if (person == null) {
                     UiState.Error("Person not found")
                 } else {
-                    val days = person.lastCheckInAt?.let { DateCalculations.daysSince(it, Instant.now(clock)) }
+                    val days = person.lastCheckInAt?.let { DateCalculations.daysSince(it, Instant.now(clock), clock.zone) }
                     val threshold = person.checkInThreshold ?: settings.defaultCheckInThreshold
                     UiState.Success(
                         PersonDetailData(
@@ -120,9 +125,11 @@ class PersonDetailViewModel
                             threshold = threshold,
                             isCustomThreshold = person.checkInThreshold != null,
                             nextBirthday = person.birthday?.let { birthdayOf(person, it) },
-                            history = history,
+                            history = history.rows,
+                            gaps = history.gaps,
                             relatedEvents = events,
                             reminders = reminders,
+                            zone = clock.zone,
                         ),
                     )
                 }
@@ -133,6 +140,28 @@ class PersonDetailViewModel
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
                 initialValue = UiState.Loading,
             )
+
+        private val query = MutableStateFlow<String?>(null)
+        val searchQuery = query.asStateFlow()
+
+        fun onSearchQuery(value: String?) {
+            query.value = value
+        }
+
+        // Subscribe to the completion log only while the profile search is open.
+        val searchResults: StateFlow<UiState<List<PersonMatch>>> =
+            combine(state, query, observeCompletions()) { detail, term, completions ->
+                val data = (detail as? UiState.Success)?.data
+                if (term.isNullOrBlank() || data == null) {
+                    UiState.Empty
+                } else {
+                    UiState.Success(
+                        searchPerson(term, data.person, data.history, data.relatedEvents, data.reminders, completions, data.zone),
+                    )
+                }
+            }.flowOn(Dispatchers.Default)
+                .catch { emit(UiState.Error(it.message.orEmpty())) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), UiState.Loading)
 
         /**
          * Records a meetup for this person over the inclusive day range [startDate]..[endDate]. A

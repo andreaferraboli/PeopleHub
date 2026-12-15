@@ -10,6 +10,7 @@ import com.peoplehub.feature.people.edit.AddEditPersonScreen
 import com.peoplehub.feature.people.groupmeetup.GroupMeetupScreen
 import com.peoplehub.feature.people.list.PeopleListScreen
 import com.peoplehub.feature.people.outings.OutingsCalendarScreen
+import com.peoplehub.feature.people.wrapped.PersonWrappedScreen
 import kotlinx.serialization.Serializable
 
 /** Type-safe navigation routes for the people feature. */
@@ -19,6 +20,10 @@ data object PeopleListRoute
 /** Person detail route. [personId] is read back via `SavedStateHandle.toRoute()` in the ViewModel. */
 @Serializable
 data class PersonDetailRoute(val personId: String)
+
+/** Full-screen stories about one person. */
+@Serializable
+data class PersonWrappedRoute(val personId: String)
 
 /** Add/edit route; [personId] is [NEW_PERSON] when creating a new person. */
 @Serializable
@@ -47,20 +52,26 @@ data object OutingsCalendarRoute
 @Serializable
 data class EditOutingRoute(val outingId: String)
 
+/** Navigation from a profile to editors, linked records, games and statistics. */
+class PersonDetailActions(
+    val onEditPerson: (String) -> Unit,
+    val onEventClick: (String) -> Unit,
+    val onAddReminder: (String) -> Unit,
+    val onEditReminder: (String) -> Unit,
+    val onPlayGames: (String) -> Unit,
+    val onWrapped: (String) -> Unit,
+)
+
 /**
  * Registers the people screens into the host graph. Navigation out of these screens is delegated to
  * the supplied callbacks so the feature stays decoupled from the rest of the app.
  */
 fun NavGraphBuilder.peopleSection(
+    detail: PersonDetailActions,
     onPersonClick: (String) -> Unit,
     onAddPerson: () -> Unit,
-    onEditPerson: (String) -> Unit,
-    onEventClick: (String) -> Unit,
     onRecordMeetup: () -> Unit,
     onEditOuting: (String) -> Unit,
-    onAddReminder: (String) -> Unit,
-    onEditReminder: (String) -> Unit,
-    onPlayGames: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     composable<PeopleListRoute> {
@@ -78,12 +89,16 @@ fun NavGraphBuilder.peopleSection(
     ) {
         PersonDetailScreen(
             onBack = onBack,
-            onEdit = onEditPerson,
-            onEventClick = onEventClick,
-            onAddReminder = onAddReminder,
-            onEditReminder = onEditReminder,
-            onPlayGames = onPlayGames,
+            onEdit = detail.onEditPerson,
+            onEventClick = detail.onEventClick,
+            onAddReminder = detail.onAddReminder,
+            onEditReminder = detail.onEditReminder,
+            onPlayGames = detail.onPlayGames,
+            onWrapped = detail.onWrapped,
         )
+    }
+    composable<PersonWrappedRoute> {
+        PersonWrappedScreen(onBack = onBack)
     }
     composable<AddEditPersonRoute> {
         AddEditPersonScreen(onBack = onBack)

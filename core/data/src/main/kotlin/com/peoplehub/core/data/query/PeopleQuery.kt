@@ -4,7 +4,8 @@ import com.peoplehub.core.domain.model.PeopleFilter
 import com.peoplehub.core.domain.model.PeopleSort
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.util.DateCalculations
-import java.text.Normalizer
+import com.peoplehub.core.domain.util.normalizeSearchText
+import com.peoplehub.core.domain.util.searchWords
 import java.time.Instant
 import java.time.LocalDate
 
@@ -35,14 +36,11 @@ internal object PeopleQuery {
     /** Whether every token of the query appears in the person's searchable text. */
     fun matches(person: Person, tokens: List<String>): Boolean {
         if (tokens.isEmpty()) return true
-        val haystack = normalize(searchableText(person))
+        val haystack = normalizeSearchText(searchableText(person))
         return tokens.all { it in haystack }
     }
 
-    fun tokens(query: String): List<String> =
-        normalize(query)
-            .split(NON_ALPHANUMERIC)
-            .filter { it.isNotBlank() }
+    fun tokens(query: String): List<String> = searchWords(query)
 
     private fun searchableText(person: Person): String =
         buildString {
@@ -53,11 +51,6 @@ internal object PeopleQuery {
             person.interests.forEach { append(it.key).append(' ').append(it.value).append(' ') }
         }
 
-    private fun normalize(text: String): String =
-        Normalizer
-            .normalize(text.lowercase(), Normalizer.Form.NFD)
-            .replace(COMBINING_MARKS, "")
-
     private fun comparatorFor(sort: PeopleSort, today: LocalDate): Comparator<Person> =
         when (sort) {
             PeopleSort.NAME_ASC -> compareBy(String.CASE_INSENSITIVE_ORDER) { it.fullName }
@@ -67,7 +60,4 @@ internal object PeopleQuery {
                     person.birthday?.let { DateCalculations.daysUntilBirthday(it, today) } ?: Int.MAX_VALUE
                 }
         }
-
-    private val NON_ALPHANUMERIC = Regex("[^\\p{L}\\p{N}]+")
-    private val COMBINING_MARKS = Regex("\\p{Mn}+")
 }

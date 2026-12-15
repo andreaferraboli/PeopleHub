@@ -62,6 +62,9 @@ object VellutoIcons {
     /** Lucide `camera`. */
     val Camera: ImageVector by lazy { lucideIcon("Camera", CameraPaths) }
 
+    /** Lucide `chart-no-axes-column`. */
+    val ChartNoAxesColumn: ImageVector by lazy { lucideIcon("ChartNoAxesColumn", listOf("M5 21v-6", "M12 21V3", "M19 21V9")) }
+
     /** Lucide `check`. */
     val Check: ImageVector by lazy { lucideIcon("Check", CheckPaths) }
 
