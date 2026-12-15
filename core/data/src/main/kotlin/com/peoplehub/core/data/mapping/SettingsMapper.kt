@@ -3,14 +3,12 @@ package com.peoplehub.core.data.mapping
 import com.peoplehub.core.domain.model.AppSettings
 import com.peoplehub.core.domain.model.CheckInThreshold
 import com.peoplehub.core.domain.model.ReminderOffset
-import java.time.ZoneId
 
 /** The part of [AppSettings] stored in `settings/main`. */
 internal data class CloudSettings(
     val threshold: CheckInThreshold,
     val offsets: Set<ReminderOffset>,
     val dailyReminderHour: Int,
-    val timeZone: ZoneId,
 )
 
 /**
@@ -35,7 +33,6 @@ internal object SettingsMapper {
             threshold = CheckInThreshold(warning, critical),
             offsets = offsets,
             dailyReminderHour = (data.int("dailyReminderHour") ?: defaults.dailyReminderHour).coerceIn(0, MAX_HOUR),
-            timeZone = data.string("timeZone")?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: defaults.timeZone,
         )
     }
 

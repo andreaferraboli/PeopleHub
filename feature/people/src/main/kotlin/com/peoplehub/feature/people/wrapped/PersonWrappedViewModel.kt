@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.peoplehub.core.domain.person.PersonStats
 import com.peoplehub.core.domain.person.personStats
-import com.peoplehub.core.domain.usecase.GetSettingsUseCase
 import com.peoplehub.core.domain.usecase.ObserveGameAnswersUseCase
 import com.peoplehub.core.domain.usecase.ObserveOutingsUseCase
 import com.peoplehub.core.domain.usecase.ObservePersonLinksUseCase
@@ -25,7 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import java.time.Clock
 import javax.inject.Inject
 
-internal data class PersonStory(val name: String, val stats: PersonStats)
+internal data class PersonStory(val name: String, val stats: PersonStats?)
 
 @HiltViewModel
 internal class PersonWrappedViewModel
@@ -37,24 +36,23 @@ internal class PersonWrappedViewModel
         observeLinks: ObservePersonLinksUseCase,
         observeCompletions: ObserveReminderCompletionsUseCase,
         observeAnswers: ObserveGameAnswersUseCase,
-        getSettings: GetSettingsUseCase,
         clock: Clock,
     ) : ViewModel() {
         private val personId = savedStateHandle.toRoute<PersonWrappedRoute>().personId
 
         val state: StateFlow<UiState<PersonStory>> =
             combine(
-                combine(observePerson(personId), getSettings(), ::Pair),
+                observePerson(personId),
                 observeOutings(),
                 observeLinks(personId),
                 observeCompletions(),
                 observeAnswers(personId),
-            ) { (person, settings), outings, (events, reminders), completions, answers ->
-                val stats = personStats(personId, outings, events, reminders, completions, answers, settings.timeZone, clock.instant())
-                when {
-                    person == null -> UiState.Error("")
-                    stats == null -> UiState.Empty
-                    else -> UiState.Success(PersonStory(person.fullName, stats))
+            ) { person, outings, (events, reminders), completions, answers ->
+                if (person == null) {
+                    UiState.Empty
+                } else {
+                    val stats = personStats(personId, outings, events, reminders, completions, answers, clock.zone, clock.instant())
+                    UiState.Success(PersonStory(person.fullName, stats))
                 }
             }.flowOn(Dispatchers.Default)
                 .catch { emit(UiState.Error(it.message.orEmpty())) }

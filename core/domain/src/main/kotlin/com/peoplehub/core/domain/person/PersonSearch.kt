@@ -5,7 +5,8 @@ import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.model.PersonEvent
 import com.peoplehub.core.domain.model.Reminder
 import com.peoplehub.core.domain.model.ReminderCompletion
-import java.text.Normalizer
+import com.peoplehub.core.domain.util.normalizeSearchText
+import com.peoplehub.core.domain.util.searchWords
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -22,7 +23,7 @@ data class PersonMatch(
     val day: LocalDate?,
 )
 
-/** Searches a literal phrase in the profile and its linked records, including projected game facts. */
+/** Every query word must occur in the same entry, in any order, including its title when present. */
 fun searchPerson(
     query: String,
     person: Person,
@@ -32,18 +33,24 @@ fun searchPerson(
     completions: Map<String, ReminderCompletion>,
     zone: ZoneId,
 ): List<PersonMatch> {
-    val needle = fold(query.trim()).text
-    if (needle.isBlank()) return emptyList()
+    val words = searchWords(query).distinct()
+    if (words.isEmpty()) return emptyList()
     val results = mutableListOf<PersonMatch>()
 
     fun search(section: PersonSection, text: String?, id: String = person.id, title: String? = null, day: LocalDate? = null) {
         if (text.isNullOrBlank()) return
-        excerpts(text, needle) { excerpt, ranges ->
-            results += PersonMatch(section, excerpt, ranges, id, title, day)
+        val key = normalizeSearchText(text)
+        val missing = words.filterNot { it in key }
+        val includeTitle = missing.isNotEmpty()
+        if (includeTitle && (title == null || missing.size == words.size)) return
+        val source = if (includeTitle) "$title · $text" else text
+        val normalized = if (includeTitle) normalizeSearchText(source) else key
+        if (missing.any { it !in normalized }) return
+        excerpts(source, normalized, words) { excerpt, ranges ->
+            results += PersonMatch(section, excerpt, ranges, id, title.takeUnless { includeTitle }, day)
         }
     }
 
-    search(PersonSection.PROFILE, person.fullName)
     person.tags.forEach { search(PersonSection.PROFILE, it) }
     search(PersonSection.NOTES, person.notes)
     person.interests.forEach {
@@ -71,22 +78,31 @@ fun searchPerson(
 
 private const val CONTEXT = 42
 
-private fun excerpts(source: String, needle: String, emit: (String, List<IntRange>) -> Unit) {
-    val (text, offsets) = fold(source)
-    var match = text.indexOf(needle, ignoreCase = true)
-    while (match >= 0) {
-        val first = offsets[match]
-        val last = offsets[match + needle.length]
-        val start = source.boundary(first - CONTEXT)
-        val end = source.boundary(last + CONTEXT)
+private fun excerpts(source: String, key: String, words: List<String>, emit: (String, List<IntRange>) -> Unit) {
+    val offsets = sourceOffsets(source, key.length)
+    val matches = mutableListOf<IntRange>()
+    for (word in words) {
+        var index = key.indexOf(word)
+        while (index >= 0) {
+            val end = index + word.length
+            matches += offsets[index] until offsets[end]
+            index = key.indexOf(word, end)
+        }
+    }
+    matches.sortBy { it.first }
+    var index = 0
+    while (index < matches.size) {
+        val first = matches[index]
+        val start = source.boundary(first.first - CONTEXT)
+        val end = source.boundary(first.last + 1 + CONTEXT)
         val prefix = if (start > 0) "…" else ""
         val suffix = if (end < source.length) "…" else ""
         val shift = prefix.length - start
         val ranges = mutableListOf<IntRange>()
-        do {
-            ranges += offsets[match] + shift until offsets[match + needle.length] + shift
-            match = text.indexOf(needle, match + needle.length, ignoreCase = true)
-        } while (match >= 0 && offsets[match + needle.length] <= end)
+        while (index < matches.size && matches[index].last < end) {
+            val range = matches[index++]
+            ranges += range.first + shift..range.last + shift
+        }
         emit(prefix + source.substring(start, end) + suffix, ranges)
     }
 }
@@ -96,24 +112,17 @@ private fun String.boundary(index: Int): Int {
     return if (position > 0 && getOrNull(position)?.isLowSurrogate() == true) position - 1 else position
 }
 
-private data class Folded(val text: String, val offsets: IntArray)
-
-// Keep original offsets so that decomposed accents stay inside the highlighted range.
-private fun fold(source: String): Folded {
-    val offsets = IntArray(source.length + 1)
-    val text = StringBuilder()
-    source.forEachIndexed { index, char ->
-        if (char.category != CharCategory.NON_SPACING_MARK) {
-            offsets[text.length] = index
-            text.append(char.withoutAccent())
-        }
+// Map the normalized UTF-16 indices back to the original, including any trailing combining marks.
+private fun sourceOffsets(source: String, length: Int): IntArray {
+    val offsets = IntArray(length + 1)
+    var position = 0
+    var index = 0
+    while (index < source.length) {
+        val next = index + Character.charCount(source.codePointAt(index))
+        val units = if (source[index].code < 128) 1 else normalizeSearchText(source.substring(index, next)).length
+        repeat(units) { offsets[position++] = index }
+        index = next
     }
-    offsets[text.length] = source.length
-    return Folded(text.toString(), offsets)
-}
-
-private fun Char.withoutAccent(): Char {
-    if (code < 128 || isSurrogate()) return this
-    val parts = Normalizer.normalize(toString(), Normalizer.Form.NFD)
-    return if (parts.length > 1 && parts[1].category == CharCategory.NON_SPACING_MARK) parts.first() else this
+    offsets[length] = source.length
+    return offsets
 }

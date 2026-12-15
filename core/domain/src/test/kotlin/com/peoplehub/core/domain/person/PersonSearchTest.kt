@@ -43,23 +43,38 @@ class PersonSearchTest {
     }
 
     @Test
-    fun `case and accents are ignored but the original phrase is highlighted exactly`() {
+    fun `words match in either order with original accents and offsets`() {
         val match = search("  CAFFÉ freddo ").single()
         assertEquals(PersonSection.NOTES, match.section)
-        assertEquals(listOf("Caffè freddo", "caffe\u0300 FREDDO"), match.highlights.map { match.excerpt.substring(it) })
-        assertTrue(search("freddo caffè").isEmpty())
+        assertEquals(listOf("Caffè", "freddo", "caffe\u0300", "FREDDO"), match.highlights.map { match.excerpt.substring(it) })
+        assertEquals(match, search("freddo caffè").single())
+        assertEquals(match, search("freddo, caffè freddo").single())
+    }
+
+    @Test
+    fun `words may be separated or split across a title and its text but all must match`() {
+        val notes = person.copy(notes = "Un tè al bar vicino alla stazione")
+        val match = search("staz TE", notes).single()
+        assertEquals(listOf("tè", "staz"), match.highlights.map { match.excerpt.substring(it) })
+        val interest = search("caffe cibo", notes).single()
+        assertEquals(PersonSection.INTERESTS, interest.section)
+        assertEquals(listOf("Cibo", "Caffè"), interest.highlights.map { interest.excerpt.substring(it) })
+        assertTrue(search("cibo stazione", notes).isEmpty())
+        assertTrue(search("tè assente", notes).isEmpty())
     }
 
     @Test
     fun `blank and missing searches have no matches`() {
-        listOf("", "  ", "\u0300", "never found").forEach { assertTrue(search(it).isEmpty()) }
+        listOf("", "  ", ", - !", "\u0300", "never found").forEach { assertTrue(search(it).isEmpty()) }
     }
 
     @Test
     fun `all linked fields are searchable and other profiles stay out`() {
         val hits = search("caffe").groupBy { it.section }
         assertEquals(1, hits.getValue(PersonSection.PROFILE).size)
-        assertEquals(PersonSection.PROFILE, search("ada verdi").single().section)
+        assertTrue(search("ada verdi").isEmpty())
+        assertTrue(search("Ada").isEmpty())
+        assertTrue(search("Verdi").isEmpty())
         assertEquals(PersonSection.INTERESTS, search("cibo").single().section)
         assertEquals("🎲 Cibo", hits.getValue(PersonSection.INTERESTS).single().title)
         assertEquals(day, hits.getValue(PersonSection.OUTINGS).single().day)

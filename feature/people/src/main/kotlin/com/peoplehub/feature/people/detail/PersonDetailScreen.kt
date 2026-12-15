@@ -26,8 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -398,6 +398,7 @@ internal fun PersonDetailContent(
     onCloseSearch: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
+    var targetKey by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showCheckInDialog by remember { mutableStateOf(false) }
     var showAppendNoteDialog by remember { mutableStateOf(false) }
@@ -412,14 +413,9 @@ internal fun PersonDetailContent(
             when (match.section) {
                 PersonSection.EVENTS -> onEventClick(match.id)
                 PersonSection.REMINDERS -> onEditReminder(match.id)
-                PersonSection.OUTINGS -> {
-                    selectedTab = 1
-                    val index = data.history.indexOfFirst { it.id == match.id }
-                    if (index >= 0) listState.requestScrollToItem(DETAIL_HEADER_ITEMS + 1 + index)
-                }
                 else -> {
-                    selectedTab = 0
-                    listState.requestScrollToItem(data.infoIndex(match.section))
+                    selectedTab = if (match.section == PersonSection.OUTINGS) 1 else 0
+                    targetKey = match.rowKey()
                 }
             }
         }
@@ -438,12 +434,13 @@ internal fun PersonDetailContent(
         }
         // One list for the whole page: the hero, the action and the tab switch scroll away with the
         // tab's content, instead of the content scrolling inside the space left under them.
-        LazyColumn(
+        DetailList(
             state = listState,
+            targetKey = targetKey,
+            onTargetHandled = { targetKey = null },
             modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(bottom = spacing.section),
         ) {
-            item(key = "hero") { DetailHero(data = data, modifier = Modifier.riseIn(0)) }
+            item(key = HERO_KEY) { DetailHero(data = data, modifier = Modifier.riseIn(0)) }
             item(key = "seen-today") {
                 // Both pills share the row's height, so the soft "play" one lines up with the taller
                 // primary "I saw them today" even when its label wraps.
@@ -689,7 +686,9 @@ private fun DetailHero(
                 horizontalArrangement = Arrangement.spacedBy(spacing.xs, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
-                person.tags.forEach { tag -> CategoryChip(label = tag) }
+                person.tags.take(MAX_VISIBLE_TAGS).forEach { tag -> CategoryChip(label = tag) }
+                val extra = person.tags.size - MAX_VISIBLE_TAGS
+                if (extra > 0) CategoryChip(label = stringResource(R.string.detail_more_tags, extra))
             }
         }
         if (person.isFamily) {
@@ -711,20 +710,59 @@ private fun DetailHero(
     }
 }
 
-// The hero, actions and tabs precede every tab. Check-ins also have a cadence panel.
-private const val DETAIL_HEADER_ITEMS = 3
+private const val MAX_VISIBLE_TAGS = 3
+private const val HERO_KEY = "hero"
+private const val NOTES_KEY = "notes"
+private const val INTERESTS_KEY = "interests"
 
-private fun PersonDetailData.infoIndex(section: PersonSection): Int {
-    val interests = DETAIL_HEADER_ITEMS + if (nextBirthday != null) 1 else 0
-    return when (section) {
-        PersonSection.NOTES -> interests + if (person.interests.isNotEmpty()) 1 else 0
-        PersonSection.INTERESTS -> interests
-        else -> 0
+private fun checkInKey(id: String): String = "check-in-$id"
+
+private fun PersonMatch.rowKey(): String =
+    when (section) {
+        PersonSection.OUTINGS -> checkInKey(id)
+        PersonSection.NOTES -> NOTES_KEY
+        PersonSection.INTERESTS -> INTERESTS_KEY
+        else -> HERO_KEY
+    }
+
+// The LazyColumn and search navigation use the same ordered rows, including off-screen items.
+private class DetailRow(val key: String, val content: @Composable () -> Unit)
+
+@Composable
+private fun DetailList(
+    state: LazyListState,
+    targetKey: String?,
+    onTargetHandled: () -> Unit,
+    modifier: Modifier,
+    content: MutableList<DetailRow>.() -> Unit,
+) {
+    val rows = buildList(content)
+    LaunchedEffect(targetKey) {
+        if (targetKey != null) {
+            val index = rows.indexOfFirst { it.key == targetKey }
+            if (index >= 0) state.scrollToItem(index)
+            onTargetHandled()
+        }
+    }
+    LazyColumn(
+        state = state,
+        modifier = modifier,
+        contentPadding = PaddingValues(bottom = PeopleHubTheme.spacing.section),
+    ) {
+        items(rows, key = { it.key }) { row -> row.content() }
     }
 }
 
+private fun MutableList<DetailRow>.item(key: String, content: @Composable () -> Unit) {
+    add(DetailRow(key, content))
+}
+
+private fun <T> MutableList<DetailRow>.itemsIndexed(items: List<T>, key: (Int, T) -> String, content: @Composable (Int, T) -> Unit) {
+    items.forEachIndexed { index, value -> item(key(index, value)) { content(index, value) } }
+}
+
 /** The Info tab: next birthday, interests and notes, as items of the page's list. */
-private fun LazyListScope.infoTabItems(
+private fun MutableList<DetailRow>.infoTabItems(
     data: PersonDetailData,
     onAddNote: () -> Unit,
 ) {
@@ -764,7 +802,7 @@ private fun LazyListScope.infoTabItems(
         }
     }
     if (data.person.interests.isNotEmpty()) {
-        item(key = "interests") {
+        item(key = INTERESTS_KEY) {
             SettingsCard(
                 title = stringResource(R.string.detail_interests),
                 icon = VellutoIcons.Sparkles,
@@ -779,7 +817,7 @@ private fun LazyListScope.infoTabItems(
             }
         }
     }
-    item(key = "notes") {
+    item(key = NOTES_KEY) {
         val c = PeopleHubTheme.colors
         SettingsCard(
             title = stringResource(R.string.detail_notes),
@@ -830,7 +868,7 @@ private fun InterestRow(interest: Interest) {
 }
 
 /** The Check-in tab: the cadence panel, then the history, one row per check-in (tap to edit, long press to select). */
-private fun LazyListScope.checkInTabItems(
+private fun MutableList<DetailRow>.checkInTabItems(
     data: PersonDetailData,
     history: CheckInHistoryState,
 ) {
@@ -845,7 +883,7 @@ private fun LazyListScope.checkInTabItems(
             )
         }
     } else {
-        itemsIndexed(data.history, key = { _, checkIn -> checkIn.id }) { index, checkIn ->
+        itemsIndexed(data.history, key = { _, checkIn -> checkInKey(checkIn.id) }) { index, checkIn ->
             CheckInRow(
                 checkIn = checkIn,
                 zone = data.zone,
@@ -1020,7 +1058,7 @@ private fun CheckInRow(
 }
 
 /** The Related tab: the events linked to this person, or an empty state. */
-private fun LazyListScope.relatedTabItems(
+private fun MutableList<DetailRow>.relatedTabItems(
     data: PersonDetailData,
     onEventClick: (String) -> Unit,
 ) {
@@ -1079,7 +1117,7 @@ private fun RelatedEventRow(
 }
 
 /** The Reminders tab: the "add" action, then this person's reminders or a short empty line. */
-private fun LazyListScope.remindersTabItems(
+private fun MutableList<DetailRow>.remindersTabItems(
     data: PersonDetailData,
     onAddReminder: () -> Unit,
     onEditReminder: (String) -> Unit,

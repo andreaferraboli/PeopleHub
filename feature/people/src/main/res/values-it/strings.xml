@@ -202,19 +202,22 @@
     <string name="outings_weekday_sunday">D</string>
 
     <string name="detail_search">Cerca nella scheda</string>
-    <string name="detail_search_hint">Scrivi una parola o una frase per cercare tra note, interessi, uscite, eventi e promemoria.</string>
+    <string name="detail_search_hint">Scrivi una o più parole per cercare tra note, interessi, uscite, eventi e promemoria.</string>
     <string name="detail_no_matches">Nessun risultato</string>
-    <string name="detail_try_again">Prova con una frase più breve o una parola diversa.</string>
+    <string name="detail_try_again">Prova con meno parole o con una parola diversa.</string>
     <string name="detail_close">Chiudi</string>
     <string name="detail_more">Altre azioni</string>
     <string name="detail_stats">Statistiche della relazione</string>
-    <string name="detail_events">Eventi</string>
+    <string name="detail_more_tags">+%1$d</string>
     <string name="detail_load_error">Impossibile caricare i dati della scheda.</string>
     <string name="detail_same_day">lo stesso giorno</string>
     <plurals name="detail_after_days">
         <item quantity="one">dopo %1$d giorno</item>
         <item quantity="other">dopo %1$d giorni</item>
     </plurals>
+    <string name="wrapped_missing">Scheda non disponibile</string>
+    <string name="wrapped_missing_hint">Questa persona non è più nella tua cerchia.</string>
+    <string name="wrapped_day_count">%1$s · %2$d</string>
     <string name="wrapped_empty">La vostra storia inizia qui</string>
     <string name="wrapped_empty_hint">Le statistiche appariranno dopo almeno due uscite registrate insieme.</string>
     <string name="wrapped_previous">Schermata precedente</string>
@@ -243,6 +246,6 @@
     <string name="wrapped_reminders">Promemoria completati</string>
     <string name="wrapped_answers">Risposte ai giochi</string>
     <string name="wrapped_summary">La vostra storia in numeri</string>
-    <string name="wrapped_hours">Ore insieme con orari registrati</string>
+    <string name="wrapped_hours">Ore nelle uscite di un giorno con orari registrati</string>
     <string name="wrapped_one_day">Tutte le uscite registrate risalgono allo stesso giorno.</string>
 </resources>

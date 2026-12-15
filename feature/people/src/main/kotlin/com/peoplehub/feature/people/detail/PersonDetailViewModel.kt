@@ -14,13 +14,12 @@ import com.peoplehub.core.domain.model.Reminder
 import com.peoplehub.core.domain.model.UpcomingBirthday
 import com.peoplehub.core.domain.model.isValidOutingSpan
 import com.peoplehub.core.domain.person.PersonMatch
-import com.peoplehub.core.domain.person.outingGaps
 import com.peoplehub.core.domain.person.searchPerson
 import com.peoplehub.core.domain.usecase.CheckInPersonUseCase
 import com.peoplehub.core.domain.usecase.DeleteCheckInsUseCase
 import com.peoplehub.core.domain.usecase.DeletePersonUseCase
 import com.peoplehub.core.domain.usecase.GetSettingsUseCase
-import com.peoplehub.core.domain.usecase.ObserveCheckInHistoryUseCase
+import com.peoplehub.core.domain.usecase.ObservePersonHistoryUseCase
 import com.peoplehub.core.domain.usecase.ObservePersonLinksUseCase
 import com.peoplehub.core.domain.usecase.ObservePersonUseCase
 import com.peoplehub.core.domain.usecase.ObserveReminderCompletionsUseCase
@@ -63,9 +62,8 @@ data class PersonDetailData(
     val relatedEvents: List<PersonEvent>,
     val reminders: List<Reminder>,
     val zone: ZoneId,
-) {
-    val gaps: Map<String, Long> = outingGaps(history, zone)
-}
+    val gaps: Map<String, Long> = emptyMap(),
+)
 
 @HiltViewModel
 class PersonDetailViewModel
@@ -73,7 +71,7 @@ class PersonDetailViewModel
     constructor(
         savedStateHandle: SavedStateHandle,
         private val observePerson: ObservePersonUseCase,
-        observeHistory: ObserveCheckInHistoryUseCase,
+        observeHistory: ObservePersonHistoryUseCase,
         observeLinks: ObservePersonLinksUseCase,
         getSettings: GetSettingsUseCase,
         observeCompletions: ObserveReminderCompletionsUseCase,
@@ -110,14 +108,14 @@ class PersonDetailViewModel
         val state: StateFlow<UiState<PersonDetailData>> =
             combine(
                 observePerson(personId),
-                observeHistory(personId),
+                observeHistory(personId).flowOn(Dispatchers.Default),
                 observeLinks(personId),
                 getSettings(),
             ) { person, history, (events, reminders), settings ->
                 if (person == null) {
                     UiState.Error("Person not found")
                 } else {
-                    val days = person.lastCheckInAt?.let { DateCalculations.daysSince(it, Instant.now(clock), settings.timeZone) }
+                    val days = person.lastCheckInAt?.let { DateCalculations.daysSince(it, Instant.now(clock), clock.zone) }
                     val threshold = person.checkInThreshold ?: settings.defaultCheckInThreshold
                     UiState.Success(
                         PersonDetailData(
@@ -127,10 +125,11 @@ class PersonDetailViewModel
                             threshold = threshold,
                             isCustomThreshold = person.checkInThreshold != null,
                             nextBirthday = person.birthday?.let { birthdayOf(person, it) },
-                            history = history,
+                            history = history.rows,
+                            gaps = history.gaps,
                             relatedEvents = events,
                             reminders = reminders,
-                            zone = settings.timeZone,
+                            zone = clock.zone,
                         ),
                     )
                 }
@@ -206,10 +205,10 @@ class PersonDetailViewModel
          * A changed range rewrites the start and end on [date]. An untouched range keeps the stored
          * moments, moved to [date] with the same time of day and duration. Without a range the end is
          * cleared and, as before, the time-of-day is preserved when the day is unchanged while moving to
-         * another day stamps the start of that day in the profile history zone.
+         * another day stamps the start of that day in the device zone.
          */
         fun onEditCheckIn(checkIn: CheckIn, note: String?, date: LocalDate, times: OutingTimes? = null) {
-            val zone = (state.value as? UiState.Success)?.data?.zone ?: clock.zone
+            val zone = clock.zone
             val sameDay = date == checkIn.timestamp.atZone(zone).toLocalDate()
             val stored = OutingTimes.of(checkIn.timestamp, checkIn.endAt, zone)
             val (timestamp, endAt) =

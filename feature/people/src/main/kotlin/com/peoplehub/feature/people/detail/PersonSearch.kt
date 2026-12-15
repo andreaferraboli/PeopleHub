@@ -28,9 +28,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import com.peoplehub.core.domain.person.PersonMatch
 import com.peoplehub.core.domain.person.PersonSection
 import com.peoplehub.core.ui.components.EmptyView
@@ -122,7 +124,7 @@ private fun PersonSection.label(): Int =
         PersonSection.NOTES -> R.string.detail_notes
         PersonSection.INTERESTS -> R.string.detail_interests
         PersonSection.OUTINGS -> R.string.tab_checkin
-        PersonSection.EVENTS -> R.string.detail_events
+        PersonSection.EVENTS -> R.string.tab_related
         PersonSection.REMINDERS -> R.string.tab_reminders
     }
 
@@ -136,7 +138,7 @@ private fun SearchHit(hit: PersonMatch, onSelect: (PersonMatch) -> Unit) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable { onSelect(hit) }
+                    .clickable(role = Role.Button) { onSelect(hit) }
                     .heightIn(min = spacing.touchTarget)
                     .padding(spacing.l),
             verticalArrangement = Arrangement.spacedBy(spacing.xxs),
@@ -146,7 +148,12 @@ private fun SearchHit(hit: PersonMatch, onSelect: (PersonMatch) -> Unit) {
                 text =
                     buildAnnotatedString {
                         append(hit.excerpt)
-                        val style = SpanStyle(color = c.onAccent, background = c.accent, fontWeight = FontWeight.SemiBold)
+                        val style =
+                            SpanStyle(
+                                color = c.accentTextSurface,
+                                textDecoration = TextDecoration.Underline,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                         hit.highlights.forEach { addStyle(style, it.first, it.last + 1) }
                     },
                 style = MaterialTheme.typography.bodyLarge,

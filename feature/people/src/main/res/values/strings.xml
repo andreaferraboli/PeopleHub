@@ -202,19 +202,22 @@
     <string name="outings_weekday_sunday">S</string>
 
     <string name="detail_search">Search this profile</string>
-    <string name="detail_search_hint">Enter a word or phrase to search notes, interests, meetups, events and reminders.</string>
+    <string name="detail_search_hint">Enter one or more words to search notes, interests, meetups, events and reminders.</string>
     <string name="detail_no_matches">No matches</string>
-    <string name="detail_try_again">Try a shorter phrase or a different word.</string>
+    <string name="detail_try_again">Try fewer words or a different word.</string>
     <string name="detail_close">Close</string>
     <string name="detail_more">More actions</string>
     <string name="detail_stats">Relationship stats</string>
-    <string name="detail_events">Events</string>
+    <string name="detail_more_tags">+%1$d</string>
     <string name="detail_load_error">Could not load the profile data.</string>
     <string name="detail_same_day">the same day</string>
     <plurals name="detail_after_days">
         <item quantity="one">after %1$d day</item>
         <item quantity="other">after %1$d days</item>
     </plurals>
+    <string name="wrapped_missing">Profile unavailable</string>
+    <string name="wrapped_missing_hint">This person is no longer in your circle.</string>
+    <string name="wrapped_day_count">%1$s · %2$d</string>
     <string name="wrapped_empty">Your story starts here</string>
     <string name="wrapped_empty_hint">Your stats will appear once you have logged at least two meetups together.</string>
     <string name="wrapped_previous">Previous slide</string>
@@ -243,6 +246,6 @@
     <string name="wrapped_reminders">Reminders completed</string>
     <string name="wrapped_answers">Game answers</string>
     <string name="wrapped_summary">Your story in numbers</string>
-    <string name="wrapped_hours">Hours together with recorded times</string>
+    <string name="wrapped_hours">Hours on timed single-day meetups</string>
     <string name="wrapped_one_day">All your recorded meetups were on the same day.</string>
 </resources>

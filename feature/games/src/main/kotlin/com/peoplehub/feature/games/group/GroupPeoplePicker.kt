@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.peoplehub.core.domain.model.Person
+import com.peoplehub.core.domain.util.normalizeSearchText
 import com.peoplehub.core.ui.components.GlassIconButton
 import com.peoplehub.core.ui.components.PersonAvatar
 import com.peoplehub.core.ui.components.SearchField
@@ -36,7 +37,6 @@ import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.modifier.safeDialogPadding
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.feature.games.R
-import java.text.Normalizer
 
 /** Keep selection order across searches. With a single seat the user can change their choice before confirming. */
 @Composable
@@ -53,9 +53,9 @@ internal fun GroupPeoplePicker(
     val ids = chosen.map { it.id }
     val found =
         remember(people, query) {
-            val words = searchKey(query).trim().split(Regex("\\s+")).filter(String::isNotEmpty)
+            val words = normalizeSearchText(query).trim().split(Regex("\\s+")).filter(String::isNotEmpty)
             people.filter { person ->
-                val key = searchKey(person.fullName)
+                val key = normalizeSearchText(person.fullName)
                 words.all { it in key }
             }
         }
@@ -134,6 +134,3 @@ internal fun GroupPeoplePicker(
         }
     }
 }
-
-private fun searchKey(name: String): String =
-    Normalizer.normalize(name.lowercase(), Normalizer.Form.NFD).filterNot { it.category == CharCategory.NON_SPACING_MARK }
