@@ -1,4 +1,4 @@
-import type { Language } from '@/game/decks'
+import type { Card, Language } from '@/game/decks'
 import type { Game } from '@/game/rules'
 import type { Screen } from '@/game/view'
 
@@ -28,9 +28,11 @@ const categories: Record<string, string> = {
     'Indizi · Rituali': 'Little rituals',
     'Indizi · Curiosità': 'Curiosities',
     'Indizi · Scelte': 'Everyday choices',
+    'Indizi · Piccante': 'Spicy clues',
     'Coppia · Cura': 'Caring for each other',
     'Coppia · Quotidiano': 'Everyday life',
     'Coppia · Progetti': 'Future plans',
+    'Coppia · Piccante': 'Spicy priorities',
 }
 const games: Record<Game, [string, string]> = {
     questo_quello: ['Questo o quello', 'This or that'],
@@ -60,6 +62,26 @@ export const screens: Record<Screen, [string, string]> = {
     offline: ['Offline', 'Offline'],
     expired: ['Partita scaduta', 'Game expired'],
 }
+/**
+ * Readable form of a vote code: the option label, or "1° X, 2° Y" for a Priorità pair.
+ * Emoji only for single options that carry one. Unknown codes read as an empty text.
+ */
+export function choice(card: Card, code: string | undefined, lang: Language) {
+    if (!code) return { text: '', emoji: undefined }
+    const option = (c: string) => card.options.find((o) => o.code === c)
+    if (card.game === 'priorita') {
+        const marks = lang === 'it' ? ['1°', '2°'] : ['1st', '2nd']
+        const text = code
+            .split(',')
+            .map((c, i) => (option(c) ? `${marks[i] ?? i + 1 + '.'} ${option(c)!.label}` : ''))
+            .filter(Boolean)
+            .join(', ')
+        return { text, emoji: undefined }
+    }
+    const found = option(code)
+    return { text: found?.label ?? '', emoji: found?.emoji }
+}
+
 export function locale(lang: Language) {
     const t = (it: string, en: string) => (lang === 'it' ? it : en)
     return {
@@ -67,6 +89,7 @@ export function locale(lang: Language) {
         game: (key: Game) => t(...games[key]),
         screenName: (key: Screen) => t(...screens[key]),
         category: (key: string) => (lang === 'it' ? key.split(' · ').at(-1) : (categories[key] ?? key)),
+        choice: (card: Card, code?: string) => choice(card, code, lang),
         points: (n: number) => n.toLocaleString(lang) + ' ' + t('pt', 'pts'),
     }
 }

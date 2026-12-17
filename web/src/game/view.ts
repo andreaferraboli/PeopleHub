@@ -34,7 +34,13 @@ export type GameView = {
     host: string
     cards: Card[]
     index: number
+    /** Demo simulation clock and pre-game countdown only. Never rendered as a voting timer. */
     elapsed: number
+    /**
+     * Pids that already submitted in the current answer/guess phase, ASCII sorted.
+     * Only the fact of having voted, never the value. Empty outside answer/guess.
+     */
+    voted: string[]
     firstPick?: string
     round: Round
     history: Round[]
@@ -47,6 +53,10 @@ export type GameView = {
     busy?: boolean
     notice?: 'taken' | 'late' | 'retry' | 'failed'
     recap?: ReturnType<typeof wrapped>
+    /** Host only, ended: the Android bridge exposes rematch(gameId). */
+    canRematch?: boolean
+    /** Guests only, ended: code of the rematch game published in G.next. */
+    next?: string
 }
 export function validCode(code: string) {
     return /^[A-HJ-NP-Z2-9]{6}$/.test(code)
@@ -60,6 +70,9 @@ export type Action =
     | { type: 'gender'; gender: Gender }
     | { type: 'vote'; code: string; phase: 'answer' | 'guess'; index: number }
     | { type: 'tick'; ms: number }
+    /** Host in ended: bridge.rematch(gameId). Guest with view.next: open /g/<next>. */
+    | { type: 'rematch' }
+    | { type: 'join' }
     | { type: 'custom' | 'back' | 'start' | 'next' | 'skip' | 'finish' | 'home' | 'retry' | 'close' }
 
 export type ScreenProps = { view: GameView; send: (action: Action) => void }
@@ -71,6 +84,12 @@ export function screen(v: GameView): Screen {
         if (v.round.guesses[v.me]) return 'waitingGuess'
     }
     return v.phase
+}
+
+/** Who must vote in the current answer/guess phase: every participant, minus the star in guess. */
+export function voters(v: GameView): string[] {
+    if (v.phase === 'guess') return v.joined.filter((id) => id !== v.round.star)
+    return v.phase === 'answer' ? v.joined : []
 }
 
 export function findPlayer(v: GameView, id: string) {

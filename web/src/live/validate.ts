@@ -52,7 +52,7 @@ export function checkSummary(data: unknown, card: Card, ids: string[]): Summary 
         fields(guess, ['value', 'at', 'elapsedMs', 'outcome'])
         stamp(guess.at)
         code(card, guess.value)
-        check(count(guess.elapsedMs) && guess.elapsedMs <= 15000)
+        check(count(guess.elapsedMs))
         check(guess.outcome === judge(card.game, answers[star].value, guess.value))
     }
     for (const [id, score] of Object.entries(scores)) {

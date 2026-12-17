@@ -25,6 +25,7 @@ import com.peoplehub.feature.games.engine.RitualState
 import com.peoplehub.feature.games.engine.SessionAnswers
 import com.peoplehub.feature.games.navigation.GamePlayRoute
 import com.peoplehub.feature.games.trentasei.TrentaseiPlan
+import com.peoplehub.feature.games.ui.SpicyMode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -63,6 +64,10 @@ enum class GameStage { SETUP, PLAYING, FINISHED }
  * @property newCount how many cards of the current choice are not registered for the person.
  * @property playedCount how many cards of the current choice are registered for the person (answered
  * to the end, see [GameHistory]).
+ * @property spicy whether spicy cards may be dealt (remembered on the person as `spicyEnabled`).
+ * @property spicyOnly only spicy cards are dealt; meaningful only with [spicy] on, and only for this
+ * setup (not remembered on the person).
+ * @property spicyTotal how many spicy cards the whole deck has: with none, "only spicy" is not offered.
  */
 data class GameSetup(
     val categories: List<String> = emptyList(),
@@ -70,12 +75,17 @@ data class GameSetup(
     val rounds: Int = 10,
     val roundOptions: List<Int> = listOf(10, 15, 20),
     val spicy: Boolean = false,
+    val spicyOnly: Boolean = false,
+    val spicyTotal: Int = 0,
     val available: Int = 0,
     val startSet: Int = TrentaseiPlan.BONUS_SET,
     val replayPlayed: Boolean = false,
     val newCount: Int = 0,
     val playedCount: Int = 0,
 ) {
+    /** The spicy choice shown in the setup. */
+    val spicyMode: SpicyMode get() = SpicyMode.of(spicy, spicyOnly)
+
     /** Whether a game can start with these options. */
     val canStart: Boolean get() = available > 0
 
@@ -199,13 +209,13 @@ abstract class RitualViewModel<C>(
      */
     protected open fun notesQuestionNumbers(deck: List<C>): Map<String, Int>? = null
 
-    /** The deck filtered by the spicy switch and the selected categories. */
+    /** The deck filtered by the spicy choice and the selected categories. */
     protected fun eligible(
         deck: List<C>,
         setup: GameSetup,
     ): List<C> =
         deck
-            .filter { setup.spicy || !isSpicy(it) }
+            .filter { setup.spicyMode.admits(isSpicy(it)) }
             .filter { setup.selectedCategories.isEmpty() || categoryOf(it) in setup.selectedCategories }
 
     private data class Session<T>(
@@ -421,9 +431,12 @@ abstract class RitualViewModel<C>(
         setup: GameSetup,
         cards: List<C>,
     ): GameSetup {
-        val categories = cards.filter { setup.spicy || !isSpicy(it) }.map(::categoryOf).distinct()
-        val selected = setup.selectedCategories.filterTo(mutableSetOf()) { it in categories }
-        val next = setup.copy(categories = categories, selectedCategories = selected)
+        val spicyTotal = cards.count(::isSpicy)
+        // A deck without spicy cards cannot play "only spicy": it falls back to "spicy too".
+        val spicyChoice = setup.copy(spicyOnly = setup.spicyOnly && setup.spicy && spicyTotal > 0, spicyTotal = spicyTotal)
+        val categories = cards.filter { spicyChoice.spicyMode.admits(isSpicy(it)) }.map(::categoryOf).distinct()
+        val selected = spicyChoice.selectedCategories.filterTo(mutableSetOf()) { it in categories }
+        val next = spicyChoice.copy(categories = categories, selectedCategories = selected)
         val played = played(cards)
         val unlimited = next.copy(rounds = Int.MAX_VALUE)
         val newCount = availableCount(cards, unlimited.copy(replayPlayed = false), played)
@@ -464,11 +477,13 @@ abstract class RitualViewModel<C>(
     }
 
     /**
-     * Toggles the spicy cards for this person and remembers it on the person. If that write fails the
-     * switch goes back to what the person has, and the failure is reported.
+     * Sets the spicy choice. Whether spicy cards are allowed at all is remembered on the person
+     * (`spicyEnabled`); "only spicy" stays with this setup. If that write fails the choice goes back
+     * to what the person has, and the failure is reported.
      */
-    fun setSpicy(enabled: Boolean) {
-        updateSetup { it.copy(spicy = enabled) }
+    fun setSpicy(mode: SpicyMode) {
+        updateSetup { it.copy(spicy = mode.spicy, spicyOnly = mode.only) }
+        val enabled = mode.spicy
         val person = latestPerson ?: return
         if ((sentSpicy ?: person.spicyEnabled) == enabled) return
         sentSpicy = enabled
@@ -478,7 +493,7 @@ abstract class RitualViewModel<C>(
                 // Only the latest request moves the switch back: a newer one decides what is stored.
                 if (sentSpicy == enabled) {
                     sentSpicy = null
-                    updateSetup { it.copy(spicy = person.spicyEnabled) }
+                    updateSetup { it.copy(spicy = person.spicyEnabled, spicyOnly = false) }
                 }
                 notices.value = GameNotice.PERSON_NOT_SAVED
             }

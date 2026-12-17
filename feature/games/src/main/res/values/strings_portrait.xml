@@ -34,4 +34,6 @@
     <string name="games_cat_duet_care">Caring for each other</string>
     <string name="games_cat_duet_daily">Everyday life</string>
     <string name="games_cat_duet_plans">Future plans</string>
+    <string name="games_cat_clue_spicy">Spicy clues</string>
+    <string name="games_cat_duet_spicy">Spicy, as a couple</string>
 </resources>

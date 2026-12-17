@@ -1,4 +1,4 @@
-# Giochi di gruppo · contratto v1
+# Giochi di gruppo · contratto v2
 
 Android e web usano Firestore `(default)` di `peoplehub-af26`. Android è l'**owner** (account
 Google di Andrea). La WebView è il **controller** (Firebase Auth anonima distinta), regista e
@@ -8,7 +8,8 @@ anonimo nel progetto prima dell'uso reale. Non si trasferiscono credenziali tra 
 Questo documento specifica il formato sul filo. Nomi e codici sono case-sensitive. Tutti i campi
 sono obbligatori, anche quelli con valore iniziale `null`. `T` è un Timestamp Firestore UTC,
 `SERVER` il transform `serverTimestamp()`, `int` un intero, `?` ammette null, `[X]` una lista
-ordinata, `map<K,V>` una mappa con chiavi stringa. Nessun campo di sync, tombstone o documento
+ordinata, `map<K,V>` una mappa con chiavi stringa. Fanno eccezione i campi marcati
+**opzionale**: la vecchia app crea G senza di essi, e un campo assente vale il default indicato. Nessun campo di sync, tombstone o documento
 implicito nei percorsi temporanei qui sotto. Per le risposte permanenti vale anche
 [lo schema personale](firestore-schema.md#gameanswersid).
 
@@ -50,6 +51,8 @@ interfaccia di dominio. Non passa dai listener di raccolte con filtro `deleted =
 | `genders` | map<pid,string> | solo generi noti delle persone collegate, `male` o `female`, da setup o collegamento |
 | `skipped` | [pid] | inizialmente vuoto, decisioni Salta all'import |
 | `saved` | [pid] | inizialmente vuoto, aggiungere dopo conferma di salvataggio e proiezione |
+| `holdUntil` | T? | opzionale, solo sulla partita da cui parte una rivincita: pulizia sospesa fino a questo istante (al massimo 15 min), tolto da `linkNext` o dal rilascio |
+| `nextWrittenAt` | T? | opzionale, SERVER nella stessa transazione di `next`: la pulizia parte almeno 3 min dopo |
 
 Mai `host` nelle mappe o nelle liste private. Associare ogni persona a un solo posto. Un posto
 senza collegamento non ha chiave in `personIds`. Mappe e liste senza valori sono `{}` e `[]`.
@@ -67,6 +70,7 @@ radice dall'owner, immutabile. La radice, abbreviata **G**, ha i campi seguenti.
 | `game` | string | una delle cinque chiavi della tabella mazzi, fissa |
 | `roundCount` | int | 1…30, fisso, al massimo la quantità di carte ammesse |
 | `spicy` | bool | default false, fisso |
+| `spicyOnly` | bool | **opzionale**, assente = false, fisso; Android lo scrive solo se true. true implica `spicy` true: si pescano solo carte `spicy == true` |
 | `openJoin` | bool | default true, fisso |
 | `createdAt` | T | SERVER alla creazione, fisso |
 | `expireAt` | T | `anchorAt + 24 h`, identico al codice, fisso |
@@ -78,6 +82,8 @@ radice dall'owner, immutabile. La radice, abbreviata **G**, ha i campi seguenti.
 | `protagonistId` | pid? | null, il controller imposta il destinatario in guess |
 | `guessStartedAt` | T? | null, il controller copia l'inizio di guess quando passa a reveal |
 | `endRequested` | bool | false, diventa true se il controller termina manualmente |
+| `voted` | [pid] | **opzionale**, assente = []. Solo il controller: in answer/guess i pid con un input confermato nella fase corrente, ordinati ASCII, al massimo 20. Ogni transizione lo rimette a []. Alla creazione assente o [] |
+| `next` | map? | **opzionale**, assente = null. Rivincita: `{gameId: string, code: string}` della nuova partita, scritto una sola volta dall'owner in ended. Alla creazione assente o null |
 
 Android attende la conferma server di ogni passo prima di passare al successivo.
 
@@ -96,9 +102,10 @@ Android attende la conferma server di ogni passo prima di passare al successivo.
 ### `G/players/{pid}` e `G/lobby/claims`
 
 - Un documento per ospite `{name: string, uid: string?}`. Alias di una riga, trim, 1…32
-  caratteri, visualizzato sempre come testo. Owner crea i posti preparati con `uid: null`.
-  Nessun documento per `host`. Ascoltare la collezione `players` sotto G per aggiornare la lobby.
-- Singleton `lobby/claims` con il solo campo `byUid: map<uid,pid>`, inizialmente `{}`. È l'indice
+  caratteri, visualizzato sempre come testo. Owner crea i posti preparati sempre con
+  `uid: null`, anche per una rivincita. Nessun documento per `host`. Ascoltare la collezione `players` sotto G per aggiornare la lobby.
+- Singleton `lobby/claims` con il solo campo `byUid: map<uid,pid>`, creato dall'owner sempre come
+  `{}`. È l'indice
   inverso degli ospiti entrati. In lobby un ospite anonimo legge G, claims e il posto in una
   transazione. Se già presente riprende il suo posto. Altrimenti aggiorna **solo** `uid` del posto
   libero col proprio UID e aggiunge **solo** `byUid[uid] = pid` nello stesso commit (FieldPath
@@ -125,7 +132,10 @@ sempre origine, partita attesa e sessione owner nell'app, inoltrare i callback a
 | `onReady(gameId, uid)` | web ha risolto codice e Auth anonima, anche a ogni reload | controlla G e owner, aggiorna solo `controllerUid` se null, stesso UID è idempotente, UID diverso è errore |
 | `onEnded(gameId)` | primo snapshot server confermato di ended, anche alla ripresa | verifica G, legge `results/final` dal server e prepara import, lascia finire il Wrapped |
 | `close(gameId)` | tap Chiudi dopo le storie o uscita esplicita | chiude WebView e apre import se ended, altrimenti conserva la partita da riprendere |
+| `rematch(gameId)` | tap “Gioca ancora con questo gruppo” in ended, solo regia | chiude la WebView, fa l'import se non già fatto (stesso flusso di close), poi apre il setup di gruppo precompilato con la stessa rosa e i personIds (vedi Rivincita) |
 
+`rematch` è nuovo: il web mostra il bottone solo se `window.PeopleHubGroup.rematch` esiste, così
+una vecchia app senza il metodo non lo vede.
 Il browser normale non invoca il bridge. L'app apre la WebView con **Avvia** quando c'è almeno
 un ospite. Il web con bridge non reclama mai posti. Attende la conferma Firestore
 `controllerUid === auth.currentUser.uid` prima di abilitare i comandi e avvia automaticamente se
@@ -142,8 +152,10 @@ Nessuna copia mantenuta a mano. Replicare `DeckParser` e `DeckLocalization`. Pri
 unico, ordine opzioni canonico, categoria, emoji e flag dall'italiano. Browser con lingua primaria
 `it` usa IT, gli altri EN. Sovrapporre solo testi per ID, fallback IT per carta mancante, illeggibile
 o con diverso numero di opzioni. Escludere `spicy == true` salvo consenso dell'host, campo assente
-equivale a false. All'avvio il web mescola senza reinserimento (Fisher–Yates), prende
-`roundCount` ID distinti e salva `itemIds`. Bloccare l'avvio se insufficienti. Se un client non
+equivale a false. Con `G.spicyOnly` true tenere solo le carte `spicy == true`. Il numero di carte
+piccanti per mazzo può essere qualsiasi, anche zero. All'avvio il web mescola senza reinserimento (Fisher–Yates), prende
+`roundCount` ID distinti e salva `itemIds`. Bloccare l'avvio se le carte ammesse sono meno di
+`roundCount`, anche con `spicyOnly`. Se un client non
 conosce una carta chiedere di aggiornare, mai sostituirla con un'altra.
 
 Risposta su di sé e previsione sul protagonista usano la **stessa stringa**. La previsione
@@ -171,20 +183,27 @@ senza trasmetterla. Album e 36 domande sono esclusi.
 
 `phase` è l'unico stato, senza un secondo campo status. Ogni mutazione della regia è una
 transazione del controller che rilegge G, confronta `(round, phase, phaseStartedAt)` con il
-passo atteso e scrive i soli cambi indicati più `phaseStartedAt = SERVER`. Ignorare doppi tap,
-callback di timer obsoleti e snapshot locali in attesa di commit. Mantenere i Timestamp originali
+passo atteso e scrive i soli cambi indicati più `phaseStartedAt = SERVER` e `voted = []`.
+Ignorare doppi tap, comandi obsoleti e snapshot locali in attesa di commit. Mantenere i Timestamp originali
 quando si copiano, senza arrotondarli. La carta corrente è `itemIds[round - 1]`. Nei percorsi
 `n` è la rappresentazione decimale di round senza zeri iniziali, da `1` a `30`.
 
-| Da | Durata | Evento e transizione |
-|---|---|---|
-| lobby | fino allo start | Avvia rilegge anche claims in transazione, richiede almeno un ospite, fissa itemIds, apre answer 1 |
-| answer | 20 s | tutti hanno risposto, tempo finito o Avanti → guess con protagonista scelto tra i rispondenti. Se nessuno ha risposto → reveal senza protagonista |
-| guess | 15 s | tutti tranne il protagonista hanno inviato, tempo finito o Avanti → reveal. Copiare il precedente phaseStartedAt in guessStartedAt |
-| reveal | 6 s | pubblicare prima il riepilogo. A tempo finito o Avanti, se ultimo round → ended, altrimenti se round multiplo di 3 → leaderboard, altrimenti → answer successivo |
-| leaderboard | 5 s | tempo finito o Avanti → answer successivo |
-| ended | terminale | podio dal terzo al primo disponibile, poi storie Wrapped locali a tap |
+Nessuna fase ha una durata e non c'è countdown a schermo. Si avanza da soli solo quando tutti
+hanno votato, altrimenti con Avanti della regia.
 
+| Da | Evento e transizione |
+|---|---|
+| lobby | Avvia rilegge anche claims in transazione, richiede almeno un ospite, fissa itemIds, apre answer 1 |
+| answer | automatico quando tutti i partecipanti hanno risposto, oppure Avanti forzato → guess con protagonista scelto tra i rispondenti. Se nessuno ha risposto → reveal senza protagonista |
+| guess | automatico quando tutti tranne il protagonista hanno inviato, oppure Avanti forzato → reveal. Copiare il precedente phaseStartedAt in guessStartedAt |
+| reveal | pubblicare prima il riepilogo. **Solo Avanti** della regia: se ultimo round → ended, altrimenti se round multiplo di 3 → leaderboard, altrimenti → answer successivo |
+| leaderboard | **solo Avanti** della regia → answer successivo |
+| ended | terminale. Podio dal terzo al primo disponibile, poi storie Wrapped locali a tap. Unica scrittura ammessa: `next` dall'owner |
+
+- Avanti forzato in answer o guess serve per chi si è disconnesso. La UI della regia chiede
+  conferma elencando chi manca (“Mancano: X, Y. Vai avanti lo stesso?”). Gli ospiti vedono solo
+  chi ha votato e chi manca, mai i valori, tramite `G.voted`. In reveal e leaderboard la regia ha
+  un Avanti grande, gli ospiti leggono “Aspetta che Andrea vada avanti”.
 - Entrare in answer incrementa `round` di uno, imposta `optionCount` dalla carta e azzera a
   null entrambi `protagonistId` e `guessStartedAt`. Solo l'ingresso in guess assegna
   `protagonistId`. Conservare i valori attraverso reveal, leaderboard ed ended.
@@ -194,22 +213,20 @@ quando si copiano, senza arrotondarli. La carta corrente è `itemIds[round - 1]`
   nello stesso commit. In reveal pubblicare il riepilogo e, se richiesto, passare subito a ended.
   Termina in reveal o leaderboard conclude con `endRequested = true`. In lobby l'annullamento
   spetta all'owner con cancellazione diretta. Chiudi da solo non termina la partita.
-- Deadline derivata, nessun campo deadline da scrivere. Per ogni fase temporizzata è il minimo
-  fra `expireAt` e `phaseStartedAt + durata`. Il limite è esclusivo. Le regole usano
-  `request.time` per ogni invio. Calibrare il countdown dai timestamp server confermati
-  (offset fra timestamp di una propria scrittura e punto medio fra invio e conferma, poi
-  orologio monotono). Prima della calibrazione stimare da orologio locale e inizio server,
-  senza concedere una durata intera alla riconnessione. Il timer a schermo è indicativo.
-- Solo il controller ascolta gli input dell'intera fase. Al completamento anticipa subito la
-  transizione. Alla chiusura di answer per la scelta del protagonista leggere in transazione i
-  singoli documenti risposta dei partecipanti, anche i mancanti, prima di aggiornare G. Così un
-  arrivo concorrente causa un retry. In reveal gli input sono congelati. Rileggere dal server
+- Nessuna deadline di fase. Le regole limitano gli invii solo con `expireAt` (24 h), oltre
+  a fase e round correnti. Il riferimento orario resta `request.time`.
+- Solo il controller ascolta gli input dell'intera fase e pubblica in `G.voted` chi ha inviato,
+  con una transazione che verifica la fase corrente e cambia solo `voted`. Al completamento
+  anticipa subito la transizione. Chiudendo answer o guess, automaticamente o con Avanti,
+  leggere in transazione i singoli documenti input di tutti i partecipanti, anche i mancanti,
+  prima di aggiornare G. Così un arrivo concorrente causa un retry e il reveal non parte mai
+  prima che i voti confermati siano registrati. In reveal gli input sono congelati. Rileggere dal server
   entrambe le collezioni del round prima di calcolare il riepilogo. Una rete lenta non deve
   perdere l'ultimo voto confermato.
-- Se il controller si sospende la fase non cambia da sola, ma oltre la deadline i voti sono
-  rifiutati. Alla ripresa rileggere G, claims, giocatori e riepiloghi già pubblicati con get
-  puntuali. Completare un eventuale reveal interrotto e far avanzare una fase scaduta una sola
-  volta. Ogni nuova fase riceve la sua durata completa. Allo scadere di G interrompere tutto.
+- Se il controller si sospende la fase non cambia da sola e i voti restano ammessi fino a
+  `expireAt`. Alla ripresa rileggere G, claims, giocatori e riepiloghi già pubblicati con get
+  puntuali, completare un eventuale reveal interrotto e, se in answer o guess tutti hanno già
+  votato, avanzare una sola volta. Allo scadere di G interrompere tutto.
 
 ### Input privati fino al reveal
 
@@ -218,7 +235,7 @@ quando si copiano, senza arrotondarli. La carta corrente è `itemIds[round - 1]`
 | `G/rounds/{n}/answers/{pid}` | `{value: string, at: T}` | ogni partecipante per sé in answer, at = SERVER |
 | `G/rounds/{n}/guesses/{pid}` | `{value: string, at: T}` | ogni partecipante tranne il protagonista per sé in guess, at = SERVER |
 
-Un solo create per percorso, nessuna modifica. Un timeout è l'assenza del documento. Si può
+Un solo create per percorso, nessuna modifica. Un voto mancante è l'assenza del documento. Si può
 indovinare anche senza risposta personale. Il destinatario è implicito nel round. Ogni client
 può rileggere il proprio invio per recuperare lo stato dopo un errore di rete. Il controller
 può leggere tutti gli input grezzi per gestire conteggi e punteggio. È un client fidato, quindi
@@ -245,19 +262,23 @@ il documento seguente. I documenti di input possono esistere prima del documento
 | `guesses` | map<pid,{value: string, at: T, elapsedMs: int, outcome: string}> per indovino che ha inviato |
 | `scores` | map<pid,{delta: int, total: int, streak: int}> per tutta la rosa, anche chi ha zero |
 
-- Iniziare da total e streak zero. `elapsedMs = clamp(floor((at - guessStartedAt) in ms), 0, 15000)`.
-  Calcolare l'esito contro `answers[protagonistId].value`. Definire peso w = 1 per match,
-  0,5 per close e 0 per miss o mancato invio. Per chi indovina, nuovo streak = precedente + 1
-  su match, altrimenti 0. Bonus velocità = `floor(500 * (15000 - elapsedMs) / 15000)` per
-  tentativo. Delta = `floor(w * (1000 + bonusVelocità)) + 100 * min(5, max(0, streak - 1))`.
-  Un mancato invio dà zero. Un match a 3 s dopo un altro match vale 1500, un close a 3 s vale 700.
+- Iniziare da total e streak zero. `elapsedMs = max(0, floor((at - guessStartedAt) in ms))`,
+  senza tetto: serve solo al premio fastest. Calcolare l'esito contro
+  `answers[protagonistId].value`. Definire peso w = 1 per match, 0,5 per close e 0 per miss o
+  mancato invio. Per chi indovina, nuovo streak = precedente + 1 su match, altrimenti 0.
+  Nessun bonus velocità. Delta = `floor(w * 1000) + 100 * min(5, max(0, streak - 1))`.
+  Un mancato invio dà zero. Un match dopo un altro match vale 1100, un close vale 500.
 - Il protagonista conserva la streak e riceve `floor(1000 * somma(w) / (N - 1))`.
   Senza protagonista tutti conservano la streak e ricevono zero. Per tutti
   `total = totalPrecedente + delta`. Ordinare per total decrescente, poi per pid ASCII crescente.
   Rango univoco da 1. Confrontare con l'ultimo turno per animare gli spostamenti.
 - I partecipanti ascoltano il documento del round solo dall'ingresso in reveal. Se manca ancora,
   attendere. Mostrare risposta del protagonista se disponibile, esiti e distribuzione dei
-  `value` su tutte le risposte ricevute, escludendo gli assenti. Per Priorità contare la coppia
+  `value` su tutte le risposte ricevute, escludendo gli assenti. Il reveal mostra in alto la
+  risposta vera del protagonista (nome, testo ed emoji della scelta), poi una riga per ogni altro
+  giocatore con nome, scelta votata in testo, esito (giusto ✓ verde, quasi ≈ ambra, sbagliato ✗
+  rosso, non ha votato grigio) e punti presi, poi la distribuzione con i nomi di chi ha scelto
+  cosa. Priorità si legge “1° X, 2° Y”. Per Priorità contare la coppia
   ordinata intera. Percentuali arrotondate all'intero più vicino, metà verso l'alto. Con zero
   risposte mostrare stato vuoto.
 
@@ -367,11 +388,43 @@ guess o outcome. Aggiornare `interests` tramite GameProjection sulla storia comp
 le nuove risposte. Marcare `saved` solo dopo conferma. Un retry usa gli stessi ID. Mai scrivere
 una riga per risposta mancante, per uno slot non entrato o per Andrea.
 
+## Rivincita
+
+1. In ended la regia mostra “Gioca ancora con questo gruppo” e chiama `rematch(gameId)`. Lo
+   stesso bottone c'è nel riepilogo/import Android dopo una partita.
+2. Android chiude la WebView, completa l'import se non già fatto, poi apre il setup di gruppo
+   precompilato con la stessa rosa finale e i `personIds`. Andrea sceglie gioco, round e piccanti
+   (Off / Incluse / Solo piccanti, cioè `spicy` e `spicyOnly`).
+3. Android crea la nuova G col flusso normale (codice nuovo, passi 1 e 2): `players/{pid} =
+   {name, uid: null}` con **gli stessi pid e nomi** degli ospiti della rosa finale, `lobby/claims =
+   {byUid: {}}`. Nessun posto pre-reclamato: le regole ammettono dall'owner solo posti liberi e
+   claims vuoto. `spicyOnly` si scrive solo se true. Poi la solita lobby nativa con QR e “Avvia”
+   manuale di Andrea.
+4. Poi Android aggiorna la vecchia G con `linkNext`, cioè `next = {gameId, code}`: solo owner,
+   solo in ended, una volta, nessun altro campo nello stesso update. Se la scrittura fallisce
+   Android la ritenta; se resta impossibile mostra il codice nuovo da dettare agli ospiti, che
+   lo inseriscono a mano (in quel caso niente ripresa automatica del posto). La WebView regia
+   della nuova partita la apre Android (stesso UID anonimo del controller, bind come sempre).
+5. Gli ospiti restano in ascolto della vecchia G anche in ended, solo per `next`, e ignorano in
+   silenzio errori e cancellazione successivi. In ended leggono “Se Andrea avvia un'altra partita
+   entri in automatico”. Quando arriva `next`: sul podio passano subito a `/g/<code>`, durante le
+   storie Wrapped vedono un banner fisso “Nuova partita pronta · Entra” che non le interrompe.
+6. Ripresa del posto lato web: quando vede `next`, il client dell'ospite salva in `localStorage`
+   (chiave `peoplehub.rematchSeat.<code nuovo>`, valore `{seat, at}`) il pid che aveva nella
+   vecchia G, solo se è uno fra `p01`…`p19`. Aprendo la nuova lobby, alla prima lettura confermata
+   dei posti legge e cancella la voce (ignorata se più vecchia di 24 h o non valida): se quel pid
+   esiste ed è libero (`uid == null`) lo reclama in automatico con la normale transazione di
+   claim; se è occupato, assente o il claim fallisce mostra la scelta normale dei nomi, senza
+   avvisi. La stessa Auth anonima non è richiesta: il posto si riprende per pid, non per UID.
+
 ## Pulizia, scadenza e ripresa
 
 La cancellazione è fisica. A import completato, dopo l'uscita dell'host dal Wrapped, passare
 a `cleanup`. Per permettere agli ospiti di caricare il finale attendere almeno 60 s da
-`endedAt` prima di cancellarlo, senza bloccare la UI. Al riavvio controllare i link privati
+`endedAt` prima di cancellarlo, senza bloccare la UI. Solo per la partita sorgente di una
+rivincita (quella su cui è stato scritto `next`) la pulizia resta in pausa fino a 15 minuti dalla
+scrittura di `next`, così gli ospiti ancora nelle storie lo vedono; al riavvio si riprende come
+le altre. Le partite senza rivincita non hanno questa pausa. Al riavvio controllare i link privati
 rimasti e riprendere operazioni interrotte. Per una lobby annullata passare direttamente al
 passo 2, senza finale.
 
@@ -392,7 +445,7 @@ passo 2, senza finale.
 
 ## Verifica locale
 
-Dalla radice con Node 22, Java 21 e Firebase CLI. L'emulatore usa la porta 8188 e un progetto demo.
+Dalla radice con Node 22, Java 25 (firebase-tools recente rifiuta le versioni precedenti; la CI usa temurin 25) e Firebase CLI. L'emulatore usa la porta 8188 e un progetto demo.
 
 ```sh
 npm ci --prefix web

@@ -23,6 +23,22 @@ class CategoryLabelsTest {
     }
 
     @Test
+    fun `every category of the bundled portrait decks has a translated label`() {
+        val categories =
+            listOf("indizi" to true, "album" to false, "priorita" to true).flatMap { (name, hasOptions) ->
+                DeckParser
+                    .parsePortrait(deck(name), hasOptions)
+                    .getOrThrow()
+                    .cards
+                    .map { it.category }
+            }
+
+        val missing = categories.distinct().filter { CategoryLabels.labelRes(it) == null }
+
+        assertEquals(emptyList<String>(), missing)
+    }
+
+    @Test
     fun `an unknown category has no label and is shown as it is`() {
         assertNull(CategoryLabels.labelRes("Set 2"))
     }

@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.peoplehub.core.domain.group.GroupGuest
@@ -48,10 +49,10 @@ import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.feature.games.R
 import com.peoplehub.feature.games.ui.GameArtwork
 import com.peoplehub.feature.games.ui.GameEntries
+import com.peoplehub.feature.games.ui.SpicyMode
 import com.peoplehub.feature.games.ui.SpicyToggle
 import com.peoplehub.core.domain.group.GroupSetup as GroupSetupState
 
-private const val GUEST_LIMIT = 19
 private const val NAME_LIMIT = 32
 
 internal val groupGames =
@@ -85,8 +86,10 @@ internal fun GroupSetup(
     setup: GroupSetupState,
     people: List<Person>,
     maxRounds: Int,
+    spicyCount: Int,
     onChange: (GroupSetupState) -> Unit,
     onCreate: () -> Unit,
+    rematch: Boolean = false,
 ) {
     val c = PeopleHubTheme.colors
     val space = PeopleHubTheme.spacing
@@ -98,6 +101,9 @@ internal fun GroupSetup(
             )
             DisplayTitle(stringResource(R.string.games_hub_decks), style = MaterialTheme.typography.displaySmall)
             Text(stringResource(R.string.group_rules), color = c.text2, style = MaterialTheme.typography.bodyMedium)
+            if (rematch) {
+                Text(stringResource(R.string.group_rematch_hint), color = c.accentText, style = MaterialTheme.typography.bodyMedium)
+            }
         }
         FlowRow(
             modifier = Modifier.riseIn(1),
@@ -122,7 +128,19 @@ internal fun GroupSetup(
             canIncrement = setup.roundCount < maxRounds,
             modifier = Modifier.riseIn(2),
         )
-        SpicyToggle(setup.spicy, { onChange(setup.copy(spicy = it)) }, Modifier.riseIn(2))
+        val spicyMode = SpicyMode.of(setup.spicy, setup.spicyOnly)
+        SpicyToggle(
+            mode = spicyMode,
+            onSelect = { onChange(setup.copy(spicy = it.spicy, spicyOnly = it.only)) },
+            modifier = Modifier.riseIn(2),
+            onlyAvailable = spicyCount > 0,
+            note =
+                if (spicyMode.only && spicyCount < GroupSetupState.ROUND_LIMIT) {
+                    pluralStringResource(R.plurals.games_spicy_only_available, spicyCount, spicyCount)
+                } else {
+                    null
+                },
+        )
         GlassPanel(Modifier.riseIn(3)) {
             SwitchRow(
                 label = stringResource(R.string.group_open_join),
@@ -188,7 +206,7 @@ private fun GuestList(
                 }
             }
         }
-        if (guests.size < GUEST_LIMIT) {
+        if (guests.size < GroupSetupState.GUEST_LIMIT) {
             VellutoButton(
                 text = stringResource(R.string.group_add_people),
                 icon = VellutoIcons.Users,
@@ -207,7 +225,7 @@ private fun GuestList(
         }
     }
     if (picking) {
-        GroupPeoplePicker(available, GUEST_LIMIT - guests.size, onDismiss = { picking = false }) { chosen ->
+        GroupPeoplePicker(available, GroupSetupState.GUEST_LIMIT - guests.size, onDismiss = { picking = false }) { chosen ->
             picking = false
             onChange(guests + chosen.map { GroupGuest(it.defaultAlias(), it.id, it.gender) })
         }
@@ -277,7 +295,8 @@ private fun GuestEditor(
         confirmButton = {
             VellutoButton(
                 text = stringResource(R.string.group_confirm),
-                onClick = { onSave(GroupGuest(name.trim(), person?.id, person?.gender)) },
+                // A rematch guest keeps their seat when only the name or the link changes.
+                onClick = { onSave(GroupGuest(name.trim(), person?.id, person?.gender, guest?.pid)) },
                 style = VellutoButtonStyle.Soft,
                 enabled = name.isNotBlank(),
             )

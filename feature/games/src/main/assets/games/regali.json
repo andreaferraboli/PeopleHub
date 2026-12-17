@@ -749,6 +749,153 @@
       "emoji": "🎼",
       "title": "Un concerto con le colonne sonore dei tuoi film preferiti",
       "spicy": false
+    },
+    {
+      "id": "rg-145",
+      "category": "Piccante",
+      "emoji": "🧴",
+      "title": "Un olio da massaggio che si scalda al tocco",
+      "spicy": true
+    },
+    {
+      "id": "rg-146",
+      "category": "Piccante",
+      "emoji": "🎟️",
+      "title": "Due biglietti per uno spettacolo di burlesque",
+      "spicy": true
+    },
+    {
+      "id": "rg-147",
+      "category": "Piccante",
+      "emoji": "🍫",
+      "title": "Una cena afrodisiaca preparata a casa",
+      "spicy": true
+    },
+    {
+      "id": "rg-148",
+      "category": "Piccante",
+      "emoji": "🍓",
+      "title": "Fragole e cioccolato fuso da gustare a letto",
+      "spicy": true
+    },
+    {
+      "id": "rg-149",
+      "category": "Piccante",
+      "emoji": "🎭",
+      "title": "Una maschera veneziana per una serata misteriosa",
+      "spicy": true
+    },
+    {
+      "id": "rg-150",
+      "category": "Piccante",
+      "emoji": "🛁",
+      "title": "Un bagno caldo pieno di petali e bollicine",
+      "spicy": true
+    },
+    {
+      "id": "rg-151",
+      "category": "Piccante",
+      "emoji": "👘",
+      "title": "Una vestaglia di seta",
+      "spicy": true
+    },
+    {
+      "id": "rg-152",
+      "category": "Piccante",
+      "emoji": "📸",
+      "title": "Un servizio fotografico boudoir con un fotografo professionista",
+      "spicy": true
+    },
+    {
+      "id": "rg-153",
+      "category": "Piccante",
+      "emoji": "💃",
+      "title": "Un corso di tango per due",
+      "spicy": true
+    },
+    {
+      "id": "rg-154",
+      "category": "Piccante",
+      "emoji": "🔥",
+      "title": "Un weekend in una baita isolata con il camino",
+      "spicy": true
+    },
+    {
+      "id": "rg-155",
+      "category": "Piccante",
+      "emoji": "💌",
+      "title": "Buoni scritti a mano con desideri da esaudire",
+      "spicy": true
+    },
+    {
+      "id": "rg-156",
+      "category": "Piccante",
+      "emoji": "🎲",
+      "title": "Dadi dell’amore con azioni e luoghi",
+      "spicy": true
+    },
+    {
+      "id": "rg-157",
+      "category": "Piccante",
+      "emoji": "🎧",
+      "title": "Una playlist sensuale fatta apposta per te",
+      "spicy": true
+    },
+    {
+      "id": "rg-158",
+      "category": "Piccante",
+      "emoji": "🎀",
+      "title": "Una benda di seta per gli occhi",
+      "spicy": true
+    },
+    {
+      "id": "rg-159",
+      "category": "Piccante",
+      "emoji": "🦪",
+      "title": "Una cena a base di ostriche e champagne",
+      "spicy": true
+    },
+    {
+      "id": "rg-160",
+      "category": "Piccante",
+      "emoji": "🌌",
+      "title": "Una notte in una bolla trasparente sotto le stelle",
+      "spicy": true
+    },
+    {
+      "id": "rg-161",
+      "category": "Piccante",
+      "emoji": "👙",
+      "title": "Un costume da bagno audace",
+      "spicy": true
+    },
+    {
+      "id": "rg-162",
+      "category": "Piccante",
+      "emoji": "🌸",
+      "title": "Un profumo dalle note sensuali",
+      "spicy": true
+    },
+    {
+      "id": "rg-163",
+      "category": "Piccante",
+      "emoji": "🚗",
+      "title": "Una fuga a sorpresa di una notte, con la valigia già pronta",
+      "spicy": true
+    },
+    {
+      "id": "rg-164",
+      "category": "Piccante",
+      "emoji": "📖",
+      "title": "Un Kamasutra illustrato in edizione elegante",
+      "spicy": true
+    },
+    {
+      "id": "rg-165",
+      "category": "Piccante",
+      "emoji": "🧺",
+      "title": "Un picnic al tramonto in un posto appartato",
+      "spicy": true
     }
   ]
 }

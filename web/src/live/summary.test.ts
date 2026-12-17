@@ -24,7 +24,7 @@ describe('server round summaries', () => {
         expect(summary.guesses.host).toEqual({ value: '2,1', at, elapsedMs: 3000, outcome: 'close' })
         expect(summary.guesses.host.at).toBe(at)
         expect(summary.scores).toEqual({
-            host: { total: 700, delta: 700, streak: 0 },
+            host: { total: 500, delta: 500, streak: 0 },
             p01: { total: 250, delta: 250, streak: 0 },
             p02: { total: 0, delta: 0, streak: 0 },
         })
@@ -32,7 +32,7 @@ describe('server round summaries', () => {
         expect(toScores(summary).p02.outcome).toBeNull()
     })
 
-    it('clamps both bounds of the scoring window and preserves streaks on skipped rounds', () => {
+    it('clamps early guesses to zero, keeps late ones unbounded and preserves streaks on skipped rounds', () => {
         const first = summarize(
             cards[0],
             ids,
@@ -42,13 +42,16 @@ describe('server round summaries', () => {
             { host: input('0,1') },
             {
                 p01: input('0,1', Timestamp.fromMillis(start.toMillis() - 20)),
-                p02: input('0,1', Timestamp.fromMillis(start.toMillis() + 16000)),
+                p02: input('0,1', Timestamp.fromMillis(start.toMillis() + 3_600_000)),
             },
         )
         expect(first.guesses.p01.elapsedMs).toBe(0)
-        expect(first.guesses.p02.elapsedMs).toBe(15000)
+        expect(first.guesses.p02.elapsedMs).toBe(3_600_000)
+        // No speed bonus: an hour-late exact guess scores like an instant one.
+        expect(first.scores.p02).toEqual(first.scores.p01)
+        expect(first.scores.p01).toEqual({ total: 1000, streak: 1, delta: 1000 })
         const skipped = summarize(cards[1], ids, first, null, null, {}, {})
-        expect(skipped.scores.p01).toEqual({ total: 1500, streak: 1, delta: 0 })
+        expect(skipped.scores.p01).toEqual({ total: 1000, streak: 1, delta: 0 })
         expect(toRound(cards[1], skipped).star).toBe('')
     })
 

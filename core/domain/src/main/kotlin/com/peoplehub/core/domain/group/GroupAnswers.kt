@@ -22,7 +22,7 @@ object GroupAnswers {
         cards: List<GroupCard>,
     ): Set<String> {
         require(result.game == game && game in GroupSetup.games)
-        require(itemIds.size in 1..30 && round in 1..itemIds.size)
+        require(itemIds.size in 1..GroupSetup.ROUND_LIMIT && round in 1..itemIds.size)
         require(itemIds.distinct().size == itemIds.size)
         require(cards.all { it.game == game })
         val byId = cards.associateBy { it.id }

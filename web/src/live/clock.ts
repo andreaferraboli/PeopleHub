@@ -1,15 +1,6 @@
 import type { Timestamp } from 'firebase/firestore'
-import type { GameDoc } from './types'
 
-export const duration = {
-    answer: 20000,
-    guess: 15000,
-    reveal: 6000,
-    leaderboard: 5000,
-    lobby: 0,
-    ended: 0,
-}
-
+/** Server time estimate. Only the 24 h expireAt limits a game: phases have no duration. */
 export class ServerClock {
     private offset = Date.now() - performance.now()
     private best = Infinity
@@ -27,12 +18,5 @@ export class ServerClock {
 
     now() {
         return performance.now() + this.offset
-    }
-
-    elapsed(g: GameDoc) {
-        const start = g.phaseStartedAt.toMillis()
-        const limit = duration[g.phase]
-        const deadline = Math.min(start + limit, g.expireAt.toMillis())
-        return Math.max(0, Math.min(limit, limit - (deadline - this.now())))
     }
 }

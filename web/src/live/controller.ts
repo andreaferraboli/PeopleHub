@@ -11,10 +11,12 @@ import {
 import { deck, shuffle, type Card } from '@/game/decks'
 import { rotate } from '@/game/rules'
 import type { Player } from '@/game/view'
+import { same } from '@/lib/utils'
 import { finalResult, summarize } from './summary'
 import type { GameDoc, Input, Summary } from './types'
 
-type Command = 'start' | 'next' | 'skip' | 'finish'
+/** 'auto' advances answer/guess only when every expected input exists in the transaction. */
+export type Command = 'start' | 'next' | 'skip' | 'finish' | 'auto'
 
 /** Retries, duplicate taps and a second WebView must never advance a later step. */
 async function current(tx: Transaction, root: DocumentReference, expected: GameDoc) {
@@ -45,7 +47,7 @@ export async function advance(
     history: Summary[],
     command: Command,
 ): Promise<boolean> {
-    const deckCards = await deck(expected.game, 'it', expected.spicy)
+    const deckCards = await deck(expected.game, 'it', expected.spicy, expected.spicyOnly ?? false)
     return runTransaction(root.firestore, async (tx) => {
         const g = await current(tx, root, expected)
         if (!g || g.phase === 'ended' || (g.phase === 'lobby') !== (command === 'start')) return false
@@ -55,6 +57,7 @@ export async function advance(
                 ...changes,
                 phase,
                 phaseStartedAt: serverTimestamp(),
+                voted: [],
                 ...(ending && !g.endRequested ? { endRequested: true } : {}),
             })
             return true
@@ -78,7 +81,8 @@ export async function advance(
                 const votes = await Promise.all(
                     ids.map((id) => tx.get(doc(root, 'rounds', String(g.round), 'answers', id))),
                 )
-                if (command === 'next') {
+                if (command === 'auto' && !votes.every((s) => s.exists())) return false
+                if (command === 'next' || command === 'auto') {
                     const eligible = votes.filter((s) => s.exists()).map((s) => s.id)
                     const protagonistId = rotate(
                         ids,
@@ -89,8 +93,16 @@ export async function advance(
                 }
                 return transition('reveal')
             }
-            case 'guess':
+            case 'guess': {
+                const ids = roster.map((p) => p.id).filter((id) => id !== g.protagonistId)
+                // Read every expected guess, missing ones too: a vote in flight forces a retry,
+                // so the reveal never freezes the round before a confirmed vote is in.
+                const votes = await Promise.all(
+                    ids.sort().map((id) => tx.get(doc(root, 'rounds', String(g.round), 'guesses', id))),
+                )
+                if (command === 'auto' && !votes.every((s) => s.exists())) return false
                 return transition('reveal', { guessStartedAt: g.phaseStartedAt })
+            }
             case 'reveal':
             case 'leaderboard': {
                 if (history.length !== g.round) return false
@@ -111,6 +123,25 @@ export async function advance(
     })
 }
 
+/**
+ * Publish who already voted in the current answer/guess, never the values. Touches only `voted`
+ * and only while round, phase and phaseStartedAt are unchanged. Resolves false when nothing changed.
+ */
+export async function recordVoted(
+    root: DocumentReference,
+    expected: GameDoc,
+    voted: string[],
+): Promise<boolean> {
+    const sorted = [...voted].sort()
+    return runTransaction(root.firestore, async (tx) => {
+        const g = await current(tx, root, expected)
+        if (!g || (g.phase !== 'answer' && g.phase !== 'guess')) return false
+        if (same(Array.isArray(g.voted) ? g.voted : [], sorted)) return false
+        tx.update(root, { voted: sorted })
+        return true
+    })
+}
+
 async function inputs(round: DocumentReference, kind: 'answers' | 'guesses') {
     const snapshot = await getDocsFromServer(collection(round, kind))
     return Object.fromEntries(snapshot.docs.map((d) => [d.id, d.data() as Input]))
@@ -123,7 +154,7 @@ export async function publish(
     roster: Player[],
     history: Summary[],
 ): Promise<void> {
-    const deckCards = await deck(expected.game, 'it', expected.spicy)
+    const deckCards = await deck(expected.game, 'it', expected.spicy, expected.spicyOnly ?? false)
     // Even a server query can include a local overlay for a late host vote awaiting rejection.
     await waitForPendingWrites(root.firestore)
     return runTransaction(root.firestore, async (tx) => {

@@ -19,6 +19,7 @@ const firestoreMocks = vi.hoisted(() => ({
 const controllerMocks = vi.hoisted(() => ({
     advance: vi.fn(),
     publish: vi.fn(),
+    recordVoted: vi.fn(),
 }))
 
 vi.mock('firebase/firestore', async (importOriginal) => {
@@ -37,6 +38,7 @@ vi.mock('firebase/firestore', async (importOriginal) => {
 vi.mock('./controller', () => ({
     advance: controllerMocks.advance,
     publish: controllerMocks.publish,
+    recordVoted: controllerMocks.recordVoted,
 }))
 
 import { failure, isTransient, resolveGame, Unavailable } from './lobby'
@@ -251,7 +253,7 @@ describe('Session transient retries, reveal gating, and offline submit', () => {
         stop()
     })
 
-    it('retries publish() on transient error in reveal and never calls advance() before summary arrives', async () => {
+    it('retries publish() on transient error in reveal and advances only on the host Avanti after the summary', async () => {
         const listeners = new Map<
             string,
             { next: (snap: unknown) => void; error: (err: unknown) => void }
@@ -271,19 +273,22 @@ describe('Session transient retries, reveal gating, and offline submit', () => {
         controllerMocks.advance.mockResolvedValue(true)
 
         const errors: string[] = []
+        let latestView: GameView | null = null
         const session = new Session({
             root: makeRoot(),
             code: 'AB23XY',
             lang: 'it',
             uid: 'ctrl-1',
             bridge: makeBridge(),
-            render: () => {},
+            render: (v) => {
+                latestView = v
+            },
             error: (issue) => errors.push(issue),
             backoff: (attempt) => 100 * 2 ** attempt,
         })
         const stop = session.start()
 
-        // Enter reveal whose 6s timer has ALREADY expired, before summary exists.
+        // Enter a reveal started long ago, before summary exists.
         const expiredReveal = makeGameDoc({
             phase: 'reveal',
             round: 1,
@@ -299,7 +304,7 @@ describe('Session transient retries, reveal gating, and offline submit', () => {
         expect(controllerMocks.advance).toHaveBeenCalledTimes(0)
         expect(errors).toEqual([])
 
-        // Several 150ms ticks pass while summary is still absent -> advance MUST NOT be called.
+        // Time passes while summary is still absent -> advance MUST NOT be called.
         await vi.advanceTimersByTimeAsync(450)
         expect(controllerMocks.publish).toHaveBeenCalledTimes(2)
         expect(controllerMocks.advance).toHaveBeenCalledTimes(0)
@@ -316,9 +321,16 @@ describe('Session transient retries, reveal gating, and offline submit', () => {
                 p01: { delta: 0, total: 0, streak: 0 },
             },
         }
+        listeners.get('groupGames/game-1')!.next(makeDocSnap(expiredReveal))
         listeners.get('groupGames/game-1/rounds/1')!.next(makeDocSnap(summary, true))
+        // No phase duration: the reveal stays until the host presses Avanti.
+        await vi.advanceTimersByTimeAsync(120_000)
+        expect(controllerMocks.advance).toHaveBeenCalledTimes(0)
+        expect((latestView as GameView | null)?.phase).toBe('reveal')
+        session.send({ type: 'next' }, latestView!)
         await vi.advanceTimersByTimeAsync(0)
         expect(controllerMocks.advance).toHaveBeenCalledTimes(1)
+        expect(controllerMocks.advance.mock.calls[0][4]).toBe('next')
         expect(errors).toEqual([])
 
         stop()
@@ -431,5 +443,191 @@ describe('Session transient retries, reveal gating, and offline submit', () => {
         expect(errors).toEqual([])
 
         stop()
+    })
+})
+
+describe('Session voting without timers, voted mirror and rematch', () => {
+    type Listener = { next: (snap: unknown) => void; error: (err: unknown) => void }
+    let listeners: Map<string, Listener>
+    const rootPath = 'groupGames/game-1'
+    const inputsSnap = (ids: string[]) => ({
+        metadata: confirmedMeta,
+        docs: ids.map((id) => ({ id, data: () => ({ value: 'a', at: Timestamp.now() }) })),
+    })
+
+    beforeEach(() => {
+        vi.useFakeTimers()
+        vi.clearAllMocks()
+        listeners = new Map()
+        firestoreMocks.onSnapshot.mockImplementation((ref, _opts, next, error) => {
+            listeners.set((ref as { path: string }).path, { next, error })
+            return vi.fn()
+        })
+        firestoreMocks.getDocFromServer.mockImplementation(async (ref: { path: string }) => {
+            if (ref.path.endsWith('/lobby/claims'))
+                return makeDocSnap({ byUid: { u1: 'p01', u2: 'p02' } })
+            if (ref.path.endsWith('/players/p01')) return makeDocSnap({ name: 'Ali', uid: 'u1' })
+            if (ref.path.endsWith('/players/p02')) return makeDocSnap({ name: 'Bea', uid: 'u2' })
+            return makeDocSnap(undefined, false)
+        })
+        controllerMocks.advance.mockResolvedValue(true)
+        controllerMocks.recordVoted.mockResolvedValue(true)
+    })
+
+    afterEach(() => {
+        vi.useRealTimers()
+    })
+
+    function open(uid: string, bridge?: Bridge) {
+        const state = { view: null as GameView | null, errors: [] as string[] }
+        const session = new Session({
+            root: makeRoot(),
+            code: 'AB23XY',
+            lang: 'it',
+            uid,
+            bridge,
+            render: (v) => {
+                state.view = v
+            },
+            error: (issue) => state.errors.push(issue),
+        })
+        const stop = session.start()
+        return { session, stop, state }
+    }
+
+    it('mirrors confirmed inputs into G.voted and advances answer only when everyone answered', async () => {
+        const { stop, state } = open('ctrl-1', makeBridge())
+        const game = makeGameDoc({ phase: 'answer', round: 1 })
+        listeners.get(rootPath)!.next(makeDocSnap(game))
+        await vi.waitFor(() => expect(listeners.has(`${rootPath}/rounds/1/answers`)).toBe(true))
+        const answers = listeners.get(`${rootPath}/rounds/1/answers`)!
+
+        answers.next(inputsSnap(['p02', 'host']))
+        expect(state.view!.voted).toEqual(['host', 'p02'])
+        expect(controllerMocks.recordVoted).toHaveBeenCalledTimes(1)
+        expect(controllerMocks.recordVoted.mock.calls[0][2]).toEqual(['host', 'p02'])
+        await vi.advanceTimersByTimeAsync(0)
+        // The same set is not written twice.
+        answers.next(inputsSnap(['p02', 'host']))
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.recordVoted).toHaveBeenCalledTimes(1)
+        // A minute later nothing advanced by time.
+        await vi.advanceTimersByTimeAsync(60_000)
+        expect(controllerMocks.advance).not.toHaveBeenCalled()
+
+        answers.next(inputsSnap(['p02', 'host', 'p01']))
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.advance).toHaveBeenCalledTimes(1)
+        expect(controllerMocks.advance.mock.calls[0][4]).toBe('auto')
+        expect(state.errors).toEqual([])
+        stop()
+    })
+
+    it('advances guess when everyone but the protagonist guessed', async () => {
+        const { stop, state } = open('ctrl-1', makeBridge())
+        listeners
+            .get(rootPath)!
+            .next(makeDocSnap(makeGameDoc({ phase: 'guess', round: 1, protagonistId: 'p01' })))
+        await vi.waitFor(() => expect(listeners.has(`${rootPath}/rounds/1/guesses`)).toBe(true))
+        const guesses = listeners.get(`${rootPath}/rounds/1/guesses`)!
+        guesses.next(inputsSnap(['host']))
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.advance).not.toHaveBeenCalled()
+        expect(state.view!.voted).toEqual(['host'])
+        guesses.next(inputsSnap(['host', 'p02']))
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.advance).toHaveBeenCalledTimes(1)
+        expect(controllerMocks.advance.mock.calls[0][4]).toBe('auto')
+        stop()
+    })
+
+    it('shows guests who voted from G.voted, never the values, and their own vote at once', async () => {
+        const { session, stop, state } = open('u1')
+        const game = makeGameDoc({ phase: 'answer', round: 1 })
+        listeners.get(rootPath)!.next(makeDocSnap(game))
+        await vi.waitFor(() => expect(listeners.has(`${rootPath}/rounds/1/answers/p01`)).toBe(true))
+        listeners.get(`${rootPath}/rounds/1/answers/p01`)!.next(makeDocSnap(undefined, false))
+        expect(state.view!.voted).toEqual([])
+
+        // Same step, only voted changed: the step is not recreated, the view updates.
+        const subscriptions = firestoreMocks.onSnapshot.mock.calls.length
+        listeners.get(rootPath)!.next(makeDocSnap({ ...game, voted: ['p02', 'host', 'ghost'] }))
+        expect(state.view!.voted).toEqual(['host', 'p02'])
+        expect(state.view!.round.answers).toEqual({})
+        expect(firestoreMocks.onSnapshot.mock.calls.length).toBe(subscriptions)
+
+        firestoreMocks.setDoc.mockResolvedValueOnce(undefined)
+        firestoreMocks.getDocFromServer.mockResolvedValueOnce(
+            makeDocSnap({ value: 'b', at: Timestamp.now() }, true),
+        )
+        session.send({ type: 'vote', phase: 'answer', index: 0, code: 'b' }, state.view!)
+        await vi.advanceTimersByTimeAsync(0)
+        expect(state.view!.voted).toEqual(['host', 'p01', 'p02'])
+        expect(controllerMocks.recordVoted).not.toHaveBeenCalled()
+        expect(controllerMocks.advance).not.toHaveBeenCalled()
+        stop()
+    })
+
+    async function finale(uid: string, bridge?: Bridge) {
+        const { deck } = await import('@/game/decks')
+        const { finalResult, summarize } = await import('./summary')
+        const game = makeGameDoc({ phase: 'ended', round: 3 })
+        const all = await deck('questo_quello', 'it')
+        const cards = game.itemIds.map((id) => all.find((c) => c.id === id)!)
+        const roster = [
+            { id: 'host', name: 'Andrea' },
+            { id: 'p01', name: 'Ali' },
+            { id: 'p02', name: 'Bea' },
+        ]
+        const ids = roster.map((p) => p.id)
+        const history: ReturnType<typeof summarize>[] = []
+        for (const card of cards)
+            history.push(summarize(card, ids, history.at(-1), null, null, {}, {}))
+        const final = { ...finalResult(roster, history, cards), endedAt: game.phaseStartedAt }
+        firestoreMocks.getDocFromServer.mockImplementation(async (ref: { path: string }) => {
+            if (ref.path.endsWith('/lobby/claims'))
+                return makeDocSnap({ byUid: { u1: 'p01', u2: 'p02' } })
+            if (ref.path.endsWith('/players/p01')) return makeDocSnap({ name: 'Ali', uid: 'u1' })
+            if (ref.path.endsWith('/players/p02')) return makeDocSnap({ name: 'Bea', uid: 'u2' })
+            if (ref.path.endsWith('/results/final')) return makeDocSnap(final)
+            return makeDocSnap(undefined, false)
+        })
+        const opened = open(uid, bridge)
+        listeners.get(rootPath)!.next(makeDocSnap(game))
+        await vi.waitFor(() => expect(opened.state.view?.phase).toBe('podium'))
+        return { ...opened, game }
+    }
+
+    it('lets guests follow G.next after ended and ignores the room disappearing', async () => {
+        const { stop, state, game, session } = await finale('u1')
+        expect(state.view!.next).toBeUndefined()
+        expect(state.view!.canRematch).toBeUndefined()
+        const root = listeners.get(rootPath)!
+        // Invalid announcements are ignored.
+        root.next(makeDocSnap({ ...game, next: { gameId: 'x', code: 'bad' } }))
+        root.next(makeDocSnap({ ...game, next: { gameId: 7, code: 'CD34ZW' } }))
+        expect(state.view!.next).toBeUndefined()
+        session.send({ type: 'next' }, state.view!)
+        expect(state.view!.phase).toBe('wrapped')
+        root.next(makeDocSnap({ ...game, next: { gameId: 'new-game', code: 'CD34ZW' } }))
+        expect(state.view!.next).toBe('CD34ZW')
+        expect(state.view!.phase).toBe('wrapped')
+        // Cleanup and errors after ended never drop the stories.
+        root.next(makeDocSnap(undefined, false))
+        root.error({ code: 'permission-denied' })
+        await vi.advanceTimersByTimeAsync(10_000)
+        expect(state.errors).toEqual([])
+        expect(state.view!.next).toBe('CD34ZW')
+        stop()
+    })
+
+    it('offers the rematch to the regia only when the bridge exposes it', async () => {
+        const plain = await finale('ctrl-1', makeBridge())
+        expect(plain.state.view!.canRematch).toBe(false)
+        plain.stop()
+        const withRematch = await finale('ctrl-1', { ...makeBridge(), rematch: vi.fn() })
+        expect(withRematch.state.view!.canRematch).toBe(true)
+        expect(withRematch.state.view!.next).toBeUndefined()
+        withRematch.stop()
     })
 })

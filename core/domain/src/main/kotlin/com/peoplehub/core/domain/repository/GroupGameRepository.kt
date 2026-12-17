@@ -36,4 +36,19 @@ interface GroupGameRepository {
 
     /** Records completion durably and schedules physical deletion outside the UI lifetime. */
     suspend fun finish(session: GroupSession)
+
+    /**
+     * Publishes [next] as the rematch of the ended game [previous] (`G.next`, owner only, once) and
+     * records the time on the private link: cleanup of [previous] waits at least three minutes after it.
+     */
+    suspend fun linkNext(previous: GroupSession, next: GroupSession)
+
+    /**
+     * Pauses [session]'s cleanup while a rematch of it is being set up, for at most 15 minutes. The
+     * pause is also written on the private link (best effort), so it survives a restart.
+     */
+    fun holdCleanup(session: GroupSession)
+
+    /** Ends a pause (cleanup still honours its grace periods). Unknown sessions are ignored. */
+    fun releaseCleanup(session: GroupSession)
 }

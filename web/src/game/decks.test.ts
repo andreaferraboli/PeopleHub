@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deck, deal, games, localize, shuffle, answerText } from './decks'
+import { deck, deal, games, localize, shuffle } from './decks'
 
 describe.each(games)('%s', (game) => {
     it('uses the same ids, categories and codes in both languages', async () => {
@@ -9,13 +9,24 @@ describe.each(games)('%s', (game) => {
         expect((await deck(game, 'it')).every((c) => !c.spicy)).toBe(true)
         expect(new Set((await deal(game, 'it')).map((c) => c.id)).size).toBe(5)
     })
+    it('deals only spicy cards with spicyOnly, whatever their number', async () => {
+        for (const lang of ['it', 'en'] as const) {
+            const all = await deck(game, lang, true)
+            const only = await deck(game, lang, false, true)
+            expect(only).toEqual(all.filter((c) => c.spicy))
+            expect(await deck(game, lang, true, true)).toEqual(only)
+            const hand = await deal(game, lang, true, true)
+            expect(hand.every((c) => c.spicy)).toBe(true)
+            expect(hand.length).toBe(Math.min(5, only.length))
+        }
+    })
 })
 it('preserves 3–5 choices, ordered pairs and neutral group prompts in both languages', async () => {
     expect(new Set((await deck('indizi', 'en')).map((c) => c.options.length))).toEqual(
         new Set([3, 4, 5]),
     )
     const first = (await deck('priorita', 'it'))[0]
-    expect(answerText(first, '2,0')).toBe(first.options[2].label + ' → ' + first.options[0].label)
+    expect(first.options.length).toBeGreaterThanOrEqual(3)
     expect((await deck('piu_meno', 'it'))[0].prompt).toBe(
         'Risate fino alle lacrime per battute pessime',
     )

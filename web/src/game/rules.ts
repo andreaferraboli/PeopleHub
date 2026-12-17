@@ -6,7 +6,6 @@ export type Round = {
     star: string
     answers: Partial<Record<string, Vote>>
     guesses: Partial<Record<string, Vote>>
-    limitMs: number
 }
 export type Score = {
     points: number
@@ -75,11 +74,11 @@ function weight(outcome: Score['outcome']) {
     return outcome === 'match' ? 1 : outcome === 'close' ? 0.5 : 0
 }
 
-const guessMs = 15000
+// No time limit: ms only feeds the fastest award.
 function attempt(round: Round, id: string) {
     const vote = round.guesses[id]
     if (!vote || !valid(round.game, vote.answer)) return
-    if (vote.ms >= 0 && vote.ms <= guessMs) return vote
+    if (vote.ms >= 0) return vote
 }
 
 /** A missing star answer voids the turn. Only exact guesses extend a streak. */
@@ -111,9 +110,8 @@ export function scoreRound(
         const w = weight(score.outcome)
         sum += w
         score.streak = score.outcome === 'match' ? score.streak + 1 : 0
-        const speed = guess ? Math.floor((500 * (guessMs - guess.ms)) / guessMs) : 0
         const bonus = 100 * Math.min(5, Math.max(0, score.streak - 1))
-        score.delta = Math.floor(w * (1000 + speed)) + bonus
+        score.delta = Math.floor(w * 1000) + bonus
         score.points += score.delta
     }
     const star = result[round.star]

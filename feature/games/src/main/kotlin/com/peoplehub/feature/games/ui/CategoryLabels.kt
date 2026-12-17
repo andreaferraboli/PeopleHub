@@ -52,6 +52,8 @@ internal object CategoryLabels {
             "Coppia · Cura" to R.string.games_cat_duet_care,
             "Coppia · Quotidiano" to R.string.games_cat_duet_daily,
             "Coppia · Progetti" to R.string.games_cat_duet_plans,
+            "Indizi · Piccante" to R.string.games_cat_clue_spicy,
+            "Coppia · Piccante" to R.string.games_cat_duet_spicy,
         )
 
     /** The string resource that names [category], or `null` when it has none. */

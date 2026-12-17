@@ -750,6 +750,399 @@
         "Giochi di gruppo",
         "Colazione tutti insieme"
       ]
+    },
+    {
+      "id": "pr-120",
+      "category": "Coppia · Piccante",
+      "prompt": "Una serata romantica perfetta: cosa conta di più?",
+      "subject": "Serata romantica",
+      "options": [
+        "Cena a lume di candela",
+        "Musica giusta",
+        "Vestirsi eleganti",
+        "Finale a sorpresa"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-121",
+      "category": "Coppia · Piccante",
+      "prompt": "Cosa ti attrae di più in una persona?",
+      "subject": "Attrazione",
+      "options": [
+        "Lo sguardo",
+        "L’ironia",
+        "L’intelligenza",
+        "La sicurezza",
+        "La gentilezza"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-122",
+      "category": "Coppia · Piccante",
+      "prompt": "Cosa serve per accendere l’atmosfera?",
+      "subject": "Accendere l’atmosfera",
+      "options": [
+        "Luci soffuse",
+        "Un buon vino",
+        "Musica lenta",
+        "Un profumo nell’aria"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-123",
+      "category": "Coppia · Piccante",
+      "prompt": "In un bacio cosa conta di più?",
+      "subject": "Il bacio perfetto",
+      "options": [
+        "La lentezza",
+        "La passione",
+        "Il momento giusto",
+        "Le mani"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-124",
+      "category": "Coppia · Piccante",
+      "prompt": "Fuga d’amore per un weekend: cosa non può mancare?",
+      "subject": "Fuga d’amore",
+      "options": [
+        "Camera con vista",
+        "Vasca idromassaggio",
+        "Colazione in camera",
+        "Nessun programma"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-125",
+      "category": "Coppia · Piccante",
+      "prompt": "Quali gesti ti fanno sentire più desiderabile?",
+      "subject": "Sentirsi desiderabili",
+      "options": [
+        "Complimenti",
+        "Sguardi",
+        "Messaggi a sorpresa",
+        "Contatto fisico"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-126",
+      "category": "Coppia · Piccante",
+      "prompt": "Primo appuntamento: cosa ti fa dire «ci rivediamo»?",
+      "subject": "Dopo il primo appuntamento",
+      "options": [
+        "Abbiamo riso tanto",
+        "C’era chimica",
+        "Abbiamo parlato per ore",
+        "È stata una sorpresa"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-127",
+      "category": "Coppia · Piccante",
+      "prompt": "Cosa rende un messaggio davvero intrigante?",
+      "subject": "Messaggio intrigante",
+      "options": [
+        "Un doppio senso",
+        "Un complimento",
+        "Un invito",
+        "Un’emoji ben piazzata"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-128",
+      "category": "Coppia · Piccante",
+      "prompt": "Gelosia: cosa ti dà più fastidio?",
+      "subject": "Gelosia",
+      "options": [
+        "Like alle foto di altri",
+        "Chat segrete",
+        "Sguardi a una festa",
+        "Racconti sull’ex"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-129",
+      "category": "Coppia · Piccante",
+      "prompt": "Una notte speciale: in che ordine?",
+      "subject": "Notte speciale",
+      "options": [
+        "Cena fuori",
+        "Ballare",
+        "Passeggiata di notte",
+        "Tornare a casa presto"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-130",
+      "category": "Coppia · Piccante",
+      "prompt": "Cosa ti fa perdere la testa per qualcuno?",
+      "subject": "Perdere la testa",
+      "options": [
+        "La voce",
+        "Le mani",
+        "Il profumo",
+        "Il modo in cui mi guarda"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-131",
+      "category": "Coppia · Piccante",
+      "prompt": "La mattina dopo una notte insieme: cosa vuoi?",
+      "subject": "Mattina dopo",
+      "options": [
+        "Restare abbracciati",
+        "Colazione già pronta",
+        "Dormire ancora",
+        "Ricominciare da capo"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-132",
+      "category": "Coppia · Piccante",
+      "prompt": "Cosa rende sexy una persona appena conosciuta?",
+      "subject": "Prima impressione",
+      "options": [
+        "Come si veste",
+        "Come parla",
+        "Come ride",
+        "Come si muove"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-133",
+      "category": "Coppia · Piccante",
+      "prompt": "Flirt: cosa funziona meglio con te?",
+      "subject": "Flirt",
+      "options": [
+        "L’ironia",
+        "Complimenti diretti",
+        "Gli sguardi",
+        "Un contatto leggero"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-134",
+      "category": "Coppia · Piccante",
+      "prompt": "Regali piccanti: quali preferiresti?",
+      "subject": "Regali piccanti",
+      "options": [
+        "Intimo elegante",
+        "Olio da massaggio",
+        "Notte in hotel",
+        "Gioco per coppie"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-135",
+      "category": "Coppia · Piccante",
+      "prompt": "Cosa rovina subito l’atmosfera?",
+      "subject": "Atmosfera rovinata",
+      "options": [
+        "Il telefono che squilla",
+        "Parlare di lavoro",
+        "Luce troppo forte",
+        "La fretta"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-136",
+      "category": "Coppia · Piccante",
+      "prompt": "Coppia ideale: cosa conta di più?",
+      "subject": "Coppia ideale",
+      "options": [
+        "Complicità",
+        "Passione",
+        "Fiducia",
+        "Divertimento",
+        "Libertà"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-137",
+      "category": "Coppia · Piccante",
+      "prompt": "Dove preferisci i baci?",
+      "subject": "Baci preferiti",
+      "options": [
+        "Sulle labbra",
+        "Sul collo",
+        "Sulla fronte",
+        "Sulle mani"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-138",
+      "category": "Coppia · Piccante",
+      "prompt": "Viaggi in due: quali faresti per primi?",
+      "subject": "Viaggio in due",
+      "options": [
+        "Spiaggia deserta",
+        "Capitale europea",
+        "Baita con camino",
+        "Crociera"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-139",
+      "category": "Coppia · Piccante",
+      "prompt": "Serata a casa in due: cosa ti piace di più?",
+      "subject": "Serata in casa",
+      "options": [
+        "Film sul divano",
+        "Cucinare insieme",
+        "Un massaggio",
+        "Un gioco di carte piccante"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-140",
+      "category": "Coppia · Piccante",
+      "prompt": "Fare pace: quale modo ti convince di più?",
+      "subject": "Fare pace",
+      "options": [
+        "Un abbraccio",
+        "Un bacio",
+        "Parlarne",
+        "Sotto le coperte"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-141",
+      "category": "Coppia · Piccante",
+      "prompt": "Corteggiamento: cosa apprezzi di più?",
+      "subject": "Corteggiamento",
+      "options": [
+        "Fiori",
+        "Inviti a cena",
+        "Messaggi costanti",
+        "Gesti inaspettati"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-142",
+      "category": "Coppia · Piccante",
+      "prompt": "Cosa rende indimenticabile un primo bacio?",
+      "subject": "Primo bacio",
+      "options": [
+        "Il posto",
+        "Il momento",
+        "L’attesa",
+        "La sorpresa"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-143",
+      "category": "Coppia · Piccante",
+      "prompt": "Look da appuntamento: su cosa punti?",
+      "subject": "Look da appuntamento",
+      "options": [
+        "Il profumo",
+        "Le scarpe",
+        "I capelli",
+        "L’intimo che nessuno vede"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-144",
+      "category": "Coppia · Piccante",
+      "prompt": "Cosa vorresti di più in una relazione?",
+      "subject": "Desideri in una relazione",
+      "options": [
+        "Più passione",
+        "Più tenerezza",
+        "Più sorprese",
+        "Più tempo da soli"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-145",
+      "category": "Coppia · Piccante",
+      "prompt": "Quali sensi contano di più nell’attrazione?",
+      "subject": "Sensi e attrazione",
+      "options": [
+        "Vista",
+        "Olfatto",
+        "Tatto",
+        "Udito",
+        "Gusto"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-146",
+      "category": "Coppia · Piccante",
+      "prompt": "A una festa c’è chi ti piace. Cosa fai prima?",
+      "subject": "Alla festa",
+      "options": [
+        "Incrociare lo sguardo",
+        "Offrire da bere",
+        "Trascinare in pista",
+        "Sparire in terrazza a parlare"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-147",
+      "category": "Coppia · Piccante",
+      "prompt": "Messaggi maliziosi: quando funzionano meglio?",
+      "subject": "Messaggi maliziosi",
+      "options": [
+        "Di mattina presto",
+        "In pausa pranzo",
+        "Poco prima di vedersi",
+        "A notte fonda"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-148",
+      "category": "Coppia · Piccante",
+      "prompt": "San Valentino: cosa conta di più?",
+      "subject": "San Valentino",
+      "options": [
+        "Una cena speciale",
+        "Un regalo",
+        "Un biglietto scritto a mano",
+        "Una notte fuori casa"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-149",
+      "category": "Coppia · Piccante",
+      "prompt": "Gli ingredienti di una relazione bollente?",
+      "subject": "Relazione bollente",
+      "options": [
+        "Sorprese",
+        "Desiderio",
+        "Gioco",
+        "Complicità"
+      ],
+      "spicy": true
     }
   ]
 }

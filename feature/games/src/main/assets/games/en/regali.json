@@ -749,6 +749,153 @@
       "emoji": "🎼",
       "title": "A concert featuring music from your favorite movies",
       "spicy": false
+    },
+    {
+      "id": "rg-145",
+      "category": "Piccante",
+      "emoji": "🧴",
+      "title": "A massage oil that warms up on contact",
+      "spicy": true
+    },
+    {
+      "id": "rg-146",
+      "category": "Piccante",
+      "emoji": "🎟️",
+      "title": "Two tickets to a burlesque show",
+      "spicy": true
+    },
+    {
+      "id": "rg-147",
+      "category": "Piccante",
+      "emoji": "🍫",
+      "title": "An aphrodisiac dinner cooked at home",
+      "spicy": true
+    },
+    {
+      "id": "rg-148",
+      "category": "Piccante",
+      "emoji": "🍓",
+      "title": "Strawberries and melted chocolate to enjoy in bed",
+      "spicy": true
+    },
+    {
+      "id": "rg-149",
+      "category": "Piccante",
+      "emoji": "🎭",
+      "title": "A Venetian mask for a mysterious evening",
+      "spicy": true
+    },
+    {
+      "id": "rg-150",
+      "category": "Piccante",
+      "emoji": "🛁",
+      "title": "A hot bath full of petals and bubbles",
+      "spicy": true
+    },
+    {
+      "id": "rg-151",
+      "category": "Piccante",
+      "emoji": "👘",
+      "title": "A silk robe",
+      "spicy": true
+    },
+    {
+      "id": "rg-152",
+      "category": "Piccante",
+      "emoji": "📸",
+      "title": "A boudoir photo shoot with a professional photographer",
+      "spicy": true
+    },
+    {
+      "id": "rg-153",
+      "category": "Piccante",
+      "emoji": "💃",
+      "title": "Tango lessons for two",
+      "spicy": true
+    },
+    {
+      "id": "rg-154",
+      "category": "Piccante",
+      "emoji": "🔥",
+      "title": "A weekend in a secluded cabin with a fireplace",
+      "spicy": true
+    },
+    {
+      "id": "rg-155",
+      "category": "Piccante",
+      "emoji": "💌",
+      "title": "Handwritten coupons for wishes to be granted",
+      "spicy": true
+    },
+    {
+      "id": "rg-156",
+      "category": "Piccante",
+      "emoji": "🎲",
+      "title": "Love dice with actions and places",
+      "spicy": true
+    },
+    {
+      "id": "rg-157",
+      "category": "Piccante",
+      "emoji": "🎧",
+      "title": "A sultry playlist made just for you",
+      "spicy": true
+    },
+    {
+      "id": "rg-158",
+      "category": "Piccante",
+      "emoji": "🎀",
+      "title": "A silk blindfold",
+      "spicy": true
+    },
+    {
+      "id": "rg-159",
+      "category": "Piccante",
+      "emoji": "🦪",
+      "title": "An oysters and champagne dinner",
+      "spicy": true
+    },
+    {
+      "id": "rg-160",
+      "category": "Piccante",
+      "emoji": "🌌",
+      "title": "A night in a clear bubble under the stars",
+      "spicy": true
+    },
+    {
+      "id": "rg-161",
+      "category": "Piccante",
+      "emoji": "👙",
+      "title": "A daring swimsuit",
+      "spicy": true
+    },
+    {
+      "id": "rg-162",
+      "category": "Piccante",
+      "emoji": "🌸",
+      "title": "A perfume with sensual notes",
+      "spicy": true
+    },
+    {
+      "id": "rg-163",
+      "category": "Piccante",
+      "emoji": "🚗",
+      "title": "A surprise one-night getaway, bag already packed",
+      "spicy": true
+    },
+    {
+      "id": "rg-164",
+      "category": "Piccante",
+      "emoji": "📖",
+      "title": "An elegant illustrated Kama Sutra",
+      "spicy": true
+    },
+    {
+      "id": "rg-165",
+      "category": "Piccante",
+      "emoji": "🧺",
+      "title": "A sunset picnic in a secluded spot",
+      "spicy": true
     }
   ]
 }

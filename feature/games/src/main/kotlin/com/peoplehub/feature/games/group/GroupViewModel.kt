@@ -12,11 +12,13 @@ import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.repository.AuthRepository
 import com.peoplehub.core.domain.repository.GroupGameRepository
 import com.peoplehub.core.domain.usecase.CreateGroupGameUseCase
+import com.peoplehub.core.domain.usecase.CreateGroupRematchUseCase
 import com.peoplehub.core.domain.usecase.GetPeopleUseCase
 import com.peoplehub.core.domain.usecase.GroupDecision
 import com.peoplehub.core.domain.usecase.GroupReview
 import com.peoplehub.core.domain.usecase.ImportGroupGameUseCase
 import com.peoplehub.core.domain.usecase.PendingLinkedGuestException
+import com.peoplehub.core.domain.usecase.PrepareGroupRematchUseCase
 import com.peoplehub.core.domain.usecase.ReadGroupResultUseCase
 import com.peoplehub.core.ui.state.UiState
 import com.peoplehub.feature.games.deck.DeckSource
@@ -35,9 +37,21 @@ import javax.inject.Inject
 import com.peoplehub.core.domain.group.GroupSetup as GroupSetupState
 
 internal sealed interface GroupStep {
-    data class Setup(val draft: GroupSetupState, val people: List<Person>, val maxRounds: Int) : GroupStep
+    /** [spicyCount] is the number of spicy cards in the chosen deck; [rematch] marks a "play again" setup. */
+    data class Setup(
+        val draft: GroupSetupState,
+        val people: List<Person>,
+        val maxRounds: Int,
+        val spicyCount: Int = 0,
+        val rematch: Boolean = false,
+    ) : GroupStep
 
-    data class Lobby(val session: GroupSession, val guests: List<LobbyGuest>) : GroupStep
+    /** [unannounced]: a rematch whose guests could not be told to move over, so the host reads them the code. */
+    data class Lobby(
+        val session: GroupSession,
+        val guests: List<LobbyGuest>,
+        val unannounced: Boolean = false,
+    ) : GroupStep
 
     data class Host(
         val session: GroupSession,
@@ -48,7 +62,13 @@ internal sealed interface GroupStep {
     data class Recap(val review: GroupReview, val people: List<Person>, val importing: Boolean = false) : GroupStep
 }
 
-/** One owner session. Only the server can move play to import, and only closing the stories leaves the WebView. */
+/**
+ * One owner session. Only the server can move play to import, and only closing the stories (or asking
+ * for a rematch) leaves the WebView. A rematch imports the finished game first, then reopens the setup
+ * with the same group on the same seats and opens the usual lobby. Only the game a rematch starts from
+ * has its cleanup paused, until the new game is published on it (or for at most 15 minutes).
+ */
+@Suppress("TooManyFunctions") // One entry point per native step and bridge call.
 @HiltViewModel
 internal class GroupViewModel
     @Inject
@@ -58,6 +78,8 @@ internal class GroupViewModel
         private val createGame: CreateGroupGameUseCase,
         private val readResult: ReadGroupResultUseCase,
         private val importGame: ImportGroupGameUseCase,
+        private val prepareRematch: PrepareGroupRematchUseCase,
+        private val createRematch: CreateGroupRematchUseCase,
         private val getPeople: GetPeopleUseCase,
         private val decks: DeckSource,
         private val clock: Clock,
@@ -75,6 +97,15 @@ internal class GroupViewModel
         private var prepared: GroupReview? = null
         private var pendingBindUid: String? = null
 
+        /** Set once a rematch is asked for and until its import is complete. */
+        private var rematchPending = false
+
+        /** The finished game the current setup is a rematch of. */
+        private var rematchOf: GroupSession? = null
+
+        /** The finished game whose cleanup waits for the rematch being set up. */
+        private var held: GroupSession? = null
+
         init {
             retry()
         }
@@ -83,6 +114,9 @@ internal class GroupViewModel
             expiry?.cancel()
             val warned = (current.value as? UiState.Error)?.message == EXPIRED
             prepared = null
+            rematchPending = false
+            rematchOf = null
+            holdCleanup(null)
             transition {
                 val recovery = games.recover()
                 val session = recovery.session
@@ -102,16 +136,28 @@ internal class GroupViewModel
 
         fun edit(value: GroupSetupState) {
             val setup = step as? GroupStep.Setup ?: return
-            val updated = buildSetup(value, setup.people, cards.getValue(value.game))
+            val updated = buildSetup(value, setup.people, cards.getValue(value.game)).copy(rematch = setup.rematch)
             draft = updated.draft
             current.value = UiState.Success(updated)
         }
 
         fun create() {
-            if (step is GroupStep.Setup) transition { resume(createGame(draft, cards.getValue(draft.game))) }
+            if (step !is GroupStep.Setup) return
+            val previous = rematchOf
+            transition {
+                if (previous == null) {
+                    resume(createGame(draft, cards.getValue(draft.game)))
+                } else {
+                    // The use case releases the old game's cleanup once the announcement has an outcome.
+                    val rematch = createRematch(previous, draft, cards.getValue(draft.game))
+                    rematchOf = null
+                    holdCleanup(null)
+                    resume(rematch.session, unannounced = !rematch.announced)
+                }
+            }
         }
 
-        private suspend fun resume(session: GroupSession) {
+        private suspend fun resume(session: GroupSession, unannounced: Boolean = false) {
             expiry =
                 viewModelScope.launch {
                     delay((session.expireAt - clock.millis()).coerceAtLeast(1L))
@@ -123,11 +169,11 @@ internal class GroupViewModel
                 }
             when (games.stage(session).first()) {
                 GroupStage.LOBBY -> {
-                    current.value = UiState.Success(GroupStep.Lobby(session, emptyList()))
+                    current.value = UiState.Success(GroupStep.Lobby(session, emptyList(), unannounced))
                     observer =
                         guarded {
                             games.guests(session).collect { guests ->
-                                current.value = UiState.Success(GroupStep.Lobby(session, guests))
+                                current.value = UiState.Success(GroupStep.Lobby(session, guests, unannounced))
                             }
                         }
                 }
@@ -253,7 +299,42 @@ internal class GroupViewModel
             }
         }
 
+        /**
+         * "Play again with this group": from the web finale ([session] is the hosted game) it leaves the
+         * WebView like close; from the native recap it continues the import first if guests are pending.
+         */
+        fun rematch(session: GroupSession? = null) {
+            if (session != null) {
+                if (hostedSession != session) return
+                rematchPending = true
+                close(session)
+                return
+            }
+            val recap = step as? GroupStep.Recap ?: return
+            rematchPending = true
+            holdCleanup(recap.review.session)
+            if (recap.review.remaining.isEmpty()) {
+                transition { openRematch(recap.review) }
+            } else {
+                current.value = UiState.Success(recap.copy(importing = true))
+            }
+        }
+
+        private suspend fun openRematch(review: GroupReview) {
+            rematchPending = false
+            for (game in GroupSetupState.games) if (game !in cards) cards[game] = decks.groupCards(game)
+            val people = getPeople(PeopleFilter(includeBirthdayOnly = false)).first()
+            val prefilled = prepareRematch(review, people.mapTo(mutableSetOf()) { it.id })
+            rematchOf = review.session
+            val setup = buildSetup(prefilled, people, cards.getValue(prefilled.game)).copy(rematch = true)
+            draft = setup.draft
+            current.value = UiState.Success(setup)
+        }
+
         private suspend fun recap(session: GroupSession) {
+            // The import may finish (and schedule cleanup) right away: a rematch asked from the web
+            // finale still needs the old game. Any other finished game is cleaned as usual.
+            if (rematchPending) holdCleanup(session)
             val review = prepared ?: readResult(session, decks::groupCards)
             prepared = null
             save(review, null)
@@ -261,12 +342,18 @@ internal class GroupViewModel
 
         fun continueImport(importing: Boolean = true) {
             val recap = step as? GroupStep.Recap ?: return
+            if (!importing) {
+                // Leaving the import also gives up the rematch that was waiting for it.
+                rematchPending = false
+                holdCleanup(null)
+            }
             current.value =
                 when {
                     !importing -> UiState.Success(recap.copy(importing = false))
                     recap.review.remaining.isEmpty() -> UiState.Empty
                     else -> UiState.Success(recap.copy(importing = true))
                 }
+            if (current.value is UiState.Empty) holdCleanup(null)
         }
 
         fun decide(decision: GroupDecision) {
@@ -295,7 +382,23 @@ internal class GroupViewModel
                     .values
                     .toSet()
             val available = people.filter { !it.birthdayOnly && it.id !in activeIds }
-            current.value = UiState.Success(GroupStep.Recap(saved, available, decision != null && saved.remaining.isNotEmpty()))
+            if (rematchPending && saved.remaining.isEmpty()) {
+                openRematch(saved)
+                return
+            }
+            val importing = (decision != null || rematchPending) && saved.remaining.isNotEmpty()
+            current.value = UiState.Success(GroupStep.Recap(saved, available, importing))
+        }
+
+        /** Holds [session]'s cleanup (null: none), releasing the one held before. */
+        private fun holdCleanup(session: GroupSession?) {
+            held?.takeIf { it != session }?.let(games::releaseCleanup)
+            held = session
+            session?.let(games::holdCleanup)
+        }
+
+        override fun onCleared() {
+            holdCleanup(null)
         }
 
         private fun fail(reason: String = ERROR) {
@@ -335,12 +438,18 @@ internal class GroupViewModel
         }
     }
 
+/**
+ * Keeps the spicy options consistent (spicy-only implies spicy and needs spicy cards in the deck) and
+ * clamps the rounds to the cards those options admit.
+ */
 private fun buildSetup(
     value: GroupSetupState,
     people: List<Person>,
     deck: List<GroupCard>,
 ): GroupStep.Setup {
-    val limit = deck.count { value.spicy || !it.spicy }.coerceAtMost(30)
-    val clamped = value.copy(roundCount = value.roundCount.coerceIn(1, limit.coerceAtLeast(1)))
-    return GroupStep.Setup(clamped, people, limit)
+    val spicyCount = deck.count { it.spicy }
+    val options = if (value.spicyOnly && (!value.spicy || spicyCount == 0)) value.copy(spicyOnly = false) else value
+    val limit = deck.count(options::admits).coerceAtMost(GroupSetupState.ROUND_LIMIT)
+    val clamped = options.copy(roundCount = options.roundCount.coerceIn(1, limit.coerceAtLeast(1)))
+    return GroupStep.Setup(clamped, people, limit, spicyCount)
 }

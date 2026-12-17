@@ -1885,6 +1885,240 @@
         "emoji": "🥡"
       },
       "spicy": false
+    },
+    {
+      "id": "qq-212",
+      "category": "Piccante",
+      "a": {
+        "label": "Kiss on the first date",
+        "emoji": "💋"
+      },
+      "b": {
+        "label": "Wait for the second",
+        "emoji": "⏳"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-213",
+      "category": "Piccante",
+      "a": {
+        "label": "Flirting in person",
+        "emoji": "🍸"
+      },
+      "b": {
+        "label": "Flirting over text",
+        "emoji": "💬"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-214",
+      "category": "Piccante",
+      "a": {
+        "label": "Make the first move",
+        "emoji": "🏃"
+      },
+      "b": {
+        "label": "Be the one pursued",
+        "emoji": "🌹"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-215",
+      "category": "Piccante",
+      "a": {
+        "label": "A little jealousy",
+        "emoji": "😤"
+      },
+      "b": {
+        "label": "Zero jealousy",
+        "emoji": "😌"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-216",
+      "category": "Piccante",
+      "a": {
+        "label": "A night of passion",
+        "emoji": "🔥"
+      },
+      "b": {
+        "label": "A morning of cuddles",
+        "emoji": "☀️"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-217",
+      "category": "Piccante",
+      "a": {
+        "label": "Slow dance, cheek to cheek",
+        "emoji": "💃"
+      },
+      "b": {
+        "label": "Wild dancing on the floor",
+        "emoji": "🪩"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-218",
+      "category": "Piccante",
+      "a": {
+        "label": "An intense stare",
+        "emoji": "👀"
+      },
+      "b": {
+        "label": "A cheeky smile",
+        "emoji": "😏"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-219",
+      "category": "Piccante",
+      "a": {
+        "label": "Undressing slowly",
+        "emoji": "🐢"
+      },
+      "b": {
+        "label": "Clothes flying everywhere",
+        "emoji": "🌪️"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-220",
+      "category": "Piccante",
+      "a": {
+        "label": "A surprise romantic getaway",
+        "emoji": "🧳"
+      },
+      "b": {
+        "label": "A weekend locked in at home",
+        "emoji": "🔒"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-221",
+      "category": "Piccante",
+      "a": {
+        "label": "Nibbles on the neck",
+        "emoji": "🧛"
+      },
+      "b": {
+        "label": "Kisses down the back",
+        "emoji": "💫"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-222",
+      "category": "Piccante",
+      "a": {
+        "label": "Footsie under the table",
+        "emoji": "🦶"
+      },
+      "b": {
+        "label": "A cheeky little note",
+        "emoji": "💌"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-223",
+      "category": "Piccante",
+      "a": {
+        "label": "Staying friends with an ex",
+        "emoji": "🤝"
+      },
+      "b": {
+        "label": "Cutting all ties",
+        "emoji": "✂️"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-224",
+      "category": "Piccante",
+      "a": {
+        "label": "Making up with words",
+        "emoji": "🗣️"
+      },
+      "b": {
+        "label": "Making up under the covers",
+        "emoji": "🛌"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-225",
+      "category": "Piccante",
+      "a": {
+        "label": "A late-night video call",
+        "emoji": "📞"
+      },
+      "b": {
+        "label": "A whispered voice note",
+        "emoji": "🎙️"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-226",
+      "category": "Piccante",
+      "a": {
+        "label": "In front of the mirror",
+        "emoji": "🪞"
+      },
+      "b": {
+        "label": "By candlelight",
+        "emoji": "🕯️"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-227",
+      "category": "Piccante",
+      "a": {
+        "label": "Silk sheets",
+        "emoji": "✨"
+      },
+      "b": {
+        "label": "Flannel sheets",
+        "emoji": "🧣"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-228",
+      "category": "Piccante",
+      "a": {
+        "label": "Holding hands",
+        "emoji": "🫱"
+      },
+      "b": {
+        "label": "A hug from behind",
+        "emoji": "🫂"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-229",
+      "category": "Piccante",
+      "a": {
+        "label": "A bold perfume",
+        "emoji": "🌹"
+      },
+      "b": {
+        "label": "That fresh, clean smell",
+        "emoji": "🧼"
+      },
+      "spicy": true
     }
   ]
 }

@@ -80,7 +80,17 @@ function LiveApp({ lang, path }: { lang: Language; path: string }) {
                 uid,
                 bridge,
                 render: (next) => {
-                    if (!cancelled) setView(next)
+                    if (cancelled) return
+                    // On the results screen a guest moves to the rematch at once; during the
+                    // stories the UI shows a banner that sends 'join' instead.
+                    if (!bridge && next?.phase === 'podium' && next.next && validCode(next.next)) {
+                        history.replaceState(null, '', '/g/' + next.next)
+                        setView(null)
+                        setIssue(null)
+                        setCode(next.next)
+                        return
+                    }
+                    setView(next)
                 },
                 error: (reason) => {
                     if (!cancelled) {
@@ -126,14 +136,27 @@ function LiveApp({ lang, path }: { lang: Language; path: string }) {
         window.scrollTo(0, 0)
     }, [lang, activeScreen, activeView?.index, activeView?.story])
 
+    const open = (raw: string) => {
+        const next = raw.trim().toUpperCase()
+        if (!validCode(next)) return
+        history.replaceState(null, '', '/g/' + next)
+        setView(null)
+        setIssue(null)
+        setCode(next)
+    }
+
     const send = (action: Action) => {
         if (action.type === 'code') {
-            const next = action.code.trim().toUpperCase()
-            if (!validCode(next)) return
-            history.replaceState(null, '', '/g/' + next)
-            setView(null)
-            setIssue(null)
-            setCode(next)
+            open(action.code)
+            return
+        }
+        // Finale only: the regia asks Android for a rematch, a guest enters the announced one.
+        if (action.type === 'rematch') {
+            if (view?.canRematch) bridge?.rematch?.(gameIdRef.current ?? '')
+            return
+        }
+        if (action.type === 'join') {
+            if (!bridge && view?.next) open(view.next)
             return
         }
         if (action.type === 'close') {

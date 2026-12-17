@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Group play: rematch with the same group -->
+    <string name="group_rematch">Play again with this group</string>
+    <string name="group_rematch_title">Play again</string>
+    <string name="group_rematch_hint">Same group as before, each on their old seat: whoever is still on the last game moves to the new one automatically.</string>
+    <string name="group_rematch_unannounced">The last game could not tell the guests about this one. Read them the code: %1$s</string>
+</resources>

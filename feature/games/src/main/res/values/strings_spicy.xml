@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Setup: the three spicy choices -->
+    <string name="games_spicy_mode_off">No spicy</string>
+    <string name="games_spicy_mode_included">Spicy too</string>
+    <string name="games_spicy_mode_only">Only spicy</string>
+    <string name="games_spicy_only">Only spicy cards</string>
+    <string name="games_spicy_only_none">This game has no spicy cards</string>
+    <plurals name="games_spicy_only_available">
+        <item quantity="one">Only %1$d spicy card available: the game is that long</item>
+        <item quantity="other">Only %1$d spicy cards available: the game is that long</item>
+    </plurals>
+</resources>

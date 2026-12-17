@@ -8,6 +8,7 @@ import com.peoplehub.core.domain.group.GroupGuest
 import com.peoplehub.core.domain.group.GroupSetup
 import com.peoplehub.core.domain.model.Gender
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 class GroupDocumentsTest {
@@ -28,7 +29,33 @@ class GroupDocumentsTest {
         assertEquals(setup.copy(guests = emptyList()).publicFields("owner", "AB23XY", expiry), fields)
         assertEquals("lobby", fields["phase"])
         assertEquals(false, fields["spicy"])
+        assertFalse("spicyOnly" in fields)
         assertEquals(true, fields["openJoin"])
+    }
+
+    @Test
+    fun `spicy only is written only when true, so rules without the field still accept the game`() {
+        val expiry = Timestamp(86_400L, 0)
+        assertEquals(true, setup.copy(spicy = true, spicyOnly = true).publicFields("owner", "AB23XY", expiry)["spicyOnly"])
+        assertFalse("spicyOnly" in setup.copy(spicyOnly = true).publicFields("owner", "AB23XY", expiry))
+        assertFalse("spicyOnly" in setup.copy(spicy = true).publicFields("owner", "AB23XY", expiry))
+    }
+
+    @Test
+    fun `rematch guests keep their pinned seats, new guests fill the gaps and nothing reaches the public root`() {
+        val rematch =
+            setup.copy(
+                guests =
+                    listOf(
+                        GroupGuest("Ada", "person-1", Gender.FEMALE, pid = "p04"),
+                        GroupGuest("Lollo"),
+                        GroupGuest("Bea", "person-3", pid = "p01"),
+                    ),
+            )
+        assertEquals(listOf("p04", "p02", "p01"), rematch.seatIds())
+        assertEquals(mapOf("p04" to "person-1", "p01" to "person-3"), rematch.reservations().fields()["personIds"])
+        val expiry = Timestamp(86_400L, 0)
+        assertEquals(setup.publicFields("owner", "AB23XY", expiry), rematch.publicFields("owner", "AB23XY", expiry))
     }
 
     @Test

@@ -40,6 +40,10 @@
     --color-row: #1f1c19;
     --color-line: rgb(255 255 255 / 8%);
     --color-track: rgb(255 255 255 / 14%);
+    /* Reveal outcomes: AA on ink, surface and glass, always paired with an icon. */
+    --color-good: #63d297;
+    --color-near: #ffa24c;
+    --color-bad: #ff7a70;
     --radius-tile: 14px;
     --radius-inner: 20px;
     --radius-card: 26px;

@@ -24,6 +24,7 @@ import com.peoplehub.feature.games.engine.RecapAnswer
 import com.peoplehub.feature.games.engine.RecapPrompt
 import com.peoplehub.feature.games.navigation.GamePlayRoute
 import com.peoplehub.feature.games.questoquello.QuestoQuelloViewModel
+import com.peoplehub.feature.games.ui.SpicyMode
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -131,12 +132,16 @@ class RitualViewModelTest {
         Dispatchers.resetMain()
     }
 
-    /** @param english plays a translation of the deck ("En" before every label), the app being in English. */
+    /**
+     * @param english plays a translation of the deck ("En" before every label), the app being in English.
+     * @param spicyCount how many of the deck's last cards are spicy.
+     */
     private fun TestScope.viewModel(
         deckSize: Int,
         english: Boolean = false,
+        spicyCount: Int = 0,
     ): QuestoQuelloViewModel {
-        val deck = QuestoQuelloDeck(pairs = (1..deckSize).map(::pair))
+        val deck = QuestoQuelloDeck(pairs = (1..deckSize).map { pair(it).copy(spicy = it > deckSize - spicyCount) })
         val played =
             if (!english) {
                 deck
@@ -198,6 +203,33 @@ class RitualViewModelTest {
 
             vm.setReplayPlayed(true)
             assertEquals(5, vm.setup().available)
+        }
+
+    @Test
+    fun `only spicy deals the spicy cards alone, as many as there are`() =
+        runTest(dispatcher) {
+            val vm = viewModel(deckSize = 20, spicyCount = 4)
+            assertEquals(SpicyMode.OFF, vm.setup().spicyMode)
+            assertEquals(4, vm.setup().spicyTotal)
+            assertEquals(10, vm.setup().available)
+
+            vm.setSpicy(SpicyMode.ONLY)
+            assertEquals(SpicyMode.ONLY, vm.setup().spicyMode)
+            assertEquals(4, vm.setup().available)
+            vm.start()
+            assertEquals(4, vm.data().cards.size)
+            assertTrue(vm.data().cards.all { it.spicy })
+        }
+
+    @Test
+    fun `a deck without spicy cards cannot play only spicy`() =
+        runTest(dispatcher) {
+            val vm = viewModel(deckSize = 12)
+            assertEquals(0, vm.setup().spicyTotal)
+
+            vm.setSpicy(SpicyMode.ONLY)
+            assertEquals(SpicyMode.INCLUDED, vm.setup().spicyMode)
+            assertEquals(10, vm.setup().available)
         }
 
     @Test

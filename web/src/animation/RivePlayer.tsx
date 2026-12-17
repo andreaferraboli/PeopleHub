@@ -15,8 +15,6 @@ type Binding = {
 
 function binding(scene: Scene): Binding {
     switch (scene.name) {
-        case 'TimerRing':
-            return { number: 'progress', value: scene.progress, boolean: 'urgent', flag: scene.urgent }
         case 'Countdown':
             return { number: 'value', value: scene.value, trigger: 'tick' }
         case 'Podium':

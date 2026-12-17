@@ -12,8 +12,13 @@ const roster = [
     { id: 'e', name: 'Nico' },
 ] as const
 const ids = roster.map((p) => String(p.id))
-const limitMs = 15000
+// Long enough for every bot to vote. No phase has a time limit.
+const allVoted = 10000
+// Partial votes for direct screen entry: some bots voted, someone is still missing.
+const someVoted = 4000
 export const demoCode = 'VEL7TX'
+const rematchCode = 'VEL8TX'
+const finale: Phase[] = ['podium', 'wrapped', 'awards']
 
 function newRound(v: Pick<GameView, 'cards' | 'index' | 'history'>): Round {
     const { game, category } = v.cards[v.index]
@@ -26,7 +31,6 @@ function newRound(v: Pick<GameView, 'cards' | 'index' | 'history'>): Round {
         )!,
         answers: {},
         guesses: {},
-        limitMs,
     }
 }
 
@@ -43,6 +47,7 @@ function initialWithCards(lang: Language, cards: Card[], code = ''): GameView {
         me: 'c',
         host: 'a',
         elapsed: 0,
+        voted: [],
         round: newRound(start),
         scores: {},
         previous: {},
@@ -59,7 +64,31 @@ export async function initial(
     return initialWithCards(lang, await deal(game, lang, spicy), code)
 }
 function move(v: GameView, phase: Phase): GameView {
-    return { ...v, phase, elapsed: 0, firstPick: undefined }
+    const canRematch = finale.includes(phase) && v.me === v.host ? true : undefined
+    return { ...v, phase, elapsed: 0, voted: [], firstPick: undefined, canRematch }
+}
+/** Same function as the live session: pids that voted in the current phase, never the values. */
+function votedOf(v: GameView): string[] {
+    if (v.phase !== 'answer' && v.phase !== 'guess') return []
+    return Object.keys(v.round[v.phase === 'answer' ? 'answers' : 'guesses']).sort()
+}
+/** Rematch with the same group: back to a full lobby, same hand, fresh scores. */
+function rematch(v: GameView): GameView {
+    const start = { cards: v.cards, index: 0, history: [] }
+    return move(
+        {
+            ...v,
+            ...start,
+            joined: ids,
+            round: newRound(start),
+            scores: {},
+            previous: {},
+            story: 0,
+            recap: undefined,
+            next: undefined,
+        },
+        'lobby',
+    )
 }
 function enter(v: GameView, me: string) {
     const p = v.players.find((p) => p.id === me)!
@@ -143,10 +172,17 @@ function tick(v: GameView, ms: number, simulateMe = false): GameView {
         }
         case 'countdown':
             return elapsed >= 3750 ? advance(updated) : updated
+        // Only the host's Avanti moves on. A demo guest sees Andrea press it after a few seconds.
         case 'reveal':
             return auto && elapsed >= 7500 ? advance(updated) : v
         case 'ranking':
             return auto && elapsed >= 4500 ? advance(updated) : v
+        case 'podium':
+        case 'wrapped':
+        case 'awards':
+            // A demo guest receives Andrea's rematch a few seconds into the finale.
+            if (!auto || v.next) return v
+            return elapsed >= 6000 ? { ...updated, next: rematchCode } : updated
         case 'answer':
         case 'guess': {
             const guess = v.phase === 'guess'
@@ -158,9 +194,10 @@ function tick(v: GameView, ms: number, simulateMe = false): GameView {
                 if (elapsed >= vote.ms) votes[id] = vote
             })
             const state = { ...updated, round: { ...v.round, [key]: votes } }
-            return elapsed >= v.round.limitMs || Object.keys(votes).length === ids.length - Number(guess)
+            // No time limit: the phase ends when everyone who must vote has voted.
+            return Object.keys(votes).length === ids.length - Number(guess)
                 ? advance(state)
-                : state
+                : { ...state, voted: votedOf(state) }
         }
         default:
             return v
@@ -222,6 +259,10 @@ export function reduce(v: GameView, action: Action): GameView {
             const votes = { ...v.round[key], [v.me]: { answer, ms: v.elapsed } }
             return tick({ ...v, firstPick: undefined, round: { ...v.round, [key]: votes } }, 0)
         }
+        case 'rematch':
+            return host && finale.includes(v.phase) ? rematch(v) : v
+        case 'join':
+            return !host && v.next ? rematch({ ...v, code: v.next }) : v
         case 'start':
             return host && v.phase === 'lobby' && v.joined.length === ids.length ? advance(v) : v
         case 'skip':
@@ -273,16 +314,19 @@ export async function preview(
               ? 3
               : 0
     for (let i = 0; i < completed; i++) {
-        v = tick(tick(v, limitMs, true), limitMs, true)
+        v = tick(tick(v, allVoted, true), allVoted, true)
         if (i === completed - 1 && ['wrapped', 'awards', 'podium'].includes(screen))
             return move(v, screen as Phase)
         v = nextCard(v)
     }
-    if (screen === 'answer') return v
+    // Voting screens show a partial `voted`: some ticks, someone still missing.
+    if (screen === 'answer') return tick(v, someVoted)
     if (screen === 'waiting') return tick(v, 5000, true)
-    v = tick(v, limitMs, true)
-    if (screen === 'guess' || screen === 'protagonist') return v
+    v = tick(v, allVoted, true)
+    if (screen === 'guess' || screen === 'protagonist') return tick(v, someVoted)
     if (screen === 'waitingGuess') return tick(v, 4000, true)
-    v = tick(v, limitMs, true)
+    // The host forces Avanti with someone missing: the reveal mixes outcomes and a non-voter.
+    v = tick(v, someVoted, true)
+    if (v.phase === 'guess') v = advance(v)
     return screen === 'ranking' ? move(v, 'ranking') : v
 }

@@ -183,14 +183,6 @@
         transform: scale(0.96);
     }
 }
-.dial-pulse {
-    animation: urgent 0.7s ease-in-out infinite;
-}
-@keyframes urgent {
-    50% {
-        opacity: 0.52;
-    }
-}
 .spot-sweep {
     transform-origin: 50% 0;
     animation: sweep 1.6s ease-in-out;

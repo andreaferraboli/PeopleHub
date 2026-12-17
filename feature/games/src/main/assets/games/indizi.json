@@ -751,6 +751,397 @@
         "A casa per una spaghettata",
         "Al primo fast food aperto"
       ]
+    },
+    {
+      "id": "in-125",
+      "category": "Indizi · Piccante",
+      "prompt": "Al primo appuntamento, cosa ti conquista subito?",
+      "subject": "Primo appuntamento",
+      "options": [
+        "Il sorriso",
+        "Lo sguardo",
+        "Il modo di parlare",
+        "Il profumo"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-126",
+      "category": "Indizi · Piccante",
+      "prompt": "Come fai capire a qualcuno che ti piace?",
+      "subject": "Far capire che piace",
+      "options": [
+        "Con lunghi sguardi",
+        "Con qualche battuta",
+        "Mandando il primo messaggio",
+        "Dicendolo apertamente"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-127",
+      "category": "Indizi · Piccante",
+      "prompt": "Qual è la tua arma di seduzione?",
+      "subject": "Arma di seduzione",
+      "options": [
+        "L’ironia",
+        "Lo sguardo",
+        "La voce",
+        "La sicurezza"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-128",
+      "category": "Indizi · Piccante",
+      "prompt": "Dove ti piacerebbe ricevere un bacio a sorpresa?",
+      "subject": "Bacio a sorpresa",
+      "options": [
+        "Sotto la pioggia",
+        "In ascensore",
+        "Davanti a tutti",
+        "Al buio, al cinema"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-129",
+      "category": "Indizi · Piccante",
+      "prompt": "A mezzanotte ti scrive l’ex: «Ciao, come stai?». Cosa fai?",
+      "subject": "Messaggio dell’ex",
+      "options": [
+        "Ignoro",
+        "Rispondo il giorno dopo",
+        "Rispondo subito",
+        "Lo faccio leggere agli amici"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-130",
+      "category": "Indizi · Piccante",
+      "prompt": "Qual è il tuo punto debole in fatto di attrazione?",
+      "subject": "Punto debole",
+      "options": [
+        "Le mani",
+        "La voce",
+        "Il sorriso",
+        "Gli occhi",
+        "Il profumo"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-131",
+      "category": "Indizi · Piccante",
+      "prompt": "Che tipo di gelosia ti somiglia?",
+      "subject": "Gelosia",
+      "options": [
+        "Zero, mi fido",
+        "Un pizzico, ma lo nascondo",
+        "Controllo i like",
+        "Lo dico subito"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-132",
+      "category": "Indizi · Piccante",
+      "prompt": "Dopo quanti appuntamenti è giusto il primo bacio?",
+      "subject": "Tempi del primo bacio",
+      "options": [
+        "Al primo",
+        "Al secondo",
+        "Al terzo",
+        "Quando capita"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-133",
+      "category": "Indizi · Piccante",
+      "prompt": "Qual è il tuo look per sedurre?",
+      "subject": "Look per sedurre",
+      "options": [
+        "Total black",
+        "Camicia sbottonata il giusto",
+        "Qualcosa di rosso",
+        "Tuta e tanta sicurezza"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-134",
+      "category": "Indizi · Piccante",
+      "prompt": "Cosa trovi irresistibile in una persona?",
+      "subject": "Irresistibile",
+      "options": [
+        "Che mi fa ridere",
+        "Che sa ballare",
+        "Che cucina per me",
+        "Che prende l’iniziativa"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-135",
+      "category": "Indizi · Piccante",
+      "prompt": "Il messaggio più audace che hai mai mandato era…",
+      "subject": "Messaggio audace",
+      "options": [
+        "Una dichiarazione d’amore",
+        "Un invito a salire",
+        "Un vocale sussurrato",
+        "Mai mandato niente di audace"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-136",
+      "category": "Indizi · Piccante",
+      "prompt": "Dove ti immagini una notte indimenticabile?",
+      "subject": "Notte indimenticabile",
+      "options": [
+        "In un hotel di lusso",
+        "In tenda sotto le stelle",
+        "In una baita in montagna",
+        "A casa mia, con le luci soffuse"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-137",
+      "category": "Indizi · Piccante",
+      "prompt": "Cosa ti fa perdere la testa durante un bacio?",
+      "subject": "Durante un bacio",
+      "options": [
+        "Le mani tra i capelli",
+        "Un morso leggero",
+        "Un abbraccio stretto",
+        "Un sussurro"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-138",
+      "category": "Indizi · Piccante",
+      "prompt": "Qual è la colonna sonora perfetta per una serata bollente?",
+      "subject": "Colonna sonora bollente",
+      "options": [
+        "Qualcosa di jazz",
+        "R&B anni 2000",
+        "Reggaeton",
+        "Una ballata italiana"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-139",
+      "category": "Indizi · Piccante",
+      "prompt": "Ti piace qualcuno della compagnia. Cosa fai?",
+      "subject": "Cotta nel gruppo",
+      "options": [
+        "Lo tengo per me",
+        "Lo confido a una persona fidata",
+        "Ci provo con discrezione",
+        "Ci provo davanti a tutti"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-140",
+      "category": "Indizi · Piccante",
+      "prompt": "Dove hai dato il bacio più memorabile?",
+      "subject": "Bacio memorabile",
+      "options": [
+        "In viaggio",
+        "A una festa",
+        "In macchina",
+        "Sotto casa"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-141",
+      "category": "Indizi · Piccante",
+      "prompt": "Che tipo di flirt ti viene meglio?",
+      "subject": "Stile di flirt",
+      "options": [
+        "Ironico",
+        "Romantico",
+        "Sfacciato",
+        "Misterioso"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-142",
+      "category": "Indizi · Piccante",
+      "prompt": "Ballo lento con chi ti piace: dove metti le mani?",
+      "subject": "Ballo lento",
+      "options": [
+        "Sui fianchi",
+        "Dietro il collo",
+        "Intrecciate alle sue",
+        "Non so proprio dove metterle"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-143",
+      "category": "Indizi · Piccante",
+      "prompt": "Cosa ti fa arrossire più facilmente?",
+      "subject": "Arrossire",
+      "options": [
+        "Un complimento davanti a tutti",
+        "Uno sguardo insistente",
+        "Una battuta maliziosa",
+        "Un bacio inaspettato"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-144",
+      "category": "Indizi · Piccante",
+      "prompt": "Qual è il momento più sexy della giornata?",
+      "subject": "Ora più sexy",
+      "options": [
+        "Appena svegli",
+        "Dopo cena",
+        "A notte fonda",
+        "Un pomeriggio libero"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-145",
+      "category": "Indizi · Piccante",
+      "prompt": "Una persona appena conosciuta ti chiede il numero. Come reagisci?",
+      "subject": "Numero chiesto",
+      "options": [
+        "Lo do subito",
+        "Chiedo il suo",
+        "Do il profilo Instagram",
+        "Declino con un sorriso"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-146",
+      "category": "Indizi · Piccante",
+      "prompt": "Su un’app di incontri, cosa guardi per prima cosa?",
+      "subject": "App di incontri",
+      "options": [
+        "Le foto",
+        "La bio",
+        "L’altezza",
+        "La musica che ascolta"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-147",
+      "category": "Indizi · Piccante",
+      "prompt": "Qual è il complimento che ti scioglie?",
+      "subject": "Complimento che scioglie",
+      "options": [
+        "Hai un sorriso pazzesco",
+        "Con te sto bene",
+        "Non riesco a smettere di guardarti",
+        "Hai un profumo buonissimo"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-148",
+      "category": "Indizi · Piccante",
+      "prompt": "Fine dell’appuntamento: come saluti?",
+      "subject": "Fine appuntamento",
+      "options": [
+        "Bacio sulla guancia",
+        "Un bacio vero",
+        "Un abbraccio lungo",
+        "«Saliamo per un ultimo drink?»"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-149",
+      "category": "Indizi · Piccante",
+      "prompt": "Quale fuga romantica ti sembra la più piccante?",
+      "subject": "Fuga piccante",
+      "options": [
+        "Una spiaggia deserta",
+        "Un treno notturno in cuccetta",
+        "Una suite a Parigi",
+        "Terme sotto la neve"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-150",
+      "category": "Indizi · Piccante",
+      "prompt": "Quanto ci metti a capire che qualcuno ti piace?",
+      "subject": "Colpo di fulmine",
+      "options": [
+        "Un secondo",
+        "Una serata",
+        "Qualche settimana",
+        "Lo capiscono prima gli altri"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-151",
+      "category": "Indizi · Piccante",
+      "prompt": "La mattina dopo una notte insieme, cosa desideri di più?",
+      "subject": "Mattina dopo",
+      "options": [
+        "Colazione a letto",
+        "Altre coccole",
+        "Una doccia in due",
+        "Un brunch fuori"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-152",
+      "category": "Indizi · Piccante",
+      "prompt": "In amore preferisci…",
+      "subject": "Corteggiare o farsi corteggiare",
+      "options": [
+        "Corteggiare",
+        "Farmi corteggiare",
+        "Un po’ e un po’"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-153",
+      "category": "Indizi · Piccante",
+      "prompt": "Il posto più strano in cui hai flirtato?",
+      "subject": "Flirt insolito",
+      "options": [
+        "In palestra",
+        "Al supermercato",
+        "In fila alle poste",
+        "Al lavoro",
+        "In treno"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-154",
+      "category": "Indizi · Piccante",
+      "prompt": "Per te dove comincia il tradimento?",
+      "subject": "Dove comincia il tradimento",
+      "options": [
+        "Un like di troppo",
+        "Chattare di nascosto",
+        "Un bacio",
+        "Solo oltre il bacio"
+      ],
+      "spicy": true
     }
   ]
 }

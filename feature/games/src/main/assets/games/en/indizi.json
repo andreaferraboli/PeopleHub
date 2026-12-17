@@ -751,6 +751,397 @@
         "Home to make pasta",
         "The nearest open fast food place"
       ]
+    },
+    {
+      "id": "in-125",
+      "category": "Indizi · Piccante",
+      "prompt": "On a first date, what wins you over right away?",
+      "subject": "First-date spark",
+      "options": [
+        "The smile",
+        "The eyes",
+        "The way they talk",
+        "Their scent"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-126",
+      "category": "Indizi · Piccante",
+      "prompt": "How do you let someone know you like them?",
+      "subject": "Showing interest",
+      "options": [
+        "Long looks",
+        "A bit of teasing",
+        "Sending the first text",
+        "Just saying it"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-127",
+      "category": "Indizi · Piccante",
+      "prompt": "What’s your secret weapon when you flirt?",
+      "subject": "Flirting weapon",
+      "options": [
+        "Humor",
+        "The look",
+        "My voice",
+        "Confidence"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-128",
+      "category": "Indizi · Piccante",
+      "prompt": "Where would you love a surprise kiss?",
+      "subject": "Surprise kiss",
+      "options": [
+        "In the rain",
+        "In an elevator",
+        "In front of everyone",
+        "In a dark movie theater"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-129",
+      "category": "Indizi · Piccante",
+      "prompt": "Your ex texts at midnight: “Hey, how are you?” What do you do?",
+      "subject": "Midnight text from an ex",
+      "options": [
+        "Ignore it",
+        "Reply the next day",
+        "Reply right away",
+        "Show it to my friends"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-130",
+      "category": "Indizi · Piccante",
+      "prompt": "What’s your weak spot when it comes to attraction?",
+      "subject": "Weak spot",
+      "options": [
+        "Hands",
+        "Voice",
+        "Smile",
+        "Eyes",
+        "Scent"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-131",
+      "category": "Indizi · Piccante",
+      "prompt": "Which kind of jealousy sounds like you?",
+      "subject": "Jealousy",
+      "options": [
+        "None, I trust",
+        "A pinch, but I hide it",
+        "I check the likes",
+        "I say it straight away"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-132",
+      "category": "Indizi · Piccante",
+      "prompt": "After how many dates is it right to kiss?",
+      "subject": "First-kiss timing",
+      "options": [
+        "The first",
+        "The second",
+        "The third",
+        "Whenever it happens"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-133",
+      "category": "Indizi · Piccante",
+      "prompt": "What’s your go-to look for seduction?",
+      "subject": "Seduction outfit",
+      "options": [
+        "All black",
+        "A shirt unbuttoned just right",
+        "Something red",
+        "Sweats and lots of confidence"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-134",
+      "category": "Indizi · Piccante",
+      "prompt": "What do you find irresistible in someone?",
+      "subject": "Irresistible trait",
+      "options": [
+        "They make me laugh",
+        "They can dance",
+        "They cook for me",
+        "They take the lead"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-135",
+      "category": "Indizi · Piccante",
+      "prompt": "The boldest text you’ve ever sent was…",
+      "subject": "Boldest text",
+      "options": [
+        "A declaration of love",
+        "An invitation to come up",
+        "A whispered voice note",
+        "Never sent anything bold"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-136",
+      "category": "Indizi · Piccante",
+      "prompt": "Where do you picture an unforgettable night?",
+      "subject": "Unforgettable night",
+      "options": [
+        "A luxury hotel",
+        "A tent under the stars",
+        "A mountain cabin",
+        "My place, lights down low"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-137",
+      "category": "Indizi · Piccante",
+      "prompt": "What makes you lose your head during a kiss?",
+      "subject": "Kissing",
+      "options": [
+        "Hands in my hair",
+        "A gentle bite",
+        "A tight hug",
+        "A whisper"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-138",
+      "category": "Indizi · Piccante",
+      "prompt": "What’s the perfect soundtrack for a steamy night?",
+      "subject": "Steamy soundtrack",
+      "options": [
+        "Something jazzy",
+        "2000s R&B",
+        "Reggaeton",
+        "An Italian ballad"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-139",
+      "category": "Indizi · Piccante",
+      "prompt": "You’ve got a crush on someone in the group. What do you do?",
+      "subject": "Crush in the group",
+      "options": [
+        "Keep it to myself",
+        "Tell one trusted friend",
+        "Make a discreet move",
+        "Make a move in front of everyone"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-140",
+      "category": "Indizi · Piccante",
+      "prompt": "Where was your most memorable kiss?",
+      "subject": "Memorable kiss",
+      "options": [
+        "On a trip",
+        "At a party",
+        "In a car",
+        "Outside my front door"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-141",
+      "category": "Indizi · Piccante",
+      "prompt": "What’s your flirting style?",
+      "subject": "Flirting style",
+      "options": [
+        "Funny",
+        "Romantic",
+        "Bold",
+        "Mysterious"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-142",
+      "category": "Indizi · Piccante",
+      "prompt": "Slow dance with your crush: where do your hands go?",
+      "subject": "Slow dance",
+      "options": [
+        "On the hips",
+        "Around the neck",
+        "Laced with theirs",
+        "No idea where to put them"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-143",
+      "category": "Indizi · Piccante",
+      "prompt": "What makes you blush the fastest?",
+      "subject": "Blushing",
+      "options": [
+        "A compliment in front of everyone",
+        "A lingering stare",
+        "A cheeky joke",
+        "An unexpected kiss"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-144",
+      "category": "Indizi · Piccante",
+      "prompt": "What’s the sexiest time of day?",
+      "subject": "Sexiest hour",
+      "options": [
+        "First thing in the morning",
+        "After dinner",
+        "Late at night",
+        "A lazy afternoon off"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-145",
+      "category": "Indizi · Piccante",
+      "prompt": "Someone you just met asks for your number. How do you react?",
+      "subject": "Asked for my number",
+      "options": [
+        "Give it right away",
+        "Ask for theirs",
+        "Give my Instagram",
+        "Decline with a smile"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-146",
+      "category": "Indizi · Piccante",
+      "prompt": "On a dating app, what do you check first?",
+      "subject": "Dating apps",
+      "options": [
+        "The photos",
+        "The bio",
+        "Their height",
+        "The music they like"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-147",
+      "category": "Indizi · Piccante",
+      "prompt": "Which compliment melts you?",
+      "subject": "Melting compliment",
+      "options": [
+        "You have an amazing smile",
+        "I feel good with you",
+        "I can’t stop looking at you",
+        "You smell amazing"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-148",
+      "category": "Indizi · Piccante",
+      "prompt": "End of the date: how do you say goodnight?",
+      "subject": "End of a date",
+      "options": [
+        "A kiss on the cheek",
+        "A real kiss",
+        "A long hug",
+        "“Want to come up for one last drink?”"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-149",
+      "category": "Indizi · Piccante",
+      "prompt": "Which romantic escape sounds spiciest to you?",
+      "subject": "Spicy getaway",
+      "options": [
+        "A deserted beach",
+        "A sleeper cabin on a night train",
+        "A suite in Paris",
+        "Hot springs in the snow"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-150",
+      "category": "Indizi · Piccante",
+      "prompt": "How long does it take you to realize you like someone?",
+      "subject": "Love at first sight",
+      "options": [
+        "One second",
+        "One evening",
+        "A few weeks",
+        "Everyone else notices first"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-151",
+      "category": "Indizi · Piccante",
+      "prompt": "The morning after a night together, what do you crave most?",
+      "subject": "Morning after",
+      "options": [
+        "Breakfast in bed",
+        "More cuddles",
+        "A shower for two",
+        "Going out for brunch"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-152",
+      "category": "Indizi · Piccante",
+      "prompt": "In love, you’d rather…",
+      "subject": "Chasing or being chased",
+      "options": [
+        "Do the chasing",
+        "Be chased",
+        "A bit of both"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-153",
+      "category": "Indizi · Piccante",
+      "prompt": "The strangest place you’ve ever flirted?",
+      "subject": "Unusual flirting",
+      "options": [
+        "At the gym",
+        "At the supermarket",
+        "In line at the post office",
+        "At work",
+        "On a train"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "in-154",
+      "category": "Indizi · Piccante",
+      "prompt": "Where does cheating start for you?",
+      "subject": "Where cheating starts",
+      "options": [
+        "One like too many",
+        "Secret chatting",
+        "A kiss",
+        "Only beyond a kiss"
+      ],
+      "spicy": true
     }
   ]
 }

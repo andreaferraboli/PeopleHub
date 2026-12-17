@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import type { GameView, Player } from '@/game/view'
 import { locale } from '@/lib/locale'
-import { RiveScene } from '@/animation/RiveScene'
 
 export function Rise({
     children,
@@ -84,50 +83,24 @@ export function AvatarStack({ players }: { players: Player[] }) {
         </div>
     )
 }
-export function RoundHeader({ view, timer = true }: { view: GameView; timer?: boolean }) {
-    const { t, game } = locale(view.lang)
-    const { limitMs } = view.round
-    const remain = Math.max(0, limitMs - view.elapsed)
-    const seconds = Math.ceil(remain / 1000)
+export function RoundHeader({ view }: { view: GameView }) {
+    const { game } = locale(view.lang)
     return (
-        <header className="flex items-center justify-between gap-4 py-2">
-            <div className="grow">
-                <div className="flex items-center justify-between gap-2">
-                    <h3>{game(view.round.game)}</h3>
-                    <span className="whitespace-nowrap text-sm text-muted">
-                        {view.index + 1} / {view.cards.length}
-                    </span>
-                </div>
-                <div className="mt-2 flex gap-1">
-                    {view.cards.map((c, i) => (
-                        <span
-                            key={c.id}
-                            className={cn(
-                                'h-1 grow rounded-full',
-                                i <= view.index ? 'bg-gold' : 'bg-track',
-                            )}
-                        />
-                    ))}
-                </div>
+        <header className="py-2">
+            <div className="flex items-center justify-between gap-2">
+                <h3>{game(view.round.game)}</h3>
+                <span className="whitespace-nowrap text-sm text-muted">
+                    {view.index + 1} / {view.cards.length}
+                </span>
             </div>
-            {timer && (
-                <div
-                    role="timer"
-                    aria-label={seconds + ' ' + t('secondi', 'seconds')}
-                    className={cn(
-                        'relative grid size-14 shrink-0 place-items-center text-xl font-medium',
-                        seconds <= 4 && 'text-gold',
-                    )}
-                >
-                    <RiveScene
-                        name="TimerRing"
-                        progress={remain / limitMs}
-                        urgent={seconds <= 4}
-                        className="absolute inset-0"
+            <div className="mt-2 flex gap-1">
+                {view.cards.map((c, i) => (
+                    <span
+                        key={c.id}
+                        className={cn('h-1 grow rounded-full', i <= view.index ? 'bg-gold' : 'bg-track')}
                     />
-                    {seconds}
-                </div>
-            )}
+                ))}
+            </div>
         </header>
     )
 }

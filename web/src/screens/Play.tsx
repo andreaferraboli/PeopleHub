@@ -13,8 +13,9 @@ import {
 } from 'lucide-react'
 import { RiveScene } from '@/animation/RiveScene'
 import { Avatar, Rise, RoundHeader } from '@/components/Stage'
+import { VoteRoster } from '@/components/Turn'
 import { Button } from '@/components/ui/button'
-import { answerText, type Card } from '@/game/decks'
+import type { Card } from '@/game/decks'
 import { findPlayer, player, type ScreenProps } from '@/game/view'
 import { locale } from '@/lib/locale'
 import { cn } from '@/lib/utils'
@@ -143,7 +144,6 @@ export function Choice({ view, send }: ScreenProps) {
     const either = card.game === 'questo_quello'
     const gift = card.game === 'regali'
     const priority = card.game === 'priorita'
-    const showLiveCount = !view.live || view.me === view.host
     const heading =
         guess && star
             ? t(`Cosa ha risposto ${star.name}?`, `What did ${star.name} answer?`)
@@ -214,8 +214,8 @@ export function Choice({ view, send }: ScreenProps) {
                     {view.notice === 'late' && (
                         <p role="status" className="text-sm font-medium text-gold">
                             {t(
-                                'Tempo scaduto prima dell’invio.',
-                                'Time ran out before your pick arrived.',
+                                'Il round era già andato avanti prima dell’invio.',
+                                'The round moved on before your pick arrived.',
                             )}
                         </p>
                     )}
@@ -264,26 +264,20 @@ export function Choice({ view, send }: ScreenProps) {
                         })}
                     </div>
                 )}
-                {showLiveCount && (
-                    <div className="inline-flex items-center gap-2 text-[13px] text-muted">
-                        <span className="size-1.5 rounded-full bg-gold" />
-                        {Object.keys(guess ? view.round.guesses : view.round.answers).length} /{' '}
-                        {view.players.length - Number(guess)} {t('risposte', 'answers')}
-                    </div>
-                )}
+                <VoteRoster view={view} />
             </div>
         </>
     )
 }
 
 export function Waiting({ view }: ScreenProps) {
-    const { t } = locale(view.lang)
+    const { t, choice } = locale(view.lang)
     const guess = view.phase === 'guess'
     const star = guess && view.me === view.round.star
-    const votes = guess ? view.round.guesses : view.round.answers
-    const roster = view.players.filter((p) => !guess || p.id !== view.round.star)
-    const answer = star ? view.round.answers[view.me] : votes[view.me]
-    const showLiveCount = !view.live || view.me === view.host
+    const answer = star
+        ? view.round.answers[view.me]
+        : (guess ? view.round.guesses : view.round.answers)[view.me]
+    const picked = choice(view.cards[view.index], answer?.answer)
     return (
         <>
             {star && <RiveScene name="Spotlight" className="overlay -z-1" />}
@@ -325,38 +319,16 @@ export function Waiting({ view }: ScreenProps) {
                             ? t('La tua previsione', 'Your guess')
                             : t('La tua risposta', 'Your answer')}
                     </p>
-                    <h2>{answerText(view.cards[view.index], answer?.answer)}</h2>
+                    <h2>
+                        {picked.emoji && (
+                            <span aria-hidden className="mr-2">
+                                {picked.emoji}
+                            </span>
+                        )}
+                        {picked.text}
+                    </h2>
                 </div>
-                <div className="flex w-full flex-wrap justify-center gap-x-1 gap-y-4">
-                    {roster.map((p) => {
-                        const done = !!votes[p.id]
-                        return (
-                            <div
-                                key={p.id}
-                                className="flex w-1/5 min-w-14 max-w-24 flex-col items-center gap-2 text-xs"
-                            >
-                                <Avatar
-                                    p={p}
-                                    checked={showLiveCount ? done : p.id === view.me}
-                                    className={showLiveCount ? (done ? '' : 'opacity-45') : ''}
-                                />
-                                <span>
-                                    {p.name}
-                                    {(showLiveCount ? done : p.id === view.me) && (
-                                        <span className="sr-only"> ✓</span>
-                                    )}
-                                </span>
-                            </div>
-                        )
-                    })}
-                </div>
-                <p role="status" className="text-sm text-muted">
-                    {showLiveCount
-                        ? `${Object.keys(votes).length} / ${roster.length} ${t('risposte', 'answers')}`
-                        : star
-                          ? t('Gli altri stanno scegliendo…', 'Everyone is making their pick…')
-                          : t('In attesa del gruppo…', 'Waiting for the group…')}
-                </p>
+                <VoteRoster view={view} />
             </div>
         </>
     )

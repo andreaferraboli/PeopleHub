@@ -25,40 +25,6 @@ function Sparks({ radius = 49 }: { radius?: number }) {
     )
 }
 
-function TimerRing({ progress, urgent }: Extract<Scene, { name: 'TimerRing' }>) {
-    const id = useId()
-    const angle = 360 * Math.max(0, Math.min(1, progress))
-    // Rotate two fixed semicircles inside stationary windows. Only the transforms change.
-    return (
-        <svg viewBox="0 0 56 56" className="size-full fill-none text-gold">
-            <circle cx="28" cy="28" r="25" strokeWidth="3" className="stroke-paper/15" />
-            <g className={urgent ? 'dial-pulse' : ''}>
-                {[0, 1].map((half) => (
-                    <g key={half}>
-                        <clipPath id={id + half}>
-                            <rect x={half ? 0 : 28} width="28" height="56" />
-                        </clipPath>
-                        <g clipPath={`url(#${id + half})`}>
-                            <path
-                                d="M28 53A25 25 0 0 1 28 3"
-                                stroke="currentColor"
-                                strokeWidth="3"
-                                transform={`rotate(${half ? Math.max(angle, 180) : Math.min(angle, 180)} 28 28)`}
-                            />
-                        </g>
-                    </g>
-                ))}
-                {angle > 0 && (
-                    <g transform={`rotate(${angle} 28 28)`}>
-                        <circle cx="28" cy="3" r="3" fill="currentColor" />
-                        <circle cx="28" cy="3" r="1.8" className="fill-paper" />
-                    </g>
-                )}
-            </g>
-        </svg>
-    )
-}
-
 function Confetti() {
     return (
         <div className="relative size-full overflow-hidden">
@@ -329,8 +295,6 @@ export function MotionScene({ scene, reduced }: { scene: Scene; reduced: boolean
     switch (scene.name) {
         case 'Badge':
             return <Badge key={scene.kind} kind={scene.kind} />
-        case 'TimerRing':
-            return <TimerRing {...scene} />
         case 'Confetti':
             return reduced ? null : <Confetti />
         case 'Spotlight':

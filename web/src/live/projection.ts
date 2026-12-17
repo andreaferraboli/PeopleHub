@@ -1,6 +1,5 @@
 import { deck, type Card, type Language } from '@/game/decks'
 import type { GameView, Issue, Player } from '@/game/view'
-import { duration } from './clock'
 import { displayNames, Unavailable } from './errors'
 import type { Final, GameDoc } from './types'
 
@@ -24,12 +23,12 @@ export function shellView(
         cards: [],
         index: 0,
         elapsed: 0,
+        voted: [],
         story: 0,
         round: {
             star: '',
             game: 'questo_quello',
             category: '',
-            limitMs: 0,
             answers: {},
             guesses: {},
         },
@@ -40,7 +39,7 @@ export function shellView(
 }
 
 export async function cardsFor(game: GameDoc, lang: Language) {
-    const cards = await deck(game.game, lang, game.spicy)
+    const cards = await deck(game.game, lang, game.spicy, game.spicyOnly ?? false)
     if (cards.length < game.roundCount) throw new Unavailable('update')
     if (game.phase === 'lobby') return cards.slice(0, game.roundCount)
     const byId = new Map(cards.map((c) => [c.id, c]))
@@ -75,12 +74,12 @@ export function project(
         cards,
         index,
         elapsed: 0,
+        voted: [],
         story: 0,
         round: {
             star: g.protagonistId ?? '',
             game: g.game,
             category: cards[index].category,
-            limitMs: duration[g.phase],
             answers: {},
             guesses: {},
         },

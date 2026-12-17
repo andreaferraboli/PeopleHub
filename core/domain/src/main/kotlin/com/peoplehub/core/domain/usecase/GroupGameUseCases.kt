@@ -3,15 +3,19 @@ package com.peoplehub.core.domain.usecase
 import com.peoplehub.core.domain.group.GroupAnswers
 import com.peoplehub.core.domain.group.GroupCard
 import com.peoplehub.core.domain.group.GroupFinal
+import com.peoplehub.core.domain.group.GroupGuest
 import com.peoplehub.core.domain.group.GroupImport
 import com.peoplehub.core.domain.group.GroupLinks
 import com.peoplehub.core.domain.group.GroupPlayer
 import com.peoplehub.core.domain.group.GroupSession
 import com.peoplehub.core.domain.group.GroupSetup
+import com.peoplehub.core.domain.group.guestPid
 import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.repository.GroupGameRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import java.time.Clock
 import java.util.UUID
 import javax.inject.Inject
@@ -25,14 +29,101 @@ class CreateGroupGameUseCase
         suspend operator fun invoke(setup: GroupSetup, cards: List<GroupCard>): GroupSession {
             require(setup.game in GroupSetup.games)
             require(cards.all { it.game == setup.game })
-            val eligible = cards.distinctBy { it.id }.count { setup.spicy || !it.spicy }
-            require(setup.roundCount in 1..minOf(30, eligible))
-            require(setup.guests.size <= 19 && (setup.openJoin || setup.guests.isNotEmpty()))
+            require(!setup.spicyOnly || setup.spicy)
+            val eligible = cards.distinctBy { it.id }.count(setup::admits)
+            require(setup.roundCount in 1..minOf(GroupSetup.ROUND_LIMIT, eligible))
+            require(setup.guests.size <= GroupSetup.GUEST_LIMIT && (setup.openJoin || setup.guests.isNotEmpty()))
             val ids = setup.guests.mapNotNull { it.personId }
             require(ids.none(String::isBlank) && ids.distinct().size == ids.size)
+            val pids = setup.guests.mapNotNull { it.pid }
+            require(pids.all { it in GroupSetup.SEATS } && pids.distinct().size == pids.size)
             val guests = setup.guests.map { it.copy(name = it.name.trim()) }
             require(guests.all { it.name.codePointCount(0, it.name.length) in 1..32 && it.name.lines().size == 1 })
             return games.create(setup.copy(guests = guests))
+        }
+    }
+
+/**
+ * Prefills a rematch setup with the finished game's options and final roster: same names on the same
+ * seats (so a guest following `next` takes their old seat back) and the private links still pointing
+ * to live people. The seats start unclaimed like in any new game.
+ */
+class PrepareGroupRematchUseCase
+    @Inject
+    constructor() {
+        operator fun invoke(review: GroupReview, liveIds: Set<String>): GroupSetup {
+            val final = review.final
+            val linked = mutableSetOf<String>()
+            val guests =
+                final.result.players
+                    .filter { it.pid.matches(guestPid) }
+                    .sortedBy { it.pid }
+                    .take(GroupSetup.GUEST_LIMIT)
+                    .map { player ->
+                        val personId = review.links.personIds[player.pid]?.takeIf { it in liveIds && linked.add(it) }
+                        GroupGuest(
+                            name = player.name,
+                            personId = personId,
+                            gender = personId?.let { review.links.genders[player.pid] },
+                            pid = player.pid,
+                        )
+                    }
+            return GroupSetup(
+                game = final.game,
+                roundCount = final.itemIds.size.coerceAtLeast(1),
+                spicy = final.spicy,
+                spicyOnly = final.spicy && final.spicyOnly,
+                guests = guests,
+            )
+        }
+    }
+
+/** The new game of a rematch and whether the guests of the old one were told to move over. */
+data class GroupRematch(
+    val session: GroupSession,
+    val announced: Boolean,
+)
+
+/**
+ * Creates the rematch with the same checks as a new game, then publishes it on the ended game so
+ * the guests still watching it move over, retrying a failed announcement with a growing pause. A
+ * failed announcement (old game expired or already gone) does not undo the new game: the host reads
+ * its code to the guests. The old game's cleanup is released only once the outcome is known.
+ */
+class CreateGroupRematchUseCase
+    @Inject
+    constructor(
+        private val createGame: CreateGroupGameUseCase,
+        private val games: GroupGameRepository,
+    ) {
+        suspend operator fun invoke(previous: GroupSession, setup: GroupSetup, cards: List<GroupCard>): GroupRematch {
+            val next = createGame(setup, cards)
+            val announced =
+                try {
+                    announce(previous, next)
+                } finally {
+                    games.releaseCleanup(previous)
+                }
+            return GroupRematch(next, announced)
+        }
+
+        private suspend fun announce(previous: GroupSession, next: GroupSession): Boolean {
+            repeat(LINK_ATTEMPTS) { attempt ->
+                try {
+                    games.linkNext(previous, next)
+                    return true
+                } catch (failure: CancellationException) {
+                    throw failure
+                } catch (_: Exception) {
+                    if (attempt < LINK_ATTEMPTS - 1) delay(LINK_BACKOFF_MILLIS * (attempt + 1))
+                }
+            }
+            return false
+        }
+
+        private companion object {
+            const val LINK_ATTEMPTS = 3
+            const val LINK_BACKOFF_MILLIS = 1_000L
         }
     }
 
@@ -67,11 +158,11 @@ class ReadGroupResultUseCase
         suspend operator fun invoke(session: GroupSession, deck: suspend (GameType) -> List<GroupCard>): GroupReview {
             val final = games.readFinal(session)
             val allCards = deck(final.game)
-            if (!final.spicy) {
-                val spicyIds = allCards.filter { it.spicy }.mapTo(mutableSetOf()) { it.id }
-                require(final.itemIds.none { it in spicyIds })
-            }
-            val cards = allCards.filter { final.spicy || !it.spicy }
+            // A known card the options did not admit (spicy without consent, or a non-spicy one in a
+            // spicy-only game) invalidates the whole result.
+            val rejected = allCards.filterNot(final::admits).mapTo(mutableSetOf()) { it.id }
+            require(final.itemIds.none { it in rejected })
+            val cards = allCards.filter(final::admits)
             val skippedCards = GroupAnswers.validate(final.result, final.game, final.itemIds, final.round, cards)
             return GroupReview(session, final, cards, skippedCards = skippedCards)
         }

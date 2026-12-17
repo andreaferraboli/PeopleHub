@@ -51,6 +51,7 @@ internal fun GroupLobby(
     guests: List<LobbyGuest>,
     onStart: () -> Unit,
     onCancel: () -> Unit,
+    unannounced: Boolean = false,
 ) {
     val context = LocalContext.current
     val space = PeopleHubTheme.spacing
@@ -60,6 +61,17 @@ internal fun GroupLobby(
     val invitation = stringResource(R.string.group_invitation, url)
     val joined = guests.count { it.joined }
     GroupPage {
+        if (unannounced) {
+            // A rematch the old game could not announce: the guests need the code read to them.
+            GlassPanel(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+                Text(
+                    text = stringResource(R.string.group_rematch_unannounced, code),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.accentText,
+                    modifier = Modifier.padding(space.l),
+                )
+            }
+        }
         Column(
             modifier = Modifier.fillMaxWidth().riseIn(),
             horizontalAlignment = Alignment.CenterHorizontally,

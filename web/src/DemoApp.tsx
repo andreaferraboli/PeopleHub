@@ -179,7 +179,17 @@ export default function DemoApp({ lang }: { lang: Language }) {
         if (
             paused ||
             !phase ||
-            !['answer', 'guess', 'countdown', 'lobby', 'reveal', 'ranking'].includes(phase)
+            ![
+                'answer',
+                'guess',
+                'countdown',
+                'lobby',
+                'reveal',
+                'ranking',
+                'podium',
+                'wrapped',
+                'awards',
+            ].includes(phase)
         )
             return
         let last = performance.now()
@@ -187,7 +197,12 @@ export default function DemoApp({ lang }: { lang: Language }) {
             const now = performance.now()
             const ms = now - last
             last = now
-            setView((v) => (v ? reduce(v, { type: 'tick', ms }) : v))
+            setView((v) => {
+                if (!v) return v
+                const next = reduce(v, { type: 'tick', ms })
+                // Like the live app: on the results screen a guest enters the rematch at once.
+                return next.next && next.phase === 'podium' ? reduce(next, { type: 'join' }) : next
+            })
         }, 100)
         return () => clearInterval(timer)
     }, [paused, phase, index, version])

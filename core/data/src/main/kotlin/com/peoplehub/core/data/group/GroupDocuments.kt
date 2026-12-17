@@ -9,7 +9,7 @@ import com.peoplehub.core.domain.group.GroupSetup
 import com.peoplehub.core.domain.group.GroupStage
 import com.peoplehub.core.domain.model.Gender
 
-internal val seats = (1..19).map { "p" + it.toString().padStart(2, '0') }
+internal val seats = GroupSetup.SEATS
 
 internal fun GroupLinks.fields(): Map<String, Any> =
     mapOf(
@@ -41,7 +41,7 @@ internal fun DocumentSnapshot.groupLinks(): GroupLinks {
 }
 
 internal fun GroupSetup.reservations(): GroupLinks {
-    val linked = guests.mapIndexedNotNull { index, guest -> guest.personId?.let { seats[index] to guest } }.toMap()
+    val linked = guests.zip(seatIds()).mapNotNull { (guest, pid) -> guest.personId?.let { pid to guest } }.toMap()
     return GroupLinks(
         personIds = linked.mapValues { requireNotNull(it.value.personId) },
         genders = linked.mapNotNull { (pid, guest) -> guest.gender?.let { pid to it } }.toMap(),
@@ -68,7 +68,10 @@ internal fun GroupSetup.publicFields(owner: String, code: String, expiry: Timest
         "protagonistId" to null,
         "guessStartedAt" to null,
         "endRequested" to false,
-    )
+    ) +
+        // Optional in the contract (absent = false) and written only when true, so a game without it
+        // stays valid under rules that predate the field.
+        if (spicy && spicyOnly) mapOf<String, Any?>("spicyOnly" to true) else emptyMap()
 
 internal fun DocumentSnapshot.session(owner: String): GroupSession =
     GroupSession(owner, id, requireNotNull(getString("code")), requireNotNull(getTimestamp("expireAt")).toDate().time)

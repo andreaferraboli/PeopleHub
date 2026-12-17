@@ -115,6 +115,8 @@ data class RevealTurn<C>(
  * Back and the close button follow [RitualViewModel.backAction], which does not depend on the loading
  * state: with a game in progress (or a failed save) they always ask first, even over an error.
  *
+ * @param showSpicy whether the setup offers the spicy choice; it is hidden anyway for a deck without
+ * spicy cards.
  * @param stageWarmth how much of the game's accent warms the stage colour (the 36 questions pass a
  * little for a warmer, darker stage); 0 = the plain stage.
  * @param handOffSubtitle the line under the hand-off title for [Player] at the given state of the
@@ -226,7 +228,7 @@ fun <C> GameScreen(
                                     onStart = viewModel::start,
                                     showCategories = showCategories,
                                     showRounds = showRounds,
-                                    showSpicy = showSpicy,
+                                    showSpicy = showSpicy && d.setup.spicyTotal > 0,
                                     requireGender = requireGender,
                                     artwork = artwork,
                                     scope = setupScope(d.setup),

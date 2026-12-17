@@ -7,7 +7,6 @@ import { MotionScene } from './MotionScene'
 export type Scene =
     | { name: 'Podium'; place: number }
     | { name: 'Countdown'; value: number }
-    | { name: 'TimerRing'; progress: number; urgent: boolean }
     | { name: 'RevealBurst'; correct: boolean }
     | { name: 'Streak'; count: number }
     | { name: 'Badge'; kind: number }
@@ -37,7 +36,7 @@ function SceneContent({ scene }: { scene: Scene }) {
     )
 }
 
-/** Decorative layer. The screen owns the hit targets, timer and accessible labels. */
+/** Decorative layer. The screen owns the hit targets and accessible labels. */
 export const RiveScene = memo(function RiveScene(props: Scene & { className?: string }) {
     const reduced = Boolean(useReducedMotion())
     return (
