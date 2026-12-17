@@ -152,7 +152,8 @@ private fun GroupContent(step: GroupStep, model: GroupViewModel, onCancel: () ->
                 onCreate = model::create,
                 rematch = step.rematch,
             )
-        is GroupStep.Lobby -> GroupLobby(step.session.code, step.session.url, step.guests, model::start, onCancel)
+        is GroupStep.Lobby ->
+            GroupLobby(step.session.code, step.session.url, step.guests, model::start, onCancel, step.unannounced)
         is GroupStep.Host ->
             Box(Modifier.fillMaxSize()) {
                 GroupWebView(step.session, model)

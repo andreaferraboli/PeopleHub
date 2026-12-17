@@ -12,6 +12,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Action, GameView, Phase } from '@/game/view'
 import { claim, failure, resolveGame } from './lobby'
+import { rememberSeat } from './seat'
 import { Session, type Bridge } from './session'
 import type { Final } from './types'
 
@@ -24,14 +25,19 @@ function client(uid: string, provider: 'anonymous' | 'google.com' = 'anonymous')
         .authenticatedContext(uid, { firebase: { sign_in_provider: provider } })
         .firestore() as unknown as Firestore
 }
-async function create(owner: Firestore, game: string, roundCount: number) {
-    const root = doc(owner, 'groupGames', gameId)
+async function create(
+    owner: Firestore,
+    game: string,
+    roundCount: number,
+    at = { gameId, code },
+) {
+    const root = doc(owner, 'groupGames', at.gameId)
     const expireAt = Timestamp.fromMillis(Date.now() + 86390000)
     await writeBatch(owner)
         .set(root, {
             ownerUid: 'andrea',
             controllerUid: null,
-            code,
+            code: at.code,
             game,
             roundCount,
             spicy: false,
@@ -47,7 +53,7 @@ async function create(owner: Firestore, game: string, roundCount: number) {
             guessStartedAt: null,
             endRequested: false,
         })
-        .set(doc(owner, 'groupCodes', code), { gameId, expireAt })
+        .set(doc(owner, 'groupCodes', at.code), { gameId: at.gameId, expireAt })
         .commit()
     await writeBatch(owner)
         .set(doc(root, 'lobby/claims'), { byUid: {} })
@@ -58,14 +64,14 @@ async function create(owner: Firestore, game: string, roundCount: number) {
     return root
 }
 
-async function phone(uid: string, bridge?: Bridge) {
-    const root = await resolveGame(client(uid), code)
+async function phone(uid: string, bridge?: Bridge, gameCode = code) {
+    const root = await resolveGame(client(uid), gameCode)
     let view: GameView | null = null
     let failure = ''
     const session = new Session({
         root,
         uid,
-        code,
+        code: gameCode,
         bridge,
         lang: bridge ? 'it' : 'en',
         render: (v) => {
@@ -213,6 +219,40 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
             },
             90000,
         )
+
+        it('takes back the remembered slot in the rematch lobby only when it is free', async () => {
+            await env.clearFirestore()
+            const data = new Map<string, string>()
+            vi.stubGlobal('localStorage', {
+                getItem: (k: string) => data.get(k) ?? null,
+                setItem: (k: string, v: string) => void data.set(k, v),
+                removeItem: (k: string) => void data.delete(k),
+            })
+            const rematch = { gameId: 'd13ee189-7f13-4d34-8cd5-12899a7c4561', code: 'CD34ZW' }
+            const root = await create(client('andrea', 'google.com'), 'questo_quello', 2, rematch)
+            const seen: ReturnType<typeof phone>[] = []
+            try {
+                rememberSeat(rematch.code, 'p02')
+                const back = await phone('a', undefined, rematch.code)
+                seen.push(Promise.resolve(back))
+                await back.wait('lobby')
+                expect(back.view().me).toBe('p02')
+                expect(data.size).toBe(0)
+                // The old slot is taken by someone else: the normal choice, no notice.
+                expect(await claim(doc(client('z'), root.path), 'z', { id: 'p01' })).toBe('p01')
+                rememberSeat(rematch.code, 'p01')
+                const late = await phone('b', undefined, rematch.code)
+                seen.push(Promise.resolve(late))
+                await late.wait('names')
+                await new Promise((resolve) => setTimeout(resolve, 500))
+                expect(late.view().phase).toBe('names')
+                expect(late.view().me).toBe('')
+                expect(late.view().notice).toBeUndefined()
+            } finally {
+                for (const p of await Promise.all(seen)) p.stop()
+                vi.unstubAllGlobals()
+            }
+        }, 30000)
 
         it('handles skipped rounds, early termination, late joiners, host resume on ended, and missing codes', async () => {
             await env.clearFirestore()

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { games } from './decks'
 import { initial, preview, reduce, storyCount } from './memory'
-import { missing, screen, type GameView, type Screen } from './view'
+import { screen, type GameView, type Screen } from './view'
+import { missingNames } from '@/components/turn-state'
 import { screens } from '@/lib/locale'
 
 const tick = (v: GameView, ms = 16000) => reduce(v, { type: 'tick', ms })
@@ -60,7 +61,7 @@ describe.each(games)('simulation %s', (game) => {
                 const key = v.phase === 'answer' ? 'answers' : 'guesses'
                 expect(v.voted).toEqual(Object.keys(v.round[key]).sort())
                 expect(v.voted.length).toBeGreaterThan(0)
-                expect(missing(v).length).toBeGreaterThan(0)
+                expect(missingNames(v).length).toBeGreaterThan(0)
             }
         }
         const reveal = await preview('it', game, 'reveal', true)

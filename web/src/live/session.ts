@@ -13,9 +13,11 @@ import {
 import type { Language } from '@/game/decks'
 import { storyCount, validCode, type Action, type GameView, type Player } from '@/game/view'
 import { ServerClock } from './clock'
+import { same } from '@/lib/utils'
 import { advance, publish, recordVoted, type Command } from './controller'
 import { claim, failure, host, isTransient, participants, type Issue, Unavailable } from './lobby'
 import { cardsFor, finish, project } from './projection'
+import { rememberSeat, takeSeat } from './seat'
 import { toRound, toScores } from './summary'
 import type { GameDoc, Input, Summary } from './types'
 import { checkFinal, checkSummary } from './validate'
@@ -62,10 +64,6 @@ type Step = {
     votedAttempts: number
 }
 
-function same(a: readonly string[], b: readonly string[]) {
-    return a.length === b.length && a.every((id, i) => id === b[i])
-}
-
 /** One confirmed step owns all its subscriptions. Async continuations check identity before acting. */
 export class Session {
     private step?: Step
@@ -82,6 +80,8 @@ export class Session {
     private ready = false
     private ended = false
     private stopped = false
+    /** The remembered rematch slot is looked up once per session. */
+    private seatChecked = false
 
     constructor(private options: Options) {}
 
@@ -357,6 +357,12 @@ export class Session {
                         busy: this.view?.busy,
                         notice: this.view?.notice,
                     })
+                    if (!bridge && !me && !this.seatChecked) {
+                        this.seatChecked = true
+                        const seat = takeSeat(this.options.code)
+                        const free = snapshot.docs.find((d) => d.id === seat)
+                        if (seat && free && free.data().uid === null) this.claimSeat(step, seat)
+                    }
                     if (bridge && !attempted && joined.length > 1) {
                         attempted = true
                         this.move(step, 'start')
@@ -579,6 +585,8 @@ export class Session {
             view.next === next.code
         )
             return
+        // Banner or redirect: either way the guest asks for the same slot in the new lobby.
+        rememberSeat(next.code, this.me)
         this.show({ ...view, next: next.code })
     }
 
@@ -750,23 +758,35 @@ export class Session {
                 this.show({ ...v, busy: false, notice: 'failed' })
                 return
             }
-            const timeout = this.options.submitTimeoutMs ?? defaultSubmitTimeoutMs
-            this.show({ ...v, busy: true, notice: undefined })
-            this.withTimeout(claim(this.options.root, this.options.uid, action), timeout)
-                .then((id) => {
-                    if (this.step !== step || !this.view) return
-                    this.show({
-                        ...this.view,
-                        busy: false,
-                        notice: id ? undefined : 'taken',
-                        phase: id ? this.view.phase : 'names',
-                    })
-                })
-                .catch((e) => {
-                    if (this.step !== step || !this.view) return
-                    if (isTransient(e)) this.show({ ...this.view, busy: false, notice: 'failed' })
-                    else this.fail(e, step)
-                })
+            this.runClaim(step, action, 'taken')
         }
+    }
+
+    /** Rematch: take back the old slot with the normal claim; if it fails, the normal choice stays. */
+    private claimSeat(step: Step, seat: string) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return
+        this.runClaim(step, { id: seat }, undefined)
+    }
+
+    private runClaim(step: Step, choice: { id: string } | { name: string }, lost: 'taken' | undefined) {
+        const v = this.view
+        if (!v) return
+        const timeout = this.options.submitTimeoutMs ?? defaultSubmitTimeoutMs
+        this.show({ ...v, busy: true, notice: undefined })
+        this.withTimeout(claim(this.options.root, this.options.uid, choice), timeout)
+            .then((id) => {
+                if (this.step !== step || !this.view) return
+                this.show({
+                    ...this.view,
+                    busy: false,
+                    notice: id ? undefined : lost,
+                    phase: id ? this.view.phase : 'names',
+                })
+            })
+            .catch((e) => {
+                if (this.step !== step || !this.view) return
+                if (isTransient(e)) this.show({ ...this.view, busy: false, notice: lost && 'failed' })
+                else this.fail(e, step)
+            })
     }
 }

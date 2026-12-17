@@ -436,55 +436,17 @@ it('lets the owner link the rematch once, only in ended', async () => {
   assert.deepEqual((await get(a, root)).data().next, nextGame);
 });
 
-it('lets the owner create a rematch with pre-claimed seats coherent with claims', async () => {
+it('creates a rematch lobby like any other: free seats, empty claims, guests claim their old slot', async () => {
   await create();
-  const seats = (byUid, players) => {
-    const batch = writeBatch(owner).set(doc(owner, claims), { byUid });
-    for (const [id, data] of Object.entries(players)) batch.set(doc(owner, player(id)), data);
-    return batch.commit();
-  };
-  await assertFails(seats({ alice: 'p01', bob: 'p01' }, { p01: { name: 'Ali', uid: 'alice' } }));
-  await assertFails(seats({ alice: 'host' }, {}));
-  await assertFails(seats({ alice: 'p20' }, {}));
-  await assertFails(seats({ alice: 1 }, {}));
-  await assertFails(seats({ alice: 'p01' }, { p01: { name: 'Ali', uid: 'bob' } }));
-  await assertFails(seats({ alice: 'p01' }, { p02: { name: 'Ali', uid: 'alice' } }));
+  await assertFails(put(owner, claims, { byUid: { alice: 'p01' } }));
+  await assertFails(writeBatch(owner).set(doc(owner, claims), { byUid: { alice: 'p01' } })
+    .set(doc(owner, player('p01')), { name: 'Ali', uid: 'alice' }).commit());
+  await assertSucceeds(put(owner, claims, { byUid: {} }));
   await assertFails(put(owner, player('p01'), { name: 'Ali', uid: 'alice' }));
-  await assertSucceeds(seats({ alice: 'p01', bob: 'p02' }, {
-    p01: { name: 'Ali', uid: 'alice' }, p02: { name: 'Bob', uid: 'bob' }, p03: { name: 'Cleo', uid: null },
-  }));
-  await assertFails(put(owner, player('p04'), { name: 'Dan', uid: 'outsider' }));
-  await assertFails(change(owner, root, { controllerUid: 'alice' }));
+  await assertSucceeds(put(owner, player('p01'), { name: 'Ali', uid: null }));
+  await assertSucceeds(put(owner, player('p02'), { name: 'Bob', uid: null }));
   await assertSucceeds(change(owner, root, { controllerUid: 'controller' }));
-  await assertFails(join(a, 'alice', 'p03'));
-  await assertFails(join(outsider, 'outsider', 'p01'));
-  await assertSucceeds(join(outsider, 'outsider', 'p03'));
-  await start();
-  await assertSucceeds(put(a, answer('p01'), input('a')));
-  await assertSucceeds(put(b, answer('p02'), input('b')));
-  await assertFails(put(a, answer('p02'), input('a')));
-  await advance('guess', { protagonistId: 'p01' });
-  await assertSucceeds(put(b, guess('p02'), input('a')));
-  await advance('reveal', { guessStartedAt: (await get(host, root)).data().phaseStartedAt });
-  const scores = Object.fromEntries(['host', 'p01', 'p02', 'p03'].map(id => [id, { delta: 0, total: 0, streak: 0 }]));
-  await assertSucceeds(put(host, round, {
-    itemId: 'qq-001', protagonistId: 'p01', answers: {}, guesses: {}, scores,
-  }));
-  await assertSucceeds(get(a, round));
-  await assertSucceeds(get(b, round));
-  const final = {
-    game: 'questo_quello', endedAt: stamp(), awards: {}, categories: [],
-    players: Object.fromEntries(Object.keys(scores).map(id => [id, { name: id }])),
-  };
-  await assertSucceeds(writeBatch(host).set(doc(host, results), final)
-    .update(doc(host, root), { phase: 'ended', phaseStartedAt: stamp(), endRequested: true }).commit());
-  await assertSucceeds(get(a, results));
-  await assertFails(get(other, results));
-});
-
-it('rejects pre-claimed seats that include the bound controller', async () => {
-  await create();
-  await seed({ controllerUid: 'controller' });
-  await assertFails(put(owner, claims, { byUid: { controller: 'p01' } }));
-  await assertSucceeds(put(owner, claims, { byUid: { alice: 'p01' } }));
+  await assertSucceeds(join(a, 'alice', 'p01'));
+  await assertFails(join(b, 'bob', 'p01'));
+  await assertSucceeds(join(b, 'bob', 'p02'));
 });

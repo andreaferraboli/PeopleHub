@@ -4,14 +4,15 @@ import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.core.domain.model.Gender
 
 /**
- * A reserved place. Only [name] goes to the public lobby. [uid] is set only on a rematch: the anonymous
- * UID of the guest who held this seat in the previous game, so the new seat starts already claimed.
+ * A reserved place. Only [name] goes to the public lobby. [pid] pins the seat (`p01`..`p19`) and is set
+ * only on a rematch, so every guest keeps the seat they held in the previous game; without it the guest
+ * takes the first seat no pinned guest holds.
  */
 data class GroupGuest(
     val name: String,
     val personId: String? = null,
     val gender: Gender? = null,
-    val uid: String? = null,
+    val pid: String? = null,
 )
 
 /** The lobby shows occupied seats without exposing even their technical UIDs to the UI. */
@@ -33,9 +34,25 @@ data class GroupSetup(
     /** Whether [card] may be dealt with these spicy options. */
     fun admits(card: GroupCard): Boolean = admitsCard(spicy, spicyOnly, card.spicy)
 
+    /**
+     * The seat of each guest, in order: its pinned [GroupGuest.pid], otherwise the first seat that no
+     * pinned guest and no earlier guest holds.
+     */
+    fun seatIds(): List<String> {
+        val taken = guests.mapNotNullTo(mutableSetOf()) { it.pid }
+        val free = SEATS.filter { it !in taken }.iterator()
+        return guests.map { it.pid ?: free.next() }
+    }
+
     companion object {
         /** Seats p01..p19 besides the host. */
         const val GUEST_LIMIT = 19
+
+        /** Most rounds a game can have (and most cards it deals). */
+        const val ROUND_LIMIT = 30
+
+        /** The guest seats, `p01`..`p19`. */
+        val SEATS: List<String> = (1..GUEST_LIMIT).map { "p" + it.toString().padStart(2, '0') }
 
         val games = listOf(GameType.QUESTO_QUELLO, GameType.INDIZI, GameType.REGALI, GameType.PRIORITA, GameType.PIU_MENO)
     }
@@ -82,13 +99,6 @@ fun admitsCard(spicy: Boolean, spicyOnly: Boolean, cardSpicy: Boolean): Boolean 
         spicy -> true
         else -> !cardSpicy
     }
-
-/** A seat of a finished game as the rematch carries it over: [uid] is null when nobody claimed it. */
-data class GroupSeat(
-    val pid: String,
-    val name: String,
-    val uid: String?,
-)
 
 /** Private ledger scan, including any interrupted session and a warning for lost imports. */
 data class GroupRecovery(

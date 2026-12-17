@@ -7,7 +7,6 @@ import com.peoplehub.core.domain.group.GroupLinks
 import com.peoplehub.core.domain.group.GroupPlayer
 import com.peoplehub.core.domain.group.GroupRecovery
 import com.peoplehub.core.domain.group.GroupResult
-import com.peoplehub.core.domain.group.GroupSeat
 import com.peoplehub.core.domain.group.GroupSession
 import com.peoplehub.core.domain.group.GroupSetup
 import com.peoplehub.core.domain.group.GroupStage
@@ -141,7 +140,7 @@ private class FakeGroupGameRepository(
     val savedSeats = mutableListOf<Triple<String, String, List<GameAnswer>>>()
     var created: GroupSession? = null
     val createdSetups = mutableListOf<GroupSetup>()
-    var seatList = emptyList<GroupSeat>()
+    var linkFailures = 0
     val linkedNext = mutableListOf<Pair<GroupSession, GroupSession>>()
     val holds = mutableListOf<GroupSession>()
     val releases = mutableListOf<GroupSession>()
@@ -192,9 +191,11 @@ private class FakeGroupGameRepository(
         finishCalls += 1
     }
 
-    override suspend fun seats(session: GroupSession): List<GroupSeat> = seatList
-
     override suspend fun linkNext(previous: GroupSession, next: GroupSession) {
+        if (linkFailures > 0) {
+            linkFailures -= 1
+            error("old game gone")
+        }
         linkedNext += previous to next
     }
 
@@ -245,7 +246,7 @@ class GroupViewModelTest {
             createGame = createGame,
             readResult = ReadGroupResultUseCase(games),
             importGame = ImportGroupGameUseCase(games, clock),
-            prepareRematch = PrepareGroupRematchUseCase(games),
+            prepareRematch = PrepareGroupRematchUseCase(),
             createRematch = CreateGroupRematchUseCase(createGame, games),
             getPeople = GetPeopleUseCase(people),
             decks = decks,
@@ -448,11 +449,10 @@ class GroupViewModelTest {
         }
 
     @Test
-    fun `rematch from the finale imports, prefills the same group and creates the game with claimed seats`() =
+    fun `rematch from the finale imports, prefills the same group on the same seats and opens the lobby`() =
         runTest {
             val next = GroupSession("owner", "game-2", "CD45ZW", now.toEpochMilli() + 120_000L)
             val games = FakeGroupGameRepository(GroupRecovery(session, expired = false), defaultFinal)
-            games.seatList = listOf(GroupSeat("p01", "Lollo", "anon-lollo"), GroupSeat("p02", "Sara", null))
             games.created = next
             val vm = createViewModel(games)
             runCurrent()
@@ -475,8 +475,8 @@ class GroupViewModelTest {
             assertEquals(GameType.QUESTO_QUELLO, setup.draft.game)
             assertEquals(
                 listOf(
-                    GroupGuest("Lollo", lorenzo.id, null, "anon-lollo"),
-                    GroupGuest("Sara", null, null, null),
+                    GroupGuest("Lollo", lorenzo.id, null, "p01"),
+                    GroupGuest("Sara", null, null, "p02"),
                 ),
                 setup.draft.guests,
             )
@@ -489,12 +489,12 @@ class GroupViewModelTest {
             assertEquals(setup.draft.guests, games.createdSetups.single().guests)
             assertEquals(listOf(session to next), games.linkedNext)
             assertTrue(session in games.releases)
-            // Sara has no claimed seat yet: the native lobby shows the code first.
+            // Always the usual lobby: the guests join again and the host starts by hand.
             assertEquals(UiState.Success(GroupStep.Lobby(next, emptyList())), vm.state.value)
         }
 
     @Test
-    fun `leaving a completed recap releases the cleanup held for a rematch`() =
+    fun `only the game a rematch starts from pauses its cleanup`() =
         runTest {
             val singleLinked =
                 defaultFinal.copy(result = GroupResult(GameType.QUESTO_QUELLO, 500L, listOf(host, linkedGuest)))
@@ -504,10 +504,43 @@ class GroupViewModelTest {
 
             val recap = (vm.state.value as UiState.Success).data as GroupStep.Recap
             assertTrue(recap.review.remaining.isEmpty())
-            assertEquals(listOf(session), games.holds)
+            assertEquals(1, games.finishCalls)
+            // A finished game nobody asked to replay is cleaned as usual.
+            assertTrue(games.holds.isEmpty())
 
             vm.continueImport()
             assertEquals(UiState.Empty, vm.state.value)
-            assertEquals(listOf(session), games.releases)
+            assertTrue(games.holds.isEmpty())
+        }
+
+    @Test
+    fun `a rematch the old game cannot announce opens the lobby with the code to read out`() =
+        runTest {
+            val next = GroupSession("owner", "game-2", "CD45ZW", now.toEpochMilli() + 120_000L)
+            val singleLinked =
+                defaultFinal.copy(result = GroupResult(GameType.QUESTO_QUELLO, 500L, listOf(host, linkedGuest)))
+            val games = FakeGroupGameRepository(GroupRecovery(session, expired = false), singleLinked, GroupStage.ENDED)
+            games.created = next
+            games.linkFailures = 3
+            val vm = createViewModel(games)
+            runCurrent()
+
+            vm.rematch()
+            runCurrent()
+            assertEquals(listOf(session), games.holds)
+            assertTrue(((vm.state.value as UiState.Success).data as GroupStep.Setup).rematch)
+
+            games.stageFlow.value = GroupStage.LOBBY
+            vm.create()
+            runCurrent()
+            // Still retrying: the old game's cleanup stays paused meanwhile.
+            assertTrue(games.releases.isEmpty())
+            advanceTimeBy(5_000L)
+            runCurrent()
+
+            assertEquals(0, games.linkFailures)
+            assertTrue(games.linkedNext.isEmpty())
+            assertTrue(session in games.releases)
+            assertEquals(UiState.Success(GroupStep.Lobby(next, emptyList(), unannounced = true)), vm.state.value)
         }
 }

@@ -11,6 +11,7 @@ import {
 import { deck, shuffle, type Card } from '@/game/decks'
 import { rotate } from '@/game/rules'
 import type { Player } from '@/game/view'
+import { same } from '@/lib/utils'
 import { finalResult, summarize } from './summary'
 import type { GameDoc, Input, Summary } from './types'
 
@@ -120,10 +121,6 @@ export async function advance(
             }
         }
     })
-}
-
-function same(a: readonly string[], b: readonly string[]) {
-    return a.length === b.length && a.every((id, i) => id === b[i])
 }
 
 /**

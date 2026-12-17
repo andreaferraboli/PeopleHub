@@ -211,12 +211,3 @@ export async function deal(
     if (spicy && special) hand[hand.length - 1] = special
     return hand
 }
-
-export function answerText(card: Card, answer?: string) {
-    return (
-        answer
-            ?.split(',')
-            .map((code) => card.options.find((o) => o.code === code)?.label)
-            .join(' → ') || '—'
-    )
-}

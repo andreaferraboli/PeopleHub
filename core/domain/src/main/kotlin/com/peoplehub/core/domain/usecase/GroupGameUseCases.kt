@@ -15,6 +15,7 @@ import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.domain.repository.GroupGameRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import java.time.Clock
 import java.util.UUID
 import javax.inject.Inject
@@ -30,41 +31,28 @@ class CreateGroupGameUseCase
             require(cards.all { it.game == setup.game })
             require(!setup.spicyOnly || setup.spicy)
             val eligible = cards.distinctBy { it.id }.count(setup::admits)
-            require(setup.roundCount in 1..minOf(30, eligible))
+            require(setup.roundCount in 1..minOf(GroupSetup.ROUND_LIMIT, eligible))
             require(setup.guests.size <= GroupSetup.GUEST_LIMIT && (setup.openJoin || setup.guests.isNotEmpty()))
             val ids = setup.guests.mapNotNull { it.personId }
             require(ids.none(String::isBlank) && ids.distinct().size == ids.size)
-            val uids = setup.guests.mapNotNull { it.uid }
-            require(uids.all { it.matches(anonymousUid) } && uids.distinct().size == uids.size)
+            val pids = setup.guests.mapNotNull { it.pid }
+            require(pids.all { it in GroupSetup.SEATS } && pids.distinct().size == pids.size)
             val guests = setup.guests.map { it.copy(name = it.name.trim()) }
             require(guests.all { it.name.codePointCount(0, it.name.length) in 1..32 && it.name.lines().size == 1 })
             return games.create(setup.copy(guests = guests))
         }
     }
 
-private val anonymousUid = Regex("[A-Za-z0-9_-]{1,128}")
-
 /**
- * Prefills a rematch setup with the finished game's options and final roster: same names in seat
- * order, the private links still pointing to live people, and the anonymous UID that claimed each
- * seat, so the guests find their place already taken. Without a readable old game (already cleaned
- * or expired) the seats simply start unclaimed.
+ * Prefills a rematch setup with the finished game's options and final roster: same names on the same
+ * seats (so a guest following `next` takes their old seat back) and the private links still pointing
+ * to live people. The seats start unclaimed like in any new game.
  */
 class PrepareGroupRematchUseCase
     @Inject
-    constructor(
-        private val games: GroupGameRepository,
-    ) {
-        suspend operator fun invoke(review: GroupReview, liveIds: Set<String>): GroupSetup {
+    constructor() {
+        operator fun invoke(review: GroupReview, liveIds: Set<String>): GroupSetup {
             val final = review.final
-            val claimed =
-                try {
-                    games.seats(review.session).associate { it.pid to it.uid }
-                } catch (failure: CancellationException) {
-                    throw failure
-                } catch (_: Exception) {
-                    emptyMap()
-                }
             val linked = mutableSetOf<String>()
             val guests =
                 final.result.players
@@ -77,7 +65,7 @@ class PrepareGroupRematchUseCase
                             name = player.name,
                             personId = personId,
                             gender = personId?.let { review.links.genders[player.pid] },
-                            uid = claimed[player.pid],
+                            pid = player.pid,
                         )
                     }
             return GroupSetup(
@@ -98,8 +86,9 @@ data class GroupRematch(
 
 /**
  * Creates the rematch with the same checks as a new game, then publishes it on the ended game so
- * the guests still watching it move over. A failed announcement (old game expired or already gone)
- * does not undo the new game: guests can still join with its code.
+ * the guests still watching it move over, retrying a failed announcement with a growing pause. A
+ * failed announcement (old game expired or already gone) does not undo the new game: the host reads
+ * its code to the guests. The old game's cleanup is released only once the outcome is known.
  */
 class CreateGroupRematchUseCase
     @Inject
@@ -111,16 +100,30 @@ class CreateGroupRematchUseCase
             val next = createGame(setup, cards)
             val announced =
                 try {
-                    games.linkNext(previous, next)
-                    true
-                } catch (failure: CancellationException) {
-                    throw failure
-                } catch (_: Exception) {
-                    false
+                    announce(previous, next)
                 } finally {
                     games.releaseCleanup(previous)
                 }
             return GroupRematch(next, announced)
+        }
+
+        private suspend fun announce(previous: GroupSession, next: GroupSession): Boolean {
+            repeat(LINK_ATTEMPTS) { attempt ->
+                try {
+                    games.linkNext(previous, next)
+                    return true
+                } catch (failure: CancellationException) {
+                    throw failure
+                } catch (_: Exception) {
+                    if (attempt < LINK_ATTEMPTS - 1) delay(LINK_BACKOFF_MILLIS * (attempt + 1))
+                }
+            }
+            return false
+        }
+
+        private companion object {
+            const val LINK_ATTEMPTS = 3
+            const val LINK_BACKOFF_MILLIS = 1_000L
         }
     }
 

@@ -169,17 +169,9 @@ service cloud.firestore {
             && d.byUid.diff(resource.data.byUid).affectedKeys().hasOnly([uid])
             && getAfter(/databases/$(database)/documents/groupGames/$(gameId)/players/$(id)).data.uid == uid;
         }
-        // A rematch pre-claims the seats: unique guest ids, never the controller.
-        // The rules cannot check that every entry has a matching player document.
-        function preclaimed(g, d) {
-          return d.keys().hasOnly(['byUid']) && d.byUid is map && d.byUid.size() <= 19
-            && d.byUid.values().toSet().size() == d.byUid.size()
-            && d.byUid.values().toSet().hasOnly(guestIds())
-            && (g.controllerUid == null || !(g.controllerUid in d.byUid));
-        }
         allow get: if live(game());
         allow create: if owner(game()) && live(game()) && game().phase == 'lobby'
-          && (request.resource.data == {'byUid': {}} || preclaimed(game(), request.resource.data));
+          && request.resource.data == {'byUid': {}};
         allow update: if claim(game(), request.resource.data);
         allow delete: if canClean(game());
       }
@@ -195,9 +187,7 @@ service cloud.firestore {
         }
         allow get, list: if live(game());
         allow create: if live(game()) && game().phase == 'lobby' && slot(request.resource.data)
-          && ((owner(game()) && (request.resource.data.uid == null
-              || (request.resource.data.uid is string
-                && getAfter(claimsPath()).data.byUid[request.resource.data.uid] == id)))
+          && ((owner(game()) && request.resource.data.uid == null)
             || (game().openJoin && joining(game(), request.resource.data)));
         allow update: if live(game()) && game().phase == 'lobby' && resource.data.uid == null
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])

@@ -53,9 +53,7 @@ import com.peoplehub.feature.games.ui.SpicyMode
 import com.peoplehub.feature.games.ui.SpicyToggle
 import com.peoplehub.core.domain.group.GroupSetup as GroupSetupState
 
-private const val GUEST_LIMIT = 19
 private const val NAME_LIMIT = 32
-private const val ROUND_LIMIT = 30
 
 internal val groupGames =
     mapOf(
@@ -137,7 +135,7 @@ internal fun GroupSetup(
             modifier = Modifier.riseIn(2),
             onlyAvailable = spicyCount > 0,
             note =
-                if (spicyMode.only && spicyCount < ROUND_LIMIT) {
+                if (spicyMode.only && spicyCount < GroupSetupState.ROUND_LIMIT) {
                     pluralStringResource(R.plurals.games_spicy_only_available, spicyCount, spicyCount)
                 } else {
                     null
@@ -208,7 +206,7 @@ private fun GuestList(
                 }
             }
         }
-        if (guests.size < GUEST_LIMIT) {
+        if (guests.size < GroupSetupState.GUEST_LIMIT) {
             VellutoButton(
                 text = stringResource(R.string.group_add_people),
                 icon = VellutoIcons.Users,
@@ -227,7 +225,7 @@ private fun GuestList(
         }
     }
     if (picking) {
-        GroupPeoplePicker(available, GUEST_LIMIT - guests.size, onDismiss = { picking = false }) { chosen ->
+        GroupPeoplePicker(available, GroupSetupState.GUEST_LIMIT - guests.size, onDismiss = { picking = false }) { chosen ->
             picking = false
             onChange(guests + chosen.map { GroupGuest(it.defaultAlias(), it.id, it.gender) })
         }
@@ -297,8 +295,8 @@ private fun GuestEditor(
         confirmButton = {
             VellutoButton(
                 text = stringResource(R.string.group_confirm),
-                // A rematch seat stays claimed by the same guest when only the name or the link changes.
-                onClick = { onSave(GroupGuest(name.trim(), person?.id, person?.gender, guest?.uid)) },
+                // A rematch guest keeps their seat when only the name or the link changes.
+                onClick = { onSave(GroupGuest(name.trim(), person?.id, person?.gender, guest?.pid)) },
                 style = VellutoButtonStyle.Soft,
                 enabled = name.isNotBlank(),
             )

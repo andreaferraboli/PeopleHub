@@ -46,7 +46,12 @@ internal sealed interface GroupStep {
         val rematch: Boolean = false,
     ) : GroupStep
 
-    data class Lobby(val session: GroupSession, val guests: List<LobbyGuest>) : GroupStep
+    /** [unannounced]: a rematch whose guests could not be told to move over, so the host reads them the code. */
+    data class Lobby(
+        val session: GroupSession,
+        val guests: List<LobbyGuest>,
+        val unannounced: Boolean = false,
+    ) : GroupStep
 
     data class Host(
         val session: GroupSession,
@@ -60,7 +65,8 @@ internal sealed interface GroupStep {
 /**
  * One owner session. Only the server can move play to import, and only closing the stories (or asking
  * for a rematch) leaves the WebView. A rematch imports the finished game first, then reopens the setup
- * with the same group, and keeps the old game's cleanup on hold until the new game is published on it.
+ * with the same group on the same seats and opens the usual lobby. Only the game a rematch starts from
+ * has its cleanup paused, until the new game is published on it (or for at most 15 minutes).
  */
 @Suppress("TooManyFunctions") // One entry point per native step and bridge call.
 @HiltViewModel
@@ -97,7 +103,7 @@ internal class GroupViewModel
         /** The finished game the current setup is a rematch of. */
         private var rematchOf: GroupSession? = null
 
-        /** The finished game whose cleanup waits for a possible rematch. */
+        /** The finished game whose cleanup waits for the rematch being set up. */
         private var held: GroupSession? = null
 
         init {
@@ -142,17 +148,16 @@ internal class GroupViewModel
                 if (previous == null) {
                     resume(createGame(draft, cards.getValue(draft.game)))
                 } else {
+                    // The use case releases the old game's cleanup once the announcement has an outcome.
                     val rematch = createRematch(previous, draft, cards.getValue(draft.game))
                     rematchOf = null
                     holdCleanup(null)
-                    // Seats already taken and guests told to move over: the controller can take it from here.
-                    val ready = rematch.announced && draft.guests.isNotEmpty() && draft.guests.all { it.uid != null }
-                    resume(rematch.session, direct = ready)
+                    resume(rematch.session, unannounced = !rematch.announced)
                 }
             }
         }
 
-        private suspend fun resume(session: GroupSession, direct: Boolean = false) {
+        private suspend fun resume(session: GroupSession, unannounced: Boolean = false) {
             expiry =
                 viewModelScope.launch {
                     delay((session.expireAt - clock.millis()).coerceAtLeast(1L))
@@ -162,19 +167,18 @@ internal class GroupViewModel
                     runCatching { withTimeoutOrNull(30_000L) { games.recover() } }
                         .onFailure { if (it is CancellationException) throw it }
                 }
-            val stage = games.stage(session).first()
-            when {
-                stage == GroupStage.LOBBY && !direct -> {
-                    current.value = UiState.Success(GroupStep.Lobby(session, emptyList()))
+            when (games.stage(session).first()) {
+                GroupStage.LOBBY -> {
+                    current.value = UiState.Success(GroupStep.Lobby(session, emptyList(), unannounced))
                     observer =
                         guarded {
                             games.guests(session).collect { guests ->
-                                current.value = UiState.Success(GroupStep.Lobby(session, guests))
+                                current.value = UiState.Success(GroupStep.Lobby(session, guests, unannounced))
                             }
                         }
                 }
-                stage == GroupStage.ENDED -> recap(session)
-                else -> host(session)
+                GroupStage.PLAYING -> host(session)
+                GroupStage.ENDED -> recap(session)
             }
         }
 
@@ -308,6 +312,7 @@ internal class GroupViewModel
             }
             val recap = step as? GroupStep.Recap ?: return
             rematchPending = true
+            holdCleanup(recap.review.session)
             if (recap.review.remaining.isEmpty()) {
                 transition { openRematch(recap.review) }
             } else {
@@ -327,8 +332,9 @@ internal class GroupViewModel
         }
 
         private suspend fun recap(session: GroupSession) {
-            // The import may finish (and schedule cleanup) right away: a rematch still needs the old game.
-            holdCleanup(session)
+            // The import may finish (and schedule cleanup) right away: a rematch asked from the web
+            // finale still needs the old game. Any other finished game is cleaned as usual.
+            if (rematchPending) holdCleanup(session)
             val review = prepared ?: readResult(session, decks::groupCards)
             prepared = null
             save(review, null)
@@ -336,7 +342,11 @@ internal class GroupViewModel
 
         fun continueImport(importing: Boolean = true) {
             val recap = step as? GroupStep.Recap ?: return
-            if (!importing) rematchPending = false
+            if (!importing) {
+                // Leaving the import also gives up the rematch that was waiting for it.
+                rematchPending = false
+                holdCleanup(null)
+            }
             current.value =
                 when {
                     !importing -> UiState.Success(recap.copy(importing = false))
@@ -439,7 +449,7 @@ private fun buildSetup(
 ): GroupStep.Setup {
     val spicyCount = deck.count { it.spicy }
     val options = if (value.spicyOnly && (!value.spicy || spicyCount == 0)) value.copy(spicyOnly = false) else value
-    val limit = deck.count(options::admits).coerceAtMost(30)
+    val limit = deck.count(options::admits).coerceAtMost(GroupSetupState.ROUND_LIMIT)
     val clamped = options.copy(roundCount = options.roundCount.coerceIn(1, limit.coerceAtLeast(1)))
     return GroupStep.Setup(clamped, people, limit, spicyCount)
 }

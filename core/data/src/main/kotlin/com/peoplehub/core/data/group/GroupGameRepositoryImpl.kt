@@ -9,7 +9,6 @@ import com.peoplehub.core.data.cloud.CloudAuth
 import com.peoplehub.core.domain.group.GroupFinal
 import com.peoplehub.core.domain.group.GroupLinks
 import com.peoplehub.core.domain.group.GroupRecovery
-import com.peoplehub.core.domain.group.GroupSeat
 import com.peoplehub.core.domain.group.GroupSession
 import com.peoplehub.core.domain.group.GroupSetup
 import com.peoplehub.core.domain.group.GroupStage
@@ -190,25 +189,6 @@ internal class GroupGameRepositoryImpl
             cleanup.schedule(session)
         }
 
-        override suspend fun seats(session: GroupSession): List<GroupSeat> {
-            val game = root(session)
-            check(owner() == session.ownerUid)
-            val claims =
-                game
-                    .collection("lobby")
-                    .document("claims")
-                    .get(Source.SERVER)
-                    .await()
-            val byUid = (claims.get("byUid") as? Map<*, *>).orEmpty()
-            val players = game.collection("players").get(Source.SERVER).await()
-            check(!claims.metadata.hasPendingWrites() && !players.metadata.hasPendingWrites())
-            return players.documents.filter { it.id in seats }.map { doc ->
-                // Only a claim confirmed on both sides carries over.
-                val uid = doc.getString("uid")?.takeIf { byUid[it] == doc.id }
-                GroupSeat(doc.id, requireNotNull(doc.getString("name")), uid)
-            }
-        }
-
         override suspend fun linkNext(previous: GroupSession, next: GroupSession) {
             require(previous.ownerUid == next.ownerUid && previous.id != next.id)
             val ref = link(previous)
@@ -225,6 +205,8 @@ internal class GroupGameRepositoryImpl
                         else -> error("The game already has a rematch")
                     }
                     if (record.get("nextWrittenAt") == null) tx.update(ref, "nextWrittenAt", FieldValue.serverTimestamp())
+                    // From here the grace after `next` keeps the old game: the setup pause is over.
+                    if (record.get("holdUntil") != null) tx.update(ref, "holdUntil", FieldValue.delete())
                 }.await()
         }
 

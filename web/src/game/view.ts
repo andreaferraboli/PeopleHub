@@ -92,11 +92,6 @@ export function voters(v: GameView): string[] {
     return v.phase === 'answer' ? v.joined : []
 }
 
-/** Voters still missing, in roster order. */
-export function missing(v: GameView): string[] {
-    return voters(v).filter((id) => !v.voted.includes(id))
-}
-
 export function findPlayer(v: GameView, id: string) {
     return v.players.find((p) => p.id === id)
 }

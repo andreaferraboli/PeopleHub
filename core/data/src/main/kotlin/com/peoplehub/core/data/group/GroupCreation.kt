@@ -22,16 +22,15 @@ internal class GroupCreation
         private val random = SecureRandom()
 
         suspend fun create(owner: String, setup: GroupSetup): GroupSession {
-            require(setup.guests.none { it.uid == owner })
             val id = UUID.randomUUID().toString()
             val link = db.document("users/$owner/groupGameLinks/$id")
             val root = db.document("groupGames/$id")
             val session = reserve(owner, link, root, setup)
             val batch = db.batch()
-            // A rematch creates its seats already claimed. Claims and players commit together.
-            batch.set(root.collection("lobby").document("claims"), mapOf("byUid" to setup.claims()))
-            setup.guests.forEachIndexed { index, guest ->
-                batch.set(root.collection("players").document(seats[index]), mapOf("name" to guest.name, "uid" to guest.uid))
+            batch.set(root.collection("lobby").document("claims"), mapOf("byUid" to emptyMap<String, String>()))
+            // A rematch keeps each guest on their previous seat (pinned pid), always unclaimed.
+            setup.guests.zip(setup.seatIds()).forEach { (guest, pid) ->
+                batch.set(root.collection("players").document(pid), mapOf("name" to guest.name, "uid" to null))
             }
             batch.update(link, "stage", "active")
             batch.commit().await()

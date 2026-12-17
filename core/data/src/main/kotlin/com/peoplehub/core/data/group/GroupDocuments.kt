@@ -9,7 +9,7 @@ import com.peoplehub.core.domain.group.GroupSetup
 import com.peoplehub.core.domain.group.GroupStage
 import com.peoplehub.core.domain.model.Gender
 
-internal val seats = (1..19).map { "p" + it.toString().padStart(2, '0') }
+internal val seats = GroupSetup.SEATS
 
 internal fun GroupLinks.fields(): Map<String, Any> =
     mapOf(
@@ -41,19 +41,12 @@ internal fun DocumentSnapshot.groupLinks(): GroupLinks {
 }
 
 internal fun GroupSetup.reservations(): GroupLinks {
-    val linked = guests.mapIndexedNotNull { index, guest -> guest.personId?.let { seats[index] to guest } }.toMap()
+    val linked = guests.zip(seatIds()).mapNotNull { (guest, pid) -> guest.personId?.let { pid to guest } }.toMap()
     return GroupLinks(
         personIds = linked.mapValues { requireNotNull(it.value.personId) },
         genders = linked.mapNotNull { (pid, guest) -> guest.gender?.let { pid to it } }.toMap(),
     )
 }
-
-/**
- * Rematch seats taken over from the previous game: `lobby/claims.byUid` maps each carried anonymous
- * UID to the seat its guest now holds, matching `players/{pid}.uid`.
- */
-internal fun GroupSetup.claims(): Map<String, String> =
-    guests.mapIndexedNotNull { index, guest -> guest.uid?.let { it to seats[index] } }.toMap()
 
 /** Explicit allow-list. The public document never receives the private reservations. */
 internal fun GroupSetup.publicFields(owner: String, code: String, expiry: Timestamp): Map<String, Any?> =
@@ -64,8 +57,6 @@ internal fun GroupSetup.publicFields(owner: String, code: String, expiry: Timest
         "game" to game.key,
         "roundCount" to roundCount,
         "spicy" to spicy,
-        // Optional in the contract (absent = false). True only together with spicy.
-        "spicyOnly" to (spicy && spicyOnly),
         "openJoin" to openJoin,
         "createdAt" to FieldValue.serverTimestamp(),
         "expireAt" to expiry,
@@ -77,7 +68,10 @@ internal fun GroupSetup.publicFields(owner: String, code: String, expiry: Timest
         "protagonistId" to null,
         "guessStartedAt" to null,
         "endRequested" to false,
-    )
+    ) +
+        // Optional in the contract (absent = false) and written only when true, so a game without it
+        // stays valid under rules that predate the field.
+        if (spicy && spicyOnly) mapOf<String, Any?>("spicyOnly" to true) else emptyMap()
 
 internal fun DocumentSnapshot.session(owner: String): GroupSession =
     GroupSession(owner, id, requireNotNull(getString("code")), requireNotNull(getTimestamp("expireAt")).toDate().time)

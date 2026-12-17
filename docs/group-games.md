@@ -51,6 +51,8 @@ interfaccia di dominio. Non passa dai listener di raccolte con filtro `deleted =
 | `genders` | map<pid,string> | solo generi noti delle persone collegate, `male` o `female`, da setup o collegamento |
 | `skipped` | [pid] | inizialmente vuoto, decisioni Salta all'import |
 | `saved` | [pid] | inizialmente vuoto, aggiungere dopo conferma di salvataggio e proiezione |
+| `holdUntil` | T? | opzionale, solo sulla partita da cui parte una rivincita: pulizia sospesa fino a questo istante (al massimo 15 min), tolto da `linkNext` o dal rilascio |
+| `nextWrittenAt` | T? | opzionale, SERVER nella stessa transazione di `next`: la pulizia parte almeno 3 min dopo |
 
 Mai `host` nelle mappe o nelle liste private. Associare ogni persona a un solo posto. Un posto
 senza collegamento non ha chiave in `personIds`. Mappe e liste senza valori sono `{}` e `[]`.
@@ -68,7 +70,7 @@ radice dall'owner, immutabile. La radice, abbreviata **G**, ha i campi seguenti.
 | `game` | string | una delle cinque chiavi della tabella mazzi, fissa |
 | `roundCount` | int | 1…30, fisso, al massimo la quantità di carte ammesse |
 | `spicy` | bool | default false, fisso |
-| `spicyOnly` | bool | **opzionale**, assente = false, fisso. true implica `spicy` true: si pescano solo carte `spicy == true` |
+| `spicyOnly` | bool | **opzionale**, assente = false, fisso; Android lo scrive solo se true. true implica `spicy` true: si pescano solo carte `spicy == true` |
 | `openJoin` | bool | default true, fisso |
 | `createdAt` | T | SERVER alla creazione, fisso |
 | `expireAt` | T | `anchorAt + 24 h`, identico al codice, fisso |
@@ -100,11 +102,10 @@ Android attende la conferma server di ogni passo prima di passare al successivo.
 ### `G/players/{pid}` e `G/lobby/claims`
 
 - Un documento per ospite `{name: string, uid: string?}`. Alias di una riga, trim, 1…32
-  caratteri, visualizzato sempre come testo. Owner crea i posti preparati con `uid: null`,
-  oppure, solo per una rivincita, già reclamati con l'UID dell'ospite (vedi Rivincita).
-  Nessun documento per `host`. Ascoltare la collezione `players` sotto G per aggiornare la lobby.
-- Singleton `lobby/claims` con il solo campo `byUid: map<uid,pid>`, inizialmente `{}` (per una
-  rivincita già popolato, coerente con i posti creati nello stesso batch). È l'indice
+  caratteri, visualizzato sempre come testo. Owner crea i posti preparati sempre con
+  `uid: null`, anche per una rivincita. Nessun documento per `host`. Ascoltare la collezione `players` sotto G per aggiornare la lobby.
+- Singleton `lobby/claims` con il solo campo `byUid: map<uid,pid>`, creato dall'owner sempre come
+  `{}`. È l'indice
   inverso degli ospiti entrati. In lobby un ospite anonimo legge G, claims e il posto in una
   transazione. Se già presente riprende il suo posto. Altrimenti aggiorna **solo** `uid` del posto
   libero col proprio UID e aggiunge **solo** `byUid[uid] = pid` nello stesso commit (FieldPath
@@ -394,28 +395,36 @@ una riga per risposta mancante, per uno slot non entrato o per Andrea.
 2. Android chiude la WebView, completa l'import se non già fatto, poi apre il setup di gruppo
    precompilato con la stessa rosa finale e i `personIds`. Andrea sceglie gioco, round e piccanti
    (Off / Incluse / Solo piccanti, cioè `spicy` e `spicyOnly`).
-3. Android crea la nuova G come al solito (codice nuovo, passi 1 e 2), con gli stessi pid e nomi
-   degli ospiti della rosa finale. Nel secondo batch crea i posti **già reclamati**:
-   `players/{pid} = {name, uid}` con l'UID anonimo dell'ospite letto da `lobby/claims` della
-   vecchia G, e `lobby/claims = {byUid: {uid: pid, …}}` coerente. Le regole ammettono un posto
-   con uid solo se `byUid[uid] == pid` nello stesso commit, e valori di byUid unici fra `p01`…`p19`.
-   Non possono verificare che ogni voce di byUid abbia il suo posto: è responsabilità di Android.
-4. Poi Android aggiorna la vecchia G con `next = {gameId, code}`: solo owner, solo in ended, una
-   volta, nessun altro campo nello stesso update. La WebView regia della nuova partita la apre
-   Android (stesso UID anonimo del controller, bind come sempre).
+3. Android crea la nuova G col flusso normale (codice nuovo, passi 1 e 2): `players/{pid} =
+   {name, uid: null}` con **gli stessi pid e nomi** degli ospiti della rosa finale, `lobby/claims =
+   {byUid: {}}`. Nessun posto pre-reclamato: le regole ammettono dall'owner solo posti liberi e
+   claims vuoto. `spicyOnly` si scrive solo se true. Poi la solita lobby nativa con QR e “Avvia”
+   manuale di Andrea.
+4. Poi Android aggiorna la vecchia G con `linkNext`, cioè `next = {gameId, code}`: solo owner,
+   solo in ended, una volta, nessun altro campo nello stesso update. Se la scrittura fallisce
+   Android la ritenta; se resta impossibile mostra il codice nuovo da dettare agli ospiti, che
+   lo inseriscono a mano (in quel caso niente ripresa automatica del posto). La WebView regia
+   della nuova partita la apre Android (stesso UID anonimo del controller, bind come sempre).
 5. Gli ospiti restano in ascolto della vecchia G anche in ended, solo per `next`, e ignorano in
    silenzio errori e cancellazione successivi. In ended leggono “Se Andrea avvia un'altra partita
    entri in automatico”. Quando arriva `next`: sul podio passano subito a `/g/<code>`, durante le
    storie Wrapped vedono un banner fisso “Nuova partita pronta · Entra” che non le interrompe.
-   La loro Auth anonima è la stessa, quindi la nuova G li trova già nel loro posto.
+6. Ripresa del posto lato web: quando vede `next`, il client dell'ospite salva in `localStorage`
+   (chiave `peoplehub.rematchSeat.<code nuovo>`, valore `{seat, at}`) il pid che aveva nella
+   vecchia G, solo se è uno fra `p01`…`p19`. Aprendo la nuova lobby, alla prima lettura confermata
+   dei posti legge e cancella la voce (ignorata se più vecchia di 24 h o non valida): se quel pid
+   esiste ed è libero (`uid == null`) lo reclama in automatico con la normale transazione di
+   claim; se è occupato, assente o il claim fallisce mostra la scelta normale dei nomi, senza
+   avvisi. La stessa Auth anonima non è richiesta: il posto si riprende per pid, non per UID.
 
 ## Pulizia, scadenza e ripresa
 
 La cancellazione è fisica. A import completato, dopo l'uscita dell'host dal Wrapped, passare
 a `cleanup`. Per permettere agli ospiti di caricare il finale attendere almeno 60 s da
-`endedAt` prima di cancellarlo, senza bloccare la UI. Se è stato scritto `next`, rimandare la
-pulizia della vecchia G di almeno 3 minuti dalla scrittura di `next`, così gli ospiti lo vedono,
-e riprenderla al riavvio come le altre. Al riavvio controllare i link privati
+`endedAt` prima di cancellarlo, senza bloccare la UI. Solo per la partita sorgente di una
+rivincita (quella su cui è stato scritto `next`) la pulizia resta in pausa fino a 15 minuti dalla
+scrittura di `next`, così gli ospiti ancora nelle storie lo vedono; al riavvio si riprende come
+le altre. Le partite senza rivincita non hanno questa pausa. Al riavvio controllare i link privati
 rimasti e riprendere operazioni interrotte. Per una lobby annullata passare direttamente al
 passo 2, senza finale.
 
@@ -436,7 +445,7 @@ passo 2, senza finale.
 
 ## Verifica locale
 
-Dalla radice con Node 22, Java 21 e Firebase CLI. L'emulatore usa la porta 8188 e un progetto demo.
+Dalla radice con Node 22, Java 25 (firebase-tools recente rifiuta le versioni precedenti; la CI usa temurin 25) e Firebase CLI. L'emulatore usa la porta 8188 e un progetto demo.
 
 ```sh
 npm ci --prefix web
