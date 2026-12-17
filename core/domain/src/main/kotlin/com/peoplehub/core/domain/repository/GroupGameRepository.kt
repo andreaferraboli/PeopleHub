@@ -3,6 +3,7 @@ package com.peoplehub.core.domain.repository
 import com.peoplehub.core.domain.group.GroupFinal
 import com.peoplehub.core.domain.group.GroupLinks
 import com.peoplehub.core.domain.group.GroupRecovery
+import com.peoplehub.core.domain.group.GroupSeat
 import com.peoplehub.core.domain.group.GroupSession
 import com.peoplehub.core.domain.group.GroupSetup
 import com.peoplehub.core.domain.group.GroupStage
@@ -36,4 +37,19 @@ interface GroupGameRepository {
 
     /** Records completion durably and schedules physical deletion outside the UI lifetime. */
     suspend fun finish(session: GroupSession)
+
+    /** Server-confirmed seats of a game with the anonymous UID that claimed each one, read for a rematch. */
+    suspend fun seats(session: GroupSession): List<GroupSeat>
+
+    /**
+     * Publishes [next] as the rematch of the ended game [previous] (`G.next`, owner only, once) and
+     * records the time on the private link: cleanup of [previous] waits at least three minutes after it.
+     */
+    suspend fun linkNext(previous: GroupSession, next: GroupSession)
+
+    /** Keeps [session]'s cleanup waiting in this process, e.g. while a rematch is being set up. */
+    fun holdCleanup(session: GroupSession)
+
+    /** Lets a held cleanup run (it still honours its grace periods). Unknown sessions are ignored. */
+    fun releaseCleanup(session: GroupSession)
 }

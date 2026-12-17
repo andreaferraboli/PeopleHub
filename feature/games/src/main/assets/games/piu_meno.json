@@ -1080,6 +1080,150 @@
       "forFemale": "Serate karaoke tra amici",
       "trait": "serate karaoke tra amici",
       "spicy": false
+    },
+    {
+      "id": "pm-217",
+      "category": "Piccante",
+      "emoji": "🔥",
+      "forMale": "Complimenti audaci sul mio aspetto",
+      "forFemale": "Complimenti audaci sul mio aspetto",
+      "trait": "complimenti audaci sul mio aspetto",
+      "spicy": true
+    },
+    {
+      "id": "pm-218",
+      "category": "Piccante",
+      "emoji": "💃",
+      "forMale": "Balli stretti stretti",
+      "forFemale": "Balli stretti stretti",
+      "trait": "balli stretti stretti",
+      "spicy": true
+    },
+    {
+      "id": "pm-219",
+      "category": "Piccante",
+      "emoji": "🛌",
+      "forMale": "Domeniche intere passate a letto in due",
+      "forFemale": "Domeniche intere passate a letto in due",
+      "trait": "domeniche intere passate a letto in due",
+      "spicy": true
+    },
+    {
+      "id": "pm-220",
+      "category": "Piccante",
+      "emoji": "😉",
+      "forMale": "Flirt innocenti con persone appena conosciute",
+      "forFemale": "Flirt innocenti con persone appena conosciute",
+      "trait": "flirt innocenti con persone appena conosciute",
+      "spicy": true
+    },
+    {
+      "id": "pm-221",
+      "category": "Piccante",
+      "emoji": "😤",
+      "forMale": "Un pizzico di gelosia",
+      "forFemale": "Un pizzico di gelosia",
+      "trait": "un pizzico di gelosia",
+      "spicy": true
+    },
+    {
+      "id": "pm-222",
+      "category": "Piccante",
+      "emoji": "💌",
+      "forMale": "Lettere d’amore piccanti",
+      "forFemale": "Lettere d’amore piccanti",
+      "trait": "lettere d’amore piccanti",
+      "spicy": true
+    },
+    {
+      "id": "pm-223",
+      "category": "Piccante",
+      "emoji": "🧛",
+      "forMale": "Baci sul collo",
+      "forFemale": "Baci sul collo",
+      "trait": "baci sul collo",
+      "spicy": true
+    },
+    {
+      "id": "pm-224",
+      "category": "Piccante",
+      "emoji": "😏",
+      "forMale": "Battute maliziose davanti agli amici",
+      "forFemale": "Battute maliziose davanti agli amici",
+      "trait": "battute maliziose davanti agli amici",
+      "spicy": true
+    },
+    {
+      "id": "pm-225",
+      "category": "Piccante",
+      "emoji": "🎲",
+      "forMale": "Giochi piccanti a fine serata",
+      "forFemale": "Giochi piccanti a fine serata",
+      "trait": "giochi piccanti a fine serata",
+      "spicy": true
+    },
+    {
+      "id": "pm-226",
+      "category": "Piccante",
+      "emoji": "🚿",
+      "forMale": "Docce lunghe in due",
+      "forFemale": "Docce lunghe in due",
+      "trait": "docce lunghe in due",
+      "spicy": true
+    },
+    {
+      "id": "pm-227",
+      "category": "Piccante",
+      "emoji": "🍓",
+      "forMale": "Colazioni a letto che si allungano parecchio",
+      "forFemale": "Colazioni a letto che si allungano parecchio",
+      "trait": "colazioni a letto che si allungano parecchio",
+      "spicy": true
+    },
+    {
+      "id": "pm-228",
+      "category": "Piccante",
+      "emoji": "🌙",
+      "forMale": "Notti in bianco per i motivi giusti",
+      "forFemale": "Notti in bianco per i motivi giusti",
+      "trait": "notti in bianco per i motivi giusti",
+      "spicy": true
+    },
+    {
+      "id": "pm-229",
+      "category": "Piccante",
+      "emoji": "📞",
+      "forMale": "Telefonate notturne che si fanno roventi",
+      "forFemale": "Telefonate notturne che si fanno roventi",
+      "trait": "telefonate notturne che si fanno roventi",
+      "spicy": true
+    },
+    {
+      "id": "pm-230",
+      "category": "Piccante",
+      "emoji": "🖤",
+      "forMale": "Un po’ di mistero nel corteggiamento",
+      "forFemale": "Un po’ di mistero nel corteggiamento",
+      "trait": "un po’ di mistero nel corteggiamento",
+      "spicy": true
+    },
+    {
+      "id": "pm-231",
+      "category": "Piccante",
+      "emoji": "👗",
+      "forMale": "Outfit audaci per uscire la sera",
+      "forFemale": "Outfit audaci per uscire la sera",
+      "trait": "outfit audaci per uscire la sera",
+      "spicy": true
+    },
+    {
+      "id": "pm-232",
+      "category": "Piccante",
+      "emoji": "🔒",
+      "forMale": "Weekend da soli in due con il telefono spento",
+      "forFemale": "Weekend da soli in due con il telefono spento",
+      "trait": "weekend da soli in due con il telefono spento",
+      "spicy": true
     }
   ]
 }

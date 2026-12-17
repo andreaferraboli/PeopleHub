@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Home, X } from 'lucide-react'
 import { RiveScene } from '@/animation/RiveScene'
 import { Bar, Rise } from '@/components/Stage'
+import { NextBanner, Rematch } from '@/components/Turn'
 import { Button } from '@/components/ui/button'
 import { wrapped } from '@/game/rules'
 import { player, standings, storyCount, type GameView, type ScreenProps } from '@/game/view'
@@ -124,6 +125,9 @@ export function Wrapped({ view, send }: ScreenProps) {
     const next = last ? t('Premi di gruppo', 'Group awards') : t('Avanti', 'Next')
     return (
         <div className="relative flex grow flex-col">
+            <div className="relative z-10">
+                <NextBanner view={view} send={send} />
+            </div>
             <div className="flex gap-1 py-3" aria-hidden>
                 {Array.from({ length: storyCount }, (_, i) => (
                     <div
@@ -202,6 +206,11 @@ export function Wrapped({ view, send }: ScreenProps) {
                 />
                 <button className="grow" aria-label={next} onClick={() => send({ type: 'next' })} />
             </div>
+            {view.me === view.host && view.canRematch && (
+                <div className="relative z-10 pt-2">
+                    <Rematch view={view} send={send} />
+                </div>
+            )}
             <div
                 aria-hidden
                 className="pointer-events-none relative flex items-center justify-between py-3 text-muted"
@@ -221,6 +230,7 @@ export function Awards({ view, send }: ScreenProps) {
     const { t } = locale(view.lang)
     return (
         <div className="space-y-6 py-3">
+            <NextBanner view={view} send={send} />
             <div className="flex items-center gap-4">
                 <Button
                     variant="secondary"
@@ -250,10 +260,13 @@ export function Awards({ view, send }: ScreenProps) {
                 ))}
             </div>
             <Categories view={view} />
-            <Button size="lg" onClick={() => send({ type: view.canClose ? 'close' : 'home' })}>
-                {view.canClose ? <X /> : <Home />}
-                {view.canClose ? t('Chiudi', 'Close') : t('Torna alla home', 'Back home')}
-            </Button>
+            <div className="space-y-3">
+                <Rematch view={view} send={send} />
+                <Button size="lg" onClick={() => send({ type: view.canClose ? 'close' : 'home' })}>
+                    {view.canClose ? <X /> : <Home />}
+                    {view.canClose ? t('Chiudi', 'Close') : t('Torna alla home', 'Back home')}
+                </Button>
+            </div>
         </div>
     )
 }

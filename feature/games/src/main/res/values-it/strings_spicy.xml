@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Setup: le tre scelte sulle carte piccanti -->
+    <string name="games_spicy_mode_off">Niente piccanti</string>
+    <string name="games_spicy_mode_included">Anche piccanti</string>
+    <string name="games_spicy_mode_only">Solo piccanti</string>
+    <string name="games_spicy_only">Solo carte piccanti</string>
+    <string name="games_spicy_only_none">Questo gioco non ha carte piccanti</string>
+    <plurals name="games_spicy_only_available">
+        <item quantity="one">Solo %1$d carta piccante disponibile: la partita dura così</item>
+        <item quantity="many">Solo %1$d carte piccanti disponibili: la partita dura così</item>
+        <item quantity="other">Solo %1$d carte piccanti disponibili: la partita dura così</item>
+    </plurals>
+</resources>

@@ -48,6 +48,13 @@ internal fun GroupSetup.reservations(): GroupLinks {
     )
 }
 
+/**
+ * Rematch seats taken over from the previous game: `lobby/claims.byUid` maps each carried anonymous
+ * UID to the seat its guest now holds, matching `players/{pid}.uid`.
+ */
+internal fun GroupSetup.claims(): Map<String, String> =
+    guests.mapIndexedNotNull { index, guest -> guest.uid?.let { it to seats[index] } }.toMap()
+
 /** Explicit allow-list. The public document never receives the private reservations. */
 internal fun GroupSetup.publicFields(owner: String, code: String, expiry: Timestamp): Map<String, Any?> =
     mapOf(
@@ -57,6 +64,8 @@ internal fun GroupSetup.publicFields(owner: String, code: String, expiry: Timest
         "game" to game.key,
         "roundCount" to roundCount,
         "spicy" to spicy,
+        // Optional in the contract (absent = false). True only together with spicy.
+        "spicyOnly" to (spicy && spicyOnly),
         "openJoin" to openJoin,
         "createdAt" to FieldValue.serverTimestamp(),
         "expireAt" to expiry,

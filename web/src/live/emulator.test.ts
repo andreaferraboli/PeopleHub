@@ -145,7 +145,18 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
                     for (let i = 0; i < count; i++) {
                         await wait('answer', i)
                         expect(all[0].view().players).toHaveLength(4)
-                        for (const p of all) vote(p, 'answer', i)
+                        if (i === 0) {
+                            // The regia mirrors who voted into G.voted; guests see it, not the value.
+                            vote(all[0], 'answer', i)
+                            await vi.waitFor(
+                                () => {
+                                    for (const p of all) expect(p.view().voted).toEqual(['host'])
+                                },
+                                { timeout: 12000, interval: 35 },
+                            )
+                            expect(all[1].view().round.answers.host).toBeUndefined()
+                            for (const p of all.slice(1)) vote(p, 'answer', i)
+                        } else for (const p of all) vote(p, 'answer', i)
                         await wait('guess', i)
                         const star = all[i].view().me
                         expect(all[1].view().round.star).toEqual(star)
@@ -161,7 +172,9 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
                         await wait('reveal', i)
                         expect(all[0].view().scores[star].delta).toBeGreaterThan(0)
                         expect(Object.keys(all[2].view().round.answers)).toHaveLength(4)
-                        all[0].send({ type: 'next' })
+                        // Reveal and leaderboard wait for the host's Avanti, never for a timer.
+                        await new Promise((resolve) => setTimeout(resolve, 1500))
+                        expect(all[1].view().phase).toBe('reveal')
                         all[0].send({ type: 'next' })
                         if (i === 2) {
                             await wait('ranking', i)
@@ -179,6 +192,17 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
                     expect(result.players.p04.name).toBe('Lea')
                     expect(result.players.p03).toBeUndefined()
                     expect(result.categories.reduce((n, c) => n + c.guesses, 0)).toEqual(count * 3)
+                    // Rematch: the owner announces the new game once, guests pick it up.
+                    expect(all[0].view().canRematch).toBe(false)
+                    await updateDoc(root, {
+                        next: { gameId: 'd13ee189-7f13-4d34-8cd5-12899a7c4561', code: 'CD34ZW' },
+                    })
+                    await vi.waitFor(
+                        () => {
+                            for (const p of all.slice(1)) expect(p.view().next).toBe('CD34ZW')
+                        },
+                        { timeout: 12000, interval: 35 },
+                    )
                     for (const p of all) {
                         for (let i = 0; i < 10; i++) p.send({ type: 'next' })
                         expect(p.view().phase).toBe('awards')

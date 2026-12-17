@@ -46,6 +46,7 @@ internal fun GroupRecap(
     savedCount: Int,
     pendingCount: Int,
     skippedCardsCount: Int = 0,
+    onRematch: (() -> Unit)? = null,
     onContinue: () -> Unit,
 ) {
     val c = PeopleHubTheme.colors
@@ -71,6 +72,15 @@ internal fun GroupRecap(
             onClick = onContinue,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (onRematch != null) {
+            VellutoButton(
+                text = stringResource(R.string.group_rematch),
+                onClick = onRematch,
+                icon = VellutoIcons.Users,
+                style = VellutoButtonStyle.Soft,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         GoldDivider(diamond = true)
         result.players.sortedBy { it.rank }.forEach { player ->
             GlassPanel(Modifier.fillMaxWidth().riseIn(player.rank.coerceAtMost(5))) {

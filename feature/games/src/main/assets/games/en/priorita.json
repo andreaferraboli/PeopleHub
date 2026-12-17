@@ -750,6 +750,399 @@
         "Party games",
         "Breakfast together"
       ]
+    },
+    {
+      "id": "pr-120",
+      "category": "Coppia · Piccante",
+      "prompt": "The perfect romantic evening: what matters most?",
+      "subject": "Romantic evening",
+      "options": [
+        "Candlelit dinner",
+        "The right music",
+        "Dressing up",
+        "A surprise ending"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-121",
+      "category": "Coppia · Piccante",
+      "prompt": "What attracts you most in someone?",
+      "subject": "Attraction",
+      "options": [
+        "The look in their eyes",
+        "Humor",
+        "Intelligence",
+        "Confidence",
+        "Kindness"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-122",
+      "category": "Coppia · Piccante",
+      "prompt": "What sets the mood?",
+      "subject": "Setting the mood",
+      "options": [
+        "Dim lights",
+        "Good wine",
+        "Slow music",
+        "A nice scent in the air"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-123",
+      "category": "Coppia · Piccante",
+      "prompt": "What matters most in a kiss?",
+      "subject": "The perfect kiss",
+      "options": [
+        "Taking it slow",
+        "Passion",
+        "The right moment",
+        "Hands"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-124",
+      "category": "Coppia · Piccante",
+      "prompt": "A romantic weekend away: what’s essential?",
+      "subject": "Romantic getaway",
+      "options": [
+        "A room with a view",
+        "A hot tub",
+        "Breakfast in the room",
+        "No plans at all"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-125",
+      "category": "Coppia · Piccante",
+      "prompt": "Which gestures make you feel most desirable?",
+      "subject": "Feeling desired",
+      "options": [
+        "Compliments",
+        "Looks",
+        "Surprise texts",
+        "Physical touch"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-126",
+      "category": "Coppia · Piccante",
+      "prompt": "First date: what makes you say “let’s do this again”?",
+      "subject": "After a first date",
+      "options": [
+        "We laughed a lot",
+        "There was chemistry",
+        "We talked for hours",
+        "It surprised me"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-127",
+      "category": "Coppia · Piccante",
+      "prompt": "What makes a text truly intriguing?",
+      "subject": "Intriguing text",
+      "options": [
+        "A double meaning",
+        "A compliment",
+        "An invitation",
+        "A well-placed emoji"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-128",
+      "category": "Coppia · Piccante",
+      "prompt": "Jealousy: what bothers you most?",
+      "subject": "Jealousy triggers",
+      "options": [
+        "Likes on other people’s photos",
+        "Secret chats",
+        "Glances at a party",
+        "Stories about an ex"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-129",
+      "category": "Coppia · Piccante",
+      "prompt": "A special night: in what order?",
+      "subject": "A special night",
+      "options": [
+        "Dinner out",
+        "Dancing",
+        "A late-night walk",
+        "Heading home early"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-130",
+      "category": "Coppia · Piccante",
+      "prompt": "What makes you fall hard for someone?",
+      "subject": "Falling hard",
+      "options": [
+        "Their voice",
+        "Their hands",
+        "Their scent",
+        "The way they look at me"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-131",
+      "category": "Coppia · Piccante",
+      "prompt": "The morning after a night together: what do you want?",
+      "subject": "The morning after",
+      "options": [
+        "Staying wrapped up together",
+        "Breakfast already made",
+        "More sleep",
+        "Starting all over again"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-132",
+      "category": "Coppia · Piccante",
+      "prompt": "What makes someone you just met sexy?",
+      "subject": "First impression",
+      "options": [
+        "How they dress",
+        "How they talk",
+        "How they laugh",
+        "How they move"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-133",
+      "category": "Coppia · Piccante",
+      "prompt": "Flirting: what works best on you?",
+      "subject": "Flirting",
+      "options": [
+        "Humor",
+        "Direct compliments",
+        "Looks",
+        "A light touch"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-134",
+      "category": "Coppia · Piccante",
+      "prompt": "Spicy gifts: which would you prefer?",
+      "subject": "Spicy gifts",
+      "options": [
+        "Elegant lingerie",
+        "Massage oil",
+        "A night at a hotel",
+        "A couples’ game"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-135",
+      "category": "Coppia · Piccante",
+      "prompt": "What kills the mood instantly?",
+      "subject": "Mood killers",
+      "options": [
+        "A ringing phone",
+        "Talking about work",
+        "Lights too bright",
+        "Rushing"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-136",
+      "category": "Coppia · Piccante",
+      "prompt": "The ideal couple: what matters most?",
+      "subject": "Ideal couple",
+      "options": [
+        "Being in sync",
+        "Passion",
+        "Trust",
+        "Fun",
+        "Freedom"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-137",
+      "category": "Coppia · Piccante",
+      "prompt": "Where do you like kisses most?",
+      "subject": "Favorite kisses",
+      "options": [
+        "On the lips",
+        "On the neck",
+        "On the forehead",
+        "On the hands"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-138",
+      "category": "Coppia · Piccante",
+      "prompt": "Trips for two: which would you take first?",
+      "subject": "Trip for two",
+      "options": [
+        "A deserted beach",
+        "A European capital",
+        "A cabin with a fireplace",
+        "A cruise"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-139",
+      "category": "Coppia · Piccante",
+      "prompt": "A night in for two: what do you like most?",
+      "subject": "Night in",
+      "options": [
+        "A movie on the couch",
+        "Cooking together",
+        "A massage",
+        "A spicy card game"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-140",
+      "category": "Coppia · Piccante",
+      "prompt": "Making up: which way works best on you?",
+      "subject": "Making up",
+      "options": [
+        "A hug",
+        "A kiss",
+        "Talking it through",
+        "Under the covers"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-141",
+      "category": "Coppia · Piccante",
+      "prompt": "Being courted: what do you appreciate most?",
+      "subject": "Being courted",
+      "options": [
+        "Flowers",
+        "Dinner invitations",
+        "Constant texting",
+        "Unexpected gestures"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-142",
+      "category": "Coppia · Piccante",
+      "prompt": "What makes a first kiss unforgettable?",
+      "subject": "First kiss",
+      "options": [
+        "The place",
+        "The timing",
+        "The build-up",
+        "The surprise"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-143",
+      "category": "Coppia · Piccante",
+      "prompt": "Date look: what do you focus on?",
+      "subject": "Date look",
+      "options": [
+        "Perfume",
+        "Shoes",
+        "Hair",
+        "Underwear nobody sees"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-144",
+      "category": "Coppia · Piccante",
+      "prompt": "What would you want more of in a relationship?",
+      "subject": "Relationship wishes",
+      "options": [
+        "More passion",
+        "More tenderness",
+        "More surprises",
+        "More time alone together"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-145",
+      "category": "Coppia · Piccante",
+      "prompt": "Which senses matter most in attraction?",
+      "subject": "Senses and attraction",
+      "options": [
+        "Sight",
+        "Smell",
+        "Touch",
+        "Hearing",
+        "Taste"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-146",
+      "category": "Coppia · Piccante",
+      "prompt": "Your crush is at the party. What do you do first?",
+      "subject": "At a party",
+      "options": [
+        "Catch their eye",
+        "Offer a drink",
+        "Drag them onto the dance floor",
+        "Slip out to the balcony to talk"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-147",
+      "category": "Coppia · Piccante",
+      "prompt": "Flirty texts: when do they work best?",
+      "subject": "Flirty texts",
+      "options": [
+        "Early in the morning",
+        "On a lunch break",
+        "Right before meeting up",
+        "Late at night"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-148",
+      "category": "Coppia · Piccante",
+      "prompt": "Valentine’s Day: what matters most?",
+      "subject": "Valentine’s Day",
+      "options": [
+        "A special dinner",
+        "A gift",
+        "A handwritten card",
+        "A night away"
+      ],
+      "spicy": true
+    },
+    {
+      "id": "pr-149",
+      "category": "Coppia · Piccante",
+      "prompt": "The ingredients of a sizzling relationship?",
+      "subject": "Sizzling relationship",
+      "options": [
+        "Surprises",
+        "Desire",
+        "Playfulness",
+        "Being in sync"
+      ],
+      "spicy": true
     }
   ]
 }

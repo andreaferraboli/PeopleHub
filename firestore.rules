@@ -66,7 +66,8 @@ service cloud.firestore {
         return owner(g) && validGameId(gameId)
           && g.keys().hasOnly(['ownerUid', 'controllerUid', 'code', 'game', 'roundCount',
             'spicy', 'openJoin', 'createdAt', 'expireAt', 'phase', 'phaseStartedAt', 'round',
-            'itemIds', 'optionCount', 'protagonistId', 'guessStartedAt', 'endRequested'])
+            'itemIds', 'optionCount', 'protagonistId', 'guessStartedAt', 'endRequested',
+            'spicyOnly', 'voted', 'next'])
           && g.code.matches('[A-HJ-NP-Z2-9]{6}')
           && getAfter(codePath(g.code)).data.gameId == gameId
           && g.game in ['questo_quello', 'indizi', 'regali', 'priorita', 'piu_meno']
@@ -77,7 +78,31 @@ service cloud.firestore {
           && g.expireAt >= request.time + duration.value(1438, 'm')
           && g.expireAt <= request.time + duration.value(1440, 'm')
           && g.phase == 'lobby' && g.round == 0 && g.itemIds == [] && g.optionCount == 0
-          && g.protagonistId == null && g.guessStartedAt == null && g.endRequested == false;
+          && g.protagonistId == null && g.guessStartedAt == null && g.endRequested == false
+          && g.get('spicyOnly', false) is bool && (g.get('spicyOnly', false) == false || g.spicy == true)
+          && g.get('voted', []) == [] && g.get('next', null) == null;
+      }
+      // Slots a guest may hold: p01..p19.
+      function guestIds() {
+        return ['p01', 'p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10',
+          'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19'];
+      }
+      // Controller publishes who has already submitted in the current answer/guess phase.
+      function vote(g, d) {
+        return controller(g) && g.phase in ['answer', 'guess']
+          && d.diff(g).affectedKeys().hasOnly(['voted'])
+          && d.voted is list && d.voted.size() <= 20
+          && d.voted.toSet().size() == d.voted.size()
+          && d.voted.toSet().hasOnly(guestIds().concat(['host']));
+      }
+      // Owner links the rematch once, after the game has ended.
+      function rematch(g, d) {
+        return owner(g) && g.phase == 'ended' && g.get('next', null) == null
+          && d.diff(g).affectedKeys().hasOnly(['next'])
+          && d.next is map && d.next.keys().hasOnly(['gameId', 'code'])
+          && d.next.keys().hasAll(['gameId', 'code'])
+          && validGameId(d.next.gameId) && d.next.gameId != gameId
+          && d.next.code is string && d.next.code.matches('[A-HJ-NP-Z2-9]{6}');
       }
       function bind(g, d) {
         return owner(g) && d.diff(g).affectedKeys().hasOnly(['controllerUid'])
@@ -118,7 +143,8 @@ service cloud.firestore {
       function advance(g, d) {
         return controller(g) && g.phase != 'ended'
           && d.diff(g).affectedKeys().hasOnly(['phase', 'round', 'phaseStartedAt', 'itemIds',
-            'optionCount', 'protagonistId', 'guessStartedAt', 'endRequested'])
+            'optionCount', 'protagonistId', 'guessStartedAt', 'endRequested', 'voted'])
+          && d.get('voted', []) == []
           && d.phaseStartedAt == request.time && d.round is int && d.endRequested is bool
           && (g.phase != 'reveal'
             || exists(/databases/$(database)/documents/groupGames/$(gameId)/rounds/$(g.round)))
@@ -128,7 +154,8 @@ service cloud.firestore {
       allow get: if live(resource.data);
       allow create: if initial(request.resource.data);
       allow update: if live(resource.data)
-        && (bind(resource.data, request.resource.data) || advance(resource.data, request.resource.data));
+        && (bind(resource.data, request.resource.data) || advance(resource.data, request.resource.data)
+          || vote(resource.data, request.resource.data) || rematch(resource.data, request.resource.data));
       allow delete: if canClean(resource.data) && !existsAfter(codePath(resource.data.code));
 
       // Both sides of the claim must change together. One anonymous uid gets one slot.
@@ -142,9 +169,17 @@ service cloud.firestore {
             && d.byUid.diff(resource.data.byUid).affectedKeys().hasOnly([uid])
             && getAfter(/databases/$(database)/documents/groupGames/$(gameId)/players/$(id)).data.uid == uid;
         }
+        // A rematch pre-claims the seats: unique guest ids, never the controller.
+        // The rules cannot check that every entry has a matching player document.
+        function preclaimed(g, d) {
+          return d.keys().hasOnly(['byUid']) && d.byUid is map && d.byUid.size() <= 19
+            && d.byUid.values().toSet().size() == d.byUid.size()
+            && d.byUid.values().toSet().hasOnly(guestIds())
+            && (g.controllerUid == null || !(g.controllerUid in d.byUid));
+        }
         allow get: if live(game());
         allow create: if owner(game()) && live(game()) && game().phase == 'lobby'
-          && request.resource.data == {'byUid': {}};
+          && (request.resource.data == {'byUid': {}} || preclaimed(game(), request.resource.data));
         allow update: if claim(game(), request.resource.data);
         allow delete: if canClean(game());
       }
@@ -160,7 +195,9 @@ service cloud.firestore {
         }
         allow get, list: if live(game());
         allow create: if live(game()) && game().phase == 'lobby' && slot(request.resource.data)
-          && ((owner(game()) && request.resource.data.uid == null)
+          && ((owner(game()) && (request.resource.data.uid == null
+              || (request.resource.data.uid is string
+                && getAfter(claimsPath()).data.byUid[request.resource.data.uid] == id)))
             || (game().openJoin && joining(game(), request.resource.data)));
         allow update: if live(game()) && game().phase == 'lobby' && resource.data.uid == null
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
@@ -185,10 +222,9 @@ service cloud.firestore {
             || (g.game == 'priorita' && v.matches('[0-4],[0-4]')
               && v[0] != v[2] && int(v[0]) < g.optionCount && int(v[2]) < g.optionCount));
         }
-        function submit(g, id, d, phase, seconds) {
+        function submit(g, id, d, phase) {
           return live(g) && current(g) && g.phase == phase && mine(g, id)
             && (phase == 'answer' || id != g.protagonistId)
-            && request.time < g.phaseStartedAt + duration.value(seconds, 's')
             && d.keys().hasOnly(['value', 'at']) && d.at == request.time && validValue(g, d.value);
         }
         function published(g) {
@@ -207,8 +243,8 @@ service cloud.firestore {
           allow get: if kind in ['answers', 'guesses'] && live(game()) && (controller(game()) || mine(game(), id));
           allow list: if kind in ['answers', 'guesses'] && live(game()) && (controller(game())
             || (owner(game()) && game().phase == 'ended'));
-          allow create: if (kind == 'answers' && submit(game(), id, request.resource.data, 'answer', 20))
-            || (kind == 'guesses' && submit(game(), id, request.resource.data, 'guess', 15));
+          allow create: if (kind == 'answers' && submit(game(), id, request.resource.data, 'answer'))
+            || (kind == 'guesses' && submit(game(), id, request.resource.data, 'guess'));
           allow delete: if kind in ['answers', 'guesses'] && canClean(game());
         }
       }

@@ -7,6 +7,7 @@ import com.peoplehub.core.domain.group.GroupGuest
 import com.peoplehub.core.domain.group.GroupLinks
 import com.peoplehub.core.domain.group.GroupPlayer
 import com.peoplehub.core.domain.group.GroupResult
+import com.peoplehub.core.domain.group.GroupSeat
 import com.peoplehub.core.domain.group.GroupSession
 import com.peoplehub.core.domain.group.GroupSetup
 import com.peoplehub.core.domain.model.GameType
@@ -16,10 +17,13 @@ import com.peoplehub.core.domain.repository.GroupGameRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifySequence
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -223,5 +227,87 @@ class GroupGameUseCasesTest {
             assertEquals(setOf(silent.pid), retried.links.saved)
             assertEquals(listOf(guest), retried.remaining)
             assertEquals(setOf("lorenzo"), retried.liveIds)
+        }
+
+    @Test
+    fun `spicy only counts and accepts spicy cards only`() =
+        runTest {
+            val create = CreateGroupGameUseCase(games)
+            val spicy = card.copy(id = "qq-098", spicy = true)
+            val cards = listOf(card, spicy)
+            coEvery { games.create(any()) } returns session
+
+            val only = GroupSetup(roundCount = 1, spicy = true, spicyOnly = true)
+            assertEquals(session, create(only, cards))
+            assertTrue(runCatching { create(only.copy(roundCount = 2), cards) }.exceptionOrNull() is IllegalArgumentException)
+            assertTrue(runCatching { create(only, listOf(card)) }.exceptionOrNull() is IllegalArgumentException)
+            assertTrue(runCatching { create(only.copy(spicy = false), cards) }.exceptionOrNull() is IllegalArgumentException)
+
+            val spicyFinal = final.copy(spicy = true, spicyOnly = true, itemIds = listOf(spicy.id))
+            val answer = GroupAnswer(1, spicy.id, "a", 123L, null, null)
+            val players = result.players.map { it.copy(answers = if (it.answers.isEmpty()) emptyList() else listOf(answer)) }
+            coEvery { games.readFinal(session) } returns spicyFinal.copy(result = result.copy(players = players))
+            assertEquals(listOf(spicy), read(session) { cards }.cards)
+
+            coEvery { games.readFinal(session) } returns final.copy(spicy = true, spicyOnly = true)
+            assertTrue(runCatching { read(session) { cards } }.exceptionOrNull() is IllegalArgumentException)
+        }
+
+    @Test
+    fun `claimed rematch seats need distinct anonymous uids`() =
+        runTest {
+            val create = CreateGroupGameUseCase(games)
+            coEvery { games.create(any()) } returns session
+            val setup = GroupSetup(roundCount = 1, guests = listOf(GroupGuest("Ada", uid = "anon-1"), GroupGuest("Bea", uid = "anon-2")))
+            assertEquals(session, create(setup, listOf(card)))
+            val invalid =
+                listOf(
+                    setup.copy(guests = listOf(GroupGuest("Ada", uid = "anon-1"), GroupGuest("Bea", uid = "anon-1"))),
+                    setup.copy(guests = listOf(GroupGuest("Ada", uid = "not/valid"))),
+                )
+            invalid.forEach { options ->
+                assertTrue(runCatching { create(options, listOf(card)) }.exceptionOrNull() is IllegalArgumentException)
+            }
+        }
+
+    @Test
+    fun `a rematch keeps the final roster, live links and claims and drops the host`() =
+        runTest {
+            val links = GroupLinks(personIds = mapOf("p01" to "lollo", "p02" to "gone"), genders = mapOf("p01" to Gender.MALE))
+            coEvery { games.seats(session) } returns
+                listOf(GroupSeat("p01", "Lollo", "anon-1"), GroupSeat("p02", "Lollo", null), GroupSeat("p03", "Never", "anon-3"))
+            val review = GroupReview(session, final.copy(spicy = true, spicyOnly = true), listOf(card), links = links)
+
+            val setup = PrepareGroupRematchUseCase(games)(review, setOf("lollo"))
+
+            assertEquals(
+                listOf(GroupGuest("Lollo", "lollo", Gender.MALE, "anon-1"), GroupGuest("Lollo", null, null, null)),
+                setup.guests,
+            )
+            assertEquals(card.game, setup.game)
+            assertEquals(1, setup.roundCount)
+            assertTrue(setup.spicy && setup.spicyOnly)
+
+            coEvery { games.seats(session) } throws IllegalStateException("cleaned")
+            assertTrue(PrepareGroupRematchUseCase(games)(review, setOf("lollo")).guests.all { it.uid == null })
+        }
+
+    @Test
+    fun `a rematch is announced on the old game and a failed announcement keeps the new game`() =
+        runTest {
+            val next = GroupSession("owner", "next", "CD45ZW", 86_400_000L)
+            val rematch = CreateGroupRematchUseCase(CreateGroupGameUseCase(games), games)
+            val setup = GroupSetup(roundCount = 1, guests = listOf(GroupGuest("Ada", uid = "anon-1")))
+            coEvery { games.create(any()) } returns next
+            every { games.releaseCleanup(any()) } returns Unit
+
+            assertEquals(GroupRematch(next, announced = true), rematch(session, setup, listOf(card)))
+            coVerify { games.linkNext(session, next) }
+
+            coEvery { games.linkNext(session, next) } throws IllegalStateException("expired")
+            val failed = rematch(session, setup, listOf(card))
+            assertFalse(failed.announced)
+            assertEquals(next, failed.session)
+            verify(exactly = 2) { games.releaseCleanup(session) }
         }
 }

@@ -3,12 +3,10 @@ import { judge, scoreRound, valid, wrapped, type Round, type Score } from '@/gam
 import type { Player } from '@/game/view'
 import type { Answer, Final, GameDoc, Input, Summary } from './types'
 
-const guessDuration = 15000
-
-/** Subtract before truncation to preserve sub-millisecond offsets across second boundaries. */
+/** Subtract before truncation to preserve sub-millisecond offsets. No upper bound: it only feeds fastest. */
 function elapsed(at: Input['at'], start: Input['at']) {
     const nanos = (at.seconds - start.seconds) * 1e9 + at.nanoseconds - start.nanoseconds
-    return Math.max(0, Math.min(guessDuration, Math.floor(nanos / 1e6)))
+    return Math.max(0, Math.floor(nanos / 1e6))
 }
 
 export function toRound(card: Card, summary: Summary): Round {
@@ -25,7 +23,6 @@ export function toRound(card: Card, summary: Summary): Round {
                 { answer: input.value, ms: input.elapsedMs },
             ]),
         ),
-        limitMs: guessDuration,
     }
 }
 

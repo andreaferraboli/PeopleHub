@@ -1885,6 +1885,240 @@
         "emoji": "🥡"
       },
       "spicy": false
+    },
+    {
+      "id": "qq-212",
+      "category": "Piccante",
+      "a": {
+        "label": "Bacio al primo appuntamento",
+        "emoji": "💋"
+      },
+      "b": {
+        "label": "Aspettare il secondo",
+        "emoji": "⏳"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-213",
+      "category": "Piccante",
+      "a": {
+        "label": "Flirt dal vivo",
+        "emoji": "🍸"
+      },
+      "b": {
+        "label": "Flirt in chat",
+        "emoji": "💬"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-214",
+      "category": "Piccante",
+      "a": {
+        "label": "Fare il primo passo",
+        "emoji": "🏃"
+      },
+      "b": {
+        "label": "Farsi corteggiare",
+        "emoji": "🌹"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-215",
+      "category": "Piccante",
+      "a": {
+        "label": "Un po’ di gelosia",
+        "emoji": "😤"
+      },
+      "b": {
+        "label": "Gelosia zero",
+        "emoji": "😌"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-216",
+      "category": "Piccante",
+      "a": {
+        "label": "Notte di passione",
+        "emoji": "🔥"
+      },
+      "b": {
+        "label": "Mattina di coccole",
+        "emoji": "☀️"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-217",
+      "category": "Piccante",
+      "a": {
+        "label": "Ballo lento guancia a guancia",
+        "emoji": "💃"
+      },
+      "b": {
+        "label": "Ballo scatenato in pista",
+        "emoji": "🪩"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-218",
+      "category": "Piccante",
+      "a": {
+        "label": "Sguardo intenso",
+        "emoji": "👀"
+      },
+      "b": {
+        "label": "Sorriso malizioso",
+        "emoji": "😏"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-219",
+      "category": "Piccante",
+      "a": {
+        "label": "Spogliarsi piano",
+        "emoji": "🐢"
+      },
+      "b": {
+        "label": "Vestiti che volano via",
+        "emoji": "🌪️"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-220",
+      "category": "Piccante",
+      "a": {
+        "label": "Fuga romantica a sorpresa",
+        "emoji": "🧳"
+      },
+      "b": {
+        "label": "Weekend chiusi in casa",
+        "emoji": "🔒"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-221",
+      "category": "Piccante",
+      "a": {
+        "label": "Morsi sul collo",
+        "emoji": "🧛"
+      },
+      "b": {
+        "label": "Baci lungo la schiena",
+        "emoji": "💫"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-222",
+      "category": "Piccante",
+      "a": {
+        "label": "Piedino sotto il tavolo",
+        "emoji": "🦶"
+      },
+      "b": {
+        "label": "Bigliettino malizioso",
+        "emoji": "💌"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-223",
+      "category": "Piccante",
+      "a": {
+        "label": "Restare amici con l’ex",
+        "emoji": "🤝"
+      },
+      "b": {
+        "label": "Chiudere ogni ponte",
+        "emoji": "✂️"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-224",
+      "category": "Piccante",
+      "a": {
+        "label": "Fare pace a parole",
+        "emoji": "🗣️"
+      },
+      "b": {
+        "label": "Fare pace sotto le coperte",
+        "emoji": "🛌"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-225",
+      "category": "Piccante",
+      "a": {
+        "label": "Videochiamata a notte fonda",
+        "emoji": "📞"
+      },
+      "b": {
+        "label": "Vocale sussurrato",
+        "emoji": "🎙️"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-226",
+      "category": "Piccante",
+      "a": {
+        "label": "Davanti allo specchio",
+        "emoji": "🪞"
+      },
+      "b": {
+        "label": "A lume di candela",
+        "emoji": "🕯️"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-227",
+      "category": "Piccante",
+      "a": {
+        "label": "Lenzuola di seta",
+        "emoji": "✨"
+      },
+      "b": {
+        "label": "Lenzuola di flanella",
+        "emoji": "🧣"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-228",
+      "category": "Piccante",
+      "a": {
+        "label": "Tenersi per mano",
+        "emoji": "🫱"
+      },
+      "b": {
+        "label": "Abbraccio da dietro",
+        "emoji": "🫂"
+      },
+      "spicy": true
+    },
+    {
+      "id": "qq-229",
+      "category": "Piccante",
+      "a": {
+        "label": "Profumo intenso",
+        "emoji": "🌹"
+      },
+      "b": {
+        "label": "Odore di pulito",
+        "emoji": "🧼"
+      },
+      "spicy": true
     }
   ]
 }

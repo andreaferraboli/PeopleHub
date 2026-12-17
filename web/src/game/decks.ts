@@ -159,7 +159,13 @@ export function localize(game: Game, canonical: string, english?: string): Card[
     })
 }
 
-export async function deck(game: Game, lang: Language, spicy = false): Promise<Card[]> {
+/** spicyOnly implies spicy: only cards marked spicy == true are kept. */
+export async function deck(
+    game: Game,
+    lang: Language,
+    spicy = false,
+    spicyOnly = false,
+): Promise<Card[]> {
     const path = '../../../feature/games/src/main/assets/games/'
     const file = game + '.json'
     const [canonical, english] = await Promise.all([
@@ -167,7 +173,9 @@ export async function deck(game: Game, lang: Language, spicy = false): Promise<C
         lang === 'en' ? readSource(path + 'en/' + file) : Promise.resolve(undefined),
     ])
     if (!canonical) return []
-    return localize(game, canonical, english).filter((card) => spicy || !card.spicy)
+    return localize(game, canonical, english).filter((card) =>
+        spicyOnly ? card.spicy : spicy || !card.spicy,
+    )
 }
 
 /** Fisher–Yates on a copy of the canonical, already filtered deck. */
@@ -185,8 +193,13 @@ export function shuffle(cards: Card[], count: number): Card[] {
 }
 
 // Deal across categories so that even a short demo has a meaningful recap.
-export async function deal(game: Game, lang: Language, spicy = false): Promise<Card[]> {
-    const cards = await deck(game, lang, spicy)
+export async function deal(
+    game: Game,
+    lang: Language,
+    spicy = false,
+    spicyOnly = false,
+): Promise<Card[]> {
+    const cards = await deck(game, lang, spicy, spicyOnly)
     const first = new Map<string, Card>()
     const rest: Card[] = []
     for (const card of cards) {

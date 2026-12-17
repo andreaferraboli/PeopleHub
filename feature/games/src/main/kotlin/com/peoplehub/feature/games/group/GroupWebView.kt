@@ -85,6 +85,12 @@ private class ControllerBridge(
         dispatch(gameId) { model.close(session) }
     }
 
+    /** "Play again with this group" from the controller's finale: same checks as close. */
+    @JavascriptInterface
+    fun rematch(gameId: String?) {
+        dispatch(gameId) { model.rematch(session) }
+    }
+
     private fun dispatch(gameId: String?, action: () -> Unit) {
         if (gameId != session.id) return
         view.post {

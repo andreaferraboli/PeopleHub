@@ -1,6 +1,7 @@
 package com.peoplehub.core.data.group
 
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Source
@@ -8,6 +9,7 @@ import com.peoplehub.core.data.cloud.CloudAuth
 import com.peoplehub.core.domain.group.GroupFinal
 import com.peoplehub.core.domain.group.GroupLinks
 import com.peoplehub.core.domain.group.GroupRecovery
+import com.peoplehub.core.domain.group.GroupSeat
 import com.peoplehub.core.domain.group.GroupSession
 import com.peoplehub.core.domain.group.GroupSetup
 import com.peoplehub.core.domain.group.GroupStage
@@ -157,6 +159,8 @@ internal class GroupGameRepositoryImpl
             return GroupFinal(
                 game = gameType,
                 spicy = requireNotNull(game.getBoolean("spicy")),
+                // Optional: games created by older apps have no spicyOnly.
+                spicyOnly = game.getBoolean("spicyOnly") ?: false,
                 itemIds = ids,
                 round = Math.toIntExact(requireNotNull(game.getLong("round"))),
                 result = results.read(game),
@@ -185,4 +189,46 @@ internal class GroupGameRepositoryImpl
             link(session).update("stage", "cleanup").await()
             cleanup.schedule(session)
         }
+
+        override suspend fun seats(session: GroupSession): List<GroupSeat> {
+            val game = root(session)
+            check(owner() == session.ownerUid)
+            val claims =
+                game
+                    .collection("lobby")
+                    .document("claims")
+                    .get(Source.SERVER)
+                    .await()
+            val byUid = (claims.get("byUid") as? Map<*, *>).orEmpty()
+            val players = game.collection("players").get(Source.SERVER).await()
+            check(!claims.metadata.hasPendingWrites() && !players.metadata.hasPendingWrites())
+            return players.documents.filter { it.id in seats }.map { doc ->
+                // Only a claim confirmed on both sides carries over.
+                val uid = doc.getString("uid")?.takeIf { byUid[it] == doc.id }
+                GroupSeat(doc.id, requireNotNull(doc.getString("name")), uid)
+            }
+        }
+
+        override suspend fun linkNext(previous: GroupSession, next: GroupSession) {
+            require(previous.ownerUid == next.ownerUid && previous.id != next.id)
+            val ref = link(previous)
+            val target = mapOf("gameId" to next.id, "code" to next.code)
+            db
+                .runTransaction<Unit> { tx ->
+                    val game = tx.get(root(previous))
+                    val record = tx.get(ref)
+                    check(game.stageOf(previous) == GroupStage.ENDED)
+                    check(record.getString("stage") in setOf("active", "importing", "cleanup"))
+                    when (game.get("next")) {
+                        null -> tx.update(game.reference, "next", target)
+                        target -> Unit // A retry after an unacknowledged commit.
+                        else -> error("The game already has a rematch")
+                    }
+                    if (record.get("nextWrittenAt") == null) tx.update(ref, "nextWrittenAt", FieldValue.serverTimestamp())
+                }.await()
+        }
+
+        override fun holdCleanup(session: GroupSession) = cleanup.hold(session)
+
+        override fun releaseCleanup(session: GroupSession) = cleanup.release(session)
     }

@@ -49,6 +49,9 @@ describe('round validation', () => {
     it('accepts a skipped round and a close guess by someone who skipped their answer', () => {
         expect(checkSummary(skipped, cards[0], ids)).toBe(skipped)
         expect(checkSummary(summary, cards[1], ids)).toBe(summary)
+        // Guesses have no time limit: elapsedMs only feeds the fastest award.
+        const slow = { ...summary, guesses: { host: { ...summary.guesses.host, elapsedMs: 600_000 } } }
+        expect(checkSummary(slow, cards[1], ids)).toBe(slow)
     })
     it('rejects unknown slots, missing scores, missing star, mismatched cards and invalid guesses', () => {
         for (const patch of [
@@ -56,7 +59,8 @@ describe('round validation', () => {
             { scores: { host: summary.scores.host } },
             { protagonistId: 'host' },
             { itemId: cards[0].id },
-            { guesses: { host: { ...summary.guesses.host, elapsedMs: 15001 } } },
+            { guesses: { host: { ...summary.guesses.host, elapsedMs: -1 } } },
+            { guesses: { host: { ...summary.guesses.host, elapsedMs: 1.5 } } },
             { guesses: { host: { ...summary.guesses.host, outcome: 'match' } } },
             { guesses: { host: { ...summary.guesses.host, value: '1,1' } } },
             { guesses: { host: { ...summary.guesses.host, at: 1000 } } },

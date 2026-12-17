@@ -12,6 +12,9 @@ import com.peoplehub.core.domain.group.GroupStage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -32,8 +35,14 @@ internal class GroupCleanup
     ) {
         private val scheduled = mutableSetOf<String>()
         private val lock = Mutex()
+        private val held = MutableStateFlow<Set<String>>(emptySet())
 
         fun expired(session: GroupSession): Boolean = clock.millis() >= session.expireAt
+
+        /** In-memory only: a restart drops the hold and the next launch cleans up as usual. */
+        fun hold(session: GroupSession) = held.update { it + session.id }
+
+        fun release(session: GroupSession) = held.update { it - session.id }
 
         /** The delay and the writes outlive navigation. A crash leaves a durable task for the next launch. */
         fun schedule(session: GroupSession) {
@@ -43,6 +52,8 @@ internal class GroupCleanup
                     // Freshly ended games keep the final readable for at least a minute.
                     // Already-expired games are blocked by Firestore rules anyway.
                     if (clock.millis() < session.expireAt + GRACE_MILLIS) delay(GRACE_MILLIS)
+                    // A rematch being set up still needs the old game to publish `next` on it.
+                    held.first { session.id !in it }
                     repeat(3) { attempt ->
                         val failure = runCatching { clean(session) }.exceptionOrNull() ?: return@launch
                         if (failure !is Exception || failure is CancellationException) throw failure
@@ -61,6 +72,11 @@ internal class GroupCleanup
             val link = db.document("users/$owner/groupGameLinks/${session.id}").get(Source.SERVER).await()
             if (!link.exists()) return
             check(!link.metadata.hasPendingWrites() && link.session(owner) == session && link.getString("stage") == "cleanup")
+            // Guests still on the old game need time to see `next` and move to the rematch.
+            link.getTimestamp("nextWrittenAt")?.let { written ->
+                val wait = NEXT_GRACE_MILLIS - (clock.millis() - written.toDate().time)
+                if (wait > 0) delay(wait.coerceAtMost(NEXT_GRACE_MILLIS))
+            }
             val roundCount = Math.toIntExact(requireNotNull(link.getLong("roundCount")))
             if (expired(session)) {
                 deleteRounds(session, roundCount, blind = true)
@@ -113,5 +129,6 @@ internal class GroupCleanup
 
         private companion object {
             const val GRACE_MILLIS = 60_000L
+            const val NEXT_GRACE_MILLIS = 180_000L
         }
     }

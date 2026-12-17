@@ -8,6 +8,8 @@ export type GameDoc = {
     game: Game
     roundCount: number
     spicy: boolean
+    /** Optional, absent = false. true implies spicy: only spicy == true cards are dealt. */
+    spicyOnly?: boolean
     openJoin: boolean
     createdAt: Timestamp
     expireAt: Timestamp
@@ -19,6 +21,10 @@ export type GameDoc = {
     protagonistId: string | null
     guessStartedAt: Timestamp | null
     endRequested: boolean
+    /** Optional, absent = []. Controller-written pids that submitted in the current answer/guess. */
+    voted?: string[]
+    /** Optional, absent = null. Owner writes it once in ended: the rematch game. */
+    next?: { gameId: string; code: string } | null
 }
 
 export type Input = { value: string; at: Timestamp }

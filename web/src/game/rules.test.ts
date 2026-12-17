@@ -7,7 +7,6 @@ const round: Round = {
     star: 'a',
     game: 'questo_quello',
     category: 'Cibo',
-    limitMs: 15000,
     answers: { a: vote('a'), b: vote('a'), c: vote('b'), d: vote('a'), e: vote('b') },
     guesses: { b: vote('a', 3000), c: vote('b', 10), d: vote('a', 15000) },
 }
@@ -31,46 +30,48 @@ describe('rotate', () => {
 })
 
 describe('scoreRound', () => {
-    it('scores speed, streak, star and timeouts without changing earlier results', () => {
+    it('scores streak, star and missing guesses without a speed bonus or earlier changes', () => {
         const first = scoreRound(ids, round, {})
         expect(first.a).toEqual({ delta: 500, points: 500, outcome: null, streak: 0 })
-        expect(first.b).toEqual({ delta: 1400, points: 1400, outcome: 'match', streak: 1 })
+        expect(first.b).toEqual({ delta: 1000, points: 1000, outcome: 'match', streak: 1 })
         expect(first.c).toEqual({ delta: 0, points: 0, outcome: 'miss', streak: 0 })
         expect(first.d.delta).toBe(1000)
         expect(first.e.outcome).toBe('miss')
         const second = scoreRound(ids, round, first)
-        expect(second.b).toEqual({ delta: 1500, points: 2900, outcome: 'match', streak: 2 })
-        expect(first.b.points).toBe(1400)
+        expect(second.b).toEqual({ delta: 1100, points: 2100, outcome: 'match', streak: 2 })
+        expect(first.b.points).toBe(1000)
         const third = scoreRound(ids, { ...round, star: 'b' }, second)
-        expect(third.b).toEqual({ delta: 250, points: 3150, outcome: null, streak: 2 })
+        expect(third.b).toEqual({ delta: 250, points: 2350, outcome: null, streak: 2 })
     })
 
-    it('caps streak bonus and rejects late guesses', () => {
+    it('caps streak bonus and accepts guesses at any time', () => {
         const previous = { b: { points: 1000, streak: 8, outcome: null, delta: 0 } }
         const fast = scoreRound(ids, { ...round, guesses: { b: vote('a', 0) } }, previous)
-        expect(fast.b.delta).toBe(2000)
-        const late = scoreRound(ids, { ...round, guesses: { b: vote('a', 15001) } }, fast)
-        expect(late.b).toEqual({ delta: 0, points: 3000, outcome: 'miss', streak: 0 })
-        expect(late.a.delta).toBe(0)
+        expect(fast.b.delta).toBe(1500)
+        const late = scoreRound(ids, { ...round, guesses: { b: vote('a', 600_000) } }, fast)
+        expect(late.b).toEqual({ delta: 1500, points: 4000, outcome: 'match', streak: 10 })
+        expect(late.a.delta).toBe(250)
+        const invalid = scoreRound(ids, { ...round, guesses: { b: vote('a', -1) } }, fast)
+        expect(invalid.b).toMatchObject({ delta: 0, outcome: 'miss', streak: 0 })
     })
 
     it('voids a round without the star answer, preserving points and streaks', () => {
         const first = scoreRound(ids, round, {})
         const next = scoreRound(ids, { ...round, answers: {} }, first)
-        expect(next.b).toEqual({ delta: 0, points: 1400, outcome: null, streak: 1 })
+        expect(next.b).toEqual({ delta: 0, points: 1000, outcome: null, streak: 1 })
         expect(next.a.delta).toBe(0)
     })
 
     it.each<[Game, string, string, string, number]>([
-        ['priorita', '1,0', '1,0', 'match', 1466],
-        ['priorita', '1,0', '1,2', 'close', 733],
+        ['priorita', '1,0', '1,0', 'match', 1000],
+        ['priorita', '1,0', '1,2', 'close', 500],
         ['priorita', '1,0', '0,1', 'miss', 0],
         ['priorita', '1,0', '1,1', 'miss', 0],
         ['priorita', '1,0', '1', 'miss', 0],
         ['indizi', '0', '1', 'miss', 0],
-        ['regali', 'maybe', 'yes', 'close', 733],
+        ['regali', 'maybe', 'yes', 'close', 500],
         ['regali', 'no', 'yes', 'miss', 0],
-        ['piu_meno', 'piu', 'indiff', 'close', 733],
+        ['piu_meno', 'piu', 'indiff', 'close', 500],
         ['piu_meno', 'piu', 'meno', 'miss', 0],
     ])('%s scores %s vs %s as %s', (game, actual, guess, outcome, delta) => {
         const result = scoreRound(
@@ -170,7 +171,7 @@ it('validates canonical values against optionCount', () => {
     }
 })
 
-it('gives half credit for close guesses, floors speed before weighting, and breaks streaks', () => {
+it('gives half credit for close guesses regardless of speed, and breaks streaks', () => {
     const first = scoreRound(ids, round, {})
     const next = scoreRound(
         ids,
@@ -182,8 +183,8 @@ it('gives half credit for close guesses, floors speed before weighting, and brea
         },
         first,
     )
-    expect(next.b).toEqual({ delta: 700, points: 2100, streak: 0, outcome: 'close' })
-    expect(next.c.delta).toBe(749)
+    expect(next.b).toEqual({ delta: 500, points: 1500, streak: 0, outcome: 'close' })
+    expect(next.c.delta).toBe(500)
     expect(next.d.streak).toBe(0)
     expect(next.a.delta).toBe(250)
 })

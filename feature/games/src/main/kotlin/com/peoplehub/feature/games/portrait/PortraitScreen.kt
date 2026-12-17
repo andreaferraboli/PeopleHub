@@ -69,7 +69,6 @@ internal fun PortraitScreen(
         description = stringResource(entry.description),
         onExit = onExit,
         onOpenPerson = onOpenPerson,
-        showSpicy = false,
         requireGender = false,
         setupExtra = { data ->
             Text(

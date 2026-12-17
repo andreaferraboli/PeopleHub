@@ -16,17 +16,22 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.peoplehub.core.domain.model.Gender
 import com.peoplehub.core.domain.model.Person
@@ -63,7 +68,7 @@ fun GameSetupContent(
     title: String,
     description: String,
     onSetGender: (Gender) -> Unit,
-    onSetSpicy: (Boolean) -> Unit,
+    onSetSpicy: (SpicyMode) -> Unit,
     onToggleCategory: (String) -> Unit,
     onAllCategories: () -> Unit,
     onSetRounds: (Int) -> Unit,
@@ -115,7 +120,18 @@ fun GameSetupContent(
             Text(text = description, style = MaterialTheme.typography.bodyMedium, color = c.text2)
         }
         if (showSpicy) {
-            SpicyToggle(enabled = setup.spicy, onToggle = onSetSpicy, modifier = Modifier.riseIn(2))
+            SpicyToggle(
+                mode = setup.spicyMode,
+                onSelect = onSetSpicy,
+                modifier = Modifier.riseIn(2),
+                onlyAvailable = setup.spicyTotal > 0,
+                note =
+                    if (setup.spicyMode.only && setup.available in 1 until setup.rounds) {
+                        pluralStringResource(R.plurals.games_spicy_only_available, setup.available, setup.available)
+                    } else {
+                        null
+                    },
+            )
         }
         if (showCategories && setup.categories.size > 1) {
             CategoryPicker(
@@ -286,49 +302,119 @@ private fun GenderChoice(
     }
 }
 
-/** The spicy switch: the flame flickers while on and stays still while off. */
+/**
+ * The spicy choice: none, spicy cards too, or spicy cards only. The flame flickers while spicy cards
+ * are in. [onlyAvailable] `false` (a game without spicy cards) disables "only spicy"; [note] is shown
+ * under the choice, e.g. how many spicy cards are left when they are fewer than the rounds.
+ */
 @Composable
 fun SpicyToggle(
-    enabled: Boolean,
-    onToggle: (Boolean) -> Unit,
+    mode: SpicyMode,
+    onSelect: (SpicyMode) -> Unit,
     modifier: Modifier = Modifier,
+    onlyAvailable: Boolean = true,
+    note: String? = null,
 ) {
     val c = PeopleHubTheme.colors
     GlassPanel(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clickable(role = Role.Switch) { onToggle(!enabled) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(44.dp)
-                        .background(if (enabled) c.errSoft else c.surface2, VellutoShapes.Pill),
-                contentAlignment = Alignment.Center,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                GameRive(
-                    illustration = GameIllustration.Flame,
-                    playing = enabled,
-                    modifier = Modifier.size(34.dp),
-                )
+                Box(
+                    modifier =
+                        Modifier
+                            .size(44.dp)
+                            .background(if (mode.spicy) c.errSoft else c.surface2, VellutoShapes.Pill),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    GameRive(
+                        illustration = GameIllustration.Flame,
+                        playing = mode.spicy,
+                        modifier = Modifier.size(34.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = stringResource(R.string.games_spicy), style = MaterialTheme.typography.titleMedium, color = c.text)
+                    Text(
+                        text = stringResource(spicySummary(mode)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.text2,
+                    )
+                }
             }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(R.string.games_spicy), style = MaterialTheme.typography.titleMedium, color = c.text)
-                Text(
-                    text = stringResource(if (enabled) R.string.games_spicy_on else R.string.games_spicy_off),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.text2,
-                )
+            SpicyModePill(mode = mode, onSelect = onSelect, onlyAvailable = onlyAvailable)
+            val hint = note ?: if (onlyAvailable) null else stringResource(R.string.games_spicy_only_none)
+            if (hint != null) {
+                Text(text = hint, style = MaterialTheme.typography.bodySmall, color = c.text2)
             }
-            VellutoSwitch(checked = enabled, onCheckedChange = null)
         }
     }
 }
+
+private fun spicySummary(mode: SpicyMode): Int =
+    when (mode) {
+        SpicyMode.OFF -> R.string.games_spicy_off
+        SpicyMode.INCLUDED -> R.string.games_spicy_on
+        SpicyMode.ONLY -> R.string.games_spicy_only
+    }
+
+/** The three spicy options as a segmented pill, "only spicy" greyed out when [onlyAvailable] is false. */
+@Composable
+private fun SpicyModePill(
+    mode: SpicyMode,
+    onSelect: (SpicyMode) -> Unit,
+    onlyAvailable: Boolean,
+) {
+    val c = PeopleHubTheme.colors
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .glassSurface(c, CircleShape)
+                .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        SpicyMode.entries.forEach { option ->
+            val on = option == mode
+            val enabled = option != SpicyMode.ONLY || onlyAvailable
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .then(if (on) Modifier.background(c.text, CircleShape) else Modifier)
+                        .clip(CircleShape)
+                        .alpha(if (enabled) 1f else DISABLED_ALPHA)
+                        .selectable(selected = on, enabled = enabled, role = Role.Tab, onClick = { onSelect(option) }),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(spicyModeLabel(option)),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
+                    color = if (on) c.bg else c.text2,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+private const val DISABLED_ALPHA = 0.4f
+
+private fun spicyModeLabel(mode: SpicyMode): Int =
+    when (mode) {
+        SpicyMode.OFF -> R.string.games_spicy_mode_off
+        SpicyMode.INCLUDED -> R.string.games_spicy_mode_included
+        SpicyMode.ONLY -> R.string.games_spicy_mode_only
+    }
 
 /** Category filter: "Tutte" plus one chip per category (an empty selection means all). */
 @OptIn(ExperimentalLayoutApi::class)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Giochi di gruppo: rivincita con lo stesso gruppo -->
+    <string name="group_rematch">Gioca ancora con questo gruppo</string>
+    <string name="group_rematch_title">Gioca ancora</string>
+    <string name="group_rematch_hint">Stesso gruppo di prima: chi è ancora sulla partita precedente passa da solo a quella nuova.</string>
+</resources>

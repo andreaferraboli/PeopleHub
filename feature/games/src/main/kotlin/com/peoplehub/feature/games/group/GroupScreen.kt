@@ -135,13 +135,23 @@ private fun GroupStep?.title(): Int =
     when (this) {
         is GroupStep.Lobby -> R.string.group_lobby_title
         is GroupStep.Recap -> if (importing) R.string.group_import_title else R.string.group_recap_title
+        is GroupStep.Setup -> if (rematch) R.string.group_rematch_title else R.string.group_title
         else -> R.string.group_title
     }
 
 @Composable
 private fun GroupContent(step: GroupStep, model: GroupViewModel, onCancel: () -> Unit) {
     when (step) {
-        is GroupStep.Setup -> GroupSetup(step.draft, step.people, step.maxRounds, model::edit, model::create)
+        is GroupStep.Setup ->
+            GroupSetup(
+                setup = step.draft,
+                people = step.people,
+                maxRounds = step.maxRounds,
+                spicyCount = step.spicyCount,
+                onChange = model::edit,
+                onCreate = model::create,
+                rematch = step.rematch,
+            )
         is GroupStep.Lobby -> GroupLobby(step.session.code, step.session.url, step.guests, model::start, onCancel)
         is GroupStep.Host ->
             Box(Modifier.fillMaxSize()) {
@@ -168,9 +178,14 @@ private fun GroupContent(step: GroupStep, model: GroupViewModel, onCancel: () ->
                     onSkip = { model.decide(GroupDecision.Skip) },
                 )
             } else {
-                GroupRecap(result, review.links.saved.size, review.remaining.size, review.skippedCards.size) {
-                    model.continueImport()
-                }
+                GroupRecap(
+                    result = result,
+                    savedCount = review.links.saved.size,
+                    pendingCount = review.remaining.size,
+                    skippedCardsCount = review.skippedCards.size,
+                    onRematch = { model.rematch() },
+                    onContinue = { model.continueImport() },
+                )
             }
         }
     }

@@ -46,5 +46,5 @@ internal class PortraitViewModel
 
         override fun categoryOf(card: PortraitCard): String = card.category
 
-        override fun isSpicy(card: PortraitCard): Boolean = false
+        override fun isSpicy(card: PortraitCard): Boolean = card.spicy
     }
