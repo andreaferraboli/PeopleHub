@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Group play: test game with bots, nothing saved -->
+    <string name="group_test_create">Test game (bots)</string>
+    <string name="group_test_hint">Try the game with bots that answer on their own. Join from another phone with “I’m not on the list”. Nothing is saved.</string>
+    <string name="group_test_bots">Bots</string>
+    <string name="group_test_bot_less">Remove a bot</string>
+    <string name="group_test_bot_more">Add a bot</string>
+    <string name="group_test_badge">TEST</string>
+    <string name="group_test_bot_row">bot, joins at start</string>
+    <string name="group_test_start_hint">Test game: let the tester scan the QR before you press Start. With bots only, press Start again on the host screen once they have joined.</string>
+    <string name="group_test_recap">Test game: nothing was saved.</string>
+    <string name="group_test_rematch">Test game with %1$d bots, each back on their seat.</string>
+</resources>

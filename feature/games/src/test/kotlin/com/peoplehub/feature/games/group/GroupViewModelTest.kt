@@ -543,4 +543,73 @@ class GroupViewModelTest {
             assertTrue(session in games.releases)
             assertEquals(UiState.Success(GroupStep.Lobby(next, emptyList(), unannounced = true)), vm.state.value)
         }
+
+    @Test
+    fun `a test game seats the bots, keeps the draft and starts with no human guest`() =
+        runTest {
+            val test = session.copy(id = "game-test", testBots = 3)
+            val games = FakeGroupGameRepository(GroupRecovery(null, expired = false), defaultFinal, GroupStage.LOBBY)
+            games.created = test
+            val vm = createViewModel(games)
+            runCurrent()
+            val setup = (vm.state.value as UiState.Success).data as GroupStep.Setup
+
+            vm.createTest(3)
+            runCurrent()
+
+            val created = games.createdSetups.single()
+            assertEquals(3, created.testBots)
+            assertTrue(created.openJoin)
+            assertEquals(listOf("Bot Ada", "Bot Bruno", "Bot Carla"), created.guests.map { it.name })
+            assertTrue(created.guests.all { it.personId == null })
+            assertEquals(setup.draft.game, created.game)
+            assertEquals(setup.draft.roundCount, created.roundCount)
+            assertEquals(UiState.Success(GroupStep.Lobby(test, emptyList())), vm.state.value)
+
+            // The bot seats are still free: a test game starts anyway, a real one would not.
+            games.guestsFlow.value = listOf(LobbyGuest("p01", "Bot Ada", joined = false))
+            runCurrent()
+            vm.start()
+            assertEquals(UiState.Success(GroupStep.Host(test)), vm.state.value)
+        }
+
+    @Test
+    fun `a real game still needs a joined guest before it starts`() =
+        runTest {
+            val games = FakeGroupGameRepository(GroupRecovery(session, expired = false), defaultFinal, GroupStage.LOBBY)
+            val vm = createViewModel(games)
+            runCurrent()
+            games.guestsFlow.value = listOf(LobbyGuest("p01", "Lollo", joined = false))
+            runCurrent()
+
+            vm.start()
+
+            assertTrue((vm.state.value as UiState.Success).data is GroupStep.Lobby)
+        }
+
+    @Test
+    fun `a finished test game shows its results with no import step and nothing saved`() =
+        runTest {
+            val test = session.copy(testBots = 1)
+            val bot = linkedGuest.copy(name = "Bot Ada")
+            val final = defaultFinal.copy(result = defaultFinal.result.copy(players = listOf(host, bot)), links = GroupLinks(), testBots = 1)
+            val games = FakeGroupGameRepository(GroupRecovery(test, expired = false), final)
+            val vm = createViewModel(games)
+            runCurrent()
+            games.stageFlow.value = GroupStage.ENDED
+            runCurrent()
+
+            vm.close(test)
+            runCurrent()
+
+            val recap = (vm.state.value as UiState.Success).data as GroupStep.Recap
+            assertFalse(recap.importing)
+            assertTrue(recap.review.remaining.isEmpty())
+            assertTrue(games.savedSeats.isEmpty())
+            assertEquals(1, games.beginImportCalls)
+            assertEquals(1, games.finishCalls)
+
+            vm.continueImport()
+            assertEquals(UiState.Empty, vm.state.value)
+        }
 }

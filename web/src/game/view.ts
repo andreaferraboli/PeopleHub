@@ -57,6 +57,10 @@ export type GameView = {
     canRematch?: boolean
     /** Guests only, ended: code of the rematch game published in G.next. */
     next?: string
+    /** Test session (G.testBots > 0): nothing is saved. */
+    test?: boolean
+    /** Bot seats of a test session, p01..pN. */
+    bots?: string[]
 }
 export function validCode(code: string) {
     return /^[A-HJ-NP-Z2-9]{6}$/.test(code)
@@ -90,6 +94,10 @@ export function screen(v: GameView): Screen {
 export function voters(v: GameView): string[] {
     if (v.phase === 'guess') return v.joined.filter((id) => id !== v.round.star)
     return v.phase === 'answer' ? v.joined : []
+}
+
+export function isBot(v: GameView, id: string) {
+    return Boolean(v.test && v.bots?.includes(id))
 }
 
 export function findPlayer(v: GameView, id: string) {

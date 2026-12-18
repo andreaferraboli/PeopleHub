@@ -48,6 +48,7 @@ internal fun GroupRecap(
     skippedCardsCount: Int = 0,
     onRematch: (() -> Unit)? = null,
     onContinue: () -> Unit,
+    test: Boolean = false,
 ) {
     val c = PeopleHubTheme.colors
     val space = PeopleHubTheme.spacing
@@ -55,8 +56,13 @@ internal fun GroupRecap(
         Column(Modifier.riseIn(), verticalArrangement = Arrangement.spacedBy(space.s)) {
             CapsLabel(stringResource(groupGames.getValue(result.game)))
             DisplayTitle(stringResource(R.string.group_ranking), style = MaterialTheme.typography.displayMedium)
-            Text(stringResource(R.string.group_saved, savedCount), style = MaterialTheme.typography.bodyMedium, color = c.text)
-            if (pendingCount > 0) {
+            if (test) {
+                // A test game is never imported: only the results, nothing to save or review.
+                Text(stringResource(R.string.group_test_recap), style = MaterialTheme.typography.bodyMedium, color = c.text2)
+            } else {
+                Text(stringResource(R.string.group_saved, savedCount), style = MaterialTheme.typography.bodyMedium, color = c.text)
+            }
+            if (!test && pendingCount > 0) {
                 Text(stringResource(R.string.group_pending, pendingCount), style = MaterialTheme.typography.bodyMedium, color = c.text2)
             }
             if (skippedCardsCount > 0) {
@@ -68,7 +74,14 @@ internal fun GroupRecap(
             }
         }
         VellutoButton(
-            text = stringResource(if (pendingCount > 0) R.string.group_review else R.string.games_end_done),
+            text =
+                stringResource(
+                    when {
+                        test -> R.string.group_close
+                        pendingCount > 0 -> R.string.group_review
+                        else -> R.string.games_end_done
+                    },
+                ),
             onClick = onContinue,
             modifier = Modifier.fillMaxWidth(),
         )

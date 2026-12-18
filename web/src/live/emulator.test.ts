@@ -11,6 +11,8 @@ import {
 } from 'firebase/firestore'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Action, GameView, Phase } from '@/game/view'
+import { botCrew } from './bot-driver'
+import { botSeats, type Crew } from './bots'
 import { claim, failure, resolveGame } from './lobby'
 import { rememberSeat } from './seat'
 import { Session, type Bridge } from './session'
@@ -25,12 +27,7 @@ function client(uid: string, provider: 'anonymous' | 'google.com' = 'anonymous')
         .authenticatedContext(uid, { firebase: { sign_in_provider: provider } })
         .firestore() as unknown as Firestore
 }
-async function create(
-    owner: Firestore,
-    game: string,
-    roundCount: number,
-    at = { gameId, code },
-) {
+async function create(owner: Firestore, game: string, roundCount: number, at = { gameId, code }) {
     const root = doc(owner, 'groupGames', at.gameId)
     const expireAt = Timestamp.fromMillis(Date.now() + 86390000)
     await writeBatch(owner)
@@ -64,7 +61,7 @@ async function create(
     return root
 }
 
-async function phone(uid: string, bridge?: Bridge, gameCode = code) {
+async function phone(uid: string, bridge?: Bridge, gameCode = code, bots?: (count: number) => Crew) {
     const root = await resolveGame(client(uid), gameCode)
     let view: GameView | null = null
     let failure = ''
@@ -73,6 +70,7 @@ async function phone(uid: string, bridge?: Bridge, gameCode = code) {
         uid,
         code: gameCode,
         bridge,
+        bots,
         lang: bridge ? 'it' : 'en',
         render: (v) => {
             view = v
@@ -335,6 +333,107 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
             } finally {
                 all.forEach((p) => p.stop())
                 resumedHost?.stop()
+            }
+        }, 90000)
+
+        it('plays a test session where three bots answer and guess by themselves', async () => {
+            await env.clearFirestore()
+            const owner = client('andrea', 'google.com')
+            const root = doc(owner, 'groupGames', gameId)
+            const expireAt = Timestamp.fromMillis(Date.now() + 86390000)
+            await writeBatch(owner)
+                .set(root, {
+                    ownerUid: 'andrea',
+                    controllerUid: null,
+                    code,
+                    game: 'indizi',
+                    roundCount: 2,
+                    spicy: false,
+                    openJoin: true,
+                    createdAt: serverTimestamp(),
+                    expireAt,
+                    phase: 'lobby',
+                    phaseStartedAt: serverTimestamp(),
+                    round: 0,
+                    itemIds: [],
+                    optionCount: 0,
+                    protagonistId: null,
+                    guessStartedAt: null,
+                    endRequested: false,
+                    testBots: 3,
+                })
+                .set(doc(owner, 'groupCodes', code), { gameId, expireAt })
+                .commit()
+            const seats = writeBatch(owner).set(doc(root, 'lobby/claims'), { byUid: {} })
+            // The names Android writes on the bot seats.
+            const botNames = ['Bot Ada', 'Bot Bruno', 'Bot Carla']
+            botSeats(3).forEach((id, i) =>
+                seats.set(doc(root, 'players', id), { name: botNames[i], uid: null }),
+            )
+            await seats.commit()
+
+            const tester = await phone('tester')
+            const ended = vi.fn()
+            const bridge: Bridge = {
+                onReady: (_id, uid) => void updateDoc(root, { controllerUid: uid }),
+                onEnded: ended,
+                close: vi.fn(),
+            }
+            const fast = { delay: () => 40, retryMs: 200 }
+            const bots = (count: number) =>
+                botCrew(
+                    doc(client('regia'), 'groupGames', gameId),
+                    count,
+                    async (pid) => ({ db: client('bot-' + pid), uid: 'bot-' + pid }),
+                    fast,
+                )
+            const all = [tester]
+            const wait = (phase: Phase, index = 0) => Promise.all(all.map((p) => p.wait(phase, index)))
+            try {
+                await tester.wait('names')
+                // Free bot seats are not offered to a guest.
+                expect(tester.view().players.map((p) => p.id)).toEqual(['host'])
+                tester.send({ type: 'custom' })
+                tester.send({ type: 'name', name: 'Tester' })
+                await tester.wait('lobby')
+                expect(tester.view().me).toBe('p04')
+                // The tester already sat down: the regia plays the bots and starts by itself once
+                // they all sat down too.
+                all.unshift(await phone('regia', bridge, code, bots))
+                for (let i = 0; i < 2; i++) {
+                    await wait('answer', i)
+                    expect(all[0].view().test).toBe(true)
+                    expect(all[0].view().players).toHaveLength(5)
+                    for (const p of all) p.send({ type: 'vote', phase: 'answer', index: i, code: '0' })
+                    await wait('guess', i)
+                    const star = all[0].view().round.star
+                    for (const p of all)
+                        if (p.view().me !== star)
+                            p.send({ type: 'vote', phase: 'guess', index: i, code: '1' })
+                    await wait('reveal', i)
+                    const round = all[0].view().round
+                    expect(Object.keys(round.answers).sort()).toEqual([
+                        'host',
+                        'p01',
+                        'p02',
+                        'p03',
+                        'p04',
+                    ])
+                    expect(Object.keys(round.guesses)).not.toContain(star)
+                    expect(Object.keys(round.guesses)).toHaveLength(4)
+                    // Bots never press Next.
+                    await new Promise((resolve) => setTimeout(resolve, 600))
+                    expect(all[1].view().phase).toBe('reveal')
+                    all[0].send({ type: 'next' })
+                }
+                await wait('podium', 1)
+                expect(ended).toHaveBeenCalledOnce()
+                const result = (await getDocFromServer(doc(root, 'results/final'))).data() as Final
+                expect(Object.keys(result.players).sort()).toEqual(['host', 'p01', 'p02', 'p03', 'p04'])
+                expect(result.players.p02.name).toBe('Bot Bruno')
+                expect(result.players.p02.answers).toHaveLength(2)
+            } finally {
+                all.forEach((p) => p.stop())
             }
         }, 90000)
     },

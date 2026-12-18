@@ -25,6 +25,8 @@ export type GameDoc = {
     voted?: string[]
     /** Optional, absent = null. Owner writes it once in ended: the rematch game. */
     next?: { gameId: string; code: string } | null
+    /** Optional, absent = 0, 0..8, fixed at create. >0 = test session with bot seats p01..pN. */
+    testBots?: number
 }
 
 export type Input = { value: string; at: Timestamp }

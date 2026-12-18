@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Giochi di gruppo: partita di prova con bot, niente salvato -->
+    <string name="group_test_create">Partita di prova (bot)</string>
+    <string name="group_test_hint">Prova il gioco con dei bot che rispondono da soli. Entra da un altro telefono con “Non sono in lista”. Non viene salvato niente.</string>
+    <string name="group_test_bots">Bot</string>
+    <string name="group_test_bot_less">Togli un bot</string>
+    <string name="group_test_bot_more">Aggiungi un bot</string>
+    <string name="group_test_badge">TEST</string>
+    <string name="group_test_bot_row">bot, entra all’avvio</string>
+    <string name="group_test_start_hint">Partita di prova: fai scansionare il QR al tester prima di premere Avvia. Solo con i bot, quando sono entrati premi di nuovo Avvia nella regia.</string>
+    <string name="group_test_recap">Partita di prova: non è stato salvato niente.</string>
+    <string name="group_test_rematch">Partita di prova con %1$d bot, ognuno al suo posto.</string>
+</resources>

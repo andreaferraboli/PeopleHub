@@ -338,4 +338,66 @@ class GroupGameUseCasesTest {
                 games.releaseCleanup(session)
             }
         }
+
+    @Test
+    fun `a test game is created with bots on the first seats and never with a real person`() =
+        runTest {
+            val create = CreateGroupGameUseCase(games)
+            coEvery { games.create(any()) } returns session
+            val test = GroupSetup(roundCount = 1, guests = GroupSetup.bots(3), testBots = 3)
+            assertEquals(listOf("Bot Ada", "Bot Bruno", "Bot Carla"), test.guests.map { it.name })
+            assertEquals(session, create(test, listOf(card)))
+
+            val invalid =
+                listOf(
+                    test.copy(guests = GroupSetup.bots(2) + GroupGuest("Lollo", "lollo", pid = "p03")),
+                    test.copy(guests = GroupSetup.bots(2)),
+                    test.copy(openJoin = false),
+                    test.copy(guests = GroupSetup.bots(8) + GroupGuest("Bot Zeta"), testBots = 9),
+                    test.copy(testBots = -1),
+                )
+            invalid.forEach { options ->
+                assertTrue(runCatching { create(options, listOf(card)) }.exceptionOrNull() is IllegalArgumentException)
+            }
+            coVerify(exactly = 1) { games.create(any()) }
+            assertEquals(8, GroupSetup.BOT_LIMIT)
+        }
+
+    @Test
+    fun `a test game skips the import entirely and only schedules the cleanup`() =
+        runTest {
+            val bot = guest.copy(pid = "p01", name = "Bot Ada")
+            val tester = guest.copy(pid = "p02", name = "Andrea 2")
+            val test = final.copy(result = result.copy(players = listOf(host, bot, tester)), links = GroupLinks(), testBots = 1)
+            val review = GroupReview(session, test, listOf(card))
+            assertTrue(review.remaining.isEmpty())
+
+            val done = importGame(review, setOf("lorenzo"))
+
+            assertTrue(done.remaining.isEmpty())
+            assertTrue(runCatching { importGame(review, emptySet(), GroupDecision.Skip) }.isFailure)
+            coVerifySequence {
+                games.beginImport(session)
+                games.finish(session)
+            }
+            coVerify(exactly = 0) { games.save(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { games.decide(any(), any(), any(), any()) }
+        }
+
+    @Test
+    fun `a test rematch keeps the bots on their seats and the testers on theirs`() {
+        val bot = guest.copy(pid = "p01", name = "Bot Ada")
+        val tester = guest.copy(pid = "p03", name = "Tester")
+        val test = final.copy(result = result.copy(players = listOf(host, bot, tester)), links = GroupLinks(), testBots = 2)
+
+        val setup = PrepareGroupRematchUseCase()(GroupReview(session, test, listOf(card)), setOf("lorenzo"))
+
+        assertEquals(2, setup.testBots)
+        assertTrue(setup.openJoin)
+        assertEquals(
+            listOf(GroupGuest("Bot Ada", pid = "p01"), GroupGuest("Bot Bruno", pid = "p02"), GroupGuest("Tester", pid = "p03")),
+            setup.guests,
+        )
+        assertTrue(setup.guests.all { it.personId == null })
+    }
 }

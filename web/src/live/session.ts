@@ -14,6 +14,7 @@ import type { Language } from '@/game/decks'
 import { storyCount, validCode, type Action, type GameView, type Player } from '@/game/view'
 import { ServerClock } from './clock'
 import { same } from '@/lib/utils'
+import { botSeats, testBotsOf, type Crew } from './bots'
 import { advance, publish, recordVoted, type Command } from './controller'
 import { claim, failure, host, isTransient, participants, type Issue, Unavailable } from './lobby'
 import { cardsFor, finish, project } from './projection'
@@ -38,6 +39,8 @@ type Options = {
     error: (issue: Issue) => void
     backoff?: (attempt: number) => number
     submitTimeoutMs?: number
+    /** Controller only, test sessions: starts the bot crew for G.testBots seats. */
+    bots?: (count: number) => Crew
 }
 const defaultBackoff = (attempt: number) => Math.min(8000, 300 * 2 ** Math.min(attempt, 5))
 const defaultSubmitTimeoutMs = 6000
@@ -82,6 +85,7 @@ export class Session {
     private stopped = false
     /** The remembered rematch slot is looked up once per session. */
     private seatChecked = false
+    private crew?: Crew
 
     constructor(private options: Options) {}
 
@@ -109,6 +113,7 @@ export class Session {
                 // Guests keep listening after ended only to follow a rematch. Cleanup is silent.
                 if (this.ended) return this.followNext(g)
                 if (!g || g.code !== this.options.code) return this.fail(new Unavailable('expired'))
+                this.observeBots(g)
                 const last = this.step?.game
                 if (
                     this.step &&
@@ -144,6 +149,15 @@ export class Session {
             },
             (error) => this.handleRootError(error),
         )
+    }
+
+    /** Bots run only in the bound regia WebView of a test session, from the same G listener. */
+    private observeBots(g: GameDoc) {
+        const { bridge, bots, uid } = this.options
+        const count = testBotsOf(g)
+        if (!bridge || !bots || !count || g.controllerUid !== uid) return
+        this.crew ??= bots(count)
+        this.crew.observe(g)
     }
 
     private handleRootError(error: unknown) {
@@ -229,6 +243,7 @@ export class Session {
         this.stopRoot = undefined
         clearInterval(this.timer)
         if (typeof window !== 'undefined') window.removeEventListener('online', this.onOnline)
+        this.crew?.stop()
         this.resetStep()
     }
 
@@ -337,9 +352,14 @@ export class Session {
                 (snapshot) => {
                     if (!confirmed(snapshot) || step !== this.step) return
                     step.enterAttempts = 0
+                    const bots = botSeats(testBotsOf(step.game))
+                    // A guest of a test session never sees the free bot seats among the names.
+                    const listed = snapshot.docs.filter(
+                        (d) => bridge || !bots.includes(d.id) || d.data().uid,
+                    )
                     const roster = [
                         host,
-                        ...snapshot.docs.map((d) => ({ id: d.id, name: d.data().name as string })),
+                        ...listed.map((d) => ({ id: d.id, name: d.data().name as string })),
                     ]
                     const joined = [
                         'host',
@@ -363,7 +383,14 @@ export class Session {
                         const free = snapshot.docs.find((d) => d.id === seat)
                         if (seat && free && free.data().uid === null) this.claimSeat(step, seat)
                     }
-                    if (bridge && !attempted && joined.length > 1) {
+                    // A test session starts by itself only once every bot sat down and a human
+                    // tester joined too: claims are allowed only in the lobby. Bots alone wait for
+                    // the manual Avvia of the regia.
+                    const ready = bots.length
+                        ? bots.every((id) => snapshot.docs.find((d) => d.id === id)?.data().uid) &&
+                          snapshot.docs.some((d) => !bots.includes(d.id) && d.data().uid)
+                        : joined.length > 1
+                    if (bridge && !attempted && ready) {
                         attempted = true
                         this.move(step, 'start')
                     }

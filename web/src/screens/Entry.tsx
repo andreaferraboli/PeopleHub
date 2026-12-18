@@ -16,7 +16,7 @@ import {
 import { motion, useReducedMotion } from 'motion/react'
 import { RiveScene } from '@/animation/RiveScene'
 import { CardFan } from '@/components/CardFan'
-import { Avatar, Brand, Rise } from '@/components/Stage'
+import { Avatar, BotTag, Brand, Rise } from '@/components/Stage'
 import { Button } from '@/components/ui/button'
 import { InputOTP, InputOTPSlot } from '@/components/ui/input-otp'
 import { validCode } from '@/game/view'
@@ -310,6 +310,7 @@ export function Lobby({ view, send }: ScreenProps) {
                                     )}
                                     <span className="text-sm font-medium">
                                         {p.name}
+                                        <BotTag view={view} id={id} />
                                         {id === view.me && (
                                             <span className="block text-xs text-gold">
                                                 {t('Tu', 'You')}

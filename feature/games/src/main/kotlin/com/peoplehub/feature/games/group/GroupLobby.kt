@@ -42,8 +42,12 @@ import com.peoplehub.core.ui.modifier.riseIn
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.feature.games.R
+import com.peoplehub.core.domain.group.GroupSetup as GroupSetupState
 
-/** Show the same URL on screen, in the QR and in the system share sheet. */
+/**
+ * Show the same URL on screen, in the QR and in the system share sheet. [testBots] > 0: a test game whose
+ * bots hold seats `p01`..`p{testBots}`.
+ */
 @Composable
 internal fun GroupLobby(
     code: String,
@@ -52,7 +56,10 @@ internal fun GroupLobby(
     onStart: () -> Unit,
     onCancel: () -> Unit,
     unannounced: Boolean = false,
+    testBots: Int = 0,
 ) {
+    val test = testBots > 0
+    val botSeats = remember(testBots) { GroupSetupState.SEATS.take(testBots).toSet() }
     val context = LocalContext.current
     val space = PeopleHubTheme.spacing
     val c = PeopleHubTheme.colors
@@ -77,6 +84,7 @@ internal fun GroupLobby(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(space.s),
         ) {
+            if (test) GroupTestBadge()
             LobbyQr(url, code)
             CapsLabel(stringResource(R.string.group_join_code))
             SelectionContainer {
@@ -106,11 +114,17 @@ internal fun GroupLobby(
             count = stringResource(R.string.group_capacity, joined + 1),
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
-        if (joined == 0) Text(stringResource(R.string.group_start_hint), style = MaterialTheme.typography.bodyMedium, color = c.text2)
+        if (test) {
+            Text(stringResource(R.string.group_test_start_hint), style = MaterialTheme.typography.bodyMedium, color = c.text2)
+        } else if (joined == 0) {
+            Text(stringResource(R.string.group_start_hint), style = MaterialTheme.typography.bodyMedium, color = c.text2)
+        }
         VellutoButton(
             text = stringResource(R.string.group_start),
             onClick = onStart,
-            enabled = joined > 0,
+            // A test game opens the regia even with no human guest: the bots join there, and with no
+            // human the controller waits for its own Avvia instead of starting by itself.
+            enabled = test || joined > 0,
             breathing = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -118,6 +132,7 @@ internal fun GroupLobby(
             Column(modifier = Modifier.padding(space.l), verticalArrangement = Arrangement.spacedBy(space.m)) {
                 Text(stringResource(R.string.group_host), style = MaterialTheme.typography.titleMedium, color = c.accentText)
                 guests.sortedBy { it.pid }.forEach { guest ->
+                    val bot = !guest.joined && guest.pid in botSeats
                     key(guest.pid, guest.joined) {
                         Row(
                             modifier = Modifier.fillMaxWidth().riseIn(),
@@ -130,7 +145,14 @@ internal fun GroupLobby(
                                 modifier = Modifier.weight(1f),
                             )
                             StatusPill(
-                                label = stringResource(if (guest.joined) R.string.group_joined else R.string.group_waiting),
+                                label =
+                                    stringResource(
+                                        when {
+                                            guest.joined -> R.string.group_joined
+                                            bot -> R.string.group_test_bot_row
+                                            else -> R.string.group_waiting
+                                        },
+                                    ),
                                 content = if (guest.joined) c.accentOnSoft else c.text2,
                                 container = if (guest.joined) c.accentSoft else c.surface2,
                                 icon = if (guest.joined) VellutoIcons.Check else VellutoIcons.Clock,
@@ -146,6 +168,19 @@ internal fun GroupLobby(
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
     }
+}
+
+/** Marks a test game (bots, nothing saved) wherever the host could mistake it for a real one. */
+@Composable
+internal fun GroupTestBadge(modifier: Modifier = Modifier) {
+    val c = PeopleHubTheme.colors
+    StatusPill(
+        label = stringResource(R.string.group_test_badge),
+        content = c.warn,
+        container = c.warnSoft,
+        border = c.warnEdge,
+        modifier = modifier,
+    )
 }
 
 /** Seat numbers distinguish namesakes, including guests named Andrea. */

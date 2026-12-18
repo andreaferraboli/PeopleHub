@@ -8,7 +8,9 @@ const firestoreMocks = vi.hoisted(() => ({
     setDoc: vi.fn(),
     doc: vi.fn((...parts: unknown[]) => ({
         id: String(parts.at(-1) ?? 'doc'),
-        path: parts.map((p) => (typeof p === 'string' ? p : (p as { path?: string })?.path ?? '')).join('/'),
+        path: parts
+            .map((p) => (typeof p === 'string' ? p : ((p as { path?: string })?.path ?? '')))
+            .join('/'),
     })),
     collection: vi.fn((ref: { path?: string }, name: string) => ({
         path: `${ref?.path ?? ''}/${name}`,
@@ -581,8 +583,7 @@ describe('Session voting without timers, voted mirror and rematch', () => {
         ]
         const ids = roster.map((p) => p.id)
         const history: ReturnType<typeof summarize>[] = []
-        for (const card of cards)
-            history.push(summarize(card, ids, history.at(-1), null, null, {}, {}))
+        for (const card of cards) history.push(summarize(card, ids, history.at(-1), null, null, {}, {}))
         const final = { ...finalResult(roster, history, cards), endedAt: game.phaseStartedAt }
         firestoreMocks.getDocFromServer.mockImplementation(async (ref: { path: string }) => {
             if (ref.path.endsWith('/lobby/claims'))
@@ -629,5 +630,132 @@ describe('Session voting without timers, voted mirror and rematch', () => {
         expect(withRematch.state.view!.canRematch).toBe(true)
         expect(withRematch.state.view!.next).toBeUndefined()
         withRematch.stop()
+    })
+})
+
+describe('Session in a test session (bots)', () => {
+    type Listener = { next: (snap: unknown) => void; error: (err: unknown) => void }
+    let listeners: Map<string, Listener>
+    const rootPath = 'groupGames/game-1'
+    const playersSnap = (seats: [string, string, string | null][]) => ({
+        metadata: confirmedMeta,
+        docs: seats.map(([id, name, uid]) => ({ id, data: () => ({ name, uid }) })),
+    })
+
+    beforeEach(() => {
+        vi.useFakeTimers()
+        vi.clearAllMocks()
+        listeners = new Map()
+        firestoreMocks.onSnapshot.mockImplementation((ref, _opts, next, error) => {
+            listeners.set((ref as { path: string }).path, { next, error })
+            return vi.fn()
+        })
+        controllerMocks.advance.mockResolvedValue(true)
+    })
+    afterEach(() => vi.useRealTimers())
+
+    function open(uid: string, bridge?: Bridge) {
+        const state = { view: null as GameView | null }
+        const crew = { observe: vi.fn(), stop: vi.fn() }
+        const bots = vi.fn(() => crew)
+        const session = new Session({
+            root: makeRoot(),
+            code: 'AB23XY',
+            lang: 'it',
+            uid,
+            bridge,
+            bots: bridge ? bots : undefined,
+            render: (v) => {
+                state.view = v
+            },
+            error: () => {},
+        })
+        const stop = session.start()
+        return { stop, state, crew, bots, session }
+    }
+    const lobby = (overrides: Partial<GameDoc> = {}) =>
+        makeGameDoc({ phase: 'lobby', round: 0, itemIds: [], optionCount: 0, testBots: 2, ...overrides })
+
+    it('auto-starts once every bot seat is claimed and a human tester joined', async () => {
+        const { stop, state, crew, bots } = open('ctrl-1', makeBridge())
+        listeners.get(rootPath)!.next(makeDocSnap(lobby()))
+        expect(bots).toHaveBeenCalledWith(2)
+        expect(crew.observe).toHaveBeenCalledTimes(1)
+        await vi.waitFor(() => expect(listeners.has(`${rootPath}/players`)).toBe(true))
+        const players = listeners.get(`${rootPath}/players`)!
+        players.next(
+            playersSnap([
+                ['p01', 'Bot Ada', 'b1'],
+                ['p02', 'Bot Bruno', null],
+                ['p03', 'Lollo', 'u3'],
+            ]),
+        )
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.advance).not.toHaveBeenCalled()
+        expect(state.view!.test).toBe(true)
+        expect(state.view!.bots).toEqual(['p01', 'p02'])
+        players.next(
+            playersSnap([
+                ['p01', 'Bot Ada', 'b1'],
+                ['p02', 'Bot Bruno', 'b2'],
+                ['p03', 'Lollo', 'u3'],
+            ]),
+        )
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.advance).toHaveBeenCalledTimes(1)
+        expect(controllerMocks.advance.mock.calls[0][4]).toBe('start')
+        stop()
+        expect(crew.stop).toHaveBeenCalled()
+    })
+
+    it('waits in the lobby with bots only, so a late tester can still join, until Avvia', async () => {
+        const { stop, state, session } = open('ctrl-1', makeBridge())
+        listeners.get(rootPath)!.next(makeDocSnap(lobby()))
+        await vi.waitFor(() => expect(listeners.has(`${rootPath}/players`)).toBe(true))
+        listeners.get(`${rootPath}/players`)!.next(
+            playersSnap([
+                ['p01', 'Bot Ada', 'b1'],
+                ['p02', 'Bot Bruno', 'b2'],
+            ]),
+        )
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.advance).not.toHaveBeenCalled()
+        expect(state.view!.phase).toBe('lobby')
+        expect(state.view!.joined).toEqual(['host', 'p01', 'p02'])
+        // The regia's manual Avvia still starts with no human guest.
+        session.send({ type: 'start' }, state.view!)
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.advance).toHaveBeenCalledTimes(1)
+        expect(controllerMocks.advance.mock.calls[0][4]).toBe('start')
+        stop()
+    })
+
+    it('hides free bot seats from a guest and never runs bots outside the regia', async () => {
+        const { stop, state, bots } = open('u9')
+        listeners.get(rootPath)!.next(makeDocSnap(lobby()))
+        expect(bots).not.toHaveBeenCalled()
+        await vi.waitFor(() => expect(listeners.has(`${rootPath}/players`)).toBe(true))
+        listeners.get(`${rootPath}/players`)!.next(
+            playersSnap([
+                ['p01', 'Bot Ada', 'b1'],
+                ['p02', 'Bot Bruno', null],
+            ]),
+        )
+        expect(state.view!.phase).toBe('names')
+        expect(state.view!.players.map((p) => p.id)).toEqual(['host', 'p01'])
+        expect(state.view!.joined).toEqual(['host', 'p01'])
+        expect(controllerMocks.advance).not.toHaveBeenCalled()
+        stop()
+    })
+
+    it('keeps the normal lobby rules without testBots', async () => {
+        const { stop, bots } = open('ctrl-1', makeBridge())
+        listeners.get(rootPath)!.next(makeDocSnap(lobby({ testBots: undefined })))
+        expect(bots).not.toHaveBeenCalled()
+        await vi.waitFor(() => expect(listeners.has(`${rootPath}/players`)).toBe(true))
+        listeners.get(`${rootPath}/players`)!.next(playersSnap([['p01', 'Ali', null]]))
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.advance).not.toHaveBeenCalled()
+        stop()
     })
 })

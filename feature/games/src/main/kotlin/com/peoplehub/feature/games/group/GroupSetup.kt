@@ -34,6 +34,7 @@ import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.ui.components.DisplayTitle
 import com.peoplehub.core.ui.components.GlassIconButton
 import com.peoplehub.core.ui.components.GlassPanel
+import com.peoplehub.core.ui.components.GoldDivider
 import com.peoplehub.core.ui.components.SectionHeader
 import com.peoplehub.core.ui.components.StepperRow
 import com.peoplehub.core.ui.components.SwitchRow
@@ -90,9 +91,12 @@ internal fun GroupSetup(
     onChange: (GroupSetupState) -> Unit,
     onCreate: () -> Unit,
     rematch: Boolean = false,
+    onCreateTest: (Int) -> Unit = {},
 ) {
     val c = PeopleHubTheme.colors
     val space = PeopleHubTheme.spacing
+    // A test rematch: the bots and the testers keep their seats, nothing to edit in the roster.
+    val test = setup.testBots > 0
     GroupPage {
         Column(Modifier.riseIn(), verticalArrangement = Arrangement.spacedBy(space.s)) {
             GameArtwork(
@@ -103,6 +107,14 @@ internal fun GroupSetup(
             Text(stringResource(R.string.group_rules), color = c.text2, style = MaterialTheme.typography.bodyMedium)
             if (rematch) {
                 Text(stringResource(R.string.group_rematch_hint), color = c.accentText, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (test) {
+                GroupTestBadge()
+                Text(
+                    text = stringResource(R.string.group_test_rematch, setup.testBots),
+                    color = c.text2,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
         FlowRow(
@@ -141,16 +153,18 @@ internal fun GroupSetup(
                     null
                 },
         )
-        GlassPanel(Modifier.riseIn(3)) {
-            SwitchRow(
-                label = stringResource(R.string.group_open_join),
-                supporting = stringResource(R.string.group_open_join_hint),
-                checked = setup.openJoin,
-                onCheckedChange = { onChange(setup.copy(openJoin = it)) },
-                modifier = Modifier.padding(horizontal = space.ml, vertical = space.s),
-            )
+        if (!test) {
+            GlassPanel(Modifier.riseIn(3)) {
+                SwitchRow(
+                    label = stringResource(R.string.group_open_join),
+                    supporting = stringResource(R.string.group_open_join_hint),
+                    checked = setup.openJoin,
+                    onCheckedChange = { onChange(setup.copy(openJoin = it)) },
+                    modifier = Modifier.padding(horizontal = space.ml, vertical = space.s),
+                )
+            }
+            GuestList(setup.guests, people) { onChange(setup.copy(guests = it)) }
         }
-        GuestList(setup.guests, people) { onChange(setup.copy(guests = it)) }
         val hasEntry = setup.openJoin || setup.guests.isNotEmpty()
         if (!hasEntry) Text(stringResource(R.string.group_need_guest), color = c.warn)
         if (maxRounds == 0) Text(stringResource(R.string.games_no_cards), color = c.warn)
@@ -160,6 +174,40 @@ internal fun GroupSetup(
             onClick = onCreate,
             enabled = hasEntry && setup.roundCount in 1..maxRounds,
             breathing = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!rematch) TestGameStarter(enabled = setup.roundCount in 1..maxRounds, onCreateTest = onCreateTest)
+    }
+}
+
+/** A test game with bots: same game, rounds and spicy options as above, only the number of bots to pick. */
+@Composable
+private fun TestGameStarter(
+    enabled: Boolean,
+    onCreateTest: (Int) -> Unit,
+) {
+    var bots by rememberSaveable { mutableStateOf(GroupSetupState.DEFAULT_BOTS) }
+    val space = PeopleHubTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(space.s)) {
+        GoldDivider()
+        Text(stringResource(R.string.group_test_hint), color = PeopleHubTheme.colors.text2, style = MaterialTheme.typography.bodySmall)
+        StepperRow(
+            label = stringResource(R.string.group_test_bots),
+            value = bots.toString(),
+            onDecrement = { bots = (bots - 1).coerceAtLeast(1) },
+            onIncrement = { bots = (bots + 1).coerceAtMost(GroupSetupState.BOT_LIMIT) },
+            decrementLabel = stringResource(R.string.group_test_bot_less),
+            incrementLabel = stringResource(R.string.group_test_bot_more),
+            minusIcon = VellutoIcons.Minus,
+            plusIcon = VellutoIcons.Plus,
+            canDecrement = bots > 1,
+            canIncrement = bots < GroupSetupState.BOT_LIMIT,
+        )
+        VellutoButton(
+            text = stringResource(R.string.group_test_create),
+            onClick = { onCreateTest(bots) },
+            enabled = enabled,
+            style = VellutoButtonStyle.Ghost,
             modifier = Modifier.fillMaxWidth(),
         )
     }

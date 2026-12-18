@@ -22,7 +22,10 @@ data class LobbyGuest(
     val joined: Boolean,
 )
 
-/** Options and reserved places before the host shares the code. */
+/**
+ * Options and reserved places before the host shares the code. [testBots] > 0 makes a test game: the
+ * first [testBots] seats are bots played by the web controller, and nothing is ever imported.
+ */
 data class GroupSetup(
     val game: GameType = GameType.QUESTO_QUELLO,
     val roundCount: Int = 10,
@@ -30,6 +33,7 @@ data class GroupSetup(
     val spicyOnly: Boolean = false,
     val openJoin: Boolean = true,
     val guests: List<GroupGuest> = emptyList(),
+    val testBots: Int = 0,
 ) {
     /** Whether [card] may be dealt with these spicy options. */
     fun admits(card: GroupCard): Boolean = admitsCard(spicy, spicyOnly, card.spicy)
@@ -55,19 +59,40 @@ data class GroupSetup(
         val SEATS: List<String> = (1..GUEST_LIMIT).map { "p" + it.toString().padStart(2, '0') }
 
         val games = listOf(GameType.QUESTO_QUELLO, GameType.INDIZI, GameType.REGALI, GameType.PRIORITA, GameType.PIU_MENO)
+
+        /** Names of the bot seats of a test game, in seat order (`p01` is the first). */
+        val BOT_NAMES = listOf("Bot Ada", "Bot Bruno", "Bot Carla", "Bot Dario", "Bot Elena", "Bot Fabio", "Bot Gaia", "Bot Ugo")
+
+        /** Most bots a test game can have (one seat always stays free for a real tester). */
+        val BOT_LIMIT = minOf(BOT_NAMES.size, GUEST_LIMIT - 1)
+
+        /** Bots a new test game starts with. */
+        const val DEFAULT_BOTS = 3
+
+        /** The bot guests of a test game with [count] bots, pinned to `p01`..: never linked to a person. */
+        fun bots(count: Int): List<GroupGuest> =
+            BOT_NAMES.take(count).mapIndexed { index, name -> GroupGuest(name, pid = SEATS[index]) }
     }
 }
 
-/** The owner and game stay pinned across reloads, even if a code is reused. */
+/**
+ * The owner and game stay pinned across reloads, even if a code is reused. [testBots] > 0: a test game
+ * whose bots hold seats `p01`..`p{testBots}`.
+ */
 data class GroupSession(
     val ownerUid: String,
     val id: String,
     val code: String,
     val expireAt: Long,
+    val testBots: Int = 0,
 ) {
     init {
         require(code.matches(Regex("[A-HJ-NP-Z2-9]{6}")))
+        require(testBots in 0..GroupSetup.BOT_LIMIT)
     }
+
+    /** A test game: its answers are never imported. */
+    val test: Boolean get() = testBots > 0
 
     val url: String get() = "https://peoplehub-af26.web.app/g/$code"
 }
@@ -84,7 +109,11 @@ data class GroupFinal(
     val result: GroupResult,
     val links: GroupLinks,
     val spicyOnly: Boolean = false,
+    val testBots: Int = 0,
 ) {
+    /** A test game: its answers are never imported. */
+    val test: Boolean get() = testBots > 0
+
     /** Whether [card] may have been dealt in this game. */
     fun admits(card: GroupCard): Boolean = admitsCard(spicy, spicyOnly, card.spicy)
 }

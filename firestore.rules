@@ -62,12 +62,13 @@ service cloud.firestore {
       function canClean(g) {
         return owner(g) && (g.phase in ['lobby', 'ended'] || !live(g));
       }
+      // testBots: optional int 0..8, set only here at create (no update rule lists it, so immutable); >0 = test session.
       function initial(g) {
         return owner(g) && validGameId(gameId)
           && g.keys().hasOnly(['ownerUid', 'controllerUid', 'code', 'game', 'roundCount',
             'spicy', 'openJoin', 'createdAt', 'expireAt', 'phase', 'phaseStartedAt', 'round',
             'itemIds', 'optionCount', 'protagonistId', 'guessStartedAt', 'endRequested',
-            'spicyOnly', 'voted', 'next'])
+            'spicyOnly', 'voted', 'next', 'testBots'])
           && g.code.matches('[A-HJ-NP-Z2-9]{6}')
           && getAfter(codePath(g.code)).data.gameId == gameId
           && g.game in ['questo_quello', 'indizi', 'regali', 'priorita', 'piu_meno']
@@ -80,7 +81,8 @@ service cloud.firestore {
           && g.phase == 'lobby' && g.round == 0 && g.itemIds == [] && g.optionCount == 0
           && g.protagonistId == null && g.guessStartedAt == null && g.endRequested == false
           && g.get('spicyOnly', false) is bool && (g.get('spicyOnly', false) == false || g.spicy == true)
-          && g.get('voted', []) == [] && g.get('next', null) == null;
+          && g.get('voted', []) == [] && g.get('next', null) == null
+          && g.get('testBots', 0) is int && g.get('testBots', 0) >= 0 && g.get('testBots', 0) <= 8;
       }
       // Slots a guest may hold: p01..p19.
       function guestIds() {

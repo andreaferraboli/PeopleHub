@@ -66,7 +66,7 @@ function LiveApp({ lang, path }: { lang: Language; path: string }) {
         let stop: (() => void) | undefined
         ;(async () => {
             if (navigator.onLine === false) throw new Unavailable('offline')
-            const { connect, resolveGame, Session } = await import('@/live/client')
+            const { botApp, botCrew, connect, resolveGame, Session } = await import('@/live/client')
             if (cancelled) return
             const { db, uid } = await connect()
             if (cancelled) return
@@ -79,6 +79,8 @@ function LiveApp({ lang, path }: { lang: Language; path: string }) {
                 lang,
                 uid,
                 bridge,
+                // Test sessions: the regia WebView also plays the bot seats.
+                bots: bridge ? (count) => botCrew(root, count, botApp) : undefined,
                 render: (next) => {
                     if (cancelled) return
                     // On the results screen a guest moves to the rematch at once; during the

@@ -450,3 +450,23 @@ it('creates a rematch lobby like any other: free seats, empty claims, guests cla
   await assertFails(join(b, 'bob', 'p01'));
   await assertSucceeds(join(b, 'bob', 'p02'));
 });
+
+it('validates testBots on create (int 0..8) and keeps it immutable', async () => {
+  for (const bad of [9, -1, '3', 1.5]) await assertFails(create(owner, { testBots: bad }));
+  await assertFails(create(a, { ownerUid: 'alice', testBots: 3 }));
+  await assertSucceeds(create(owner, { testBots: 0 }));
+  await clean(owner);
+  await assertSucceeds(create(owner, { testBots: 8 }));
+  await clean(owner);
+  await lobby({ testBots: 3 });
+  assert.equal((await get(a, root)).data().testBots, 3);
+  await assertFails(change(owner, root, { testBots: 4 }));
+  await assertFails(change(owner, root, { testBots: 0 }));
+  await assertFails(change(owner, root, { controllerUid: 'controller', testBots: 5 }));
+  await assertFails(change(host, root, { testBots: 5 }));
+  await join(a, 'alice', 'p01');
+  await join(b, 'bob', 'p02');
+  await assertFails(advance('answer', { round: 1, itemIds: ['qq-001', 'qq-146'], optionCount: 2, testBots: 5 }));
+  await assertSucceeds(start());
+  assert.equal((await get(a, root)).data().testBots, 3);
+});

@@ -53,6 +53,8 @@ interfaccia di dominio. Non passa dai listener di raccolte con filtro `deleted =
 | `saved` | [pid] | inizialmente vuoto, aggiungere dopo conferma di salvataggio e proiezione |
 | `holdUntil` | T? | opzionale, solo sulla partita da cui parte una rivincita: pulizia sospesa fino a questo istante (al massimo 15 min), tolto da `linkNext` o dal rilascio |
 | `nextWrittenAt` | T? | opzionale, SERVER nella stessa transazione di `next`: la pulizia parte almeno 3 min dopo |
+| `test` | bool | **opzionale**, true per una partita di prova (Android lo scrive alla preparazione) |
+| `testBots` | int | **opzionale**, accanto a `test: true`, uguale a G.`testBots` (1…8); il recupero fallisce se i due non coincidono |
 
 Mai `host` nelle mappe o nelle liste private. Associare ogni persona a un solo posto. Un posto
 senza collegamento non ha chiave in `personIds`. Mappe e liste senza valori sono `{}` e `[]`.
@@ -84,6 +86,7 @@ radice dall'owner, immutabile. La radice, abbreviata **G**, ha i campi seguenti.
 | `endRequested` | bool | false, diventa true se il controller termina manualmente |
 | `voted` | [pid] | **opzionale**, assente = []. Solo il controller: in answer/guess i pid con un input confermato nella fase corrente, ordinati ASCII, al massimo 20. Ogni transizione lo rimette a []. Alla creazione assente o [] |
 | `next` | map? | **opzionale**, assente = null. Rivincita: `{gameId: string, code: string}` della nuova partita, scritto una sola volta dall'owner in ended. Alla creazione assente o null |
+| `testBots` | int | **opzionale**, assente = 0, 0…8, fisso, solo owner alla creazione; >0 = partita di prova |
 
 Android attende la conferma server di ogni passo prima di passare al successivo.
 
@@ -137,7 +140,7 @@ sempre origine, partita attesa e sessione owner nell'app, inoltrare i callback a
 `rematch` è nuovo: il web mostra il bottone solo se `window.PeopleHubGroup.rematch` esiste, così
 una vecchia app senza il metodo non lo vede.
 Il browser normale non invoca il bridge. L'app apre la WebView con **Avvia** quando c'è almeno
-un ospite. Il web con bridge non reclama mai posti. Attende la conferma Firestore
+un ospite (in una partita di prova anche con zero umani). Il web con bridge non reclama mai posti. Attende la conferma Firestore
 `controllerUid === auth.currentUser.uid` prima di abilitare i comandi e avvia automaticamente se
 ancora in lobby, con Avvia manuale per il retry. Niente query parameter per i privilegi. Il bind
 è unico. Conservare Auth anche fra riaperture della WebView. A sessione host persa non trasferire
@@ -442,6 +445,39 @@ passo 2, senza finale.
    anche se assenti. Poi eseguire il passo 2 includendo il finale. Nessuna dipendenza da TTL
    o funzioni server. Se l'owner non riapre l'app, i dati scaduti restano inaccessibili ai client
    e il codice resta occupato fino alla pulizia.
+
+## Partita di prova
+
+Andrea dalla regia Android avvia una partita di prova scegliendo il gioco. L'owner crea posti bot
+`p01..p{testBots}` con `uid: null`, nomi "Bot Ada", "Bot Bruno", "Bot Carla", "Bot Dario",
+"Bot Elena", "Bot Fabio", "Bot Gaia", "Bot Ugo" in quest'ordine, `openJoin: true`, nessun
+`personIds`. Il tester vero entra da un altro dispositivo come ospite web con "Non sono in lista"
+e prende il primo posto libero.
+
+I bot girano nel controller web (WebView regia, solo con bridge). Ogni bot è una app Firebase
+separata con Auth anonima propria (persistita in IndexedDB), reclama il posto con la normale
+transazione di claim e risponde o indovina con la normale creazione dei documenti input, dopo un
+ritardo casuale (`web/src/live/bots.ts`): risposta 1,5-6 s, previsione 2-8 s, circa 1 su 8 lento 10-15 s. Un solo input per
+fase. Nella previsione metà delle volte copia la risposta vera del protagonista, letta dal controller. Il bot protagonista non indovina.
+I bot non premono mai Avanti né rivelano.
+
+- Il controller in modalità test avvia da solo la lobby solo quando ogni posto bot `p01..pN` ha un
+  `uid` **e** almeno un posto non bot ha un `uid` (il tester umano è entrato). Con i soli bot resta in
+  lobby, così un tester che scansiona il QR in ritardo può ancora reclamare un posto (il claim è
+  ammesso solo in lobby). Per giocare con 0 umani si preme Avvia: Android lo lascia premere per aprire
+  la regia e l'Avvia della WebView è attivo appena un bot è seduto.
+- Un bot che non riesce a sedersi in lobby (rete, posto preso da un altro uid: `claim` diverso dal
+  suo posto conta come errore) riprova con attese 1, 2, 4, 8 s e poi ogni 15 s, senza limite finché
+  la regia è aperta. Un voto riprova 3 volte; se fallisce ancora, il prossimo aggiornamento di G
+  nella stessa fase lo rimette in coda (resta un solo input per fase). Ogni errore va in
+  `console.warn('[bot]', pid, error)`.
+- Gli ospiti senza bridge in una lobby di prova non vedono i posti bot ancora liberi nell'elenco nomi.
+- UI: pillola TEST piccola in cima alla pagina, nel flusso e sotto il safe area, e tag "bot" accanto ai
+  nomi dei bot.
+- Nessuna modifica alle regole di gioco: i bot sono normali ospiti anonimi.
+- Nessun import: Android lo salta con `test: true`, niente in `gameAnswers` né `people`.
+- Pulizia come le sessioni normali.
+- Rivincita: l'owner porta `testBots` nella nuova G e i bot reclamano di nuovo i loro posti.
 
 ## Verifica locale
 

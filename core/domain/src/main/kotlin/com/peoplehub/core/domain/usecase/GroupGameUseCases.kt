@@ -37,6 +37,12 @@ class CreateGroupGameUseCase
             require(ids.none(String::isBlank) && ids.distinct().size == ids.size)
             val pids = setup.guests.mapNotNull { it.pid }
             require(pids.all { it in GroupSetup.SEATS } && pids.distinct().size == pids.size)
+            if (setup.testBots != 0) {
+                // A test game: bots on the first seats, an open lobby for the tester, never a real person.
+                require(setup.testBots in 1..GroupSetup.BOT_LIMIT && setup.openJoin)
+                require(setup.guests.all { it.personId == null })
+                require(setup.seatIds().containsAll(GroupSetup.SEATS.take(setup.testBots)))
+            }
             val guests = setup.guests.map { it.copy(name = it.name.trim()) }
             require(guests.all { it.name.codePointCount(0, it.name.length) in 1..32 && it.name.lines().size == 1 })
             return games.create(setup.copy(guests = guests))
@@ -52,6 +58,12 @@ class PrepareGroupRematchUseCase
     @Inject
     constructor() {
         operator fun invoke(review: GroupReview, liveIds: Set<String>): GroupSetup {
+            val same = normal(review, liveIds)
+            return if (review.final.test) test(review.final, same) else same
+        }
+
+        /** Same options, same guests on the same seats, links kept only to live people. */
+        private fun normal(review: GroupReview, liveIds: Set<String>): GroupSetup {
             val final = review.final
             val linked = mutableSetOf<String>()
             val guests =
@@ -75,6 +87,18 @@ class PrepareGroupRematchUseCase
                 spicyOnly = final.spicy && final.spicyOnly,
                 guests = guests,
             )
+        }
+
+        /**
+         * A test rematch: the [same] options, every bot back on its seat (also one that never sat down),
+         * the testers on theirs, never a person link.
+         */
+        private fun test(final: GroupFinal, same: GroupSetup): GroupSetup {
+            val count = final.testBots.coerceAtMost(GroupSetup.BOT_LIMIT)
+            val bots = GroupSetup.bots(count)
+            val botSeats = bots.mapTo(mutableSetOf()) { it.pid }
+            val testers = same.guests.filter { it.pid !in botSeats }.map { GroupGuest(name = it.name, pid = it.pid) }
+            return same.copy(openJoin = true, guests = (bots + testers).take(GroupSetup.GUEST_LIMIT), testBots = count)
         }
     }
 
@@ -136,9 +160,9 @@ data class GroupReview(
     val skippedCards: Set<String> = emptySet(),
     val liveIds: Set<String> = emptySet(),
 ) {
-    /** Guests still needing work (live links waiting to save first, then explicit decisions). */
+    /** Guests still needing work (live links waiting to save first, then explicit decisions). None in a test. */
     val remaining: List<GroupPlayer>
-        get() = GroupImport.pending(final.result, links, liveIds)
+        get() = if (final.test) emptyList() else GroupImport.pending(final.result, links, liveIds)
 }
 
 /**
@@ -186,6 +210,13 @@ class ImportGroupGameUseCase
     ) {
         suspend operator fun invoke(review: GroupReview, liveIds: Set<String>, decision: GroupDecision? = null): GroupReview {
             val session = review.session
+            if (review.final.test) {
+                // A test game is never imported: no decision, no answers, no people. Only the cleanup.
+                require(decision == null)
+                games.beginImport(session)
+                games.finish(session)
+                return review
+            }
             val result = review.final.result
             var links = review.links
             val live = liveIds.toMutableSet()

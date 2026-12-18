@@ -1,7 +1,7 @@
 import { Check, Sparkle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import type { GameView, Player } from '@/game/view'
+import { isBot, type GameView, type Player } from '@/game/view'
 import { locale } from '@/lib/locale'
 
 export function Rise({
@@ -112,5 +112,37 @@ export function Bar({ percent, accent = true }: { percent: number; accent?: bool
                 style={{ width: percent + '%' }}
             />
         </div>
+    )
+}
+/**
+ * Test sessions only: nothing played here is saved. It sits in the page flow above the screen, below
+ * the stage's safe-area padding, so it never covers the round header or the regia controls.
+ */
+export function TestPill({ view }: { view: GameView }) {
+    const { t } = locale(view.lang)
+    if (!view.test) return null
+    return (
+        <div className="pointer-events-none -mt-1 mb-1 flex shrink-0 justify-center">
+            <span
+                role="status"
+                title={t('Partita di prova, non viene salvata', 'Test game, nothing is saved')}
+                className="caps rounded-full border border-gold/40 bg-ink/80 px-2.5 py-0.5 text-[10px] leading-4 text-gold"
+            >
+                Test
+                <span className="sr-only">
+                    {' '}
+                    · {t('partita di prova, non viene salvata', 'test game, nothing is saved')}
+                </span>
+            </span>
+        </div>
+    )
+}
+/** Small tag after the name of a bot seat in a test session. */
+export function BotTag({ view, id }: { view: GameView; id: string }) {
+    if (!isBot(view, id)) return null
+    return (
+        <span className="ml-1.5 inline-block rounded-full border border-line px-1.5 align-middle text-[10px] font-medium tracking-wide text-muted uppercase">
+            bot
+        </span>
     )
 }

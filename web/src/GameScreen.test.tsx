@@ -399,3 +399,20 @@ describe('end of game', () => {
         expect(render({ ...wrapped, next: undefined })).not.toContain('Nuova partita pronta')
     })
 })
+
+it('marks a test session with a Test pill and bot seats with a bot tag', async () => {
+    const lobby = await preview('it', 'regali', 'lobby', true)
+    const everyone = { ...lobby, joined: lobby.players.map((p) => p.id) }
+    const bot = everyone.joined.find((id) => id !== lobby.host)!
+    expect(render(everyone)).not.toContain('partita di prova')
+    expect(render(everyone)).not.toContain('>bot</span>')
+    const html = render({ ...everyone, test: true, bots: [bot] })
+    expect(html).toContain('Test')
+    expect(html).toContain('partita di prova, non viene salvata')
+    expect(html).toContain('>bot</span>')
+    const reveal = await preview('en', 'indizi', 'reveal', true)
+    const botIds = reveal.joined.filter((id) => id !== reveal.host)
+    const revealHtml = render({ ...reveal, test: true, bots: botIds })
+    expect(revealHtml).toContain('test game, nothing is saved')
+    expect(revealHtml).toContain('>bot</span>')
+})

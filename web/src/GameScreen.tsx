@@ -1,5 +1,6 @@
 import { MotionConfig } from 'motion/react'
 import { Director } from './components/Director'
+import { TestPill } from './components/Stage'
 import { screen, type ScreenProps } from './game/view'
 import { Home, Identify, Issue, Lobby } from './screens/Entry'
 import { Choice, Countdown, Waiting } from './screens/Play'
@@ -32,6 +33,7 @@ export function GameScreen(props: ScreenProps) {
     const Page = pages[name]
     return (
         <MotionConfig reducedMotion="user">
+            <TestPill view={props.view} />
             <Page key={name + props.view.index} {...props} />
             <Director {...props} />
         </MotionConfig>
