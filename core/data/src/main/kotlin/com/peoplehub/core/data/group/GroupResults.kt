@@ -156,6 +156,8 @@ internal class GroupResults
             check(root.getString("ownerUid") == owner.id && root.getString("phase") == "ended")
             val snapshot = get(link)
             check(snapshot.getString("stage") == "importing")
+            // Hard stop: nothing from a test game ever reaches gameAnswers, people or interests.
+            check(snapshot.getBoolean("test") != true && root.get("testBots") == null)
             return snapshot.groupLinks()
         }
 

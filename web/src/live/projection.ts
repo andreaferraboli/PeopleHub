@@ -1,5 +1,6 @@
 import { deck, type Card, type Language } from '@/game/decks'
 import type { GameView, Issue, Player } from '@/game/view'
+import { botSeats, testBotsOf } from './bots'
 import { displayNames, Unavailable } from './errors'
 import type { Final, GameDoc } from './types'
 
@@ -61,7 +62,9 @@ export function project(
     me: string,
 ): GameView {
     const index = Math.max(0, g.round - 1)
+    const bots = testBotsOf(g)
     return {
+        ...(bots ? { test: true, bots: botSeats(bots) } : {}),
         lang,
         live: true,
         code: g.code,

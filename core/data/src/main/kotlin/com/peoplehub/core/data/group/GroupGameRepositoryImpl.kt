@@ -155,6 +155,9 @@ internal class GroupGameRepositoryImpl
             check(game.getLong("roundCount") == record.getLong("roundCount"))
             val gameType = requireNotNull(GameType.fromKey(game.getString("game")))
             require(gameType in GroupSetup.games)
+            // Optional: absent = 0. The private link marks the same test game.
+            val testBots = Math.toIntExact(game.getLong("testBots") ?: 0L)
+            check(testBots in 0..GroupSetup.BOT_LIMIT && (testBots > 0) == session.test)
             return GroupFinal(
                 game = gameType,
                 spicy = requireNotNull(game.getBoolean("spicy")),
@@ -164,6 +167,7 @@ internal class GroupGameRepositoryImpl
                 round = Math.toIntExact(requireNotNull(game.getLong("round"))),
                 result = results.read(game),
                 links = record.groupLinks(),
+                testBots = testBots,
             )
         }
 

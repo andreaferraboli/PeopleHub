@@ -2,6 +2,7 @@ package com.peoplehub.core.data
 
 import com.google.firebase.Timestamp
 import com.peoplehub.core.data.group.fields
+import com.peoplehub.core.data.group.privateTestFields
 import com.peoplehub.core.data.group.publicFields
 import com.peoplehub.core.data.group.reservations
 import com.peoplehub.core.domain.group.GroupGuest
@@ -39,6 +40,23 @@ class GroupDocumentsTest {
         assertEquals(true, setup.copy(spicy = true, spicyOnly = true).publicFields("owner", "AB23XY", expiry)["spicyOnly"])
         assertFalse("spicyOnly" in setup.copy(spicyOnly = true).publicFields("owner", "AB23XY", expiry))
         assertFalse("spicyOnly" in setup.copy(spicy = true).publicFields("owner", "AB23XY", expiry))
+    }
+
+    @Test
+    fun `testBots and the private test marker are written only for a test game`() {
+        val expiry = Timestamp(86_400L, 0)
+        assertFalse("testBots" in setup.publicFields("owner", "AB23XY", expiry))
+        assertEquals(emptyMap<String, Any>(), setup.privateTestFields())
+
+        val test = GroupSetup(guests = GroupSetup.bots(3), testBots = 3)
+        assertEquals(3, test.publicFields("owner", "AB23XY", expiry)["testBots"])
+        assertEquals(mapOf("test" to true), test.privateTestFields())
+        assertEquals(listOf("p01", "p02", "p03"), test.seatIds())
+        assertEquals(emptyMap<String, String>(), test.reservations().fields()["personIds"])
+        assertEquals(
+            setup.publicFields("owner", "AB23XY", expiry),
+            test.publicFields("owner", "AB23XY", expiry) - "testBots",
+        )
     }
 
     @Test

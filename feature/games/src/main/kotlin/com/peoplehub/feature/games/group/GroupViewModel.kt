@@ -126,7 +126,9 @@ internal class GroupViewModel
                     else -> {
                         for (game in GroupSetupState.games) cards[game] = decks.groupCards(game)
                         val people = getPeople(PeopleFilter(includeBirthdayOnly = false)).first()
-                        val setup = buildSetup(draft, people, cards.getValue(draft.game))
+                        // A test rematch leaves its bots in the draft: a new game starts without them.
+                        val base = if (draft.testBots > 0) draft.copy(guests = emptyList(), testBots = 0) else draft
+                        val setup = buildSetup(base, people, cards.getValue(base.game))
                         draft = setup.draft
                         current.value = UiState.Success(setup)
                     }
@@ -157,6 +159,17 @@ internal class GroupViewModel
             }
         }
 
+        /**
+         * A test game with [bots] bots (played by the web controller) on the first seats, the game, rounds
+         * and spicy options of the current draft and an open lobby for a real tester. The draft is kept.
+         */
+        fun createTest(bots: Int) {
+            if (step !is GroupStep.Setup || rematchOf != null) return
+            val count = bots.coerceIn(1, GroupSetupState.BOT_LIMIT)
+            val test = draft.copy(guests = GroupSetupState.bots(count), openJoin = true, testBots = count)
+            transition { resume(createGame(test, cards.getValue(test.game))) }
+        }
+
         private suspend fun resume(session: GroupSession, unannounced: Boolean = false) {
             expiry =
                 viewModelScope.launch {
@@ -184,7 +197,8 @@ internal class GroupViewModel
 
         fun start() {
             val lobby = step as? GroupStep.Lobby ?: return
-            if (lobby.guests.any { it.joined }) host(lobby.session)
+            // A test game may start with no human guest: its bots join once the WebView opens.
+            if (lobby.session.test || lobby.guests.any { it.joined }) host(lobby.session)
         }
 
         fun cancelLobby() {

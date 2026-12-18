@@ -80,6 +80,9 @@ internal fun GroupScreen(onBack: () -> Unit, model: GroupViewModel = hiltViewMod
                             navigationIcon = {
                                 GlassIconButton(VellutoIcons.ArrowLeft, stringResource(R.string.group_back), back)
                             },
+                            actions = {
+                                if (step.isTest()) GroupTestBadge(Modifier.padding(end = PeopleHubTheme.spacing.m))
+                            },
                         )
                     }
                 },
@@ -131,6 +134,16 @@ private fun GroupDialogs(
     }
 }
 
+/** Whether the step belongs to a test game (bots, nothing saved). */
+private fun GroupStep?.isTest(): Boolean =
+    when (this) {
+        is GroupStep.Setup -> draft.testBots > 0
+        is GroupStep.Lobby -> session.test
+        is GroupStep.Host -> session.test
+        is GroupStep.Recap -> review.final.test
+        null -> false
+    }
+
 private fun GroupStep?.title(): Int =
     when (this) {
         is GroupStep.Lobby -> R.string.group_lobby_title
@@ -151,9 +164,18 @@ private fun GroupContent(step: GroupStep, model: GroupViewModel, onCancel: () ->
                 onChange = model::edit,
                 onCreate = model::create,
                 rematch = step.rematch,
+                onCreateTest = model::createTest,
             )
         is GroupStep.Lobby ->
-            GroupLobby(step.session.code, step.session.url, step.guests, model::start, onCancel, step.unannounced)
+            GroupLobby(
+                code = step.session.code,
+                url = step.session.url,
+                guests = step.guests,
+                onStart = model::start,
+                onCancel = onCancel,
+                unannounced = step.unannounced,
+                test = step.session.test,
+            )
         is GroupStep.Host ->
             Box(Modifier.fillMaxSize()) {
                 GroupWebView(step.session, model)
@@ -186,6 +208,7 @@ private fun GroupContent(step: GroupStep, model: GroupViewModel, onCancel: () ->
                     skippedCardsCount = review.skippedCards.size,
                     onRematch = { model.rematch() },
                     onContinue = { model.continueImport() },
+                    test = review.final.test,
                 )
             }
         }

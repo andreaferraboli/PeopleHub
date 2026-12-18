@@ -1,6 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { ArrowRight, Check, Hourglass, RotateCcw, Sparkles } from 'lucide-react'
-import { Avatar } from './Stage'
+import { Avatar, BotTag } from './Stage'
 import { Button } from './ui/button'
 import type { Language } from '@/game/decks'
 import { findPlayer, voters, type GameView, type ScreenProps } from '@/game/view'
@@ -43,6 +43,7 @@ export function VoteRoster({ view }: { view: GameView }) {
                             <Avatar p={p} className={cn('size-7 text-base', !ok && 'opacity-50')} />
                             <span>
                                 {p.name}
+                                <BotTag view={view} id={id} />
                                 {id === view.me && (
                                     <span className="text-muted"> ({t('tu', 'you')})</span>
                                 )}

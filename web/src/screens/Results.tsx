@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowDown, ArrowRight, ArrowUp, Check, Minus, Star, X } from 'lucide-react'
-import { Avatar, Bar, Rise, RoundHeader } from '@/components/Stage'
+import { Avatar, Bar, BotTag, Rise, RoundHeader } from '@/components/Stage'
 import { HostWait, Rematch } from '@/components/Turn'
 import { Button } from '@/components/ui/button'
 import { RiveScene } from '@/animation/RiveScene'
@@ -213,6 +213,7 @@ export function Reveal({ view }: ScreenProps) {
                                             <div className="min-w-0 grow">
                                                 <p className="font-semibold">
                                                     {p.name}
+                                                    <BotTag view={view} id={p.id} />
                                                     {p.id === me && (
                                                         <span className="font-normal text-muted">
                                                             {' '}
@@ -356,6 +357,7 @@ export function Ranking({ view }: ScreenProps) {
                                 <Avatar p={p} className="size-10" />
                                 <span className="grow font-semibold">
                                     {p.name}
+                                    <BotTag view={view} id={p.id} />
                                     {p.id === view.me && (
                                         <span className="block text-xs text-gold">{t('Tu', 'You')}</span>
                                     )}

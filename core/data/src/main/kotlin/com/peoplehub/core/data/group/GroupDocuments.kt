@@ -71,10 +71,22 @@ internal fun GroupSetup.publicFields(owner: String, code: String, expiry: Timest
     ) +
         // Optional in the contract (absent = false) and written only when true, so a game without it
         // stays valid under rules that predate the field.
-        if (spicy && spicyOnly) mapOf<String, Any?>("spicyOnly" to true) else emptyMap()
+        (if (spicy && spicyOnly) mapOf<String, Any?>("spicyOnly" to true) else emptyMap()) +
+        // Optional too (absent = 0): only a test game carries its bot count.
+        (if (testBots > 0) mapOf<String, Any?>("testBots" to testBots) else emptyMap())
 
+/** Private link marker of a test game, written only for tests (absent = not a test). */
+internal fun GroupSetup.privateTestFields(): Map<String, Any> = if (testBots > 0) mapOf("test" to true) else emptyMap()
+
+/** Read from the owner's private link. */
 internal fun DocumentSnapshot.session(owner: String): GroupSession =
-    GroupSession(owner, id, requireNotNull(getString("code")), requireNotNull(getTimestamp("expireAt")).toDate().time)
+    GroupSession(
+        owner,
+        id,
+        requireNotNull(getString("code")),
+        requireNotNull(getTimestamp("expireAt")).toDate().time,
+        test = getBoolean("test") == true,
+    )
 
 internal fun DocumentSnapshot.stageOf(session: GroupSession): GroupStage {
     check(id == session.id && getString("ownerUid") == session.ownerUid && getString("code") == session.code)
