@@ -50,7 +50,7 @@ class GroupDocumentsTest {
 
         val test = GroupSetup(guests = GroupSetup.bots(3), testBots = 3)
         assertEquals(3, test.publicFields("owner", "AB23XY", expiry)["testBots"])
-        assertEquals(mapOf("test" to true), test.privateTestFields())
+        assertEquals(mapOf("test" to true, "testBots" to 3), test.privateTestFields())
         assertEquals(listOf("p01", "p02", "p03"), test.seatIds())
         assertEquals(emptyMap<String, String>(), test.reservations().fields()["personIds"])
         assertEquals(

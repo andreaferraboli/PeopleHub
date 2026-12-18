@@ -75,18 +75,26 @@ internal fun GroupSetup.publicFields(owner: String, code: String, expiry: Timest
         // Optional too (absent = 0): only a test game carries its bot count.
         (if (testBots > 0) mapOf<String, Any?>("testBots" to testBots) else emptyMap())
 
-/** Private link marker of a test game, written only for tests (absent = not a test). */
-internal fun GroupSetup.privateTestFields(): Map<String, Any> = if (testBots > 0) mapOf("test" to true) else emptyMap()
+/**
+ * Private link marker of a test game and its bot count, written only for tests (absent = not a test), so
+ * a recovered session knows which seats are bots.
+ */
+internal fun GroupSetup.privateTestFields(): Map<String, Any> =
+    if (testBots > 0) mapOf("test" to true, "testBots" to testBots) else emptyMap()
 
 /** Read from the owner's private link. */
-internal fun DocumentSnapshot.session(owner: String): GroupSession =
-    GroupSession(
+internal fun DocumentSnapshot.session(owner: String): GroupSession {
+    val testBots = Math.toIntExact(getLong("testBots") ?: 0L)
+    // The marker and the count travel together: a test link without its count is not trusted.
+    check((getBoolean("test") == true) == (testBots > 0))
+    return GroupSession(
         owner,
         id,
         requireNotNull(getString("code")),
         requireNotNull(getTimestamp("expireAt")).toDate().time,
-        test = getBoolean("test") == true,
+        testBots = testBots,
     )
+}
 
 internal fun DocumentSnapshot.stageOf(session: GroupSession): GroupStage {
     check(id == session.id && getString("ownerUid") == session.ownerUid && getString("code") == session.code)

@@ -54,6 +54,7 @@ interfaccia di dominio. Non passa dai listener di raccolte con filtro `deleted =
 | `holdUntil` | T? | opzionale, solo sulla partita da cui parte una rivincita: pulizia sospesa fino a questo istante (al massimo 15 min), tolto da `linkNext` o dal rilascio |
 | `nextWrittenAt` | T? | opzionale, SERVER nella stessa transazione di `next`: la pulizia parte almeno 3 min dopo |
 | `test` | bool | **opzionale**, true per una partita di prova (Android lo scrive alla preparazione) |
+| `testBots` | int | **opzionale**, accanto a `test: true`, uguale a G.`testBots` (1…8); il recupero fallisce se i due non coincidono |
 
 Mai `host` nelle mappe o nelle liste private. Associare ogni persona a un solo posto. Un posto
 senza collegamento non ha chiave in `personIds`. Mappe e liste senza valori sono `{}` e `[]`.
@@ -460,10 +461,19 @@ ritardo casuale (`web/src/live/bots.ts`): risposta 1,5-6 s, previsione 2-8 s, ci
 fase. Nella previsione metà delle volte copia la risposta vera del protagonista, letta dal controller. Il bot protagonista non indovina.
 I bot non premono mai Avanti né rivelano.
 
-- Il controller in modalità test avvia da solo la lobby quando ogni posto bot `p01..pN` ha un
-  `uid`, invece di "almeno un ospite". Avvia manuale resta; Android lo lascia premere con 0 umani.
+- Il controller in modalità test avvia da solo la lobby solo quando ogni posto bot `p01..pN` ha un
+  `uid` **e** almeno un posto non bot ha un `uid` (il tester umano è entrato). Con i soli bot resta in
+  lobby, così un tester che scansiona il QR in ritardo può ancora reclamare un posto (il claim è
+  ammesso solo in lobby). Per giocare con 0 umani si preme Avvia: Android lo lascia premere per aprire
+  la regia e l'Avvia della WebView è attivo appena un bot è seduto.
+- Un bot che non riesce a sedersi in lobby (rete, posto preso da un altro uid: `claim` diverso dal
+  suo posto conta come errore) riprova con attese 1, 2, 4, 8 s e poi ogni 15 s, senza limite finché
+  la regia è aperta. Un voto riprova 3 volte; se fallisce ancora, il prossimo aggiornamento di G
+  nella stessa fase lo rimette in coda (resta un solo input per fase). Ogni errore va in
+  `console.warn('[bot]', pid, error)`.
 - Gli ospiti senza bridge in una lobby di prova non vedono i posti bot ancora liberi nell'elenco nomi.
-- UI: pillola TEST e tag "bot" accanto ai nomi dei bot.
+- UI: pillola TEST piccola in cima alla pagina, nel flusso e sotto il safe area, e tag "bot" accanto ai
+  nomi dei bot.
 - Nessuna modifica alle regole di gioco: i bot sono normali ospiti anonimi.
 - Nessun import: Android lo salta con `test: true`, niente in `gameAnswers` né `people`.
 - Pulizia come le sessioni normali.

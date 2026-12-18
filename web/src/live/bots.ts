@@ -1,18 +1,11 @@
 import type { Game } from '@/game/rules'
 import type { GameDoc } from './types'
 
-/** Test sessions ("Partita di prova"): bot seats p01..pN, played by the controller WebView. */
-export const botNames = [
-    'Bot Ada',
-    'Bot Bruno',
-    'Bot Carla',
-    'Bot Dario',
-    'Bot Elena',
-    'Bot Fabio',
-    'Bot Gaia',
-    'Bot Ugo',
-]
-export const maxBots = botNames.length
+/**
+ * Test sessions ("Partita di prova"): bot seats p01..pN, played by the controller WebView. The
+ * Android owner writes the bot names on the seats; the web only needs the cap.
+ */
+export const maxBots = 8
 
 /** G.testBots, optional: absent or malformed = 0, never above 8. */
 export function testBotsOf(g: Pick<GameDoc, 'testBots'> | undefined) {
@@ -93,8 +86,13 @@ export type CrewOptions = {
     timers?: Timers
     /** Pause between a failed write and its retry. */
     retryMs?: number
+    /** Pause before join attempt n + 1 after n failures. */
+    joinBackoff?: (failures: number) => number
 }
 const maxAttempts = 3
+
+/** 1 s, 2 s, 4 s, 8 s, then 15 s between lobby join attempts, with no limit. */
+export const joinBackoff = (failures: number) => Math.min(15_000, 1_000 * 2 ** (failures - 1))
 
 /**
  * Drives the bots from the controller's G listener. Each bot acts at most once per (round, phase),
@@ -106,6 +104,7 @@ export class BotCrew implements Crew {
     private readonly delay: (kind: InputKind, rng: Rng) => number
     private readonly timers: Timers
     private readonly retryMs: number
+    private readonly joinBackoff: (failures: number) => number
     private key = ''
     private scheduled = new Set<string>()
     private pending = new Set<ReturnType<typeof setTimeout>>()
@@ -126,6 +125,7 @@ export class BotCrew implements Crew {
             clear: (h) => clearTimeout(h),
         }
         this.retryMs = options.retryMs ?? 2_000
+        this.joinBackoff = options.joinBackoff ?? joinBackoff
     }
 
     observe(g: GameDoc) {
@@ -136,6 +136,8 @@ export class BotCrew implements Crew {
             this.clearTimers()
             this.key = key
             this.scheduled.clear()
+            // A join retry belongs to the lobby: its timer is gone, so the seat may be tried again.
+            this.joining.clear()
         }
         if (g.phase === 'lobby') {
             this.seats.forEach((pid, i) => this.join(pid, i))
@@ -168,23 +170,35 @@ export class BotCrew implements Crew {
         this.pending.add(handle)
     }
 
-    private join(pid: string, order: number, attempt = 1) {
+    /** Retries with backoff for as long as the crew is active in the lobby: a bot never gives up. */
+    private join(pid: string, order: number, failures = 0) {
         if (this.joined.has(pid) || this.joining.has(pid)) return
         this.joining.add(pid)
-        // Staggered, so the lobby fills one name at a time.
+        const key = this.key
         const run = () =>
             this.driver.join(pid).then(
                 () => {
                     this.joining.delete(pid)
                     this.joined.add(pid)
                 },
-                () => {
-                    this.joining.delete(pid)
-                    if (attempt < maxAttempts && !this.stopped)
-                        this.later(() => this.join(pid, order, attempt + 1), this.retryMs)
+                (error) => {
+                    console.warn('[bot]', pid, error)
+                    if (this.stopped || this.key !== key) {
+                        this.joining.delete(pid)
+                        return
+                    }
+                    // pid stays in joining while it waits, so later snapshots do not start a twin.
+                    this.later(
+                        () => {
+                            this.joining.delete(pid)
+                            this.join(pid, order, failures + 1)
+                        },
+                        this.joinBackoff(failures + 1),
+                    )
                 },
             )
-        if (attempt > 1) run()
+        if (failures > 0) run()
+        // Staggered, so the lobby fills one name at a time.
         else this.later(run, 300 + order * 400 + this.rng() * 300)
     }
 
@@ -199,16 +213,23 @@ export class BotCrew implements Crew {
                           g.game,
                           g.optionCount,
                           g.protagonistId
-                              ? await this.driver.real(g.round, g.protagonistId).catch(() => undefined)
+                              ? await this.driver.real(g.round, g.protagonistId).catch((error) => {
+                                    console.warn('[bot]', pid, error)
+                                    return undefined
+                                })
                               : undefined,
                           this.rng,
                       )
             if (this.key !== key || this.stopped) return
             await this.driver.submit(pid, g.round, kind, value)
-        } catch {
-            // Best effort: a bot that cannot vote is a player who left, Andrea can force Next.
-            if (attempt < maxAttempts && this.key === key && !this.stopped)
+        } catch (error) {
+            console.warn('[bot]', pid, error)
+            if (this.key !== key || this.stopped) return
+            if (attempt < maxAttempts)
                 this.later(() => this.act(pid, g, kind, key, attempt + 1), this.retryMs)
+            // Out of attempts (e.g. a network drop): the next snapshot of this phase queues it again,
+            // and has() keeps it at one vote. Meanwhile Andrea can still force Next.
+            else this.scheduled.delete(pid)
         }
     }
 }

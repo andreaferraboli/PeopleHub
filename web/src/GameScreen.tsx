@@ -33,9 +33,9 @@ export function GameScreen(props: ScreenProps) {
     const Page = pages[name]
     return (
         <MotionConfig reducedMotion="user">
+            <TestPill view={props.view} />
             <Page key={name + props.view.index} {...props} />
             <Director {...props} />
-            <TestPill view={props.view} />
         </MotionConfig>
     )
 }

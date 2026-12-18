@@ -383,9 +383,12 @@ export class Session {
                         const free = snapshot.docs.find((d) => d.id === seat)
                         if (seat && free && free.data().uid === null) this.claimSeat(step, seat)
                     }
-                    // A test session starts once every bot sat down, even with no human guest.
+                    // A test session starts by itself only once every bot sat down and a human
+                    // tester joined too: claims are allowed only in the lobby. Bots alone wait for
+                    // the manual Avvia of the regia.
                     const ready = bots.length
-                        ? bots.every((id) => snapshot.docs.find((d) => d.id === id)?.data().uid)
+                        ? bots.every((id) => snapshot.docs.find((d) => d.id === id)?.data().uid) &&
+                          snapshot.docs.some((d) => !bots.includes(d.id) && d.data().uid)
                         : joined.length > 1
                     if (bridge && !attempted && ready) {
                         attempted = true
@@ -410,7 +413,9 @@ export class Session {
             const val = own.data()?.value as string | undefined
             if (val) view.round.answers[this.me] = { answer: val, ms: 0 }
         }
-        const voters = this.roster.map((p) => p.id).filter((id) => !guessing || id !== g.protagonistId)
+        const voters = this.roster
+            .map((p) => p.id)
+            .filter((id) => !guessing || id !== g.protagonistId)
         const receive = (inputs: Record<string, Input>) => {
             if (this.step !== step) return
             step.enterAttempts = 0
@@ -648,7 +653,8 @@ export class Session {
                     step.moveRetry = setTimeout(() => {
                         step.moveRetry = undefined
                         step.pendingCommand = undefined
-                        if (this.step === step && !this.stopped && !this.ended) this.move(step, command)
+                        if (this.step === step && !this.stopped && !this.ended)
+                            this.move(step, command)
                     }, this.delay(step.moveAttempts++))
                     return
                 }

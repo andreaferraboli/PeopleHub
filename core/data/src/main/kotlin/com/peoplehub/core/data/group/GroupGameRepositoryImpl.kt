@@ -157,7 +157,7 @@ internal class GroupGameRepositoryImpl
             require(gameType in GroupSetup.games)
             // Optional: absent = 0. The private link marks the same test game.
             val testBots = Math.toIntExact(game.getLong("testBots") ?: 0L)
-            check(testBots in 0..GroupSetup.BOT_LIMIT && (testBots > 0) == session.test)
+            check(testBots in 0..GroupSetup.BOT_LIMIT && testBots == session.testBots)
             return GroupFinal(
                 game = gameType,
                 spicy = requireNotNull(game.getBoolean("spicy")),

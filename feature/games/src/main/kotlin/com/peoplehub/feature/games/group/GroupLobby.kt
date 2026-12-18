@@ -44,7 +44,10 @@ import com.peoplehub.core.ui.theme.VellutoShapes
 import com.peoplehub.feature.games.R
 import com.peoplehub.core.domain.group.GroupSetup as GroupSetupState
 
-/** Show the same URL on screen, in the QR and in the system share sheet. */
+/**
+ * Show the same URL on screen, in the QR and in the system share sheet. [testBots] > 0: a test game whose
+ * bots hold seats `p01`..`p{testBots}`.
+ */
 @Composable
 internal fun GroupLobby(
     code: String,
@@ -53,8 +56,10 @@ internal fun GroupLobby(
     onStart: () -> Unit,
     onCancel: () -> Unit,
     unannounced: Boolean = false,
-    test: Boolean = false,
+    testBots: Int = 0,
 ) {
+    val test = testBots > 0
+    val botSeats = remember(testBots) { GroupSetupState.SEATS.take(testBots).toSet() }
     val context = LocalContext.current
     val space = PeopleHubTheme.spacing
     val c = PeopleHubTheme.colors
@@ -117,7 +122,8 @@ internal fun GroupLobby(
         VellutoButton(
             text = stringResource(R.string.group_start),
             onClick = onStart,
-            // A test game starts even with no human guest: the bots join once the WebView opens.
+            // A test game opens the regia even with no human guest: the bots join there, and with no
+            // human the controller waits for its own Avvia instead of starting by itself.
             enabled = test || joined > 0,
             breathing = true,
             modifier = Modifier.fillMaxWidth(),
@@ -126,7 +132,7 @@ internal fun GroupLobby(
             Column(modifier = Modifier.padding(space.l), verticalArrangement = Arrangement.spacedBy(space.m)) {
                 Text(stringResource(R.string.group_host), style = MaterialTheme.typography.titleMedium, color = c.accentText)
                 guests.sortedBy { it.pid }.forEach { guest ->
-                    val bot = test && !guest.joined && isBotSeat(guest.pid, guest.name)
+                    val bot = !guest.joined && guest.pid in botSeats
                     key(guest.pid, guest.joined) {
                         Row(
                             modifier = Modifier.fillMaxWidth().riseIn(),
@@ -163,10 +169,6 @@ internal fun GroupLobby(
         )
     }
 }
-
-/** A bot seat of a test game: one of the first seats, still holding its bot name. */
-private fun isBotSeat(pid: String, name: String): Boolean =
-    GroupSetupState.BOT_NAMES.getOrNull(GroupSetupState.SEATS.indexOf(pid)) == name
 
 /** Marks a test game (bots, nothing saved) wherever the host could mistake it for a real one. */
 @Composable

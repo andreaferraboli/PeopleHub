@@ -58,8 +58,13 @@ class PrepareGroupRematchUseCase
     @Inject
     constructor() {
         operator fun invoke(review: GroupReview, liveIds: Set<String>): GroupSetup {
+            val same = normal(review, liveIds)
+            return if (review.final.test) test(review.final, same) else same
+        }
+
+        /** Same options, same guests on the same seats, links kept only to live people. */
+        private fun normal(review: GroupReview, liveIds: Set<String>): GroupSetup {
             val final = review.final
-            if (final.test) return test(final)
             val linked = mutableSetOf<String>()
             val guests =
                 final.result.players
@@ -84,25 +89,16 @@ class PrepareGroupRematchUseCase
             )
         }
 
-        /** A test rematch: the same bots back on their seats, the testers on theirs, no links. */
-        private fun test(final: GroupFinal): GroupSetup {
+        /**
+         * A test rematch: the [same] options, every bot back on its seat (also one that never sat down),
+         * the testers on theirs, never a person link.
+         */
+        private fun test(final: GroupFinal, same: GroupSetup): GroupSetup {
             val count = final.testBots.coerceAtMost(GroupSetup.BOT_LIMIT)
             val bots = GroupSetup.bots(count)
             val botSeats = bots.mapTo(mutableSetOf()) { it.pid }
-            val testers =
-                final.result.players
-                    .filter { it.pid.matches(guestPid) && it.pid !in botSeats }
-                    .sortedBy { it.pid }
-                    .map { GroupGuest(name = it.name, pid = it.pid) }
-            return GroupSetup(
-                game = final.game,
-                roundCount = final.itemIds.size.coerceAtLeast(1),
-                spicy = final.spicy,
-                spicyOnly = final.spicy && final.spicyOnly,
-                openJoin = true,
-                guests = (bots + testers).take(GroupSetup.GUEST_LIMIT),
-                testBots = count,
-            )
+            val testers = same.guests.filter { it.pid !in botSeats }.map { GroupGuest(name = it.name, pid = it.pid) }
+            return same.copy(openJoin = true, guests = (bots + testers).take(GroupSetup.GUEST_LIMIT), testBots = count)
         }
     }
 

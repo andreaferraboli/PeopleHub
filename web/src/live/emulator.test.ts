@@ -12,7 +12,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Action, GameView, Phase } from '@/game/view'
 import { botCrew } from './bot-driver'
-import { botNames, botSeats, type Crew } from './bots'
+import { botSeats, type Crew } from './bots'
 import { claim, failure, resolveGame } from './lobby'
 import { rememberSeat } from './seat'
 import { Session, type Bridge } from './session'
@@ -365,6 +365,8 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
                 .set(doc(owner, 'groupCodes', code), { gameId, expireAt })
                 .commit()
             const seats = writeBatch(owner).set(doc(root, 'lobby/claims'), { byUid: {} })
+            // The names Android writes on the bot seats.
+            const botNames = ['Bot Ada', 'Bot Bruno', 'Bot Carla']
             botSeats(3).forEach((id, i) =>
                 seats.set(doc(root, 'players', id), { name: botNames[i], uid: null }),
             )
@@ -395,7 +397,8 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
                 tester.send({ type: 'name', name: 'Tester' })
                 await tester.wait('lobby')
                 expect(tester.view().me).toBe('p04')
-                // The regia plays the bots and starts by itself once they all sat down.
+                // The tester already sat down: the regia plays the bots and starts by itself once
+                // they all sat down too.
                 all.unshift(await phone('regia', bridge, code, bots))
                 for (let i = 0; i < 2; i++) {
                     await wait('answer', i)

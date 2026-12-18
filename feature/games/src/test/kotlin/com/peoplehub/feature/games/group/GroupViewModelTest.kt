@@ -547,7 +547,7 @@ class GroupViewModelTest {
     @Test
     fun `a test game seats the bots, keeps the draft and starts with no human guest`() =
         runTest {
-            val test = session.copy(id = "game-test", test = true)
+            val test = session.copy(id = "game-test", testBots = 3)
             val games = FakeGroupGameRepository(GroupRecovery(null, expired = false), defaultFinal, GroupStage.LOBBY)
             games.created = test
             val vm = createViewModel(games)
@@ -590,7 +590,7 @@ class GroupViewModelTest {
     @Test
     fun `a finished test game shows its results with no import step and nothing saved`() =
         runTest {
-            val test = session.copy(test = true)
+            val test = session.copy(testBots = 1)
             val bot = linkedGuest.copy(name = "Bot Ada")
             val final = defaultFinal.copy(result = defaultFinal.result.copy(players = listOf(host, bot)), links = GroupLinks(), testBots = 1)
             val games = FakeGroupGameRepository(GroupRecovery(test, expired = false), final)

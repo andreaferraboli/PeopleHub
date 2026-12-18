@@ -114,16 +114,19 @@ export function Bar({ percent, accent = true }: { percent: number; accent?: bool
         </div>
     )
 }
-/** Test sessions only: nothing played here is saved. */
+/**
+ * Test sessions only: nothing played here is saved. It sits in the page flow above the screen, below
+ * the stage's safe-area padding, so it never covers the round header or the regia controls.
+ */
 export function TestPill({ view }: { view: GameView }) {
     const { t } = locale(view.lang)
     if (!view.test) return null
     return (
-        <div className="pointer-events-none fixed inset-x-0 top-2 z-50 flex justify-center">
+        <div className="pointer-events-none -mt-1 mb-1 flex shrink-0 justify-center">
             <span
                 role="status"
                 title={t('Partita di prova, non viene salvata', 'Test game, nothing is saved')}
-                className="caps rounded-full border border-gold/40 bg-ink/80 px-3 py-1 text-[11px] text-gold"
+                className="caps rounded-full border border-gold/40 bg-ink/80 px-2.5 py-0.5 text-[10px] leading-4 text-gold"
             >
                 Test
                 <span className="sr-only">

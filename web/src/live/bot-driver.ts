@@ -22,7 +22,9 @@ export function firestoreBots(root: DocumentReference, connect: Connect): BotDri
     return {
         async join(pid) {
             const { ref, uid } = await botRoot(pid)
-            await claim(ref, uid, { id: pid })
+            // claim() answers null when another uid holds the seat: only the seat itself is success.
+            const seat = await claim(ref, uid, { id: pid })
+            if (seat !== pid) throw new Error('seat taken')
         },
         async has(pid, round, kind) {
             return (await getDocFromServer(await input(pid, round, kind))).exists()

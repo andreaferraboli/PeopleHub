@@ -8,7 +8,7 @@
     <string name="group_test_bot_more">Add a bot</string>
     <string name="group_test_badge">TEST</string>
     <string name="group_test_bot_row">bot, joins at start</string>
-    <string name="group_test_start_hint">Test game: you can start without guests, the bots join when it starts.</string>
+    <string name="group_test_start_hint">Test game: let the tester scan the QR before you press Start. With bots only, press Start again on the host screen once they have joined.</string>
     <string name="group_test_recap">Test game: nothing was saved.</string>
     <string name="group_test_rematch">Test game with %1$d bots, each back on their seat.</string>
 </resources>

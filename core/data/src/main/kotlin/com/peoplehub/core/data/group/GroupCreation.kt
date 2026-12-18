@@ -53,7 +53,7 @@ internal class GroupCreation
                 batch.update(link, mapOf("stage" to "setup", "code" to code, "expireAt" to expiry))
                 try {
                     batch.commit().await()
-                    return GroupSession(owner, root.id, code, expiry.toDate().time, test = setup.testBots > 0)
+                    return GroupSession(owner, root.id, code, expiry.toDate().time, testBots = setup.testBots)
                 } catch (failure: FirebaseFirestoreException) {
                     val confirmed = link.get(Source.SERVER).await()
                     check(!confirmed.metadata.hasPendingWrites())

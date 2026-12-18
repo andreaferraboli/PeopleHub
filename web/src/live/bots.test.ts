@@ -5,7 +5,8 @@ import {
     BotCrew,
     botDelay,
     botGuess,
-    botNames,
+    joinBackoff,
+    maxBots,
     botSeats,
     botValue,
     testBotsOf,
@@ -116,8 +117,9 @@ describe('bot values', () => {
         for (const bad of [9, -1, 1.5, '3' as unknown as number])
             expect(testBotsOf({ testBots: bad })).toBe(0)
         expect(botSeats(3)).toEqual(['p01', 'p02', 'p03'])
-        expect(botSeats(8).length).toBe(botNames.length)
-        expect(botNames[0]).toBe('Bot Ada')
+        expect(maxBots).toBe(8)
+        expect(botSeats(8).length).toBe(maxBots)
+        expect(botSeats(9).length).toBe(maxBots)
     })
 })
 
@@ -232,5 +234,75 @@ describe('BotCrew', () => {
         crew.observe(game())
         await vi.runAllTimersAsync()
         expect(driver.submit).toHaveBeenCalledTimes(3)
+    })
+
+    it('retries a failed vote again on the next snapshot of the same phase, still once', async () => {
+        const { driver, writes } = fakeDriver()
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const submit = vi.mocked(driver.submit).getMockImplementation()!
+        vi.mocked(driver.submit).mockRejectedValue(new Error('offline'))
+        const crew = new BotCrew(driver, 1, { rng: seeded(6) })
+        crew.observe(game())
+        await vi.runAllTimersAsync()
+        expect(driver.submit).toHaveBeenCalledTimes(3)
+        expect(warn).toHaveBeenCalledWith('[bot]', 'p01', expect.any(Error))
+        // Back online: the next G snapshot queues p01 again.
+        vi.mocked(driver.submit).mockImplementation(submit)
+        crew.observe({ ...game(), voted: [] })
+        await vi.runAllTimersAsync()
+        expect(writes.map((w) => w.pid)).toEqual(['p01'])
+        // A bot that voted is not queued again in the same phase.
+        crew.observe({ ...game(), voted: ['p01'] })
+        await vi.runAllTimersAsync()
+        expect(driver.has).toHaveBeenCalledTimes(4)
+        expect(writes.length).toBe(1)
+        warn.mockRestore()
+    })
+
+    it('keeps retrying a failed join with backoff while the crew is active', async () => {
+        const { driver } = fakeDriver()
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        let failures = 6
+        vi.mocked(driver.join).mockImplementation(async () => {
+            if (failures-- > 0) throw new Error('seat taken')
+        })
+        const crew = new BotCrew(driver, 1, { rng: () => 0 })
+        crew.observe(game({ phase: 'lobby', round: 0 }))
+        await vi.advanceTimersByTimeAsync(300)
+        expect(driver.join).toHaveBeenCalledTimes(1)
+        // Snapshots while a retry waits do not start a second chain.
+        crew.observe(game({ phase: 'lobby', round: 0 }))
+        // 1 s, 2 s, 4 s, 8 s, 15 s, 15 s.
+        for (const [ms, calls] of [
+            [999, 1],
+            [1, 2],
+            [2_000, 3],
+            [4_000, 4],
+            [8_000, 5],
+            [15_000, 6],
+            [15_000, 7],
+        ]) {
+            await vi.advanceTimersByTimeAsync(ms)
+            expect(driver.join).toHaveBeenCalledTimes(calls)
+        }
+        await vi.runAllTimersAsync()
+        expect(driver.join).toHaveBeenCalledTimes(7)
+        expect(warn).toHaveBeenCalledTimes(6)
+        expect(warn).toHaveBeenCalledWith('[bot]', 'p01', expect.any(Error))
+        expect([1, 2, 3, 4, 5, 9].map(joinBackoff)).toEqual([1_000, 2_000, 4_000, 8_000, 15_000, 15_000])
+        warn.mockRestore()
+    })
+
+    it('stops retrying a join when the crew stops', async () => {
+        const { driver } = fakeDriver()
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        vi.mocked(driver.join).mockRejectedValue(new Error('unavailable'))
+        const crew = new BotCrew(driver, 1, { rng: () => 0 })
+        crew.observe(game({ phase: 'lobby', round: 0 }))
+        await vi.advanceTimersByTimeAsync(300)
+        crew.stop()
+        await vi.runAllTimersAsync()
+        expect(driver.join).toHaveBeenCalledTimes(1)
+        warn.mockRestore()
     })
 })

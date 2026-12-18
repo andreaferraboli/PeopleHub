@@ -174,7 +174,7 @@ private fun GroupContent(step: GroupStep, model: GroupViewModel, onCancel: () ->
                 onStart = model::start,
                 onCancel = onCancel,
                 unannounced = step.unannounced,
-                test = step.session.test,
+                testBots = step.session.testBots,
             )
         is GroupStep.Host ->
             Box(Modifier.fillMaxSize()) {

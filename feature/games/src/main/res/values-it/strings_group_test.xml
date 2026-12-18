@@ -8,7 +8,7 @@
     <string name="group_test_bot_more">Aggiungi un bot</string>
     <string name="group_test_badge">TEST</string>
     <string name="group_test_bot_row">bot, entra all’avvio</string>
-    <string name="group_test_start_hint">Partita di prova: puoi avviare anche senza ospiti, i bot entrano all’avvio.</string>
+    <string name="group_test_start_hint">Partita di prova: fai scansionare il QR al tester prima di premere Avvia. Solo con i bot, quando sono entrati premi di nuovo Avvia nella regia.</string>
     <string name="group_test_recap">Partita di prova: non è stato salvato niente.</string>
     <string name="group_test_rematch">Partita di prova con %1$d bot, ognuno al suo posto.</string>
 </resources>

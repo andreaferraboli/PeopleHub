@@ -658,7 +658,7 @@ describe('Session in a test session (bots)', () => {
         const state = { view: null as GameView | null }
         const crew = { observe: vi.fn(), stop: vi.fn() }
         const bots = vi.fn(() => crew)
-        const stop = new Session({
+        const session = new Session({
             root: makeRoot(),
             code: 'AB23XY',
             lang: 'it',
@@ -669,13 +669,14 @@ describe('Session in a test session (bots)', () => {
                 state.view = v
             },
             error: () => {},
-        }).start()
-        return { stop, state, crew, bots }
+        })
+        const stop = session.start()
+        return { stop, state, crew, bots, session }
     }
     const lobby = (overrides: Partial<GameDoc> = {}) =>
         makeGameDoc({ phase: 'lobby', round: 0, itemIds: [], optionCount: 0, testBots: 2, ...overrides })
 
-    it('auto-starts once every bot seat is claimed, even with no human guest', async () => {
+    it('auto-starts once every bot seat is claimed and a human tester joined', async () => {
         const { stop, state, crew, bots } = open('ctrl-1', makeBridge())
         listeners.get(rootPath)!.next(makeDocSnap(lobby()))
         expect(bots).toHaveBeenCalledWith(2)
@@ -697,6 +698,7 @@ describe('Session in a test session (bots)', () => {
             playersSnap([
                 ['p01', 'Bot Ada', 'b1'],
                 ['p02', 'Bot Bruno', 'b2'],
+                ['p03', 'Lollo', 'u3'],
             ]),
         )
         await vi.advanceTimersByTimeAsync(0)
@@ -704,6 +706,28 @@ describe('Session in a test session (bots)', () => {
         expect(controllerMocks.advance.mock.calls[0][4]).toBe('start')
         stop()
         expect(crew.stop).toHaveBeenCalled()
+    })
+
+    it('waits in the lobby with bots only, so a late tester can still join, until Avvia', async () => {
+        const { stop, state, session } = open('ctrl-1', makeBridge())
+        listeners.get(rootPath)!.next(makeDocSnap(lobby()))
+        await vi.waitFor(() => expect(listeners.has(`${rootPath}/players`)).toBe(true))
+        listeners.get(`${rootPath}/players`)!.next(
+            playersSnap([
+                ['p01', 'Bot Ada', 'b1'],
+                ['p02', 'Bot Bruno', 'b2'],
+            ]),
+        )
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.advance).not.toHaveBeenCalled()
+        expect(state.view!.phase).toBe('lobby')
+        expect(state.view!.joined).toEqual(['host', 'p01', 'p02'])
+        // The regia's manual Avvia still starts with no human guest.
+        session.send({ type: 'start' }, state.view!)
+        await vi.advanceTimersByTimeAsync(0)
+        expect(controllerMocks.advance).toHaveBeenCalledTimes(1)
+        expect(controllerMocks.advance.mock.calls[0][4]).toBe('start')
+        stop()
     })
 
     it('hides free bot seats from a guest and never runs bots outside the regia', async () => {

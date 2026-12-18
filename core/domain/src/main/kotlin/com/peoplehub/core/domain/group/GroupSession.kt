@@ -75,17 +75,24 @@ data class GroupSetup(
     }
 }
 
-/** The owner and game stay pinned across reloads, even if a code is reused. [test]: a test game with bots. */
+/**
+ * The owner and game stay pinned across reloads, even if a code is reused. [testBots] > 0: a test game
+ * whose bots hold seats `p01`..`p{testBots}`.
+ */
 data class GroupSession(
     val ownerUid: String,
     val id: String,
     val code: String,
     val expireAt: Long,
-    val test: Boolean = false,
+    val testBots: Int = 0,
 ) {
     init {
         require(code.matches(Regex("[A-HJ-NP-Z2-9]{6}")))
+        require(testBots in 0..GroupSetup.BOT_LIMIT)
     }
+
+    /** A test game: its answers are never imported. */
+    val test: Boolean get() = testBots > 0
 
     val url: String get() = "https://peoplehub-af26.web.app/g/$code"
 }
