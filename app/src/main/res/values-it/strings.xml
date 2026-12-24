@@ -156,4 +156,6 @@
     <string name="sign_in_subtitle">Accedi con Google per vedere persone, uscite, eventi e promemoria. Tutto resta nel tuo account nel cloud; su questo telefono restano solo le foto.</string>
     <string name="sign_in_button">Accedi con Google</string>
     <string name="sign_in_failed">L\'accesso con Google non è andato a buon fine</string>
+    <string name="illustration_original">Originale</string>
+    <string name="illustration_style">Stile illustrazioni</string>
 </resources>

@@ -1,6 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react'
 
 // Three foil playing cards with an engraved rosette around the PeopleHub star.
+import { ArtLayer } from './Illustrations'
+
 export function CardFan() {
     const reduced = useReducedMotion()
     return (
@@ -33,6 +35,7 @@ export function CardFan() {
                         animate={{ opacity: 1, y: side ? 17 : 0, x: side * 34, rotate: side * 24 }}
                         transition={{ type: 'spring', stiffness: 150, damping: 17, delay: i * 0.08 }}
                     >
+                        <ArtLayer id={side ? 'web_fan_side' : 'web_fan_center'} x={108} y={12} width={124} height={180}>
                         <rect
                             x="108"
                             y="12"
@@ -65,6 +68,7 @@ export function CardFan() {
                                 <use href="#spark" transform="translate(207 166) scale(.25)" />
                             </g>
                         </g>
+                        </ArtLayer>
                     </motion.g>
                 ))}
                 <use href="#spark" fill="url(#foil)" transform="translate(50 42) scale(.4)" />

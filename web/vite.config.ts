@@ -81,6 +81,8 @@ export default defineConfig({
             allow: [
                 path('.'),
                 path('../core/ui/src/main/res/font'),
+                path('../core/ui/src/main/assets/illustrations'),
+                path('../feature/games/src/main/res/drawable-nodpi/games_gift.webp'),
                 path('../feature/games/src/main/assets/games'),
                 path('../feature/games/src/main/res/raw/peoplehub_group.riv'),
             ],

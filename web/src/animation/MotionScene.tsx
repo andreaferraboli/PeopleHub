@@ -1,4 +1,5 @@
 import { useId, type CSSProperties } from 'react'
+import { ArtLayer } from '@/components/Illustrations'
 import { Compass, Eye, Heart, Moon, Play, Sparkles, Timer, Trophy, Users } from 'lucide-react'
 import type { Scene } from './RiveScene'
 import './scenes.css'
@@ -136,6 +137,7 @@ function Badge({ kind }: { kind: number }) {
                 </svg>
                 <svg viewBox="0 0 120 120" className="absolute size-full" fill={`url(#${id})`}>
                     <Lighting id={id} />
+                    <ArtLayer id="web_badge">
                     <circle cx="60" cy="50" r="50" fill={`url(#${id}halo)`} />
                     <circle cx="60" cy="50" r="37" className="stroke-paper" strokeWidth=".6" />
                     <circle cx="60" cy="50" r="33" className="fill-ink/45 stroke-paper/80" />
@@ -148,6 +150,7 @@ function Badge({ kind }: { kind: number }) {
                         className="stroke-ink/40"
                         strokeDasharray=".8 2.4"
                     />
+                    </ArtLayer>
                     <Icon x="43" y="33" size="34" className="text-hi" />
                 </svg>
                 <div className="absolute top-[11.67%] left-[20%] size-3/5 overflow-hidden rounded-full">
@@ -170,6 +173,7 @@ function Crown({ foil }: { foil: string }) {
     const shape = 'M24 86L15 41L41 58L60 23L79 58L105 41L96 86Z'
     return (
         <g className="crown-drop" fill={foil}>
+            <ArtLayer id="web_crown">
             <path d={shape} className="stroke-paper/70" />
             <path d="M24 86L41 58L54 86L79 58L96 86Z" className="fill-ink/15" />
             <path d="M60 51L66 63L60 75L54 63Z" className="fill-hi" />
@@ -177,6 +181,7 @@ function Crown({ foil }: { foil: string }) {
             {[15, 60, 105].map((x) => (
                 <circle key={x} cx={x} cy={x === 60 ? 22 : 40} r="5" className="stroke-paper/70" />
             ))}
+            </ArtLayer>
             <clipPath id={clip}>
                 <path d={shape} />
             </clipPath>
@@ -195,9 +200,11 @@ function Podium({ place, foil }: { place: number; foil: string }) {
                 <stop stopColor="currentColor" stopOpacity=".84" />
                 <stop offset="1" stopColor="currentColor" stopOpacity={place === 1 ? '.2' : '.14'} />
             </linearGradient>
+            <ArtLayer id="web_podium">
             <path d="M4 20H116V120H4Z" fill={`url(#${id})`} />
             <path d="M15 22V120M20 22V120M100 22V120M105 22V120" className="stroke-paper/30" />
             <ellipse cx="60" cy="20" rx="56" ry="10" fill={foil} className="stroke-paper/70" />
+            </ArtLayer>
             <text x="60" y="92" textAnchor="middle" fontSize="68" className="fill-ink font-serif">
                 {place}
             </text>
@@ -275,10 +282,12 @@ function Flame({ count, foil }: { count: number; foil: string }) {
             transform={`translate(60 105) scale(${Math.min(1, 0.78 + count * 0.055)}) translate(-60 -105)`}
         >
             <g className="flame-ignite">
+                <ArtLayer id="web_flame">
                 <path
                     fill={foil}
                     d="M60 108C17 108 12 70 33 42Q34 54 43 60Q59 32 47 7Q76 22 80 54Q88 49 90 38C114 77 94 108 60 108Z"
                 />
+                </ArtLayer>
                 <path
                     className="flame-core fill-paper"
                     d="M60 106Q35 101 50 76L55 85Q65 71 63 58Q92 97 60 106Z"

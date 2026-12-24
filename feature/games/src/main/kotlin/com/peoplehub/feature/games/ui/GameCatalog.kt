@@ -13,7 +13,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import com.peoplehub.core.domain.model.GameType
+import com.peoplehub.core.ui.components.illustrationBitmap
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.feature.games.R
 
@@ -60,7 +62,8 @@ internal fun GameArtwork(
     modifier: Modifier = Modifier,
     alignment: Alignment = Alignment.Center,
 ) {
-    val bitmap = GameAssets.rememberArtwork(artwork)
+    val name = LocalContext.current.resources.getResourceEntryName(artwork)
+    val bitmap = illustrationBitmap(name) ?: GameAssets.rememberArtwork(artwork)
     if (bitmap == null) {
         // The cover can still be decoding after a cold start or a memory trim.
         val colors = PeopleHubTheme.colors

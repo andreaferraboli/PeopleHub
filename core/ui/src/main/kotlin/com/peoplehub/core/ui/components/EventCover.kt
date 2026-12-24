@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -119,7 +118,7 @@ fun EventCover(
                 }
         if (imagePath.isNullOrBlank()) {
             Image(
-                painter = painterResource(scene.drawable),
+                painter = illustrationPainter(scene.drawable),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 colorFilter = filter,

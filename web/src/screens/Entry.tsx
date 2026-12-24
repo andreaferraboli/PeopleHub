@@ -16,6 +16,7 @@ import {
 import { motion, useReducedMotion } from 'motion/react'
 import { RiveScene } from '@/animation/RiveScene'
 import { CardFan } from '@/components/CardFan'
+import { StylePicker } from '@/components/Illustrations'
 import { Avatar, BotTag, Brand, Rise } from '@/components/Stage'
 import { Button } from '@/components/ui/button'
 import { InputOTP, InputOTPSlot } from '@/components/ui/input-otp'
@@ -30,6 +31,7 @@ export function Home({ view, send }: ScreenProps) {
         <>
             <header className="flex items-center justify-between">
                 <Brand />
+                <StylePicker title={t('Stile illustrazioni', 'Illustration style')} original={t('Originale', 'Original')} />
                 {!view.canClose && (
                     <Button asChild size="default" variant="ghost">
                         <a href="/demo">

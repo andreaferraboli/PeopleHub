@@ -938,6 +938,8 @@ private fun PreferencesCard(
 ) {
     GlassPanel(modifier = modifier.fillMaxWidth(), shape = VellutoShapes.CardLarge, shadow = null) {
         Column(modifier = Modifier.padding(vertical = PeopleHubTheme.spacing.xs)) {
+            IllustrationSetting()
+            Hairline(Modifier.padding(horizontal = 18.dp))
             SettingsRow(
                 label = stringResource(R.string.vault_language_title),
                 onClick = onOpenLanguage,

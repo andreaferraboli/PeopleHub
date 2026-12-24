@@ -49,7 +49,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.peoplehub.core.ui.components.illustrationBitmap
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoColors
 import com.peoplehub.feature.games.R
@@ -296,7 +298,7 @@ fun TrophyStage(
     ) {
         TrophyLight(look = look, accent = accent, motion = motion)
         CupGround(look = look, accent = accent, motion = motion)
-        Cup(look = look, motion = motion, scale = if (consolation) CONSOLATION_SCALE else 1f)
+        Cup(tier = tier, look = look, motion = motion, scale = if (consolation) CONSOLATION_SCALE else 1f)
         if (consolation && hasLanded) {
             // The gentle tease of a low score: the "bummer" face pops beside the crooked cup, once.
             GameRive(
@@ -369,11 +371,13 @@ private fun CupGround(
 /** The cup itself, moved by [motion] from its foot, with the light sweep crossing it in loop. */
 @Composable
 private fun Cup(
+    tier: TrophyTier,
     look: TierLook,
     motion: CupMotion,
     scale: Float,
 ) {
     val sheenLight = PeopleHubTheme.colors.onMedia
+    val styled = illustrationBitmap("trophy_" + tier.name.lowercase())
     val sheen = loop(PeopleHubTheme.motion.reduced, SHEEN_PERIOD_MILLIS, RepeatMode.Restart, "sheen")
     Canvas(
         modifier =
@@ -390,7 +394,11 @@ private fun Cup(
                     rotationZ = motion.tilt.value
                 },
     ) {
-        drawCup(look)
+        if (styled == null) {
+            drawCup(look)
+        } else {
+            drawImage(styled, dstSize = IntSize(size.width.toInt(), size.height.toInt()))
+        }
         val p = sheen?.value ?: STATIC_SHEEN
         if (p < SHEEN_SWEEP_SHARE) drawSheen(p / SHEEN_SWEEP_SHARE, sheenLight)
     }

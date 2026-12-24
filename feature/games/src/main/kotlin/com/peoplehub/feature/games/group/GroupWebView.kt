@@ -14,6 +14,7 @@ import androidx.annotation.Keep
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.viewinterop.AndroidView
@@ -22,6 +23,7 @@ import com.peoplehub.core.ui.theme.PeopleHubTheme
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.net.URL
+import java.util.concurrent.atomic.AtomicReference
 import javax.net.ssl.HttpsURLConnection
 
 private const val BRIDGE = "PeopleHubGroup"
@@ -31,7 +33,9 @@ private const val BRIDGE = "PeopleHubGroup"
 @Composable
 internal fun GroupWebView(session: GroupSession, model: GroupViewModel) {
     val backgroundArgb = PeopleHubTheme.colors.bg.toArgb()
+    val illustrationStyle = com.peoplehub.core.ui.components.LocalIllustrationStyle.current.id
     key(session.id) {
+        val activeStyle = remember { AtomicReference(illustrationStyle) }
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { context ->
@@ -49,8 +53,13 @@ internal fun GroupWebView(session: GroupSession, model: GroupViewModel) {
                         javaScriptCanOpenWindowsAutomatically = false
                     }
                     webViewClient = ControllerClient(session.url) { model.webFailed(session) }
-                    addJavascriptInterface(ControllerBridge(this, session, model), BRIDGE)
+                    addJavascriptInterface(ControllerBridge(this, session, model, activeStyle), BRIDGE)
                     loadUrl(session.url)
+                }
+            },
+            update = { view ->
+                if (activeStyle.getAndSet(illustrationStyle) != illustrationStyle && view.url == session.url) {
+                    view.evaluateJavascript("window.dispatchEvent(new Event('peoplehub:illustration'))", null)
                 }
             },
             onRelease = { view ->
@@ -69,7 +78,11 @@ private class ControllerBridge(
     private val view: WebView,
     private val session: GroupSession,
     private val model: GroupViewModel,
+    private val illustrationStyle: AtomicReference<String>,
 ) {
+    @JavascriptInterface
+    fun getIllustrationStyle(): String = illustrationStyle.get()
+
     @JavascriptInterface
     fun onReady(gameId: String?, uid: String?) {
         if (uid != null) dispatch(gameId) { model.ready(session, uid) }

@@ -156,4 +156,6 @@
     <string name="sign_in_subtitle">Sign in with Google to see your people, meetups, events and reminders. Everything is kept in your account in the cloud; this phone keeps only your photos.</string>
     <string name="sign_in_button">Sign in with Google</string>
     <string name="sign_in_failed">Google sign-in did not complete</string>
+    <string name="illustration_original">Original</string>
+    <string name="illustration_style">Illustration style</string>
 </resources>

@@ -57,7 +57,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -82,6 +81,7 @@ import com.peoplehub.core.ui.components.VellutoBackground
 import com.peoplehub.core.ui.components.VellutoButton
 import com.peoplehub.core.ui.components.VellutoButtonStyle
 import com.peoplehub.core.ui.components.coverSceneFor
+import com.peoplehub.core.ui.components.illustrationPainter
 import com.peoplehub.core.ui.icon.VellutoIcons
 import com.peoplehub.core.ui.modifier.VellutoElevation
 import com.peoplehub.core.ui.modifier.lightEdge
@@ -544,7 +544,7 @@ private fun BackgroundImageSection(
     } else {
         val scene = remember(previewCategory, previewTitle) { coverSceneFor(previewCategory.ifBlank { null }, previewTitle) }
         Image(
-            painter = painterResource(scene.drawable),
+            painter = illustrationPainter(scene.drawable),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = previewModifier,

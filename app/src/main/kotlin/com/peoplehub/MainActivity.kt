@@ -24,6 +24,7 @@ import com.peoplehub.locale.AppLocale
 import com.peoplehub.ui.PeopleHubApp
 import com.peoplehub.update.UpdatePrompt
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * The single activity hosting the entire Compose UI. Deep links declared on the navigation
@@ -34,6 +35,8 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var illustrations: IllustrationPreferences
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
@@ -45,7 +48,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             PeopleHubTheme {
                 RequestNotificationPermission()
-                SignedInGate()
+                SignedInGate(illustrations)
             }
         }
     }
@@ -56,14 +59,20 @@ class MainActivity : ComponentActivity() {
  * signing in as someone else starts from a fresh navigation state.
  */
 @Composable
-private fun SignedInGate(viewModel: AccountViewModel = hiltViewModel()) {
+private fun SignedInGate(
+    illustrations: IllustrationPreferences,
+    viewModel: AccountViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     when (val current = state) {
         AccountState.SignedOut -> {
             SignInScreen(viewModel)
             UpdatePrompt()
         }
-        is AccountState.SignedIn -> key(current.account.uid) { PeopleHubApp() }
+        is AccountState.SignedIn ->
+            key(current.account.uid) {
+                illustrations.Provide(current.account.uid) { PeopleHubApp() }
+            }
     }
 }
 

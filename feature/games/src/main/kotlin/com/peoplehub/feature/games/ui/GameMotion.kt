@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -27,6 +28,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.IntSize
+import com.peoplehub.core.ui.components.illustrationBitmap
 import com.peoplehub.core.ui.theme.PeopleHubTheme
 import com.peoplehub.core.ui.theme.VellutoColors
 import com.peoplehub.core.ui.theme.VellutoEasing
@@ -64,7 +67,9 @@ internal fun GameMotion(
             }
         }
     val colors = PeopleHubTheme.colors
-    val art = remember(colors) { GameArt(colors) }
+    val styled =
+        if (illustration == GameIllustration.Countdown) null else illustrationBitmap("motion_" + illustration.name.lowercase())
+    val art = remember(colors, styled) { GameArt(colors, styled) }
     Canvas(modifier) {
         val unit = size.minDimension / 160f
         val t = progress?.value ?: 1f
@@ -81,7 +86,11 @@ private fun Float.ease(start: Float, end: Float): Float = VellutoEasing.transfor
 private fun wave(turns: Float): Float = sin(turns * (2 * PI).toFloat())
 
 /** Paths and brushes use the same local coordinates at every density, including the small card icons. */
-private class GameArt(private val c: VellutoColors) {
+private class GameArt(private val c: VellutoColors, private val styled: ImageBitmap?) {
+    private fun DrawScope.drawStyled() {
+        styled?.let { drawImage(it, dstSize = IntSize(160, 160)) }
+    }
+
     private val light = Brush.radialGradient(listOf(c.g3.copy(alpha = 0.38f), Color.Transparent), Center, 80f)
     private val foil = Brush.linearGradient(listOf(c.g3, c.g1, c.g2, c.g3, c.g5), Offset(41f, 36f), Offset(115f, 130f))
     private val velvet = Brush.linearGradient(listOf(c.surfaceHi, c.bg), Offset(50f, 20f), Offset(90f, 136f))
@@ -138,8 +147,12 @@ private class GameArt(private val c: VellutoColors) {
                 drawPath(shackle, foil, style = bold)
             }
         }
-        drawRoundRect(foil, Offset(42f, 70f), Size(76f, 56f), CornerRadius(12f))
-        drawRoundRect(c.g5, Offset(47f, 75f), Size(66f, 46f), CornerRadius(8f), style = bevel)
+        if (styled != null) {
+            drawStyled()
+        } else {
+            drawRoundRect(foil, Offset(42f, 70f), Size(76f, 56f), CornerRadius(12f))
+            drawRoundRect(c.g5, Offset(47f, 75f), Size(66f, 46f), CornerRadius(8f), style = bevel)
+        }
         drawCircle(c.surface, 7f, Offset(80f, 93f))
         drawLine(c.surface, Offset(80f, 94f), Offset(80f, 107f), 6f, StrokeCap.Round)
         glint(122f, 60f, 0.35f + 0.5f * latch + 0.46f * flash)
@@ -150,7 +163,7 @@ private class GameArt(private val c: VellutoColors) {
         val base = Offset(80f, 140f)
         rotate(flicker * 5f, base) {
             scale(1f - flicker * 0.05f, 1f + flicker * 0.09f, base) {
-                drawPath(fire, foil)
+                if (styled != null) drawStyled() else drawPath(fire, foil)
                 scale(1f, 1f + wave(t * 2f) * 0.16f, base) { drawPath(core, c.g1) }
             }
         }
@@ -163,9 +176,13 @@ private class GameArt(private val c: VellutoColors) {
         val settle = t.ease(0.46f, 0.78f)
         val glow = lift - 0.26f * t.ease(0.52f, 1f)
         drawCircle(light, 80f, Center, alpha = glow)
-        drawRoundRect(c.g5, Offset(42f, 81f), Size(76f, 50f), CornerRadius(8f))
-        drawRoundRect(foil, Offset(42f, 81f), Size(76f, 50f), CornerRadius(8f), alpha = 0.46f)
-        drawRect(foil, Offset(72f, 81f), Size(16f, 50f))
+        if (styled != null) {
+            drawStyled()
+        } else {
+            drawRoundRect(c.g5, Offset(42f, 81f), Size(76f, 50f), CornerRadius(8f))
+            drawRoundRect(foil, Offset(42f, 81f), Size(76f, 50f), CornerRadius(8f), alpha = 0.46f)
+            drawRect(foil, Offset(72f, 81f), Size(16f, 50f))
+        }
         translate(top = 3f * t.ease(0f, 0.11f) - 40f * lift + 8f * settle) {
             rotate(-14f * lift + 5f * settle, Center) {
                 drawPath(bow, foil, style = bold)
@@ -184,9 +201,13 @@ private class GameArt(private val c: VellutoColors) {
         val blink = t.between(0.47f, 0.54f) - t.between(0.54f, 0.64f)
         translate(top = -12f + 16f * fall - 4f * settle) {
             rotate(-9f + 14f * fall - 5f * settle, Center) {
-                drawCircle(velvet, 54f, Center)
-                drawCircle(foil, 54f, Center, style = bevel)
-                drawCircle(c.g4, 49f, Center, alpha = 0.54f, style = bevel)
+                if (styled != null) {
+                    drawStyled()
+                } else {
+                    drawCircle(velvet, 54f, Center)
+                    drawCircle(foil, 54f, Center, style = bevel)
+                    drawCircle(c.g4, 49f, Center, alpha = 0.54f, style = bevel)
+                }
                 scale(1f, 1f - 0.83f * blink, Offset(80f, 71f)) {
                     drawCircle(c.g2, 5f, Offset(61f, 71f))
                     drawCircle(c.g2, 5f, Offset(99f, 71f))
