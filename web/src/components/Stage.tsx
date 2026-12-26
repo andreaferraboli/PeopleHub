@@ -84,21 +84,34 @@ export function AvatarStack({ players }: { players: Player[] }) {
     )
 }
 export function RoundHeader({ view }: { view: GameView }) {
-    const { game } = locale(view.lang)
+    const { game, t } = locale(view.lang)
+    const round = view.index + 1
+    const total = view.cards.length
     return (
         <header className="py-2">
             <div className="flex items-center justify-between gap-2">
                 <h3>{game(view.round.game)}</h3>
                 <span className="whitespace-nowrap text-sm text-muted">
-                    {view.index + 1} / {view.cards.length}
+                    <span className="sr-only">{t('Turno', 'Round')} </span>
+                    <strong className="font-semibold text-gold">{round}</strong> / {total}
                 </span>
             </div>
-            <div className="mt-2 flex gap-1">
+            <div aria-hidden className="mt-1 flex h-4 items-center gap-0.5">
                 {view.cards.map((c, i) => (
                     <span
-                        key={c.id}
-                        className={cn('h-1 grow rounded-full', i <= view.index ? 'bg-gold' : 'bg-track')}
-                    />
+                        key={c.game + ':' + c.id}
+                        className={cn(
+                            'relative h-1 flex-1 rounded-full bg-track',
+                            i < view.index && 'bg-gold',
+                            i === view.index && 'bg-linear-to-r from-gold from-50% to-track to-50%',
+                        )}
+                    >
+                        {i === view.index && (
+                            <span className="round-spark absolute top-1/2 left-1/2 -translate-1/2">
+                                <Sparkle className="size-4 fill-gold text-gold" />
+                            </span>
+                        )}
+                    </span>
                 ))}
             </div>
         </header>

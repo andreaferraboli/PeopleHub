@@ -1,3 +1,4 @@
+import { useState, type KeyboardEvent } from 'react'
 import { motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import {
     ArrowLeft,
@@ -5,10 +6,14 @@ import {
     ArrowUp,
     Check,
     Equal,
+    Eye,
+    EyeOff,
     Heart,
     HelpCircle,
     Minus,
     Plus,
+    Sparkle,
+    Undo2,
     X,
 } from 'lucide-react'
 import { RiveScene } from '@/animation/RiveScene'
@@ -19,29 +24,82 @@ import type { Card } from '@/game/decks'
 import { findPlayer, player, type ScreenProps } from '@/game/view'
 import { locale } from '@/lib/locale'
 import { cn } from '@/lib/utils'
+import { giftSwipe } from './gift-swipe'
+import './play.css'
 
 type ChoiceProps = { card: Card; choose: (code: string) => void; disabled?: boolean }
 
+// Move between picks without sending anything until Enter or Space.
+function focusPick(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled'))
+    const at = buttons.indexOf(event.target as HTMLButtonElement)
+    if (at < 0) return
+    const next = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+    if (!next && event.key !== 'ArrowLeft' && event.key !== 'ArrowUp') return
+    event.preventDefault()
+    const index = (at + (next ? 1 : -1) + buttons.length) % buttons.length
+    buttons[index].focus()
+}
+
+function Medallion({ emoji, mirror }: { emoji?: string; mirror?: boolean }) {
+    return (
+        <span className="pick-medallion" aria-hidden>
+            <svg
+                className={cn('absolute size-full text-gold', mirror && '-scale-x-100')}
+                viewBox="0 0 128 128"
+                fill="none"
+            >
+                <g stroke="currentColor">
+                    <circle cx="64" cy="64" r="44" opacity=".3" />
+                    <circle cx="64" cy="64" r="50" opacity=".65" strokeDasharray="1 5.28" />
+                    <ellipse
+                        cx="64"
+                        cy="64"
+                        rx="66"
+                        ry="27"
+                        transform="rotate(-32 64 64)"
+                        opacity=".55"
+                    />
+                </g>
+                <g fill="currentColor">
+                    <circle cx="30" cy="106" r="2.5" />
+                    <circle cx="111" cy="80" r="2" />
+                    <circle cx="20" cy="40" r="1.5" />
+                    <path
+                        className="pick-glint"
+                        d="M101 12Q102 24 113 25Q102 26 101 38Q100 26 89 25Q100 24 101 12Z"
+                    />
+                    <path d="M16 66Q17 73 23 74Q17 75 16 82Q15 75 9 74Q15 73 16 66Z" />
+                </g>
+            </svg>
+            <span className="pick-object">{emoji || <Sparkle className="size-10 text-gold" />}</span>
+        </span>
+    )
+}
+
 function Either({ card, choose, disabled }: ChoiceProps) {
     return (
-        <div className="relative grid w-full grid-cols-2 gap-3">
+        <div className="grid w-full grid-cols-2 gap-3" onKeyDown={focusPick}>
             {card.options.map(({ code, label, emoji }, i) => (
                 <Rise delay={i * 0.08} key={code}>
                     <Button
-                        className="relative h-full min-h-[clamp(180px,30dvh,285px)] w-full flex-col gap-5 rounded-hero p-4 hover:border-gold/60"
+                        className="pick-card pick-pair h-full w-full flex-col gap-1 rounded-card px-3 py-8"
                         variant="secondary"
                         disabled={disabled}
                         onClick={() => choose(code)}
                     >
-                        <span className="absolute top-4 left-5 text-xs text-muted">
+                        <span className="absolute top-3.5 left-4 text-xs text-gold">
                             {code.toUpperCase()}
                         </span>
-                        <span className="mt-4 text-6xl leading-none drop-shadow-xl" aria-hidden>
-                            {emoji}
-                        </span>
-                        <span className="font-serif text-[clamp(1.6rem,7vw,2.1rem)] leading-none font-normal">
+                        <Medallion emoji={emoji} mirror={!!i} />
+                        <span className="font-serif text-[clamp(1.45rem,7vw,2.1rem)] leading-none font-normal text-balance">
                             {label}
                         </span>
+                        <Sparkle
+                            aria-hidden
+                            className="absolute right-4 bottom-3.5 size-3 fill-current text-gold"
+                        />
                     </Button>
                 </Rise>
             ))}
@@ -51,57 +109,46 @@ function Either({ card, choose, disabled }: ChoiceProps) {
 
 function Gift({ card, choose, disabled }: ChoiceProps) {
     const x = useMotionValue(0)
-    const y = useMotionValue(0)
-    const maybe = useTransform(y, [-80, -15], [1, 0])
     const reduced = useReducedMotion()
     const rotate = useTransform(x, [-150, 150], [-12, 12])
-    const yes = useTransform(x, [15, 80], [0, 1])
-    const no = useTransform(x, [-80, -15], [1, 0])
+    const [preview, setPreview] = useState<ReturnType<typeof giftSwipe>>()
     return (
         <>
             <motion.div
                 drag={!disabled}
                 dragSnapToOrigin
-                dragDirectionLock
                 dragMomentum={false}
-                style={{ x, y, rotate: reduced ? 0 : rotate, touchAction: 'none' }}
-                onDragEnd={(_, info) => {
-                    if (disabled) return
-                    const { x, y } = info.offset
-                    if (Math.abs(x) > Math.abs(y) && Math.abs(x) > 65) choose(x > 0 ? 'yes' : 'no')
-                    else if (y < -65 && -y > Math.abs(x)) choose('maybe')
+                style={{ x, rotate: reduced ? 0 : rotate, touchAction: 'none' }}
+                onDrag={(_, info) => setPreview(giftSwipe(info.offset))}
+                onDragEnd={(event, info) => {
+                    setPreview(undefined)
+                    if (disabled || event.type === 'pointercancel') return
+                    const pick = giftSwipe(info.offset)
+                    if (pick) choose(pick)
                 }}
-                className="glass relative flex min-h-60 w-full max-w-sm cursor-grab flex-col items-center justify-center gap-5 rounded-hero bg-linear-to-b from-hi to-surface p-7 select-none active:cursor-grabbing"
+                className="pick-card pick-gift glass flex w-full max-w-sm cursor-grab flex-col items-center justify-center gap-1 rounded-card px-6 py-5 select-none active:cursor-grabbing"
             >
-                <motion.span style={{ opacity: maybe }} className="absolute top-4 text-gold">
-                    <HelpCircle size={32} />
-                </motion.span>
-                <motion.span style={{ opacity: no }} className="absolute top-4 left-4 text-gold">
-                    <X size={32} />
-                </motion.span>
-                <motion.span style={{ opacity: yes }} className="absolute top-4 right-4 text-gold">
-                    <Heart size={32} />
-                </motion.span>
-                <span aria-hidden className="text-6xl">
-                    {card.emoji}
-                </span>
-                <h2>{card.prompt}</h2>
+                <Medallion emoji={card.emoji} />
+                <h2 className="text-[clamp(1.5rem,7vw,2rem)]">{card.prompt}</h2>
             </motion.div>
-            <div className="grid w-full grid-cols-3 gap-2">
+            <div className="grid w-full grid-cols-3 gap-2" onKeyDown={focusPick}>
                 {card.options.map(({ code, label }, i) => {
                     const Icon = [X, HelpCircle, Heart][i]
                     const Direction = [ArrowLeft, ArrowUp, ArrowRight][i]
                     return (
                         <Button
                             key={code}
-                            variant={i === 2 ? 'soft' : 'secondary'}
+                            variant={preview === code ? 'default' : 'secondary'}
                             disabled={disabled}
                             className="flex-col rounded-inner px-1"
                             onClick={() => choose(code)}
                         >
-                            <Icon className="size-6" />
+                            <Icon
+                                className={cn('size-6', preview !== code && 'text-gold')}
+                                aria-hidden
+                            />
                             <span className="flex items-center gap-1">
-                                <Direction className="size-4" />
+                                <Direction className="size-4" aria-hidden />
                                 {label}
                             </span>
                         </Button>
@@ -114,7 +161,7 @@ function Gift({ card, choose, disabled }: ChoiceProps) {
 
 function Scale({ card, choose, disabled }: ChoiceProps) {
     return (
-        <div className="grid w-full grid-cols-3 gap-2">
+        <div className="grid w-full grid-cols-[1fr_1.25fr_1fr] gap-2" onKeyDown={focusPick}>
             {card.options.map(({ code, label }, i) => {
                 const Icon = [Minus, Equal, Plus][i]
                 return (
@@ -122,10 +169,28 @@ function Scale({ card, choose, disabled }: ChoiceProps) {
                         variant="secondary"
                         key={code}
                         disabled={disabled}
-                        className="min-h-28 flex-col rounded-inner px-1 text-[13px] hover:border-gold/60 sm:text-[15px]"
+                        className="pick-card min-h-32 flex-col rounded-inner px-1 text-[13px] sm:text-[15px]"
                         onClick={() => choose(code)}
                     >
-                        <Icon className="size-8 text-gold" />
+                        <svg
+                            aria-hidden
+                            className="size-full max-h-10 max-w-20 text-gold"
+                            viewBox="0 0 80 40"
+                        >
+                            <path
+                                d="M6 38A34 34 0 0 1 74 38"
+                                fill="none"
+                                stroke="currentColor"
+                                opacity=".55"
+                                strokeWidth="5"
+                                strokeDasharray="2 5.5"
+                            />
+                            <g transform={`rotate(${(i - 1) * 55} 40 37)`} fill="currentColor">
+                                <path className="pick-needle" d="M37 37L40 9L43 37Z" />
+                                <circle cx="40" cy="37" r="3" />
+                            </g>
+                        </svg>
+                        <Icon className="size-5 text-gold" aria-hidden />
                         {label}
                     </Button>
                 )
@@ -153,9 +218,13 @@ export function Choice({ view, send }: ScreenProps) {
     return (
         <>
             <RoundHeader view={view} />
-            <div className="center-stage">
-                <Rise className="space-y-4">
-                    <p className="caps text-muted">{category(card.category)}</p>
+            <div className="center-stage pick-stage">
+                <Rise className="space-y-3">
+                    <p className="caps flex items-center justify-center gap-2 text-muted">
+                        <Sparkle aria-hidden className="size-3 fill-current text-gold" />
+                        {category(card.category)}
+                        <Sparkle aria-hidden className="size-3 fill-current text-gold" />
+                    </p>
                     {guess && star && <Avatar p={star} className="mx-auto size-16 text-3xl" highlight />}
                     {card.game === 'piu_meno' && !guess && (
                         <span className="block text-5xl" aria-hidden>
@@ -235,7 +304,7 @@ export function Choice({ view, send }: ScreenProps) {
                 ) : card.game === 'piu_meno' ? (
                     <Scale card={card} choose={choose} disabled={view.busy} />
                 ) : (
-                    <div className="grid w-full gap-3">
+                    <div className="grid w-full gap-2" onKeyDown={focusPick}>
                         {card.options.map(({ code, label }, i) => {
                             const selected = code === view.firstPick
                             return (
@@ -246,18 +315,27 @@ export function Choice({ view, send }: ScreenProps) {
                                         disabled={view.busy}
                                         aria-pressed={priority ? selected : undefined}
                                         onClick={() => choose(code)}
-                                        className="justify-start gap-4 rounded-inner px-4 py-3 text-left"
+                                        className="pick-card justify-start gap-3 rounded-inner px-3 py-2.5 text-left"
                                     >
                                         <span
                                             className={cn(
-                                                'grid size-9 shrink-0 place-items-center rounded-full bg-track font-medium',
+                                                'pick-token grid size-9 shrink-0 place-items-center rounded-full border border-gold/30 bg-gold/5 font-serif text-2xl font-normal text-gold',
                                                 selected && 'bg-gold text-ink',
                                             )}
                                         >
                                             {selected ? '1' : String.fromCharCode(65 + i)}
                                         </span>
-                                        {label}
-                                        {selected && <Check className="ml-auto" />}
+                                        <span className="grow">{label}</span>
+                                        {selected ? (
+                                            <>
+                                                <Undo2 aria-hidden className="size-4" />
+                                                <span className="sr-only">
+                                                    {t('Annulla la prima scelta', 'Undo first pick')}
+                                                </span>
+                                            </>
+                                        ) : (
+                                            <Sparkle aria-hidden className="size-3.5 text-gold/50" />
+                                        )}
                                     </Button>
                                 </Rise>
                             )
@@ -274,6 +352,8 @@ export function Waiting({ view }: ScreenProps) {
     const { t, choice } = locale(view.lang)
     const guess = view.phase === 'guess'
     const star = guess && view.me === view.round.star
+    // A turn change must never uncover a pick the player has just hidden.
+    const [hidden, setHidden] = useState(star)
     const answer = star
         ? view.round.answers[view.me]
         : (guess ? view.round.guesses : view.round.answers)[view.me]
@@ -313,21 +393,38 @@ export function Waiting({ view }: ScreenProps) {
                             : t('Aspettiamo le altre risposte.', 'Waiting for the other answers.')}
                     </p>
                 </Rise>
-                <div className="glass w-full space-y-2 rounded-card p-5">
-                    <p className="caps text-gold">
+                <Button
+                    variant="secondary"
+                    onClick={() => setHidden(!hidden)}
+                    className="pick-card w-full flex-col rounded-card px-5 py-4 font-normal"
+                >
+                    <span className="caps text-gold">
                         {guess && !star
                             ? t('La tua previsione', 'Your guess')
                             : t('La tua risposta', 'Your answer')}
-                    </p>
-                    <h2>
-                        {picked.emoji && (
-                            <span aria-hidden className="mr-2">
-                                {picked.emoji}
+                    </span>
+                    {hidden ? (
+                        <span className="flex items-center gap-2 py-1 text-muted">
+                            <Eye aria-hidden />
+                            {t('Mostra la scelta', 'Show pick')}
+                        </span>
+                    ) : (
+                        <>
+                            <span className="font-serif text-3xl leading-tight">
+                                {picked.emoji && (
+                                    <span aria-hidden className="mr-2">
+                                        {picked.emoji}
+                                    </span>
+                                )}
+                                {picked.text}
                             </span>
-                        )}
-                        {picked.text}
-                    </h2>
-                </div>
+                            <span className="flex items-center gap-2 text-sm text-muted">
+                                <EyeOff aria-hidden className="size-4" />
+                                {t('Nascondi la scelta', 'Hide pick')}
+                            </span>
+                        </>
+                    )}
+                </Button>
                 <VoteRoster view={view} />
             </div>
         </>

@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowDown, ArrowRight, ArrowUp, Check, Minus, Star, X } from 'lucide-react'
 import { Avatar, Bar, BotTag, Rise, RoundHeader } from '@/components/Stage'
+import { BonusCard } from '@/components/BonusCard'
+import { bonusDeck } from '@/game/bonus'
 import { HostWait, Rematch } from '@/components/Turn'
 import { Button } from '@/components/ui/button'
 import { RiveScene } from '@/animation/RiveScene'
@@ -114,6 +116,11 @@ export function Reveal({ view }: ScreenProps) {
                             </p>
                         </div>
                         <Rise delay={0.2} className="mt-4 flex flex-col items-center gap-2">
+                            <p className="text-sm text-muted">
+                                {card.game === 'questo_quello'
+                                    ? card.options.map((o) => o.label).join(t(' o ', ' or ')) + '?'
+                                    : card.prompt}
+                            </p>
                             {truth.emoji && (
                                 <span aria-hidden className="text-6xl leading-none drop-shadow-xl">
                                     {truth.emoji}
@@ -166,6 +173,20 @@ export function Reveal({ view }: ScreenProps) {
                             )}
                         </p>
                     </section>
+                )}
+
+                {star && (
+                    <Rise delay={0.55}>
+                        <BonusCard
+                            lang={view.lang}
+                            cards={bonusDeck(
+                                view.lang,
+                                card.game,
+                                view.index,
+                                guessers.map((p) => verdictOf(p.id)),
+                            )}
+                        />
+                    </Rise>
                 )}
 
                 {star && (

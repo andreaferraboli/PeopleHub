@@ -158,4 +158,6 @@
     <string name="group_new_game">New game</string>
     <string name="group_interrupted">You have an unfinished group game. You can resume it on this phone within 24 hours of creating it.</string>
     <string name="group_later">Later</string>
+    <string name="games_draw">Draw a game</string>
+    <string name="games_redraw">Draw another game</string>
 </resources>

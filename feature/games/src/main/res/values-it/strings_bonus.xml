@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bonus_title">Carta bonus</string>
+    <string name="bonus_invite">Scopri una sfida a due, senza punti</string>
+    <string name="bonus_again">Pesca ancora</string>
+    <string name="bonus_close_deck">Chiudi</string>
+    <string name="bonus_count">%1$d di %2$d</string>
+
+    <string name="bonus_mime">Mima una delle risposte senza parlare. L’altra persona ha tre tentativi per indovinarla.</string>
+    <string name="bonus_alibi">Scegli una risposta e inventa due motivi per averla scelta. Uno è vero. Quale?</string>
+    <string name="bonus_suspect">Immaginate che risponda un amico in comune. Date un solo indizio a testa e provate a capire chi avete in mente.</string>
+
+    <string name="bonus_photo">Ricreate la posa di una vecchia foto. Cosa c’era appena fuori dall’inquadratura?</string>
+    <string name="bonus_sound">Riproduci con la voce un rumore di quel giorno. L’altra persona deve riconoscere la scena.</string>
+    <string name="bonus_detail">Racconta di nuovo un ricordo cambiando un solo dettaglio. L’altra persona riesce a smascherarti?</string>
+
+    <string name="bonus_auction">Avete dieci monete immaginarie a testa. Al tre, mostrate con le dita quante ne spendereste per la prima priorità.</string>
+    <string name="bonus_calendar">Avete un’ora libera domani. Come fate a dare spazio a entrambe le priorità senza spendere un euro?</string>
+    <string name="bonus_trade">Scambiatevi i ruoli. Hai venti secondi per spiegare perché la seconda priorità merita il primo posto.</string>
+
+    <string name="bonus_double">Scegliete una carta e raddoppiate la dose per una settimana. Qual è la prima cosa buffa che succede?</string>
+    <string name="bonus_dial">Riprendete una carta. Al tre, mostrate con le dita quanto ne vorreste da zero a dieci. Che numero vi aspettavate?</string>
+    <string name="bonus_swap">Per avere di più di una cosa bisogna rinunciare a un’altra. Proponi uno scambio che l’altra persona accetterebbe.</string>
+
+    <string name="bonus_defence">Prendi l’opzione scartata. Hai quindici secondi per farla sembrare la scelta migliore del mondo.</string>
+    <string name="bonus_third">Inventate una terza opzione talmente allettante da battere le prime due. Al tre, votate di nuovo!</string>
+    <string name="bonus_bargain">Quanto dovrebbe offrirti l’altra persona per farti cambiare scelta? Sono vietati i soldi.</string>
+
+    <string name="bonus_sequel">Scegliete una domanda e inventate il seguito che vorreste trovare nel mazzo.</string>
+    <string name="bonus_performance">Rifate una domanda come se foste in un’intervista in diretta. Chi ride per primo cambia ruolo.</string>
+    <string name="bonus_future">Scegliete una domanda. Come rispondereste fra dieci anni? Provate a indovinarlo a turno.</string>
+
+    <string name="bonus_advert">Scegli un regalo e improvvisa uno spot di dieci secondi. Devi includere la parola «pinguino».</string>
+    <string name="bonus_parcel">Mima l’apertura di un pacco. L’altra persona indovina quale regalo c’è dentro solo dalla tua reazione.</string>
+    <string name="bonus_budget">Scegliete un regalo e inventatene una versione fatta in casa con tre oggetti che avete a portata di mano.</string>
+
+    <string name="bonus_close">Riprendete un «Quasi». Quale piccolo dettaglio avrebbe cambiato la risposta?</string>
+    <string name="bonus_miss">Ripescate una carta mancata. Prova a far indovinare la risposta giusta con una sola parola.</string>
+    <string name="bonus_match">Scegliete una risposta azzeccata. Quale gesto o ricordo ha tradito la risposta prima ancora di sentirla?</string>
+</resources>

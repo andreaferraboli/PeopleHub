@@ -164,12 +164,7 @@ fun <C> GameScreen(
                 viewModel.onNoticeShown()
             }
         }
-        val data =
-            when (val s = state) {
-                is UiState.Success -> s.data
-                else -> null
-            }
-        val playing = data != null && data.stage == GameStage.PLAYING
+        val playing = (state as? UiState.Success)?.data?.takeIf { it.stage == GameStage.PLAYING }?.ritual
         // Close, back and "Done" all go the same way: out, through the dialog, or nowhere while saving.
         val leave: () -> Unit = {
             when (backAction) {
@@ -188,7 +183,7 @@ fun <C> GameScreen(
                 topBar = {
                     GameTopBar(
                         title = title,
-                        ritual = if (playing) data?.ritual else null,
+                        ritual = playing,
                         accent = accent,
                         onClose = leave,
                     )
@@ -243,7 +238,7 @@ fun <C> GameScreen(
                                     onPlayAgain = viewModel::playAgain,
                                     onRetrySave = viewModel::retrySave,
                                     onOpenPerson = { onOpenPerson(d.person.id) },
-                                    showScore = type != GameType.ALBUM,
+                                    type = type,
                                 )
                             d.ritual != null ->
                                 RitualPhases(

@@ -307,6 +307,9 @@ private fun GamesChooser(
     onPlay: (GameType) -> Unit,
 ) {
     val c = PeopleHubTheme.colors
+    var suggested by rememberSaveable(person.id) { mutableStateOf<GameType?>(null) }
+    val reduced = PeopleHubTheme.motion.reduced
+    val current = GameEntries.find { it.type == suggested }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
@@ -339,7 +342,23 @@ private fun GamesChooser(
         item(key = "decks") {
             DisplayTitle(text = stringResource(R.string.games_hub_decks), style = MaterialTheme.typography.headlineLarge)
         }
-        items(GameEntries, key = { it.type.key }) { entry ->
+        item(key = "draw") {
+            VellutoButton(
+                text = stringResource(if (current == null) R.string.games_draw else R.string.games_redraw),
+                icon = if (current == null) VellutoIcons.Sparkles else VellutoIcons.RefreshCw,
+                style = VellutoButtonStyle.Soft,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { suggested = GameEntries.filterNot { it.type == suggested }.random().type },
+            )
+        }
+        if (current != null) {
+            item(key = "drawn-${current.type.key}") {
+                Column(modifier = if (reduced) Modifier else Modifier.riseIn()) {
+                    GameCard(entry = current, onClick = { onPlay(current.type) })
+                }
+            }
+        }
+        items(GameEntries.filterNot { it == current }, key = { it.type.key }) { entry ->
             GameCard(entry = entry, onClick = { onPlay(entry.type) })
         }
     }

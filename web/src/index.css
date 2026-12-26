@@ -202,6 +202,16 @@
         opacity: 0.8;
     }
 }
+.round-spark {
+    filter: drop-shadow(0 0 5px rgb(255 200 61 / 70%));
+    animation: mark-round 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes mark-round {
+    from {
+        scale: 0.5;
+        rotate: -90deg;
+    }
+}
 .bar-fill {
     transform-origin: left;
     animation: fill-bar 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);

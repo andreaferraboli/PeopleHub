@@ -158,4 +158,6 @@
     <string name="group_new_game">Nuova partita</string>
     <string name="group_interrupted">Hai una partita di gruppo in sospeso. Puoi riprenderla su questo telefono entro 24 ore dalla creazione.</string>
     <string name="group_later">Più tardi</string>
+    <string name="games_draw">Pesca un gioco</string>
+    <string name="games_redraw">Pesca un altro gioco</string>
 </resources>

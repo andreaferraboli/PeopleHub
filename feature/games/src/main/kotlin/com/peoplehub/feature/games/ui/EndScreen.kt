@@ -5,6 +5,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.peoplehub.core.domain.model.GameFact
+import com.peoplehub.core.domain.model.GameType
 import com.peoplehub.core.domain.model.Person
 import com.peoplehub.core.ui.components.CategoryChip
 import com.peoplehub.core.ui.components.PersonAvatar
@@ -107,10 +109,10 @@ fun GameEndScreen(
     onPlayAgain: () -> Unit,
     onRetrySave: () -> Unit,
     onOpenPerson: () -> Unit,
+    type: GameType,
     modifier: Modifier = Modifier,
-    showScore: Boolean = true,
 ) {
-    if (!showScore) {
+    if (type == GameType.ALBUM) {
         MemoryEndScreen(person, result, onDone, onPlayAgain, onRetrySave, onOpenPerson, modifier)
         return
     }
@@ -133,13 +135,6 @@ fun GameEndScreen(
     var recapTop by remember { mutableIntStateOf(-1) }
     var actionsTop by remember { mutableIntStateOf(-1) }
     val scroll = rememberScrollState()
-    val scope = rememberCoroutineScope()
-    var hintDismissed by rememberSaveable { mutableStateOf(false) }
-    val hintMinOverflow = with(LocalDensity.current) { HintMinOverflow.roundToPx() }
-    LaunchedEffect(scroll) {
-        snapshotFlow { scroll.value > 0 }.first { it }
-        hintDismissed = true
-    }
     Box(modifier = modifier.fillMaxSize().onGloballyPositioned { anchors.screen = it.boundsInRoot() }) {
         Column(
             modifier =
@@ -221,12 +216,13 @@ fun GameEndScreen(
                         textAlign = TextAlign.Center,
                     )
                 }
-                EndRecap(
-                    recap = result.recap,
-                    name = person.firstName,
-                    accent = accent,
+                Column(
                     modifier = Modifier.padding(top = 8.dp).onGloballyPositioned { recapTop = it.positionInParent().y.toInt() },
-                )
+                    verticalArrangement = Arrangement.spacedBy(PeopleHubTheme.spacing.m),
+                ) {
+                    if (result.answered > 0) BonusCard(type = type, recap = result.recap)
+                    EndRecap(recap = result.recap, name = person.firstName, accent = accent)
+                }
             }
             SaveLine(status = result.save, name = person.firstName, onRetry = onRetrySave, onOpenPerson = onOpenPerson)
             // While the answers are being saved there is no way out: leaving now could lose them. After
@@ -251,24 +247,11 @@ fun GameEndScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        // What the hint points to: the recap, or the buttons when the recap shows nothing. Positions are
-        // in the scrolled content, so subtracting the scroll gives where it sits in the viewport.
-        val nextTop = if (recapTop >= 0) recapTop else actionsTop
-        SwipeHint(
-            visible =
-                beat == EndBeat.SCORED &&
-                    !hintDismissed &&
-                    nextTop >= 0 &&
-                    scroll.maxValue > hintMinOverflow &&
-                    nextTop - scroll.value > scroll.viewportSize - hintMinOverflow,
-            scrollState = scroll,
-            onClick = {
-                scope.launch {
-                    val target = (if (nextTop >= 0) nextTop else scroll.viewportSize / 2).coerceAtMost(scroll.maxValue)
-                    if (reduced) scroll.scrollTo(target) else scroll.animateScrollTo(target, spring(stiffness = Spring.StiffnessLow))
-                }
-            },
-            accent = accent.fill,
+        EndScrollHint(
+            ready = beat == EndBeat.SCORED,
+            scroll = scroll,
+            nextTop = if (recapTop >= 0) recapTop else actionsTop,
+            accent = accent,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
         if (celebrating && !skipped) {
@@ -295,6 +278,42 @@ fun GameEndScreen(
             )
         }
     }
+}
+
+@Composable
+private fun EndScrollHint(
+    ready: Boolean,
+    scroll: ScrollState,
+    nextTop: Int,
+    accent: GameAccent,
+    modifier: Modifier,
+) {
+    val reduced = PeopleHubTheme.motion.reduced
+    val scope = rememberCoroutineScope()
+    var hintDismissed by rememberSaveable { mutableStateOf(false) }
+    val hintMinOverflow = with(LocalDensity.current) { HintMinOverflow.roundToPx() }
+    LaunchedEffect(scroll) {
+        snapshotFlow { scroll.value > 0 }.first { it }
+        hintDismissed = true
+    }
+    // The bonus and recap share one anchor in scrolled content coordinates.
+    SwipeHint(
+        visible =
+            ready &&
+                !hintDismissed &&
+                nextTop >= 0 &&
+                scroll.maxValue > hintMinOverflow &&
+                nextTop - scroll.value > scroll.viewportSize - hintMinOverflow,
+        scrollState = scroll,
+        onClick = {
+            scope.launch {
+                val target = (if (nextTop >= 0) nextTop else scroll.viewportSize / 2).coerceAtMost(scroll.maxValue)
+                if (reduced) scroll.scrollTo(target) else scroll.animateScrollTo(target, spring(stiffness = Spring.StiffnessLow))
+            }
+        },
+        accent = accent.fill,
+        modifier = modifier,
+    )
 }
 
 /**
@@ -476,6 +495,7 @@ private fun MemoryEndScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(stringResource(title), style = MaterialTheme.typography.headlineLarge, color = c.text)
+        if (result.answered > 0) BonusCard(type = GameType.ALBUM, recap = result.recap)
         result.facts.forEach { fact ->
             Text(factText(fact), style = MaterialTheme.typography.bodyLarge, color = c.text2)
         }

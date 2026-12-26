@@ -11,6 +11,7 @@ import { shellView } from '@/live/projection'
 import type { Session } from '@/live/session'
 import { GameScreen } from './GameScreen'
 
+const DuoApp = lazy(() => import('./DuoApp'))
 const DemoApp = lazy(() => import('./DemoApp'))
 
 function parseRoute(path: string) {
@@ -239,7 +240,8 @@ function LiveApp({ lang, path }: { lang: Language; path: string }) {
 
 export function App({ lang, path }: { lang: Language; path: string }) {
     const demo = path === '/demo' || path === '/demo/'
-    if (demo)
+    const duo = path === '/duo' || path === '/duo/'
+    if (demo || duo)
         return (
             <Suspense
                 fallback={
@@ -250,7 +252,7 @@ export function App({ lang, path }: { lang: Language; path: string }) {
                     </main>
                 }
             >
-                <DemoApp lang={lang} />
+                {duo ? <DuoApp lang={lang} /> : <DemoApp lang={lang} />}
             </Suspense>
         )
     return <LiveApp lang={lang} path={path} />

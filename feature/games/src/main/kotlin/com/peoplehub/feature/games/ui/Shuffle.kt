@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -26,7 +27,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -154,13 +161,50 @@ fun CardBack(
         contentAlignment = Alignment.Center,
     ) {
         if (artwork == null) {
-            Box(
-                Modifier
-                    .size(54.dp)
-                    .border(2.dp, accent.onFill.copy(alpha = 0.5f), VellutoShapes.Pill),
-            )
+            FoilBack()
         } else {
             GameArtwork(artwork, Modifier.matchParentSize().padding(3.dp).clip(VellutoShapes.CardSmall))
+        }
+    }
+}
+
+/** The same engraved rosette as the fan on the web. The shuffle animates the whole layer. */
+@Composable
+private fun FoilBack() {
+    val c = PeopleHubTheme.colors
+    val spark = remember { starPath(4, 1f, 0.24f) }
+    val foil = remember(c) { Brush.linearGradient(listOf(c.g1, c.g3, c.g1, c.g4)) }
+    Canvas(
+        Modifier
+            .fillMaxSize()
+            .padding(6.dp)
+            .background(c.heroBg, VellutoShapes.CardSmall)
+            .border(1.dp, foil, VellutoShapes.CardSmall),
+    ) {
+        val radius = size.minDimension * 0.38f
+        val line = Stroke(0.7.dp.toPx())
+        drawCircle(foil, radius, style = line)
+        val axes = Size(radius * 1.8f, radius * 0.84f)
+        repeat(18) { i ->
+            rotate(i * 10f) {
+                drawOval(
+                    brush = foil,
+                    topLeft = center - Offset(axes.width / 2, axes.height / 2),
+                    size = axes,
+                    alpha = 0.48f,
+                    style = line,
+                )
+            }
+        }
+        translate(center.x, center.y) {
+            scale(radius * 0.55f, Offset.Zero) { drawPath(spark, c.g2) }
+        }
+        repeat(2) { i ->
+            rotate(i * 180f) {
+                translate(size.width * 0.15f, size.height * 0.12f) {
+                    scale(radius * 0.16f, Offset.Zero) { drawPath(spark, c.g1) }
+                }
+            }
         }
     }
 }

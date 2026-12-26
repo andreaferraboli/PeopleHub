@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url)
     if (request.method !== 'GET' || url.origin !== self.location.origin) return
     if (request.mode === 'navigate') {
-        if (!/^\/(index\.html|demo\/?|g\/[^/]+\/?)?$/.test(url.pathname)) return
+        if (!/^\/(index\.html|demo\/?|duo\/?|g\/[^/]+\/?)?$/.test(url.pathname)) return
         event.respondWith(navigate(request))
     } else if (files.has(url.pathname) && !url.search) {
         event.respondWith(cached(request, url.pathname))

@@ -167,11 +167,11 @@ export default function DemoApp({ lang }: { lang: Language }) {
 
     useFeedback(view)
     useEffect(() => {
-        if (!view) return
+        if (!view?.lang) return
         document.documentElement.lang = view.lang
         document.title = 'PeopleHub · ' + locale(view.lang).screenName(name)
         window.scrollTo(0, 0)
-    }, [name, view, version])
+    }, [name, view?.lang, version])
 
     const phase = view?.phase
     const index = view?.index

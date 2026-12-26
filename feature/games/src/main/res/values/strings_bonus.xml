@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bonus_title">Bonus card</string>
+    <string name="bonus_invite">Try a challenge for two, just for fun</string>
+    <string name="bonus_again">Draw again</string>
+    <string name="bonus_close_deck">Close</string>
+    <string name="bonus_count">%1$d of %2$d</string>
+
+    <string name="bonus_mime">Act out one of the answers without speaking. The other player gets three guesses.</string>
+    <string name="bonus_alibi">Pick an answer and give two reasons for choosing it. Only one is true. Which one?</string>
+    <string name="bonus_suspect">Imagine a mutual friend answering. Give one clue each and try to guess who the other person has in mind.</string>
+
+    <string name="bonus_photo">Recreate a pose from an old photo. What was just outside the frame?</string>
+    <string name="bonus_sound">Imitate a sound from that day. Can the other player place the scene?</string>
+    <string name="bonus_detail">Tell the story again, changing just one detail. Will the other player catch you?</string>
+
+    <string name="bonus_auction">You have ten imaginary coins each. On three, show with your fingers how many you would spend on the top priority.</string>
+    <string name="bonus_calendar">You have an hour free tomorrow. How could you fit both priorities in without spending a cent?</string>
+    <string name="bonus_trade">Swap roles. You have twenty seconds to argue why the second priority deserves first place.</string>
+
+    <string name="bonus_double">Pick a card and double the dose for a week. What is the first funny thing that happens?</string>
+    <string name="bonus_dial">Pick a card. On three, show with your fingers how much you want, from zero to ten. What number did you expect?</string>
+    <string name="bonus_swap">To get more of one thing, you must give up another. Suggest a trade the other player would accept.</string>
+
+    <string name="bonus_defence">Take the option you passed on. You have fifteen seconds to make it sound like the best choice in the world.</string>
+    <string name="bonus_third">Invent a third option so irresistible it beats the first two. On three, vote again!</string>
+    <string name="bonus_bargain">What would the other player have to offer you to change your pick? No money allowed.</string>
+
+    <string name="bonus_sequel">Choose a question and invent the follow-up you wish were in the deck.</string>
+    <string name="bonus_performance">Ask a question again as if you were in a live interview. The first person to laugh has to switch roles.</string>
+    <string name="bonus_future">Pick a question. How would you answer in ten years? Take turns guessing.</string>
+
+    <string name="bonus_advert">Pick a gift and improvise a ten-second commercial. You must use the word “penguin”.</string>
+    <string name="bonus_parcel">Pretend to unwrap a parcel. Can the other player guess the gift from your reaction alone?</string>
+    <string name="bonus_budget">Pick a gift and invent a homemade version with three objects within reach.</string>
+
+    <string name="bonus_close">Go back to a near miss. What tiny detail would have changed the answer?</string>
+    <string name="bonus_miss">Pick a card you missed. Try giving just one word as a clue to the right answer.</string>
+    <string name="bonus_match">Pick a correct guess. What gesture or memory gave the answer away?</string>
+</resources>

@@ -5,6 +5,7 @@ import {
     ArrowRight,
     ChevronRight,
     Clock3,
+    Sparkles,
     Crown,
     Lock,
     RefreshCw,
@@ -33,7 +34,7 @@ export function Home({ view, send }: ScreenProps) {
                 <Brand />
                 <StylePicker title={t('Stile illustrazioni', 'Illustration style')} original={t('Originale', 'Original')} />
                 {!view.canClose && (
-                    <Button asChild size="default" variant="ghost">
+                    <Button asChild size="default" variant="ghost" className="px-2 text-sm">
                         <a href="/demo">
                             {t('Prova la demo', 'Try the demo')} <ArrowRight />
                         </a>
@@ -87,6 +88,14 @@ export function Home({ view, send }: ScreenProps) {
                             <ArrowRight />
                         </Button>
                     </form>
+                    {!view.canClose && (
+                        <Button asChild size="lg" variant="secondary" className="mt-3">
+                            <a href="/duo">
+                                <Sparkles aria-hidden className="text-gold" />
+                                {t('Gioca in due su questo telefono', 'Play together on this phone')}
+                            </a>
+                        </Button>
+                    )}
                 </Rise>
             </div>
         </>

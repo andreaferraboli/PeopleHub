@@ -8,16 +8,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,14 +30,16 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -49,6 +47,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.peoplehub.core.domain.model.GameOutcome
 import com.peoplehub.core.ui.theme.PeopleHubTheme
@@ -312,8 +311,8 @@ fun formatSeconds(seconds: Int): String =
     if (seconds < 60) seconds.toString() else "%d:%02d".format(seconds / 60, seconds % 60)
 
 /**
- * A progress bar made of [total] segments: the done ones filled with [accent], the [current] one
- * growing in, the rest as track.
+ * One animated position fills the segments and carries a spark to the active card. Both use the
+ * same draw-phase value, so a quick series of swipes can change direction without a second trail.
  */
 @Composable
 fun SegmentProgress(
@@ -322,37 +321,37 @@ fun SegmentProgress(
     accent: Color,
     modifier: Modifier = Modifier,
 ) {
+    if (total <= 0) return
     val c = PeopleHubTheme.colors
-    val description = stringResource(R.string.games_progress, (current + 1).coerceAtMost(total), total)
-    Row(
-        modifier = modifier.fillMaxWidth().height(6.dp).semantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(if (total > MANY_SEGMENTS) 2.dp else 4.dp),
-    ) {
-        repeat(total) { i ->
-            val fill by animateFloatAsState(
-                targetValue =
-                    if (i < current) {
-                        1f
-                    } else if (i == current) {
-                        0.5f
-                    } else {
-                        0f
-                    },
-                animationSpec = spring(stiffness = Spring.StiffnessLow),
-                label = "segment",
-            )
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .height(6.dp)
-                        .background(c.track, CircleShape)
-                        .drawBehind {
-                            val width = size.width * fill.coerceIn(0f, 1f)
-                            val radius = minOf(width, size.height) / 2f
-                            drawRoundRect(accent, size = Size(width, size.height), cornerRadius = CornerRadius(radius))
-                        },
-            )
+    val motion = PeopleHubTheme.motion
+    val spark = remember { starPath(4, 1f, 0.3f) }
+    val description = stringResource(R.string.games_progress, (current + 1).coerceIn(1, total), total)
+    val position by animateFloatAsState(
+        targetValue = (current + 0.5f).coerceIn(0f, total.toFloat()),
+        animationSpec = tween(if (motion.reduced) 0 else motion.quickMillis, easing = motion.easing),
+        label = "cardPosition",
+    )
+    Canvas(modifier.fillMaxWidth().height(6.dp).semantics { contentDescription = description }) {
+        val nominalGap = if (total > MANY_SEGMENTS) 2.dp.toPx() else 4.dp.toPx()
+        val gap = minOf(nominalGap, size.width / (2f * total))
+        val step = (size.width + gap) / total
+        val width = step - gap
+        val corner = CornerRadius(minOf(size.height, width) / 2f)
+        scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
+            repeat(total) { i ->
+                val origin = Offset(i * step, 0f)
+                drawRoundRect(c.track, origin, Size(width, size.height), corner)
+                val filled = width * (position - i).coerceIn(0f, 1f)
+                if (filled > 0) drawRoundRect(accent, origin, Size(filled, size.height), corner)
+            }
+            if (current in 0 until total) {
+                translate(position * step - gap / 2f, center.y) {
+                    drawCircle(c.heroBg, 6.dp.toPx(), Offset.Zero)
+                    val glow = Brush.radialGradient(listOf(c.glowStrong, Color.Transparent), Offset.Zero, 10.dp.toPx())
+                    drawCircle(glow, 10.dp.toPx(), Offset.Zero)
+                    scale(7.dp.toPx(), Offset.Zero) { drawPath(spark, c.g1) }
+                }
+            }
         }
     }
 }
